@@ -51,8 +51,8 @@ function CategoryIcon({
   category: ProxyCategory
   size?: "sm" | "lg"
 }) {
-  const containerSize = size === "lg" ? "h-12 w-12 sm:h-14 sm:w-14 rounded-2xl" : "h-8 w-8 sm:h-9 sm:w-9 rounded-xl"
-  const iconSize = size === "lg" ? "h-6 w-6 sm:h-7 sm:w-7" : "h-4 w-4 sm:h-4.5 sm:w-4.5"
+  const containerSize = size === "lg" ? "h-11 w-11 sm:h-12 sm:w-12 rounded-xl" : "h-8 w-8 sm:h-9 sm:w-9 rounded-xl"
+  const iconSize = size === "lg" ? "h-5.5 w-5.5 sm:h-6 sm:w-6" : "h-4 w-4 sm:h-4.5 sm:w-4.5"
 
   if (category === "fb_marketplace") {
     return (
@@ -508,18 +508,20 @@ export function DashboardTabs() {
       <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-4.5 transition-all">
         <div className="flex flex-col gap-3.5">
           {/* Top Info: Icon, Descriptions, Eyebrows, Highlights */}
-          <div className="flex flex-col sm:flex-row items-start gap-3.5 sm:gap-4">
+          <div className="flex items-start gap-3 sm:gap-3.5">
             <CategoryIcon category={selectedCategory} size="lg" />
 
             <div className="space-y-1 min-w-0 flex-1">
               {selectedCategory === "fb_marketplace" && (
                 <>
-                  <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#2E90FA]/12 text-[#2E90FA] border border-[#2E90FA]/25">
-                    Bambi Proxy
-                  </span>
-                  <h3 className="text-xs sm:text-sm md:text-[15px] font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
-                    PREMIUM RESIDENTIAL PROXIES FOR FACEBOOK MARKETPLACE
-                  </h3>
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold bg-[#2E90FA]/12 text-[#2E90FA] border border-[#2E90FA]/25 shrink-0">
+                      Bambi Proxy
+                    </span>
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
+                      PREMIUM RESIDENTIAL PROXIES FOR FACEBOOK MARKETPLACE
+                    </h3>
+                  </div>
                   <p className="text-[11px] sm:text-xs text-slate-600 dark:text-[#9CA3AF] leading-relaxed max-w-2xl">
                     Reliable Residential Proxy Solutions for Facebook Marketplace Listing Activities.
                   </p>
@@ -528,9 +530,14 @@ export function DashboardTabs() {
 
               {selectedCategory === "residential" && (
                 <>
-                  <h3 className="text-xs sm:text-sm md:text-[15px] font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
-                    PREMIUM RESIDENTIAL PROXIES
-                  </h3>
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold bg-emerald-500/12 text-emerald-600 dark:text-[#4ADE80] border border-emerald-500/25 shrink-0">
+                      Bambi Proxy
+                    </span>
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
+                      PREMIUM RESIDENTIAL PROXIES
+                    </h3>
+                  </div>
                   <p className="text-[11px] sm:text-xs font-semibold tracking-wide text-slate-700 dark:text-slate-200">
                     IDEAL FOR REMOTE WORK &amp; ONLINE BUSINESS ACTIVITIES
                   </p>
@@ -545,9 +552,14 @@ export function DashboardTabs() {
 
               {selectedCategory === "static_isp" && (
                 <>
-                  <h3 className="text-xs sm:text-sm md:text-[15px] font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
-                    STATIC RESIDENTIAL / ISP PROXIES
-                  </h3>
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold bg-amber-500/12 text-amber-600 dark:text-[#FBBF24] border border-amber-500/25 shrink-0">
+                      Bambi Proxy
+                    </span>
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
+                      STATIC RESIDENTIAL / ISP PROXIES
+                    </h3>
+                  </div>
                   <p className="text-[11px] sm:text-xs font-semibold tracking-wide text-amber-600 dark:text-[#FBBF24]">
                     PREMIUM ISP PROXIES WITH UNLIMITED SESSIONS &amp; STATE/CITY TARGETING
                   </p>
