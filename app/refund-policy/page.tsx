@@ -1,8 +1,10 @@
+import Link from "next/link"
 import { PublicNavBar } from "@/components/public-navbar"
 
 export const metadata = {
-  title: "Refund & Cancellation Policy | BAMBI PROXY",
-  description: "Official refund and cancellation guidelines for BAMBI PROXY services and wallet balances.",
+  title: "Refund Policy | BAMBI PROXY",
+  description:
+    "Official BAMBI PROXY Refund Policy covering Facebook Marketplace 3-hour replacement, Section 2 & 3 residential and static ISP proxies, automatic 2-hour offline refunds, and manual 5-hour refund claims.",
 }
 
 export default function RefundPolicyPage() {
@@ -13,58 +15,176 @@ export default function RefundPolicyPage() {
       <main className="flex-1 pt-24 pb-20 px-4 sm:px-6 md:px-12 lg:px-20">
         <div className="max-w-4xl mx-auto space-y-8">
           <div className="border-b border-slate-200 dark:border-[#181D29] pb-6">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#245BDB] dark:text-[#1677FF]">Billing & Guarantees</span>
-            <h1 className="text-3xl sm:text-4xl font-extrabold font-sans mt-2 text-slate-900 dark:text-white">Refund & Cancellation Policy</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">Last Updated: October 31, 2026</p>
+            <span className="text-xs font-bold uppercase tracking-widest text-[#245BDB] dark:text-[#1677FF]">
+              Official Refund &amp; Replacement Rules
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-extrabold font-sans mt-2 text-slate-900 dark:text-white">
+              Refund Policy
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+              Last Updated: October 31, 2026 &bull; Official Domain: bambiproxy.com
+            </p>
           </div>
 
-          <div className="max-w-none text-slate-600 dark:text-slate-300 text-sm space-y-6 leading-relaxed">
-            <section className="space-y-3">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">1. Nature of Digital Proxy Products</h2>
-              <p>
-                Due to the immediate digital delivery of network proxy credentials (IP, Port, Username, and Password) upon successful payment,
-                orders are generally non-refundable once allocated, except as explicitly detailed in this policy and our Replacement Policy.
+          <div className="max-w-none text-slate-600 dark:text-slate-300 text-sm space-y-8 leading-relaxed">
+            {/* 1. Section 1 Refund Policy */}
+            <section className="space-y-3 p-6 rounded-2xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12]">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                1. Section 1 Refund Policy (Facebook Marketplace Proxy Buyers)
+              </h2>
+              <p className="font-medium text-slate-800 dark:text-slate-200">
+                Applicable to Facebook Marketplace proxy buyers.
               </p>
+              <p>
+                All premium residential proxies purchased for Facebook Marketplace listing activities will be eligible
+                for replacement after <strong>three (3) hours</strong> from the time of purchase.
+              </p>
+              <p>
+                Our platform automatically tracks each proxy&apos;s exact purchase time and displays when it becomes
+                eligible for replacement. Customers can view their proxy details, purchase history, and real-time
+                replacement eligibility directly through their{" "}
+                <Link href="/dashboard" className="text-[#245BDB] dark:text-[#3B82F6] font-semibold hover:underline">
+                  Customer Dashboard
+                </Link>
+                .
+              </p>
+              <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/25 text-xs text-slate-800 dark:text-slate-200">
+                <strong>Important:</strong> This three-hour replacement policy applies specifically to premium
+                residential proxies purchased for Facebook Marketplace activities.
+              </div>
             </section>
 
+            {/* 2. Section 2 and Section 3 Refund Policy */}
             <section className="space-y-3">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">2. Automatic Stock Depletion Refunds</h2>
-              <p>
-                If an M-Pesa or cryptocurrency payment completes successfully but the system is unable to fulfill your order due to an unexpected
-                inventory stockout, the system automatically credits 100% of the purchase amount directly to your BAMBI PROXY account wallet balance.
-                You may use this balance immediately to select an alternate region or request a manual reversal to your original payment method.
-              </p>
-            </section>
-
-            <section className="space-y-3">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">3. Defective or Offline Proxies</h2>
-              <p>
-                If a proxy assigned to you fails connectivity tests or is determined to be offline upon initial delivery, you are entitled to:
-              </p>
-              <ul className="list-disc pl-5 space-y-1.5 text-slate-600 dark:text-slate-400">
-                <li>An immediate automated replacement IP through your customer dashboard.</li>
-                <li>Or, if no alternate stock is available, a full wallet credit for the affected IP.</li>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                2. Section 2 and Section 3 Refund Policy
+              </h2>
+              <p>Applicable to Section 2 and Section 3 proxy categories:</p>
+              <ul className="list-disc pl-5 space-y-1.5 text-slate-700 dark:text-slate-300 font-medium">
+                <li>
+                  <strong>Section 2:</strong> Premium Residential Proxies
+                </li>
+                <li>
+                  <strong>Section 3:</strong> Static Residential / ISP Proxies
+                </li>
               </ul>
+            </section>
+
+            {/* 3. Proxy Validity and Connection Policy */}
+            <section className="space-y-3">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                3. Proxy Validity and Connection Policy
+              </h2>
               <p>
-                Defective proxy claims must be reported within 6 hours of initial purchase for Residential Proxies and within 24 hours for Static ISP Proxies.
+                When a customer purchases a proxy, the assigned port will remain open for <strong>24 hours</strong> (or
+                the designated Static ISP lease term). However, BAMBI PROXY does not guarantee an uninterrupted
+                connection throughout the entire 24-hour period.
               </p>
             </section>
 
+            {/* 4. Automatic Refund Policy */}
             <section className="space-y-3">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">4. Wallet Balance Reversals</h2>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">4. Automatic Refund Policy</h2>
               <p>
-                Unused account funds deposited into your BAMBI PROXY wallet may be refunded to your original M-Pesa account upon written request
-                to <a href="mailto:support@bambiproxy.com" className="text-[#245BDB] dark:text-blue-400 hover:underline">support@bambiproxy.com</a>, subject to standard
-                payment gateway processing fees (typically 1.5% to 3%). Funds already expended on active proxy leases are not eligible for wallet reversal.
+                A refund is available if a purchased proxy goes offline within <strong>two (2) hours</strong> after
+                purchase.
               </p>
+              <p className="font-semibold text-slate-900 dark:text-white">Refund procedure:</p>
+              <ol className="list-decimal pl-5 space-y-1.5">
+                <li>Log in to the customer dashboard.</li>
+                <li>Open your active proxies / purchase history section.</li>
+                <li>Select the affected proxy.</li>
+                <li>
+                  Click the <strong>Refund</strong> button.
+                </li>
+                <li>The system will automatically verify whether the proxy is offline.</li>
+                <li>
+                  If the proxy is confirmed offline, the refund will be credited immediately to your BAMBI PROXY account
+                  balance.
+                </li>
+              </ol>
             </section>
 
+            {/* 5. Manual Refund Requests */}
             <section className="space-y-3">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">5. How to Request Assistance</h2>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">5. Manual Refund Requests</h2>
               <p>
-                To request a refund or dispute a transaction, please open a support ticket in your dashboard or message our official Telegram support
-                with your Order ID, registered account email, and M-Pesa confirmation code.
+                If a proxy does not work and the automatic <strong>Refund</strong> button is unavailable, customers must
+                submit a support ticket. Customers can:
               </p>
+              <ul className="list-disc pl-5 space-y-1.5">
+                <li>
+                  Click the <strong>Claim Bad Proxy</strong> button on the proxy card, or
+                </li>
+                <li>Select the affected proxy through the Support Tickets section, and</li>
+                <li>Create a refund ticket with the relevant proxy details.</li>
+              </ul>
+              <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-800 dark:text-amber-300">
+                <strong>Important:</strong> All refund tickets must be created within <strong>five (5) hours</strong>{" "}
+                after purchase.
+              </div>
+            </section>
+
+            {/* 6. Refund Limitations */}
+            <section className="space-y-3">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">6. Refund Limitations</h2>
+              <ul className="list-disc pl-5 space-y-1.5">
+                <li>Only one refund ticket is allowed per proxy.</li>
+                <li>Customers cannot receive two refunds for the same proxy.</li>
+                <li>
+                  Customers should use the <strong>Exclude Used Proxies</strong> filter during checkout to avoid
+                  repurchasing the same proxy.
+                </li>
+                <li>
+                  Customers should not purchase the same proxy again if they have previously reported problems with it.
+                </li>
+              </ul>
+            </section>
+
+            {/* 7. Non-refundable Conditions */}
+            <section className="space-y-3">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">7. Non-Refundable Conditions</h2>
+              <p>Refunds will not be approved for the following reasons:</p>
+              <ul className="list-disc pl-5 space-y-1.5">
+                <li>High fraud score or high risk score.</li>
+                <li>Open ports detected.</li>
+                <li>Low anonymity score.</li>
+                <li>Blacklisted proxy IP address.</li>
+                <li>Proxy blocked on a specific website.</li>
+                <li>Accidental automatic renewal.</li>
+              </ul>
+            </section>
+
+            {/* 8. Refund Rejection Conditions */}
+            <section className="space-y-3">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">8. Refund Rejection Conditions</h2>
+              <p>BAMBI PROXY will decline refund requests if:</p>
+              <ul className="list-disc pl-5 space-y-1.5">
+                <li>The support ticket is created more than five (5) hours after purchase.</li>
+                <li>No proxy is selected in the refund ticket.</li>
+                <li>
+                  The support ticket subject is not marked <strong>Refund</strong>.
+                </li>
+                <li>
+                  The request is submitted through Messenger instead of the official support ticket system.
+                </li>
+                <li>A refund has already been issued for the same proxy.</li>
+              </ul>
+            </section>
+
+            {/* 9. Refund Processing */}
+            <section className="space-y-3">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">9. Refund Processing</h2>
+              <ul className="list-disc pl-5 space-y-1.5">
+                <li>
+                  All approved refunds will be credited exclusively to the customer&apos;s BAMBI PROXY account balance.
+                </li>
+                <li>Refunds will not be sent directly to the original payment method.</li>
+                <li>BAMBI PROXY reserves the right to review customer refund activities.</li>
+                <li>
+                  Accounts suspected of dishonest or fraudulent refund claims may be restricted or suspended.
+                </li>
+              </ul>
             </section>
           </div>
         </div>

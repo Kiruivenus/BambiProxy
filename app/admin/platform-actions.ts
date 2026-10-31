@@ -32,7 +32,7 @@ const DEFAULT_SETTINGS: PlatformSettings = {
   disableUserRegistration: false,
   maintenanceMode: false,
   companyName: "BAMBI PROXY",
-  companyLogoUrl: "",
+  companyLogoUrl: "/logo-light.png",
   smtpHost: "",
   smtpPort: 587,
   smtpUser: "",
@@ -59,7 +59,7 @@ export async function getPlatformSettings(): Promise<PlatformSettings> {
       disableUserRegistration: doc.disableUserRegistration ?? false,
       maintenanceMode: doc.maintenanceMode ?? false,
       companyName: doc.companyName || "BAMBI PROXY",
-      companyLogoUrl: doc.companyLogoUrl ?? "",
+      companyLogoUrl: "/logo-light.png",
       smtpHost: doc.smtpHost ?? "",
       smtpPort: doc.smtpPort ?? 587,
       smtpUser: doc.smtpUser ?? "",
@@ -81,10 +81,12 @@ export async function getPlatformSettings(): Promise<PlatformSettings> {
 export async function updatePlatformSettings(data: Partial<PlatformSettings>) {
   try {
     await requireAdmin()
+    // Logo is fixed to the built-in horizontal rectangular brand logo and cannot be overridden via admin
+    const { companyLogoUrl: _ignoredLogo, ...safeData } = data
     const db = await getDb()
     await db.collection("website_settings").updateOne(
       {},
-      { $set: data },
+      { $set: safeData },
       { upsert: true }
     )
     return { success: true, message: "Settings saved successfully" }

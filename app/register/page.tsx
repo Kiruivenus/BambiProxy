@@ -41,6 +41,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
+  const [acceptedPolicies, setAcceptedPolicies] = useState(false)
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
@@ -77,11 +78,23 @@ export default function RegisterPage() {
       return
     }
 
+    if (!acceptedPolicies) {
+      setError("Please read and accept the BAMBI PROXY service policies to continue.")
+      setLoading(false)
+      return
+    }
+
     try {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email: email.toLowerCase().trim(), password, confirmPassword }),
+        body: JSON.stringify({
+          name,
+          email: email.toLowerCase().trim(),
+          password,
+          confirmPassword,
+          acceptedPolicies,
+        }),
       })
 
       const data = await res.json()
@@ -267,6 +280,35 @@ export default function RegisterPage() {
                 className="h-12 px-4 rounded-xl bg-[#F3F4F6] dark:bg-[#11151D] border border-[#E5E7EB] dark:border-[#1E2433] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-[#2997FF]/25 focus-visible:border-[#2997FF] shadow-none transition-all text-sm"
               />
             </div>
+
+            <label
+              htmlFor="acceptPolicies"
+              className="flex items-start gap-2.5 pt-1 cursor-pointer select-none"
+            >
+              <input
+                id="acceptPolicies"
+                type="checkbox"
+                checked={acceptedPolicies}
+                onChange={(e) => setAcceptedPolicies(e.target.checked)}
+                required
+                className="mt-0.5 h-4 w-4 rounded border-[#D1D5DB] dark:border-[#2A3244] accent-[#33A8FF] cursor-pointer"
+              />
+              <span className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                I have read, understood, and accept the BAMBI PROXY{" "}
+                <Link href="/terms" className="font-semibold text-[#2997FF] hover:underline">
+                  Terms &amp; Account Policy
+                </Link>
+                ,{" "}
+                <Link href="/refund-policy" className="font-semibold text-[#2997FF] hover:underline">
+                  Refund Policy
+                </Link>
+                , and{" "}
+                <Link href="/privacy" className="font-semibold text-[#2997FF] hover:underline">
+                  Privacy Policy
+                </Link>
+                .
+              </span>
+            </label>
 
             <div className="pt-2">
               <Button

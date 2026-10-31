@@ -13,6 +13,7 @@ export async function GET(request: NextRequest) {
     const country = searchParams.get("country")
     const userIdParam = searchParams.get("userId")
     const categoryParam = searchParams.get("category") as ProxyCategory | null
+    const excludeUsed = searchParams.get("excludeUsed") !== "false"
 
     if (!country) {
       return NextResponse.json({ error: "Country is required" }, { status: 400 })
@@ -34,16 +35,22 @@ export async function GET(request: NextRequest) {
       const { ObjectId } = await import("mongodb")
       const userId = new ObjectId(userIdParam)
 
-      // Get all proxy IDs the user has already purchased (active purchases only)
       const userPurchases = await database
         .collection("purchases")
-        .find({
-          userId,
-          expiresAt: { $gt: new Date() },
-        })
+        .find(
+          excludeUsed
+            ? { userId }
+            : {
+                userId,
+                expiresAt: { $gt: new Date() },
+              }
+        )
         .toArray()
 
-      const purchasedProxyIds = userPurchases.map((p: any) => p.proxyId)
+      const purchasedProxyIds = userPurchases.map((p: any) => p.proxyId).filter(Boolean)
+      const usedIps = excludeUsed
+        ? Array.from(new Set(userPurchases.map((p: any) => p.proxy?.ip).filter(Boolean)))
+        : []
 
       const now = new Date()
       const sixHoursFromNow = new Date(now.getTime() + 6 * 60 * 60 * 1000)
@@ -59,6 +66,7 @@ export async function GET(request: NextRequest) {
           expiresAt: { $gt: sixHoursFromNow },
           $expr: { $lt: ["$currentUsage", "$maxUsage"] },
           _id: { $nin: purchasedProxyIds },
+          ...(usedIps.length > 0 ? { ip: { $nin: usedIps } } : {}),
         })
         .sort({ expiresAt: -1 })
         .limit(1)
@@ -78,6 +86,7 @@ export async function GET(request: NextRequest) {
             expiresAt: { $gt: now },
             $expr: { $lt: ["$currentUsage", "$maxUsage"] },
             _id: { $nin: purchasedProxyIds },
+          ...(usedIps.length > 0 ? { ip: { $nin: usedIps } } : {}),
           })
           .sort({ expiresAt: -1 })
           .limit(1)

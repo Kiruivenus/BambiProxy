@@ -1,10 +1,10 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import Link from "next/link"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ProxyCard } from "@/components/proxy-card"
-import { CustomerTickets } from "@/components/customer-tickets"
+import { ProxyCard, type DashboardProxyItem } from "@/components/proxy-card"
+import { CustomerTickets, type InitialProxyClaim } from "@/components/customer-tickets"
 import {
   Loader2,
   Clock,
@@ -18,29 +18,11 @@ import {
   Download,
   FileSpreadsheet,
   Check,
-  Ticket
+  Ticket,
+  KeyRound,
 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-
-interface Proxy {
-  id: string
-  ip: string
-  port: number
-  username?: string
-  password?: string
-  country: string
-  countryCode: string
-  category?: "residential" | "static_isp" | string
-  city?: string
-  state?: string
-  protocol?: string
-  expiresAt: string
-  purchasedAt: string
-  isExpired: boolean
-  status?: "available" | "expired" | "dead"
-  uniqueCode?: string
-}
 
 interface PurchasedEmail {
   id: string
@@ -52,8 +34,8 @@ interface PurchasedEmail {
 }
 
 export function DashboardTabs() {
-  const [activeProxies, setActiveProxies] = useState<Proxy[]>([])
-  const [expiredProxies, setExpiredProxies] = useState<Proxy[]>([])
+  const [activeProxies, setActiveProxies] = useState<DashboardProxyItem[]>([])
+  const [expiredProxies, setExpiredProxies] = useState<DashboardProxyItem[]>([])
   const [purchasedEmails, setPurchasedEmails] = useState<PurchasedEmail[]>([])
   const [balance, setBalance] = useState<number>(0)
   const [loading, setLoading] = useState(true)
@@ -61,6 +43,7 @@ export function DashboardTabs() {
   const [copiedItem, setCopiedItem] = useState<string | null>(null)
   const [copiedAll, setCopiedAll] = useState(false)
   const [activeTab, setActiveTab] = useState("residential")
+  const [initialClaim, setInitialClaim] = useState<InitialProxyClaim | null>(null)
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -74,13 +57,7 @@ export function DashboardTabs() {
     }
   }, [])
 
-  useEffect(() => {
-    fetchData()
-    const interval = setInterval(fetchData, 30000)
-    return () => clearInterval(interval)
-  }, [])
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const [activeRes, expiredRes, emailsRes, balanceRes] = await Promise.all([
         fetch("/api/user/proxies?type=active"),
@@ -94,7 +71,7 @@ export function DashboardTabs() {
       const emailsData = await emailsRes.json()
       const balanceData = await balanceRes.json()
 
-      const fetchedActive: Proxy[] = activeData.proxies || []
+      const fetchedActive: DashboardProxyItem[] = activeData.proxies || []
       setActiveProxies(fetchedActive)
       setExpiredProxies(expiredData.proxies || [])
       setPurchasedEmails(emailsData.emails || [])
@@ -103,27 +80,52 @@ export function DashboardTabs() {
       }
 
       // Auto-focus Static ISP tab if user has Static ISP proxies and 0 Residential proxies on initial load
-      if (loading && fetchedActive.length > 0) {
-        const hasRes = fetchedActive.some((p) => !p.category || p.category === "residential")
-        const hasStatic = fetchedActive.some((p) => p.category === "static_isp")
-        if (!hasRes && hasStatic) {
-          setActiveTab("static_isp")
+      setLoading((wasLoading) => {
+        if (wasLoading && fetchedActive.length > 0) {
+          const hasRes = fetchedActive.some((p) => !p.category || p.category === "residential")
+          const hasStatic = fetchedActive.some((p) => p.category === "static_isp")
+          if (!hasRes && hasStatic) {
+            setActiveTab("static_isp")
+          }
         }
-      }
+        return false
+      })
     } catch (error) {
       console.error("Failed to fetch dashboard data:", error)
-    } finally {
       setLoading(false)
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    fetchData()
+    const interval = setInterval(fetchData, 30000)
+    return () => clearInterval(interval)
+  }, [fetchData])
+
+  const handleClaimProxy = useCallback(
+    (proxy: DashboardProxyItem, mode: "refund" | "replacement") => {
+      const proxyLabel = `#${proxy.uniqueCode || proxy.id.slice(-4)} (${proxy.ip}:${proxy.port} — ${proxy.country})`
+      setInitialClaim({
+        purchaseId: proxy.id,
+        proxyLabel,
+        mode,
+      })
+      setActiveTab("tickets")
+    },
+    []
+  )
+
+  const handleClearInitialClaim = useCallback(() => {
+    setInitialClaim(null)
+  }, [])
 
   const residentialProxies = activeProxies.filter((p) => !p.category || p.category === "residential")
   const staticIspProxies = activeProxies.filter((p) => p.category === "static_isp")
 
-  const formatProxyLine = (p: Proxy) =>
+  const formatProxyLine = (p: DashboardProxyItem) =>
     p.username && p.password ? `${p.ip}:${p.port}:${p.username}:${p.password}` : `${p.ip}:${p.port}`
 
-  const handleDownloadTxt = (list: Proxy[], filenamePrefix: string) => {
+  const handleDownloadTxt = (list: DashboardProxyItem[], filenamePrefix: string) => {
     const content = list.map(formatProxyLine).join("\n")
     const blob = new Blob([content], { type: "text/plain;charset=utf-8" })
     const url = URL.createObjectURL(blob)
@@ -134,8 +136,8 @@ export function DashboardTabs() {
     URL.revokeObjectURL(url)
   }
 
-  const handleDownloadCsv = (list: Proxy[], filenamePrefix: string) => {
-    const header = "ID,Category,Country,IP,Port,Username,Password,Protocol,ExpiresAtUTC"
+  const handleDownloadCsv = (list: DashboardProxyItem[], filenamePrefix: string) => {
+    const header = "ID,Category,Country,IP,Port,Username,Password,Protocol,PurchasedAtUTC,ExpiresAtUTC,Note"
     const rows = list.map((p) =>
       [
         p.uniqueCode || "",
@@ -145,8 +147,10 @@ export function DashboardTabs() {
         p.port,
         p.username || "",
         p.password || "",
-        p.protocol || "http",
+        p.protocol || "socks5",
+        p.purchasedAt,
         p.expiresAt,
+        `"${(p.note || "").replace(/"/g, '""')}"`,
       ].join(",")
     )
     const blob = new Blob([[header, ...rows].join("\n")], { type: "text/csv;charset=utf-8" })
@@ -158,7 +162,7 @@ export function DashboardTabs() {
     URL.revokeObjectURL(url)
   }
 
-  const handleCopyAll = async (list: Proxy[]) => {
+  const handleCopyAll = async (list: DashboardProxyItem[]) => {
     await navigator.clipboard.writeText(list.map(formatProxyLine).join("\n"))
     setCopiedAll(true)
     setTimeout(() => setCopiedAll(false), 2000)
@@ -172,7 +176,7 @@ export function DashboardTabs() {
     )
   }
 
-  const renderExportToolbar = (list: Proxy[], slug: string) => {
+  const renderExportToolbar = (list: DashboardProxyItem[], slug: string) => {
     if (list.length === 0) return null
     return (
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4 p-3 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29]">
@@ -204,7 +208,7 @@ export function DashboardTabs() {
             onClick={() => handleDownloadCsv(list, slug)}
             className="h-8 text-xs font-bold bg-slate-50 dark:bg-[#11151D] border-slate-200 dark:border-[#181D29]"
           >
-            <FileSpreadsheet className="h-3.5 w-3.5 mr-1.5 text-emerald-400" />
+            <FileSpreadsheet className="h-3.5 w-3.5 mr-1.5 text-emerald-500 dark:text-emerald-400" />
             Export .CSV
           </Button>
         </div>
@@ -225,7 +229,7 @@ export function DashboardTabs() {
           <p className="text-2xl font-extrabold text-emerald-500 mt-1">{staticIspProxies.length}</p>
         </div>
         <div className="p-4 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29]">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Expired History</p>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Purchase History</p>
           <p className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">{expiredProxies.length}</p>
         </div>
         <div className="p-4 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29]">
@@ -253,7 +257,7 @@ export function DashboardTabs() {
           asChild
         >
           <Link href="/buy?category=static_isp">
-            <Server className="h-3.5 w-3.5 text-emerald-400" />
+            <Server className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />
             <span>Buy Static ISP Proxies</span>
           </Link>
         </Button>
@@ -266,6 +270,17 @@ export function DashboardTabs() {
           <Link href="/topup">
             <Wallet className="h-3.5 w-3.5 text-[#3B82F6]" />
             <span>Top Up Wallet</span>
+          </Link>
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-9 px-4 rounded-xl text-xs font-bold bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] hover:border-[#245BDB] gap-1.5"
+          asChild
+        >
+          <Link href="/dashboard/settings">
+            <KeyRound className="h-3.5 w-3.5 text-[#3B82F6]" />
+            <span>SOCKS5 Login:Password</span>
           </Link>
         </Button>
       </div>
@@ -289,10 +304,10 @@ export function DashboardTabs() {
           </TabsTrigger>
           <TabsTrigger
             value="expired"
-            className="flex-1 min-w-[100px] gap-1.5 py-2 px-3 text-xs font-bold rounded-lg data-[state=active]:bg-[#245BDB] data-[state=active]:text-white"
+            className="flex-1 min-w-[110px] gap-1.5 py-2 px-3 text-xs font-bold rounded-lg data-[state=active]:bg-[#245BDB] data-[state=active]:text-white"
           >
             <Clock className="h-3.5 w-3.5" />
-            <span>Expired ({expiredProxies.length})</span>
+            <span>Purchase History ({expiredProxies.length})</span>
           </TabsTrigger>
           {purchasedEmails.length > 0 && (
             <TabsTrigger
@@ -332,7 +347,12 @@ export function DashboardTabs() {
           ) : (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {residentialProxies.map((proxy) => (
-                <ProxyCard key={proxy.id} proxy={proxy} />
+                <ProxyCard
+                  key={proxy.id}
+                  proxy={proxy}
+                  onRefresh={fetchData}
+                  onClaimProxy={handleClaimProxy}
+                />
               ))}
             </div>
           )}
@@ -342,7 +362,7 @@ export function DashboardTabs() {
           {renderExportToolbar(staticIspProxies, "static-isp")}
           {staticIspProxies.length === 0 ? (
             <div className="bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] rounded-2xl p-12 text-center max-w-2xl mx-auto space-y-4">
-              <div className="h-12 w-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto text-emerald-400">
+              <div className="h-12 w-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto text-emerald-500 dark:text-emerald-400">
                 <Server className="h-6 w-6" />
               </div>
               <div className="space-y-1">
@@ -358,7 +378,12 @@ export function DashboardTabs() {
           ) : (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {staticIspProxies.map((proxy) => (
-                <ProxyCard key={proxy.id} proxy={proxy} />
+                <ProxyCard
+                  key={proxy.id}
+                  proxy={proxy}
+                  onRefresh={fetchData}
+                  onClaimProxy={handleClaimProxy}
+                />
               ))}
             </div>
           )}
@@ -368,15 +393,21 @@ export function DashboardTabs() {
           {expiredProxies.length === 0 ? (
             <div className="bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] rounded-2xl p-12 text-center max-w-2xl mx-auto">
               <Clock className="h-10 w-10 text-slate-400 mx-auto mb-3" />
-              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">No Expired Proxies</h3>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">No Purchase History Yet</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Historical proxy leases will appear here after expiration.
+                Expired and refunded proxy records appear here so you can review notes, history, and refund eligibility.
               </p>
             </div>
           ) : (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {expiredProxies.map((proxy) => (
-                <ProxyCard key={proxy.id} proxy={proxy} isExpired />
+                <ProxyCard
+                  key={proxy.id}
+                  proxy={proxy}
+                  isExpired
+                  onRefresh={fetchData}
+                  onClaimProxy={handleClaimProxy}
+                />
               ))}
             </div>
           )}
@@ -439,7 +470,11 @@ export function DashboardTabs() {
         </TabsContent>
 
         <TabsContent value="tickets" className="mt-2 outline-none">
-          <CustomerTickets />
+          <CustomerTickets
+            initialClaim={initialClaim}
+            onClearInitialClaim={handleClearInitialClaim}
+            onTicketCreated={fetchData}
+          />
         </TabsContent>
       </Tabs>
     </div>

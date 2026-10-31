@@ -17,18 +17,28 @@ export async function findAvailableProxies(
   country: string,
   userId: ObjectId,
   category: ProxyCategory = "residential",
-  quantity: number = 1
+  quantity: number = 1,
+  excludeUsed: boolean = true
 ): Promise<Proxy[]> {
+  const purchaseFilter: any = { userId }
+  if (!excludeUsed) {
+    purchaseFilter.expiresAt = { $gt: new Date() }
+  }
+
   const userPurchases = await db
     .collection<ProxyPurchase>("purchases")
-    .find({
-      userId,
-      expiresAt: { $gt: new Date() },
-    })
+    .find(purchaseFilter)
     .toArray()
 
-  const purchasedProxyIds = userPurchases.map((p: ProxyPurchase) => p.proxyId)
+  const purchasedProxyIds = userPurchases.map((p: ProxyPurchase) => p.proxyId).filter(Boolean)
+  const usedIps = excludeUsed
+    ? Array.from(new Set(userPurchases.map((p: ProxyPurchase) => p.proxy?.ip).filter(Boolean)))
+    : []
   const categoryFilter = buildCategoryFilter(category)
+  const exclusionFilter: any = {
+    _id: { $nin: purchasedProxyIds },
+    ...(usedIps.length > 0 ? { ip: { $nin: usedIps } } : {}),
+  }
 
   const now = new Date()
   const sixHoursFromNow = new Date(now.getTime() + 6 * 60 * 60 * 1000)
@@ -43,7 +53,7 @@ export async function findAvailableProxies(
       status: { $nin: ["expired", "dead"] },
       expiresAt: { $gt: sixHoursFromNow },
       $expr: { $lt: ["$currentUsage", "$maxUsage"] },
-      _id: { $nin: purchasedProxyIds },
+      ...exclusionFilter,
     } as any)
     .sort({ expiresAt: -1 })
     .limit(quantity)
@@ -67,6 +77,7 @@ export async function findAvailableProxies(
       expiresAt: { $gt: now },
       $expr: { $lt: ["$currentUsage", "$maxUsage"] },
       _id: { $nin: alreadyPickedIds },
+      ...(usedIps.length > 0 ? { ip: { $nin: usedIps } } : {}),
     } as any)
     .sort({ expiresAt: -1 })
     .limit(remainingNeeded)

@@ -17,23 +17,16 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPlatformSettings()
   const name = settings.companyName || "BAMBI PROXY"
-  const logoUrl = settings.companyLogoUrl
   const ogImageUrl = `${process.env.NEXT_PUBLIC_APP_URL || "https://bambiproxy.com"}/og-image.png`
 
-  const icons: Metadata["icons"] = logoUrl
-    ? {
-        icon: [{ url: logoUrl }, { url: logoUrl, type: "image/png" }],
-        shortcut: logoUrl,
-        apple: logoUrl,
-      }
-    : {
-        icon: [
-          { url: "/favicon.png" },
-          { url: "/icon.png", type: "image/png" },
-        ],
-        shortcut: "/favicon.png",
-        apple: "/apple-touch-icon.png",
-      }
+  const icons: Metadata["icons"] = {
+    icon: [
+      { url: "/favicon.png" },
+      { url: "/icon12.png", type: "image/png" },
+    ],
+    shortcut: "/favicon.png",
+    apple: "/apple-touch-icon.png",
+  }
 
   return {
     title: {
@@ -129,7 +122,7 @@ export default async function RootLayout({
   const settings = await getPlatformSettings()
   const branding = {
     companyName: settings.companyName || "BAMBI PROXY",
-    companyLogoUrl: settings.companyLogoUrl || "",
+    companyLogoUrl: "/logo-light.png",
   }
 
   const organizationSchema = {
@@ -138,7 +131,7 @@ export default async function RootLayout({
     "@id": "https://bambiproxy.com/#organization",
     "name": branding.companyName,
     "url": "https://bambiproxy.com",
-    "logo": branding.companyLogoUrl || "https://bambiproxy.com/favicon.png",
+    "logo": "https://bambiproxy.com/logo-light.png",
     "sameAs": [
       "https://t.me/bambiproxy"
     ],

@@ -64,24 +64,24 @@ export default async function HomePage() {
 
   const faqs = [
     {
-      q: "What types of proxies does BAMBI PROXY provide?",
-      a: "BAMBI PROXY offers two dedicated classes of proxies: Premium Residential Proxies (dynamic, ethically sourced consumer IPs with unmetered requests) and Static Residential / ISP Proxies (dedicated, long-term stable IPs provided directly by Tier-1 ISPs).",
+      q: "What types of proxy protocols does BAMBI PROXY support?",
+      a: "BAMBI PROXY supports SOCKS4, SOCKS5 (including UDP support except for MOB-type proxies), and HTTPS proxy protocols.",
     },
     {
-      q: "How does automated instant delivery work?",
-      a: "Upon verified payment via M-Pesa STK Push, Litecoin, or your pre-topped up wallet balance, our allocation engine automatically assigns available proxies from your selected country and provisions credentials directly to your customer dashboard vault within seconds.",
+      q: "How many threads can I use simultaneously?",
+      a: "Customers can use an unlimited number of threads from one authorized IP address. Connecting to the same proxy from multiple unauthorized IP addresses is prohibited.",
     },
     {
-      q: "Which connection protocols are supported?",
-      a: "Both HTTP and SOCKS5 protocols are supported with full IP authentication and standard username/password credentials, compatible with all major scraping tools, bots, and anti-detect browsers.",
+      q: "Are SMTP ports open, and is API access available?",
+      a: "SMTP ports are closed on BAMBI PROXY servers to prevent spam and IP blacklisting. API access for purchasing proxies is available—contact BAMBI PROXY support for integration assistance.",
     },
     {
-      q: "Can I pay with M-Pesa in Kenya?",
-      a: "Yes. BAMBI PROXY has native M-Pesa STK Push integration. You enter your Safaricom phone number, receive an instant PIN prompt on your phone, and your order or wallet top-up fulfills immediately upon confirmation.",
+      q: "How do SOCKS5 authentication and proxy notes work?",
+      a: "You can configure a dedicated SOCKS5 Login:Password (formatted as Bambi:Bambi@12.34.56.78:12345) in your Dashboard Settings and attach custom notes directly to any purchased proxy in your dashboard.",
     },
     {
-      q: "What is your proxy replacement policy?",
-      a: "If an allocated proxy is inaccessible or unresponsive upon initial provisioning, you can open a replacement request or support ticket directly in your dashboard for immediate administrative triage.",
+      q: "What are your replacement and refund policies?",
+      a: "Facebook Marketplace residential proxies become eligible for replacement 3 hours after purchase. Offline proxies qualify for automatic wallet refund verification within 2 hours of purchase, or manual Claim Bad Proxy support tickets within 5 hours.",
     },
   ]
 

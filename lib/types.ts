@@ -42,6 +42,11 @@ export interface ProxyPurchase {
   expiresAt: Date
   purchasedAt: Date
   uniqueCode?: string
+  note?: string
+  refunded?: boolean
+  refundedAt?: Date
+  refundAmount?: number
+  refundTicketId?: ObjectId
 }
 
 export interface Order {
@@ -260,9 +265,11 @@ export interface SupportTicket {
   userEmail: string
   userName: string
   subject: string
-  category: "general" | "residential_proxy" | "static_isp_proxy" | "payment" | "replacement" | "other"
+  category: "general" | "residential_proxy" | "static_isp_proxy" | "payment" | "replacement" | "refund" | "other"
   priority: "low" | "medium" | "high" | "urgent"
   status: "open" | "in_progress" | "resolved" | "closed"
+  purchaseId?: ObjectId
+  proxyLabel?: string
   messages: SupportTicketMessage[]
   createdAt: Date
   updatedAt: Date

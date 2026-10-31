@@ -21,6 +21,7 @@ export async function POST(request: NextRequest) {
       paymentMethod,
       category = "residential",
       quantity: rawQty = 1,
+      excludeUsed = true,
     } = body
 
     const quantity = Math.max(1, Math.min(50, Math.floor(Number(rawQty) || 1)))
@@ -56,7 +57,14 @@ export async function POST(request: NextRequest) {
     const totalPrice = unitPrice * quantity
 
     // Verify sufficient stock for requested quantity
-    const availableProxies = await findAvailableProxies(db, country, user._id, safeCategory, quantity)
+    const availableProxies = await findAvailableProxies(
+      db,
+      country,
+      user._id,
+      safeCategory,
+      quantity,
+      excludeUsed !== false
+    )
 
     if (availableProxies.length < quantity) {
       return NextResponse.json(

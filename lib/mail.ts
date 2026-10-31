@@ -113,11 +113,10 @@ export function getStyledEmailTemplate(
           gap: 10px;
         }
         .logo-img {
-          height: 36px;
+          height: 40px;
           width: auto;
-          max-width: 180px;
+          max-width: 240px;
           object-fit: contain;
-          border-radius: 8px;
         }
         .logo-text {
           font-size: 20px;
@@ -177,12 +176,7 @@ export function getStyledEmailTemplate(
         <div class="container">
           <div class="header">
             <div class="logo-container">
-              ${companyLogoUrl ? `
-                <img src="${companyLogoUrl}" alt="${companyName}" class="logo-img" />
-              ` : `
-                <div style="background-color: #2563eb; color: #ffffff; height: 32px; width: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px;">V</div>
-              `}
-              <span class="logo-text">${companyName}</span>
+              <img src="${process.env.NEXT_PUBLIC_APP_URL || "https://bambiproxy.com"}/logo-light.png" alt="${companyName}" class="logo-img" />
             </div>
           </div>
           <div class="content">

@@ -192,6 +192,14 @@ export default function ForgotPasswordPage() {
                   </span>
                 )}
               </Button>
+
+              <p className="pt-1 text-center text-xs text-slate-400 dark:text-slate-500 leading-relaxed">
+                Need manual account verification? Contact official Telegram or WhatsApp support via{" "}
+                <Link href="/contact" className="underline hover:text-slate-600 dark:hover:text-slate-300">
+                  Support Channels
+                </Link>
+                .
+              </p>
             </form>
           )}
 

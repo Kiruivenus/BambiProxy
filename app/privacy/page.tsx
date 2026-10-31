@@ -1,8 +1,9 @@
+import Link from "next/link"
 import { PublicNavBar } from "@/components/public-navbar"
 
 export const metadata = {
   title: "Privacy Policy | BAMBI PROXY",
-  description: "Privacy policy detailing data collection, processing, and protection practices at BAMBI PROXY.",
+  description: "Official BAMBI PROXY Privacy Policy covering traffic privacy, account data, and payment records.",
 }
 
 export default function PrivacyPage() {
@@ -13,69 +14,77 @@ export default function PrivacyPage() {
       <main className="flex-1 pt-24 pb-20 px-4 sm:px-6 md:px-12 lg:px-20">
         <div className="max-w-4xl mx-auto space-y-8">
           <div className="border-b border-slate-200 dark:border-[#181D29] pb-6">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#245BDB] dark:text-[#1677FF]">User Privacy</span>
-            <h1 className="text-3xl sm:text-4xl font-extrabold font-sans mt-2 text-slate-900 dark:text-white">Privacy Policy</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">Last Updated: October 31, 2026</p>
+            <span className="text-xs font-bold uppercase tracking-widest text-[#245BDB] dark:text-[#1677FF]">
+              Customer Privacy &amp; Data Protection
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-extrabold font-sans mt-2 text-slate-900 dark:text-white">
+              Privacy Policy
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+              Last Updated: October 31, 2026 &bull; Official Domain: bambiproxy.com
+            </p>
           </div>
 
           <div className="max-w-none text-slate-600 dark:text-slate-300 text-sm space-y-6 leading-relaxed">
-            <section className="space-y-3">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">1. Information We Collect</h2>
-              <p>
-                At BAMBI PROXY, we practice minimal data retention to safeguard client privacy. We collect only the data necessary to provide and service your proxy access:
-              </p>
-              <ul className="list-disc pl-5 space-y-1.5 text-slate-600 dark:text-slate-400">
-                <li><strong>Account Data:</strong> Email address, encrypted password hash (bcrypt), and account creation timestamp.</li>
-                <li><strong>Transaction Records:</strong> Payment gateway transaction IDs (e.g. M-Pesa receipt codes, PalPluss references, LTC transaction hashes), amounts, and timestamps for accounting verification.</li>
-                <li><strong>Technical Logs:</strong> IP address used during dashboard authentication and session security tokens.</li>
-              </ul>
+            <p className="text-base font-medium text-slate-800 dark:text-slate-200">
+              BAMBI PROXY respects customer privacy and is committed to protecting account information.
+            </p>
+
+            <section className="space-y-4 p-6 rounded-2xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12]">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Core Privacy Commitments</h2>
+              <ol className="list-decimal pl-5 space-y-3">
+                <li>
+                  We do <strong>not</strong> routinely log customer browsing traffic or the contents of connections made
+                  through our proxies.
+                </li>
+                <li>
+                  We collect only the information necessary to operate our services, maintain accounts, process
+                  payments, and provide customer support.
+                </li>
+                <li>
+                  BAMBI PROXY reserves the right to investigate and monitor suspicious connections when activities
+                  prohibited by our service rules are detected, subject to applicable laws.
+                </li>
+                <li>
+                  We do <strong>not</strong> sell customer information to third parties. Information may be disclosed
+                  when legally required or when necessary to operate our services securely.
+                </li>
+                <li>
+                  Cryptocurrency wallet addresses, transaction records, M-Pesa payment references, and billing history
+                  associated with customer accounts may be retained for payment verification, accounting, security, and
+                  dispute resolution.
+                </li>
+              </ol>
             </section>
 
             <section className="space-y-3">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">2. Proxy Traffic & No-Log Policy</h2>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                Authentication &amp; Session Security
+              </h2>
               <p>
-                We do NOT inspect, record, or retain logs of the websites, URLs, content, or DNS requests transmitted through our proxy network.
-                Our routing nodes operate as transparent proxies designed to forward encrypted client traffic without storage.
-              </p>
-            </section>
-
-            <section className="space-y-3">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">3. How We Protect Your Data</h2>
-              <p>
-                All account data is stored in encrypted databases protected behind firewall rules and strict access controls.
-                Sensitive credentials such as proxy passwords and API keys are cryptographically isolated.
-              </p>
-            </section>
-
-            <section className="space-y-3">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">4. Third-Party Service Providers</h2>
-              <p>
-                We collaborate with authorized third-party providers solely for payment processing:
-              </p>
-              <ul className="list-disc pl-5 space-y-1.5 text-slate-600 dark:text-slate-400">
-                <li><strong>PalPluss & Safaricom:</strong> For processing M-Pesa mobile money transactions securely via automated STK push.</li>
-                <li><strong>Litecoin Blockchain Network:</strong> For cryptographic validation of decentralized cryptocurrency payments.</li>
-              </ul>
-              <p>
-                We never sell, rent, or trade your personal information with marketing companies or advertisers.
-              </p>
-            </section>
-
-            <section className="space-y-3">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">5. Cookies & Session Storage</h2>
-              <p>
-                We use secure, HTTP-only session cookies strictly required for user authentication, maintaining your active login state,
-                and remembering your theme preferences. We do not use third-party tracking or advertising cookies.
+                We use HTTP-only encrypted session cookies strictly necessary for customer authentication, account
+                protection, and remembering interface preferences. Customers are responsible for keeping their login
+                credentials confidential and should never disclose private keys or sensitive wallet credentials.
               </p>
             </section>
 
             <section className="space-y-3">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">6. Your Rights</h2>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Policy Acceptance &amp; Updates</h2>
               <p>
-                You have the right to request a copy of your account data or request complete account deletion at any time by contacting{" "}
-                <a href="mailto:support@bambiproxy.com" className="text-[#245BDB] dark:text-blue-400 hover:underline">
-                  support@bambiproxy.com
-                </a>.
+                By registering an account, purchasing proxies, or accessing BAMBI PROXY services, you confirm your
+                acceptance of our{" "}
+                <Link href="/terms" className="text-[#245BDB] dark:text-[#3B82F6] font-semibold hover:underline">
+                  Terms and Conditions
+                </Link>
+                , Privacy Policy, Account Policy,{" "}
+                <Link
+                  href="/acceptable-use"
+                  className="text-[#245BDB] dark:text-[#3B82F6] font-semibold hover:underline"
+                >
+                  Proxy Usage Rules
+                </Link>
+                , and SOCKS5 Authentication Policy. BAMBI PROXY reserves the right to update these policies when
+                necessary.
               </p>
             </section>
           </div>

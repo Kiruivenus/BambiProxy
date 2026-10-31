@@ -1,6 +1,6 @@
 import Link from "next/link"
-import { CloudLightning, Wrench } from "lucide-react"
-import { getPlatformSettings } from "@/app/admin/platform-actions"
+import { Wrench } from "lucide-react"
+import { BrandLogo } from "@/components/brand-logo"
 
 export const metadata = {
   title: "Maintenance | BAMBI PROXY",
@@ -8,26 +8,11 @@ export const metadata = {
 }
 
 export default async function MaintenancePage() {
-  const settings = await getPlatformSettings()
-  const companyName = settings.companyName || "BAMBI PROXY"
-  const companyLogoUrl = settings.companyLogoUrl
-
   return (
     <div className="min-h-screen bg-white dark:bg-black text-slate-900 dark:text-white flex flex-col items-center justify-center p-6">
       <div className="w-full max-w-md text-center space-y-6">
         <div className="flex justify-center">
-          {companyLogoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={companyLogoUrl}
-              alt={companyName}
-              className="h-16 w-auto max-w-[240px] object-contain flex-shrink-0"
-            />
-          ) : (
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#245BDB] text-white shadow-lg shadow-blue-600/20">
-              <CloudLightning className="h-9 w-9 stroke-[2]" />
-            </div>
-          )}
+          <BrandLogo size="lg" />
         </div>
 
         <div className="flex justify-center">

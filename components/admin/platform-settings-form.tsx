@@ -15,7 +15,6 @@ import {
   UserX,
   Loader2,
   Building2,
-  Image as ImageIcon,
   MessageCircle,
   Coins,
   Send,
@@ -31,7 +30,6 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
   const [savingToggles, setSavingToggles] = useState<string | null>(null)
   const [savingBranding, setSavingBranding] = useState(false)
   const [brandingName, setBrandingName] = useState(initialSettings.companyName || "BAMBI PROXY")
-  const [brandingLogo, setBrandingLogo] = useState(initialSettings.companyLogoUrl || "")
 
   const [savingSmtp, setSavingSmtp] = useState(false)
   const [smtpHost, setSmtpHost] = useState(initialSettings.smtpHost || "")
@@ -80,10 +78,9 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
     try {
       const result = await updatePlatformSettings({
         companyName: brandingName,
-        companyLogoUrl: brandingLogo,
       })
       if (result.success) {
-        setSettings((s) => ({ ...s, companyName: brandingName, companyLogoUrl: brandingLogo }))
+        setSettings((s) => ({ ...s, companyName: brandingName }))
         toast({ title: "Branding Saved", description: result.message })
       } else {
         toast({ variant: "destructive", title: "Error", description: result.error })
@@ -330,40 +327,26 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="companyLogo" className="flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-zinc-300">
-                <ImageIcon className="h-4 w-4 text-slate-400" />
-                Custom Logo URL (Optional)
-              </Label>
-              <Input
-                id="companyLogo"
-                value={brandingLogo}
-                onChange={(e) => setBrandingLogo(e.target.value)}
-                placeholder="https://bambiproxy.com/logo.png"
-                className="h-11 bg-white dark:bg-[#0B0D12] border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
-              />
-              <p className="text-xs text-slate-400 dark:text-zinc-500">
-                Leave empty to use the built-in BAMBI PROXY vector brand mark.
-              </p>
-            </div>
-
-            {brandingLogo && (
-              <div className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-[#0B0D12] rounded-xl border border-slate-100 dark:border-[#181D29]">
+            <div className="p-4 bg-slate-50 dark:bg-[#0B0D12] rounded-xl border border-slate-200 dark:border-[#181D29] space-y-2">
+              <p className="text-xs font-bold text-slate-700 dark:text-zinc-200">Official Horizontal Brand Logo</p>
+              <div className="flex items-center py-1">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={brandingLogo}
-                  alt="Brand logo preview"
-                  className="h-10 w-auto max-w-[150px] rounded-lg object-contain border border-slate-200 dark:border-[#181D29]"
-                  onError={(e) => {
-                    ;(e.target as HTMLImageElement).style.display = "none"
-                  }}
+                  src="/logo-light.png"
+                  alt="BAMBI PROXY Logo"
+                  className="block dark:hidden h-9 w-auto object-contain"
                 />
-                <div>
-                  <p className="text-xs font-bold text-slate-700 dark:text-zinc-200">Logo Preview</p>
-                  <p className="text-[11px] text-slate-400 dark:text-zinc-400">{brandingName}</p>
-                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/logo-dark.png"
+                  alt="BAMBI PROXY Logo"
+                  className="hidden dark:block h-9 w-auto object-contain"
+                />
               </div>
-            )}
+              <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                The horizontal rectangular logo with integrated site name is built-in and locked across the platform.
+              </p>
+            </div>
 
             <Button
               onClick={handleSaveBranding}

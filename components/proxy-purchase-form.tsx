@@ -78,6 +78,7 @@ export function ProxyPurchaseForm({
   const [balance, setBalance] = useState<number>(0)
   const [balanceLoading, setBalanceLoading] = useState(true)
   const [copiedLtc, setCopiedLtc] = useState(false)
+  const [excludeUsed, setExcludeUsed] = useState(true)
 
   // Filter pricing options for the active category
   const filteredPricing = pricing.filter((p) => {
@@ -117,7 +118,7 @@ export function ProxyPurchaseForm({
       setStockCount(0)
       setAvailableProxy(null)
     }
-  }, [country, category])
+  }, [country, category, excludeUsed])
 
   const fetchBalance = async () => {
     try {
@@ -139,6 +140,7 @@ export function ProxyPurchaseForm({
       const url = new URL("/api/proxies/available", window.location.origin)
       url.searchParams.set("country", country)
       url.searchParams.set("category", category)
+      url.searchParams.set("excludeUsed", String(excludeUsed))
       if (userId) {
         url.searchParams.set("userId", userId)
       }
@@ -207,6 +209,7 @@ export function ProxyPurchaseForm({
           duration: category === "static_isp" ? "term" : "daily",
           phoneNumber: formattedPhone,
           paymentMethod,
+          excludeUsed,
         }),
       })
 
@@ -446,6 +449,28 @@ export function ProxyPurchaseForm({
                 ))}
               </div>
             </div>
+
+            {/* Section 6: Exclude Used Proxies Filter */}
+            <label
+              htmlFor="excludeUsed"
+              className="flex items-start gap-3 rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#11151D] p-3.5 cursor-pointer select-none hover:border-[#245BDB]/40 transition-colors"
+            >
+              <input
+                id="excludeUsed"
+                type="checkbox"
+                checked={excludeUsed}
+                onChange={(e) => setExcludeUsed(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 dark:border-[#2A3244] accent-[#245BDB] cursor-pointer"
+              />
+              <div className="space-y-0.5 text-xs">
+                <span className="font-bold text-slate-900 dark:text-white block">
+                  Exclude Used Proxies
+                </span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400 block leading-snug">
+                  Avoid repurchasing proxy IPs you have previously used or reported issues with.
+                </span>
+              </div>
+            </label>
 
             {/* Order Summary Box */}
             {selectedPricing && (

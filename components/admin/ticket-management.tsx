@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Loader2, Ticket, Send, ArrowLeft, RefreshCw } from "lucide-react"
+import { Loader2, Ticket, Send, ArrowLeft, RefreshCw, Wallet, CheckCircle2 } from "lucide-react"
 import { useToast } from "@/components/ui/use-toast"
 
 interface TicketMsg {
@@ -28,6 +28,9 @@ interface AdminTicket {
   category: string
   priority: "low" | "medium" | "high" | "urgent"
   status: "open" | "in_progress" | "resolved" | "closed"
+  purchaseId?: string
+  proxyLabel?: string
+  proxyRefunded?: boolean
   messages: TicketMsg[]
   createdAt: string
   updatedAt: string
@@ -41,6 +44,7 @@ export function TicketManagement() {
   const [statusFilter, setStatusFilter] = useState<string>("all")
   const [replyText, setReplyText] = useState("")
   const [sending, setSending] = useState(false)
+  const [approvingRefund, setApprovingRefund] = useState(false)
 
   useEffect(() => {
     fetchTickets()
@@ -77,6 +81,35 @@ export function TicketManagement() {
     }
   }
 
+  const handleApproveRefund = async (ticketId: string) => {
+    setApprovingRefund(true)
+    try {
+      const res = await fetch("/api/admin/tickets", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticketId, approveRefund: true }),
+      })
+      const data = await res.json()
+      if (res.ok && data.success) {
+        toast({
+          title: "Wallet Refund Credited",
+          description: `KES ${data.refundAmount?.toLocaleString() || ""} credited to customer balance.`,
+        })
+        await fetchTickets()
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Refund Error",
+          description: data.error || "Unable to approve refund",
+        })
+      }
+    } catch {
+      toast({ variant: "destructive", title: "Error", description: "Network error approving refund" })
+    } finally {
+      setApprovingRefund(false)
+    }
+  }
+
   const handleReply = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!selectedId || !replyText.trim()) return
@@ -109,11 +142,11 @@ export function TicketManagement() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "open":
-        return <Badge className="bg-blue-500/15 text-blue-400 border-blue-500/30">Open</Badge>
+        return <Badge className="bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30">Open</Badge>
       case "in_progress":
-        return <Badge className="bg-amber-500/15 text-amber-400 border-amber-500/30">In Progress</Badge>
+        return <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30">In Progress</Badge>
       case "resolved":
-        return <Badge className="bg-emerald-500/15 text-emerald-400 border-emerald-500/30">Resolved</Badge>
+        return <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">Resolved</Badge>
       default:
         return <Badge variant="secondary">Closed</Badge>
     }
@@ -124,13 +157,18 @@ export function TicketManagement() {
       <Card className="bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] rounded-2xl">
         <CardHeader className="border-b border-slate-100 dark:border-[#181D29] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button variant="ghost" size="sm" onClick={() => setSelectedId(null)} className="h-7 px-2 text-xs">
                 <ArrowLeft className="h-3.5 w-3.5 mr-1" />
                 All Tickets
               </Button>
               <span className="font-mono text-xs font-bold text-[#3B82F6]">{selectedTicket.ticketNumber}</span>
               {getStatusBadge(selectedTicket.status)}
+              {selectedTicket.proxyLabel && (
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29]">
+                  {selectedTicket.proxyLabel}
+                </span>
+              )}
             </div>
             <CardTitle className="text-base font-bold">{selectedTicket.subject}</CardTitle>
             <CardDescription className="text-xs">
@@ -139,17 +177,41 @@ export function TicketManagement() {
             </CardDescription>
           </div>
 
-          <Select value={selectedTicket.status} onValueChange={(v) => handleStatusChange(selectedTicket.id, v)}>
-            <SelectTrigger className="w-40 h-9 text-xs bg-slate-50 dark:bg-[#11151D] border-slate-200 dark:border-[#181D29]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="open">Open</SelectItem>
-              <SelectItem value="in_progress">In Progress</SelectItem>
-              <SelectItem value="resolved">Resolved</SelectItem>
-              <SelectItem value="closed">Closed</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="flex flex-wrap items-center gap-2">
+            {selectedTicket.purchaseId && !selectedTicket.proxyRefunded && (
+              <Button
+                type="button"
+                size="sm"
+                disabled={approvingRefund}
+                onClick={() => handleApproveRefund(selectedTicket.id)}
+                className="h-9 px-3 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl gap-1.5"
+              >
+                {approvingRefund ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Wallet className="h-3.5 w-3.5" />
+                )}
+                Approve Balance Refund
+              </Button>
+            )}
+            {selectedTicket.proxyRefunded && (
+              <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 gap-1">
+                <CheckCircle2 className="h-3 w-3" />
+                Refunded to Balance
+              </Badge>
+            )}
+            <Select value={selectedTicket.status} onValueChange={(v) => handleStatusChange(selectedTicket.id, v)}>
+              <SelectTrigger className="w-40 h-9 text-xs bg-slate-50 dark:bg-[#11151D] border-slate-200 dark:border-[#181D29]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="open">Open</SelectItem>
+                <SelectItem value="in_progress">In Progress</SelectItem>
+                <SelectItem value="resolved">Resolved</SelectItem>
+                <SelectItem value="closed">Closed</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </CardHeader>
 
         <CardContent className="p-6 space-y-5">
@@ -205,7 +267,7 @@ export function TicketManagement() {
             <span>Customer Support Tickets ({tickets.length})</span>
           </CardTitle>
           <CardDescription className="text-xs mt-1">
-            Respond to proxy replacement requests, billing inquiries, and technical tickets.
+            Respond to 5-hour bad proxy refund claims, FB Marketplace 3-hour replacements, and technical tickets.
           </CardDescription>
         </div>
 
@@ -249,6 +311,9 @@ export function TicketManagement() {
                     <span className="font-mono text-xs font-bold text-[#3B82F6]">{t.ticketNumber}</span>
                     {getStatusBadge(t.status)}
                     <Badge variant="outline" className="text-[10px] uppercase">
+                      {t.category.replace(/_/g, " ")}
+                    </Badge>
+                    <Badge variant="outline" className="text-[10px] uppercase">
                       {t.priority}
                     </Badge>
                     <span className="text-xs text-slate-400">{t.userEmail}</span>
@@ -267,4 +332,3 @@ export function TicketManagement() {
     </Card>
   )
 }
-

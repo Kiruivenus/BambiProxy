@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/mongodb"
 import { requireAuth } from "@/lib/auth"
 import { ObjectId } from "mongodb"
-import type { SupportTicket, SupportTicketMessage } from "@/lib/types"
+import type { ProxyPurchase, SupportTicket, SupportTicketMessage } from "@/lib/types"
 import { sendTelegramAlert } from "@/lib/telegram"
 
 export async function GET() {
@@ -25,6 +25,7 @@ export async function GET() {
         category: t.category,
         priority: t.priority,
         status: t.status,
+        proxyLabel: t.proxyLabel || "",
         messages: t.messages.map((m) => ({
           id: m._id.toString(),
           senderRole: m.senderRole,
@@ -48,29 +49,111 @@ export async function POST(request: NextRequest) {
   try {
     const user = await requireAuth()
     const body = await request.json()
-    const { subject, category = "general", priority = "medium", message } = body
+    const { subject, category = "general", priority = "medium", message, purchaseId } = body
 
     if (!subject?.trim() || !message?.trim()) {
       return NextResponse.json({ error: "Subject and message are required." }, { status: 400 })
     }
 
     const db = await getDb()
+    const trimmedSubject = subject.trim()
+    const isRefundRequest =
+      category === "refund" || trimmedSubject.toLowerCase().startsWith("refund")
+
+    let linkedPurchase: ProxyPurchase | null = null
+    let proxyLabel = ""
+
+    if (purchaseId && ObjectId.isValid(purchaseId)) {
+      linkedPurchase = await db.collection<ProxyPurchase>("purchases").findOne({
+        _id: new ObjectId(purchaseId),
+        userId: user._id,
+      })
+      if (linkedPurchase) {
+        proxyLabel = `#${linkedPurchase.uniqueCode || linkedPurchase._id.toString().slice(-4)} (${linkedPurchase.proxy.ip}:${linkedPurchase.proxy.port} — ${linkedPurchase.proxy.country})`
+      }
+    }
+
+    // Enforce Official BAMBI PROXY Refund Ticket Rules (Sections 5, 6, 8)
+    if (isRefundRequest) {
+      if (!linkedPurchase) {
+        return NextResponse.json(
+          { error: "Refund Policy: Please select the affected proxy in the refund ticket." },
+          { status: 400 }
+        )
+      }
+
+      if (!/^refund\b/i.test(trimmedSubject)) {
+        return NextResponse.json(
+          { error: "Refund Policy: The support ticket subject must be marked 'Refund'." },
+          { status: 400 }
+        )
+      }
+
+      if (linkedPurchase.refunded) {
+        return NextResponse.json(
+          { error: "Refund Policy: A refund has already been issued for this proxy." },
+          { status: 400 }
+        )
+      }
+
+      const elapsedMs = Date.now() - new Date(linkedPurchase.purchasedAt).getTime()
+      const fiveHoursMs = 5 * 60 * 60 * 1000
+      if (elapsedMs > fiveHoursMs) {
+        return NextResponse.json(
+          {
+            error:
+              "Refund Policy: All refund tickets must be created within five (5) hours after purchase.",
+          },
+          { status: 400 }
+        )
+      }
+
+      const existingRefundTicket = await db.collection<SupportTicket>("support_tickets").findOne({
+        userId: user._id,
+        purchaseId: linkedPurchase._id,
+        category: "refund",
+      })
+
+      if (linkedPurchase.refundTicketId || existingRefundTicket) {
+        return NextResponse.json(
+          { error: "Refund Policy: Only one refund ticket is allowed per proxy." },
+          { status: 400 }
+        )
+      }
+    }
+
     const ticketId = new ObjectId()
     const ticketNumber = `TKT-${Math.floor(100000 + Math.random() * 900000)}`
+
+    const messageContent = proxyLabel
+      ? `[Selected Proxy: ${proxyLabel}]\n\n${message.trim()}`
+      : message.trim()
 
     const initialMessage: SupportTicketMessage = {
       _id: new ObjectId(),
       senderId: user._id,
       senderRole: user.role,
       senderName: user.name || user.email,
-      message: message.trim(),
+      message: messageContent,
       createdAt: new Date(),
     }
 
-    const validCategories = ["general", "residential_proxy", "static_isp_proxy", "payment", "replacement", "other"] as const
+    const validCategories = [
+      "general",
+      "residential_proxy",
+      "static_isp_proxy",
+      "payment",
+      "replacement",
+      "refund",
+      "other",
+    ] as const
     const validPriorities = ["low", "medium", "high", "urgent"] as const
 
-    const safeCategory = validCategories.includes(category) ? category : "general"
+    const safeCategory = isRefundRequest
+      ? "refund"
+      : validCategories.includes(category)
+        ? category
+        : "general"
     const safePriority = validPriorities.includes(priority) ? priority : "medium"
 
     const ticket: SupportTicket = {
@@ -79,10 +162,11 @@ export async function POST(request: NextRequest) {
       userId: user._id,
       userEmail: user.email,
       userName: user.name || user.email,
-      subject: subject.trim(),
+      subject: trimmedSubject,
       category: safeCategory,
       priority: safePriority,
       status: "open",
+      ...(linkedPurchase ? { purchaseId: linkedPurchase._id, proxyLabel } : {}),
       messages: [initialMessage],
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -90,12 +174,19 @@ export async function POST(request: NextRequest) {
 
     await db.collection<SupportTicket>("support_tickets").insertOne(ticket)
 
+    if (isRefundRequest && linkedPurchase) {
+      await db
+        .collection<ProxyPurchase>("purchases")
+        .updateOne({ _id: linkedPurchase._id }, { $set: { refundTicketId: ticketId } })
+    }
+
     sendTelegramAlert(
       `🎫 <b>BAMBI PROXY — NEW SUPPORT TICKET</b>\n\n` +
         `<b>Ticket:</b> ${ticketNumber} (${safePriority.toUpperCase()})\n` +
         `<b>Customer:</b> ${user.email}\n` +
         `<b>Category:</b> ${safeCategory}\n` +
-        `<b>Subject:</b> ${subject.trim()}`
+        (proxyLabel ? `<b>Proxy:</b> ${proxyLabel}\n` : "") +
+        `<b>Subject:</b> ${trimmedSubject}`
     ).catch(() => {})
 
     return NextResponse.json({
@@ -113,4 +204,3 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Failed to create support ticket" }, { status: 500 })
   }
 }
-

@@ -129,6 +129,7 @@ export async function GET(request: NextRequest) {
         role: "user",
         balance: 0,
         isBanned: false,
+        acceptedPoliciesAt: new Date(),
         createdAt: new Date(),
       }
 

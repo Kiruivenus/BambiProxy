@@ -10,6 +10,9 @@ export interface User {
   password: string
   name: string
   googleId?: string
+  socks5Username?: string
+  socks5Password?: string
+  acceptedPoliciesAt?: Date
   role: "user" | "admin" | "superadmin"
   balance: number
   isBanned: boolean

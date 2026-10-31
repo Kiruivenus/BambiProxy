@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Loader2, MessageSquarePlus, Send, ArrowLeft, CheckCircle2, Clock, AlertCircle, Ticket } from "lucide-react"
+import { Loader2, MessageSquarePlus, Send, ArrowLeft, AlertCircle, Ticket, Info } from "lucide-react"
 
 interface TicketMessage {
   id: string
@@ -25,13 +25,42 @@ interface TicketItem {
   category: string
   priority: string
   status: "open" | "in_progress" | "resolved" | "closed"
+  proxyLabel?: string
   messages: TicketMessage[]
   createdAt: string
   updatedAt: string
 }
 
-export function CustomerTickets() {
+interface UserProxyOption {
+  id: string
+  ip: string
+  port: number
+  country: string
+  uniqueCode?: string
+  purchasedAt: string
+  refunded?: boolean
+  hasRefundTicket?: boolean
+}
+
+export interface InitialProxyClaim {
+  purchaseId: string
+  proxyLabel: string
+  mode: "refund" | "replacement"
+}
+
+interface CustomerTicketsProps {
+  initialClaim?: InitialProxyClaim | null
+  onClearInitialClaim?: () => void
+  onTicketCreated?: () => void
+}
+
+export function CustomerTickets({
+  initialClaim,
+  onClearInitialClaim,
+  onTicketCreated,
+}: CustomerTicketsProps = {}) {
   const [tickets, setTickets] = useState<TicketItem[]>([])
+  const [userProxies, setUserProxies] = useState<UserProxyOption[]>([])
   const [loading, setLoading] = useState(true)
   const [creating, setCreating] = useState(false)
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null)
@@ -39,6 +68,7 @@ export function CustomerTickets() {
   const [subject, setSubject] = useState("")
   const [category, setCategory] = useState("residential_proxy")
   const [priority, setPriority] = useState("medium")
+  const [selectedPurchaseId, setSelectedPurchaseId] = useState<string>("none")
   const [message, setMessage] = useState("")
   const [replyText, setReplyText] = useState("")
   const [submitting, setSubmitting] = useState(false)
@@ -46,7 +76,26 @@ export function CustomerTickets() {
 
   useEffect(() => {
     fetchTickets()
+    fetchUserProxies()
   }, [])
+
+  useEffect(() => {
+    if (!initialClaim) return
+    setSelectedTicketId(null)
+    setCreating(true)
+    setError("")
+    setSelectedPurchaseId(initialClaim.purchaseId)
+    if (initialClaim.mode === "refund") {
+      setCategory("refund")
+      setPriority("high")
+      setSubject(`Refund — ${initialClaim.proxyLabel}`)
+    } else {
+      setCategory("replacement")
+      setPriority("high")
+      setSubject(`FB Marketplace 3h Replacement — ${initialClaim.proxyLabel}`)
+    }
+    onClearInitialClaim?.()
+  }, [initialClaim, onClearInitialClaim])
 
   const fetchTickets = async () => {
     try {
@@ -62,6 +111,25 @@ export function CustomerTickets() {
     }
   }
 
+  const fetchUserProxies = async () => {
+    try {
+      const res = await fetch("/api/user/proxies?type=all")
+      const data = await res.json()
+      if (Array.isArray(data.proxies)) {
+        setUserProxies(data.proxies)
+      }
+    } catch {
+      // Non-blocking
+    }
+  }
+
+  const handleCategoryChange = (val: string) => {
+    setCategory(val)
+    if (val === "refund" && !/^refund\b/i.test(subject.trim())) {
+      setSubject(subject.trim() ? `Refund — ${subject.trim()}` : "Refund")
+    }
+  }
+
   const handleCreateTicket = async (e: React.FormEvent) => {
     e.preventDefault()
     setError("")
@@ -71,7 +139,13 @@ export function CustomerTickets() {
       const res = await fetch("/api/tickets", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subject, category, priority, message }),
+        body: JSON.stringify({
+          subject,
+          category,
+          priority,
+          message,
+          purchaseId: selectedPurchaseId && selectedPurchaseId !== "none" ? selectedPurchaseId : undefined,
+        }),
       })
       const data = await res.json()
       if (!res.ok) {
@@ -82,8 +156,10 @@ export function CustomerTickets() {
 
       setSubject("")
       setMessage("")
+      setSelectedPurchaseId("none")
       setCreating(false)
-      await fetchTickets()
+      await Promise.all([fetchTickets(), fetchUserProxies()])
+      onTicketCreated?.()
     } catch {
       setError("Network error creating support ticket")
     } finally {
@@ -125,11 +201,11 @@ export function CustomerTickets() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "open":
-        return <Badge className="bg-blue-500/15 text-blue-400 border-blue-500/30">Open</Badge>
+        return <Badge className="bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30">Open</Badge>
       case "in_progress":
-        return <Badge className="bg-amber-500/15 text-amber-400 border-amber-500/30">Staff Replied</Badge>
+        return <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30">Staff Replied</Badge>
       case "resolved":
-        return <Badge className="bg-emerald-500/15 text-emerald-400 border-emerald-500/30">Resolved</Badge>
+        return <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">Resolved</Badge>
       default:
         return <Badge variant="secondary">Closed</Badge>
     }
@@ -148,18 +224,23 @@ export function CustomerTickets() {
       <Card className="bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] rounded-2xl">
         <CardHeader className="border-b border-slate-200 dark:border-[#181D29] flex flex-row items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setSelectedTicketId(null)}
-                className="h-7 px-2 text-xs text-slate-400 hover:text-white"
+                className="h-7 px-2 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 <ArrowLeft className="h-3.5 w-3.5 mr-1" />
                 Back
               </Button>
               <span className="text-xs font-mono font-bold text-[#3B82F6]">{selectedTicket.ticketNumber}</span>
               {getStatusBadge(selectedTicket.status)}
+              {selectedTicket.proxyLabel && (
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-[#11151D] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#181D29]">
+                  {selectedTicket.proxyLabel}
+                </span>
+              )}
             </div>
             <CardTitle className="text-base font-bold text-slate-900 dark:text-white">
               {selectedTicket.subject}
@@ -168,7 +249,7 @@ export function CustomerTickets() {
         </CardHeader>
         <CardContent className="p-5 space-y-5">
           {error && (
-            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-400 flex items-center gap-2">
+            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-500 dark:text-red-400 flex items-center gap-2">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -226,6 +307,8 @@ export function CustomerTickets() {
   }
 
   if (creating) {
+    const isRefundCategory = category === "refund"
+
     return (
       <Card className="bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] rounded-2xl">
         <CardHeader className="border-b border-slate-200 dark:border-[#181D29]">
@@ -235,7 +318,7 @@ export function CustomerTickets() {
                 Open New Support Ticket
               </CardTitle>
               <CardDescription className="text-xs">
-                Include your Proxy #ID Code or M-Pesa Reference for fastest resolution.
+                Select your affected proxy below for bad-proxy refund claims (within 5 hours) or FB Marketplace 3-hour replacements.
               </CardDescription>
             </div>
             <Button variant="ghost" size="sm" onClick={() => setCreating(false)} className="text-xs">
@@ -246,33 +329,37 @@ export function CustomerTickets() {
         <CardContent className="p-6">
           <form onSubmit={handleCreateTicket} className="space-y-4">
             {error && (
-              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-400">
+              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400">
                 {error}
               </div>
             )}
 
-            <div className="space-y-1.5">
-              <Label className="text-xs font-bold uppercase text-slate-400">Subject</Label>
-              <Input
-                placeholder="e.g. Replacement request for Residential Proxy #4821"
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                required
-                className="bg-white dark:bg-[#11151D] border-slate-200 dark:border-[#181D29] rounded-xl text-xs h-11"
-              />
-            </div>
+            {isRefundCategory && (
+              <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/25 text-xs text-slate-700 dark:text-slate-200 space-y-1">
+                <p className="font-bold text-[#245BDB] dark:text-[#3B82F6] flex items-center gap-1.5">
+                  <Info className="h-3.5 w-3.5 shrink-0" />
+                  <span>Manual Refund Ticket Rules (Sections 5, 6, 8 & 9)</span>
+                </p>
+                <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-slate-600 dark:text-slate-300">
+                  <li>Must be submitted within <strong>five (5) hours</strong> after purchase.</li>
+                  <li>Subject must begin with <strong>Refund</strong> and the affected proxy must be selected below.</li>
+                  <li>Only <strong>one refund ticket</strong> is allowed per proxy; approved refunds credit your BAMBI PROXY balance.</li>
+                </ul>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label className="text-xs font-bold uppercase text-slate-400">Category</Label>
-                <Select value={category} onValueChange={setCategory}>
+                <Select value={category} onValueChange={handleCategoryChange}>
                   <SelectTrigger className="bg-white dark:bg-[#11151D] border-slate-200 dark:border-[#181D29] rounded-xl text-xs h-11">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="refund">Refund (Claim Bad Proxy — Within 5h)</SelectItem>
+                    <SelectItem value="replacement">Proxy Replacement (FB Marketplace 3h+)</SelectItem>
                     <SelectItem value="residential_proxy">Residential Proxies</SelectItem>
                     <SelectItem value="static_isp_proxy">Static ISP Proxies</SelectItem>
-                    <SelectItem value="replacement">Proxy Replacement</SelectItem>
                     <SelectItem value="payment">M-Pesa / LTC Billing</SelectItem>
                     <SelectItem value="general">General Inquiry</SelectItem>
                   </SelectContent>
@@ -296,14 +383,60 @@ export function CustomerTickets() {
             </div>
 
             <div className="space-y-1.5">
+              <Label className="text-xs font-bold uppercase text-slate-400">
+                Select Affected Proxy {isRefundCategory ? "(Required for Refund)" : "(Optional)"}
+              </Label>
+              <Select value={selectedPurchaseId} onValueChange={setSelectedPurchaseId}>
+                <SelectTrigger className="bg-white dark:bg-[#11151D] border-slate-200 dark:border-[#181D29] rounded-xl text-xs h-11">
+                  <SelectValue placeholder="Select a purchased proxy..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">— None / Not specific to a single proxy —</SelectItem>
+                  {userProxies.map((p) => {
+                    const ageHrs = (Date.now() - new Date(p.purchasedAt).getTime()) / 3600000
+                    const statusSuffix = p.refunded
+                      ? " [Already Refunded]"
+                      : p.hasRefundTicket
+                        ? " [Refund Ticket Open]"
+                        : ageHrs <= 5
+                          ? ` [Purchased ${ageHrs.toFixed(1)}h ago]`
+                          : ""
+                    return (
+                      <SelectItem key={p.id} value={p.id}>
+                        #{p.uniqueCode || p.id.slice(-4)} — {p.ip}:{p.port} ({p.country}){statusSuffix}
+                      </SelectItem>
+                    )
+                  })}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold uppercase text-slate-400">
+                Subject {isRefundCategory ? "(Must begin with 'Refund')" : ""}
+              </Label>
+              <Input
+                placeholder={
+                  isRefundCategory
+                    ? "Refund — Bad proxy connection issue"
+                    : "e.g. Replacement request for Residential Proxy #4821"
+                }
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                required
+                className="bg-white dark:bg-[#11151D] border-slate-200 dark:border-[#181D29] rounded-xl text-xs h-11"
+              />
+            </div>
+
+            <div className="space-y-1.5">
               <Label className="text-xs font-bold uppercase text-slate-400">Detailed Description</Label>
               <textarea
                 rows={4}
-                placeholder="Describe your issue, proxy ID code, or transaction reference..."
+                placeholder="Describe the connection issue, error message, or relevant proxy details..."
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 required
-                className="w-full rounded-xl bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29] p-3 text-xs focus:outline-none focus:ring-2 focus:ring-[#245BDB]/40"
+                className="w-full rounded-xl bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29] p-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#245BDB]/40"
               />
             </div>
 
@@ -327,7 +460,7 @@ export function CustomerTickets() {
         <div>
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">My Support Tickets</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Track proxy replacement requests and technical assistance threads
+            Submit official Refund claims (within 5 hours), FB Marketplace 3-hour replacements, and technical tickets
           </p>
         </div>
         <Button
@@ -344,7 +477,7 @@ export function CustomerTickets() {
           <Ticket className="h-10 w-10 text-slate-400 mx-auto" />
           <p className="text-sm font-bold text-slate-800 dark:text-slate-200">No Support Tickets Yet</p>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-            Need help with a proxy endpoint, custom order, or payment confirmation? Open a ticket anytime.
+            Need to claim a bad proxy within 5 hours, request a 3-hour FB Marketplace replacement, or confirm a payment? Open an official ticket here.
           </p>
         </div>
       ) : (
@@ -356,10 +489,15 @@ export function CustomerTickets() {
               className="p-4 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] hover:border-[#245BDB] transition-all cursor-pointer flex items-center justify-between gap-4"
             >
               <div className="min-w-0 space-y-1">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-mono font-bold text-[#3B82F6]">{t.ticketNumber}</span>
                   {getStatusBadge(t.status)}
                   <span className="text-[10px] uppercase font-semibold text-slate-400">{t.category.replace(/_/g, " ")}</span>
+                  {t.proxyLabel && (
+                    <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate max-w-[220px]">
+                      {t.proxyLabel}
+                    </span>
+                  )}
                 </div>
                 <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{t.subject}</p>
               </div>
@@ -374,4 +512,3 @@ export function CustomerTickets() {
     </div>
   )
 }
-

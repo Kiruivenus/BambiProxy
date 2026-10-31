@@ -1,8 +1,10 @@
+import Link from "next/link"
 import { PublicNavBar } from "@/components/public-navbar"
 
 export const metadata = {
-  title: "Acceptable Use Policy | BAMBI PROXY",
-  description: "Rules, permitted use cases, and prohibited activities for the BAMBI PROXY network.",
+  title: "Proxy Usage Rules & Acceptable Use Policy | BAMBI PROXY",
+  description:
+    "Official BAMBI PROXY Proxy Usage Rules, Prohibited Activities, Single-IP Thread Rules, and SOCKS5 Security Standards.",
 }
 
 export default function AcceptableUsePage() {
@@ -13,61 +15,84 @@ export default function AcceptableUsePage() {
       <main className="flex-1 pt-24 pb-20 px-4 sm:px-6 md:px-12 lg:px-20">
         <div className="max-w-4xl mx-auto space-y-8">
           <div className="border-b border-slate-200 dark:border-[#181D29] pb-6">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#245BDB] dark:text-[#1677FF]">Network Standards</span>
-            <h1 className="text-3xl sm:text-4xl font-extrabold font-sans mt-2 text-slate-900 dark:text-white">Acceptable Use Policy (AUP)</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">Last Updated: October 31, 2026</p>
+            <span className="text-xs font-bold uppercase tracking-widest text-[#245BDB] dark:text-[#1677FF]">
+              Network Usage Rules
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-extrabold font-sans mt-2 text-slate-900 dark:text-white">
+              Proxy Usage Rules &amp; Acceptable Use Policy
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+              Last Updated: October 31, 2026 &bull; Official Domain: bambiproxy.com
+            </p>
           </div>
 
-          <div className="max-w-none text-slate-600 dark:text-slate-300 text-sm space-y-6 leading-relaxed">
+          <div className="max-w-none text-slate-600 dark:text-slate-300 text-sm space-y-8 leading-relaxed">
             <section className="space-y-3">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">1. Purpose & Scope</h2>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">1. Compliance Requirement</h2>
               <p>
-                This Acceptable Use Policy defines the acceptable and strictly forbidden uses of BAMBI PROXY services.
-                Our goal is to protect the integrity, reputation, and uptime of our residential and ISP IP network for all legitimate clients.
+                By accessing, purchasing, or using any services provided by <strong>BAMBI PROXY</strong>, you
+                acknowledge that you have read, understood, and agreed to comply with our{" "}
+                <Link href="/terms" className="text-[#245BDB] dark:text-[#3B82F6] font-semibold hover:underline">
+                  Terms and Conditions
+                </Link>
+                ,{" "}
+                <Link href="/privacy" className="text-[#245BDB] dark:text-[#3B82F6] font-semibold hover:underline">
+                  Privacy Policy
+                </Link>
+                , and Account Policy. BAMBI PROXY reserves the right to suspend or terminate accounts that violate these
+                policies.
               </p>
             </section>
 
+            <section className="space-y-3 p-6 rounded-2xl bg-red-500/5 border border-red-500/25">
+              <h2 className="text-lg font-bold text-red-600 dark:text-red-400">2. Strictly Prohibited Activities</h2>
+              <p className="text-slate-700 dark:text-slate-300">The following activities are strictly prohibited:</p>
+              <ol className="list-decimal pl-5 space-y-2 text-slate-800 dark:text-slate-200 font-medium">
+                <li>Sharing proxy servers publicly in ways that allow unauthorized access or usage.</li>
+                <li>Using software that grants unauthorized third parties access to purchased proxies.</li>
+                <li>Using proxies for spam or activities that may result in Spamhaus blacklisting.</li>
+                <li>
+                  Attempting to hack BAMBI PROXY systems or running unauthorized security scanners and
+                  penetration-testing software.
+                </li>
+                <li>
+                  Using proxy checkers, brute-force tools, port scanners, or similar software to attack BAMBI PROXY
+                  servers.
+                </li>
+              </ol>
+            </section>
+
             <section className="space-y-3">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">2. Permitted & Legitimate Use Cases</h2>
-              <p>BAMBI PROXY welcomes clients utilizing proxies for lawful business and engineering workflows, including:</p>
-              <ul className="list-disc pl-5 space-y-1.5 text-slate-600 dark:text-slate-400">
-                <li>Search engine rank tracking (SERP monitoring) and SEO analytics.</li>
-                <li>E-commerce market research, catalog price comparison, and inventory verification.</li>
-                <li>Digital advertising fraud detection and brand protection auditing.</li>
-                <li>Authorized multi-account social media management using anti-detect browser platforms.</li>
-                <li>Website localization testing and international content QA.</li>
-                <li>Lawful public web data gathering adhering to target robots.txt guidelines.</li>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                3. Concurrent Threads, Authorized IP &amp; Port Rules
+              </h2>
+              <ul className="list-disc pl-5 space-y-2">
+                <li>
+                  <strong>Unlimited Threads from One Authorized IP:</strong> Customers can use an unlimited number of
+                  threads from one authorized IP address. Connecting to the same proxy from multiple unauthorized IP
+                  addresses is prohibited; proxies used in violation of this rule may be disabled without a refund,
+                  subject to applicable law.
+                </li>
+                <li>
+                  <strong>SMTP Ports Closed:</strong> SMTP ports are closed across all BAMBI PROXY servers to prevent
+                  spam-related activities and IP blacklisting.
+                </li>
+                <li>
+                  <strong>Avoid Untrusted Proxy Checkers:</strong> Customers must avoid untrusted third-party
+                  proxy-checking websites and applications, which frequently expose proxy ports and credentials to
+                  unauthorized users.
+                </li>
               </ul>
             </section>
 
             <section className="space-y-3">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">3. Zero-Tolerance Prohibited Activities</h2>
-              <p>The following activities are strictly prohibited across our entire network infrastructure:</p>
-              <div className="p-4 rounded-xl bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/40 text-red-700 dark:text-red-200 text-xs space-y-2">
-                <p><strong>Immediate Account Termination & Blacklist:</strong></p>
-                <ul className="list-disc pl-5 space-y-1">
-                  <li>Initiating or participating in Denial of Service (DDoS) or SYN flood attacks.</li>
-                  <li>Spamming, SMTP bulk unauthenticated mailing, or phishing email campaigns.</li>
-                  <li>Credential stuffing, brute-force dictionary attacks, or password spraying.</li>
-                  <li>Credit card fraud, card testing, banking scams, or wire fraud.</li>
-                  <li>Hosting or distributing malware, trojans, ransomware, or keyloggers.</li>
-                  <li>Accessing unauthorized government, critical infrastructure, or healthcare portals.</li>
-                  <li>Any transmission of child sexual abuse material (CSAM) or terror-related content.</li>
-                </ul>
-              </div>
-            </section>
-
-            <section className="space-y-3">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">4. Enforcement & Reporting</h2>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                4. SOCKS5 Authentication Security Rule
+              </h2>
               <p>
-                We employ automated traffic anomaly detectors to intercept abusive patterns in real time. If a violation is detected,
-                access to affected IPs will be terminated instantly without warning or refund.
-              </p>
-              <p>
-                To report network abuse originating from our subnets, email our abuse response team at{" "}
-                <a href="mailto:support@bambiproxy.com" className="text-[#245BDB] dark:text-blue-400 hover:underline">
-                  support@bambiproxy.com
-                </a>.
+                BAMBI PROXY strongly recommends enabling SOCKS5 username and password authentication (`Login:Password`)
+                in your Profile / Account Settings to protect your proxy endpoints against unauthorized access. Never
+                reuse your BAMBI PROXY account login password as your SOCKS5 proxy password.
               </p>
             </section>
           </div>
