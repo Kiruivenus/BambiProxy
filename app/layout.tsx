@@ -16,9 +16,9 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPlatformSettings()
-  const name = settings.companyName || "Proxiva"
+  const name = settings.companyName || "BAMBI PROXY"
   const logoUrl = settings.companyLogoUrl
-  const ogImageUrl = `${process.env.NEXT_PUBLIC_APP_URL || "https://www.proxiva.co.ke"}/og-image.png`
+  const ogImageUrl = `${process.env.NEXT_PUBLIC_APP_URL || "https://bambiproxy.com"}/og-image.png`
 
   const icons: Metadata["icons"] = logoUrl
     ? {
@@ -37,51 +37,28 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: {
-      default: `${name} | Buy Premium Proxies & Residential Proxies Kenya`,
+      default: `${name} | Premium Residential & Static ISP Proxies`,
       template: `%s | ${name}`,
     },
     description:
-      "Proxiva is the #1 provider of high-speed premium residential proxies in Kenya. Buy secure HTTP/Socks5 proxies instantly using M-Pesa. Uptime guaranteed, 99.9% success rate, anonymous browsing, and web scraping support.",
+      "BAMBI PROXY delivers enterprise-grade residential and static ISP proxies with flexible geographic targeting, instant automated delivery, 99.9% network reliability, and automated M-Pesa payments.",
     keywords: [
-      "proxiva",
-      "proxiva proxy",
-      "proxiva.co.ke",
-      "proxiva co ke",
-      "proxiva.co",
-      "proxy",
-      "proxies",
-      "proxy purchase",
+      "bambi proxy",
+      "bambiproxy",
+      "bambiproxy.com",
+      "bambi proxy kenya",
+      "residential proxies",
+      "static isp proxies",
+      "isp proxies",
       "buy proxies",
       "buy proxies kenya",
-      "buy proxy",
-      "residential proxies",
-      "residential proxies kenya",
-      "residential proxy",
-      "best proxies",
-      "cheap proxies",
-      "cheap proxy",
       "mpesa proxies",
-      "mpesa proxy",
       "buy proxies with mpesa",
-      "kenyan proxies",
-      "private proxies",
-      "socks5 proxy kenya",
-      "http proxy kenya",
-      "anonymous proxy",
-      "web scraping proxy",
-      "secure proxy",
-      "rayproxy",
-      "rayproxy hub",
-      "iproyal",
-      "strong proxy",
-      "best proxy",
       "socks5 proxy",
-      "residential proxy network",
-      "buy proxies online",
-      "residential proxies for scraping",
-      "best proxies kenya",
-      "socks5 proxies kenya",
-      "http proxies kenya",
+      "http proxy",
+      "anonymous proxy",
+      "web scraping proxies",
+      "secure proxies",
       name
     ],
     authors: [{ name: `${name} Team` }],
@@ -93,14 +70,14 @@ export async function generateMetadata(): Promise<Metadata> {
       telephone: false,
     },
     metadataBase: new URL(
-      process.env.NEXT_PUBLIC_APP_URL || "https://www.proxiva.co.ke"
+      process.env.NEXT_PUBLIC_APP_URL || "https://bambiproxy.com"
     ),
     alternates: { canonical: "/" },
     openGraph: {
-      title: `${name} | Premium Residential Proxies & Proxy Purchase`,
+      title: `${name} | Premium Residential & Static ISP Proxies`,
       description:
-        "Buy premium proxies instantly with M-Pesa. Proxiva offers high-speed anonymous residential, mobile, and datacenter IPs with 99.9% uptime.",
-      url: "https://www.proxiva.co.ke",
+        "High-performance residential and dedicated ISP proxies with automated M-Pesa checkout, instant activation, and 99.9% uptime.",
+      url: "https://bambiproxy.com",
       siteName: name,
       images: [
         {
@@ -115,9 +92,9 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: `${name} | Premium Residential Proxies & Proxy Purchase`,
+      title: `${name} | Premium Residential & Static ISP Proxies`,
       description:
-        "Proxiva offers high-speed anonymous residential, mobile, and datacenter IPs in Kenya. Buy proxies instantly with M-Pesa.",
+        "Enterprise-grade residential and static ISP proxies. Instant delivery via M-Pesa.",
       images: [ogImageUrl],
     },
     icons,
@@ -136,7 +113,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#3b82f6",
+  themeColor: "#000000",
   width: "device-width",
   initialScale: 1,
 }
@@ -148,66 +125,52 @@ export default async function RootLayout({
 }>) {
   const settings = await getPlatformSettings()
   const branding = {
-    companyName: settings.companyName || "Proxiva",
+    companyName: settings.companyName || "BAMBI PROXY",
     companyLogoUrl: settings.companyLogoUrl || "",
   }
 
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "@id": "https://www.proxiva.co.ke/#organization",
+    "@id": "https://bambiproxy.com/#organization",
     "name": branding.companyName,
-    "url": "https://www.proxiva.co.ke",
-    "logo": branding.companyLogoUrl || "https://www.proxiva.co.ke/favicon.png",
+    "url": "https://bambiproxy.com",
+    "logo": branding.companyLogoUrl || "https://bambiproxy.com/favicon.png",
     "sameAs": [
-      "https://twitter.com/proxiva",
-      "https://facebook.com/proxiva"
+      "https://t.me/bambiproxy"
     ],
     "contactPoint": {
       "@type": "ContactPoint",
-      "telephone": "+254700000000",
       "contactType": "customer support",
-      "email": "support@proxiva.co.ke"
+      "email": "support@bambiproxy.com"
     }
   }
 
   const localBusinessSchema = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
-    "@id": "https://www.proxiva.co.ke/#localbusiness",
+    "@id": "https://bambiproxy.com/#localbusiness",
     "name": branding.companyName,
-    "image": "https://www.proxiva.co.ke/og-image.png",
+    "image": "https://bambiproxy.com/og-image.png",
     "priceRange": "$$",
-    "telephone": "+254700000055",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "Nairobi CBD",
       "addressLocality": "Nairobi",
       "addressCountry": "KE"
     },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": "-1.2921",
-      "longitude": "36.8219"
-    },
-    "paymentAccepted": ["M-Pesa", "Credit Card", "Debit Card"]
+    "paymentAccepted": ["M-Pesa", "Litecoin", "Wallet Balance"]
   }
 
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "url": "https://www.proxiva.co.ke",
+    "url": "https://bambiproxy.com",
     "name": branding.companyName,
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": "https://www.proxiva.co.ke/search?q={search_term_string}",
-      "query-input": "required name=search_term_string"
-    }
   }
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${plusJakartaSans.variable} font-sans antialiased`} suppressHydrationWarning>
+      <body className={`${plusJakartaSans.variable} font-sans antialiased bg-[#000000] text-white selection:bg-[#245BDB]/30 selection:text-white`} suppressHydrationWarning>
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

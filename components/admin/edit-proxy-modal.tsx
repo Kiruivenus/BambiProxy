@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Loader2 } from "lucide-react"
 
 interface Proxy {
@@ -22,6 +23,10 @@ interface Proxy {
   password?: string
   country: string
   countryCode: string
+  category?: "residential" | "static_isp"
+  protocol?: "http" | "socks5" | "both"
+  city?: string
+  state?: string
   maxUsage: number
   currentUsage: number
   expiresAt: string
@@ -43,11 +48,14 @@ export function EditProxyModal({ proxy, open, onOpenChange, onSave }: EditProxyM
     port: "",
     username: "",
     password: "",
+    category: "residential" as "residential" | "static_isp",
+    protocol: "both" as "http" | "socks5" | "both",
+    city: "",
+    state: "",
     maxUsage: "10",
     expiresAt: "",
   })
 
-  // Sync form state when proxy prop changes
   useEffect(() => {
     if (proxy && open) {
       setForm({
@@ -55,6 +63,10 @@ export function EditProxyModal({ proxy, open, onOpenChange, onSave }: EditProxyM
         port: proxy.port ? proxy.port.toString() : "",
         username: proxy.username || "",
         password: proxy.password || "",
+        category: proxy.category === "static_isp" ? "static_isp" : "residential",
+        protocol: proxy.protocol || "both",
+        city: proxy.city || "",
+        state: proxy.state || "",
         maxUsage: proxy.maxUsage ? proxy.maxUsage.toString() : "10",
         expiresAt: proxy.expiresAt ? new Date(proxy.expiresAt).toISOString().slice(0, 16) : "",
       })
@@ -69,7 +81,11 @@ export function EditProxyModal({ proxy, open, onOpenChange, onSave }: EditProxyM
       port: Number.parseInt(form.port) || 0,
       username: form.username,
       password: form.password,
-      maxUsage: Number.parseInt(form.maxUsage) || 10,
+      category: form.category,
+      protocol: form.protocol,
+      city: form.city || undefined,
+      state: form.state || undefined,
+      maxUsage: Number.parseInt(form.maxUsage) || 1,
       expiresAt: form.expiresAt,
     })
     setSubmitting(false)
@@ -80,12 +96,45 @@ export function EditProxyModal({ proxy, open, onOpenChange, onSave }: EditProxyM
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Edit Proxy</DialogTitle>
-          <DialogDescription>Update the proxy details</DialogDescription>
+          <DialogDescription>Update proxy endpoint, category, protocol, or expiration</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Category</Label>
+              <Select
+                value={form.category}
+                onValueChange={(v) => setForm((prev) => ({ ...prev, category: v as "residential" | "static_isp" }))}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="residential">Residential</SelectItem>
+                  <SelectItem value="static_isp">Static ISP</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Protocol</Label>
+              <Select
+                value={form.protocol}
+                onValueChange={(v) => setForm((prev) => ({ ...prev, protocol: v as "http" | "socks5" | "both" }))}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="both">HTTP & SOCKS5</SelectItem>
+                  <SelectItem value="http">HTTP</SelectItem>
+                  <SelectItem value="socks5">SOCKS5</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>IP Address</Label>
@@ -122,6 +171,24 @@ export function EditProxyModal({ proxy, open, onOpenChange, onSave }: EditProxyM
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
+              <Label>City (optional)</Label>
+              <Input
+                value={form.city}
+                onChange={(e) => setForm((prev) => ({ ...prev, city: e.target.value }))}
+                placeholder="New York"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>State / Region (optional)</Label>
+              <Input
+                value={form.state}
+                onChange={(e) => setForm((prev) => ({ ...prev, state: e.target.value }))}
+                placeholder="NY"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
               <Label>Max Usage</Label>
               <Input
                 type="number"
@@ -140,7 +207,11 @@ export function EditProxyModal({ proxy, open, onOpenChange, onSave }: EditProxyM
           </div>
         </div>
         <DialogFooter>
-          <Button onClick={handleSubmit} disabled={submitting || !form.ip || !form.port}>
+          <Button
+            onClick={handleSubmit}
+            disabled={submitting || !form.ip || !form.port}
+            className="bg-[#245BDB] hover:bg-[#1677FF] text-white"
+          >
             {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Save Changes
           </Button>

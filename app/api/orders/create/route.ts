@@ -1,58 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getDb, generateUnique4DigitCode } from "@/lib/mongodb"
 import { requireAuth, type User } from "@/lib/auth"
-import type { Order, Pricing, Proxy, ProxyPurchase } from "@/lib/types"
+import type { Order, Pricing, Proxy, ProxyPurchase, ProxyCategory, WalletLedger } from "@/lib/types"
 import { ObjectId } from "mongodb"
-
-async function findAvailableProxy(db: any, country: string, userId: ObjectId) {
-  // Get all proxy IDs the user has already purchased (active purchases only)
-  const userPurchases = await db
-    .collection<ProxyPurchase>("purchases")
-    .find({
-      userId,
-      expiresAt: { $gt: new Date() },
-    })
-    .toArray()
-
-  const purchasedProxyIds = userPurchases.map((p: ProxyPurchase) => p.proxyId)
-
-  const now = new Date()
-  const sixHoursFromNow = new Date(now.getTime() + 6 * 60 * 60 * 1000)
-
-  // First try to find a proxy with more than 6 hours until expiry (sorted by expiry desc - freshest first)
-  const freshProxy = await db
-    .collection<Proxy>("proxies")
-    .find({
-      country,
-      isActive: true,
-      expiresAt: { $gt: sixHoursFromNow }, // More than 6 hours until expiry
-      $expr: { $lt: ["$currentUsage", "$maxUsage"] },
-      _id: { $nin: purchasedProxyIds },
-    })
-    .sort({ expiresAt: -1 }) // Freshest first
-    .limit(1)
-    .toArray()
-
-  if (freshProxy.length > 0) {
-    return freshProxy[0]
-  }
-
-  // Fallback: If no fresh proxies, get any available proxy (even if <6 hours expiry)
-  const anyProxy = await db
-    .collection<Proxy>("proxies")
-    .find({
-      country,
-      isActive: true,
-      expiresAt: { $gt: now },
-      $expr: { $lt: ["$currentUsage", "$maxUsage"] },
-      _id: { $nin: purchasedProxyIds },
-    })
-    .sort({ expiresAt: -1 }) // Still prefer ones with more time
-    .limit(1)
-    .toArray()
-
-  return anyProxy.length > 0 ? anyProxy[0] : null
-}
+import { findAvailableProxies, buildCategoryFilter } from "@/lib/fulfillment"
+import { sendTelegramAlert, checkAndNotifyLowStock } from "@/lib/telegram"
 
 export async function POST(request: NextRequest) {
   try {
@@ -61,10 +13,20 @@ export async function POST(request: NextRequest) {
     const restricted = await restrictActionsIfExpired(user.role)
     if (restricted) return NextResponse.json({ error: restricted }, { status: 403 })
 
-    const { country, duration, phoneNumber, paymentMethod } = await request.json()
+    const body = await request.json()
+    const {
+      country,
+      duration = "daily",
+      phoneNumber,
+      paymentMethod,
+      category = "residential",
+      quantity: rawQty = 1,
+    } = body
 
-    if (!country || !duration) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
+    const quantity = Math.max(1, Math.min(50, Math.floor(Number(rawQty) || 1)))
+
+    if (!country) {
+      return NextResponse.json({ error: "Country is required" }, { status: 400 })
     }
 
     if (paymentMethod === "mpesa" && !phoneNumber) {
@@ -72,62 +34,135 @@ export async function POST(request: NextRequest) {
     }
 
     const db = await getDb()
+    const safeCategory: ProxyCategory = category === "static_isp" ? "static_isp" : "residential"
+    const categoryFilter = buildCategoryFilter(safeCategory)
 
-    // Check pricing
-    const pricing = await db.collection<Pricing>("pricing").findOne({ country, isEnabled: true })
+    // Server-side pricing lookup
+    const pricing = await db.collection<Pricing>("pricing").findOne({
+      country,
+      isEnabled: { $ne: false },
+      ...categoryFilter,
+    } as any)
+
     if (!pricing) {
-      return NextResponse.json({ error: "Country not available" }, { status: 400 })
+      return NextResponse.json({ error: "Selected country is not available for this category" }, { status: 400 })
     }
 
-    const availableProxy = await findAvailableProxy(db, country, user._id)
+    const unitPrice = pricing.daily || pricing.priceKES || 0
+    if (unitPrice <= 0) {
+      return NextResponse.json({ error: "Invalid product pricing configuration" }, { status: 400 })
+    }
 
-    if (!availableProxy) {
+    const totalPrice = unitPrice * quantity
+
+    // Verify sufficient stock for requested quantity
+    const availableProxies = await findAvailableProxies(db, country, user._id, safeCategory, quantity)
+
+    if (availableProxies.length < quantity) {
       return NextResponse.json(
-        { error: "No new proxies available for this country. You may have already purchased all available proxies." },
-        { status: 400 },
+        {
+          error:
+            availableProxies.length === 0
+              ? `No unused ${safeCategory === "static_isp" ? "Static ISP" : "Residential"} proxies available for ${country}.`
+              : `Only ${availableProxies.length} proxy(s) currently available in stock for ${country}. Please reduce quantity.`,
+        },
+        { status: 400 }
       )
     }
 
-    const price = pricing.daily
-
-    // Handle balance payment
+    // Handle Wallet Balance Payment
     if (paymentMethod === "balance") {
       const userFull = await db.collection<User>("users").findOne({ _id: user._id })
 
-      if (!userFull || (userFull.balance || 0) < price) {
-        return NextResponse.json({ error: "Insufficient balance" }, { status: 400 })
+      if (!userFull || (userFull.balance || 0) < totalPrice) {
+        return NextResponse.json({ error: "Insufficient wallet balance" }, { status: 400 })
       }
 
-      // Deduct balance
-      await db.collection<User>("users").updateOne({ _id: user._id }, { $inc: { balance: -price } })
-
-      const proxy = await db.collection<Proxy>("proxies").findOneAndUpdate(
-        {
-          country,
-          isActive: true,
-          expiresAt: { $gt: new Date() },
-          $expr: { $lt: ["$currentUsage", "$maxUsage"] },
-          _id: availableProxy._id, // Use the specific proxy we found
-        },
-        { $inc: { currentUsage: 1 } },
-        { returnDocument: "after" },
+      // Deduct balance atomically with conditional check
+      const deductRes = await db.collection<User>("users").updateOne(
+        { _id: user._id, balance: { $gte: totalPrice } },
+        { $inc: { balance: -totalPrice } }
       )
 
-      if (!proxy) {
-        // Refund if no proxy available
-        await db.collection<User>("users").updateOne({ _id: user._id }, { $inc: { balance: price } })
-        return NextResponse.json({ error: "No proxies available" }, { status: 400 })
+      if (deductRes.modifiedCount === 0) {
+        return NextResponse.json({ error: "Insufficient wallet balance" }, { status: 400 })
       }
 
-      // Use the proxy's admin-set expiry date, not a calculated one
-      const expiresAt = proxy.expiresAt
+      const orderId = new ObjectId()
+      const allocatedPurchases: ProxyPurchase[] = []
+
+      for (const candidate of availableProxies) {
+        const lockedProxy = await db.collection<Proxy>("proxies").findOneAndUpdate(
+          {
+            _id: candidate._id,
+            isActive: true,
+            expiresAt: { $gt: new Date() },
+            $expr: { $lt: ["$currentUsage", "$maxUsage"] },
+          },
+          { $inc: { currentUsage: 1 } },
+          { returnDocument: "after" }
+        )
+
+        if (lockedProxy) {
+          if (lockedProxy.currentUsage >= lockedProxy.maxUsage) {
+            await db.collection<Proxy>("proxies").updateOne(
+              { _id: lockedProxy._id },
+              { $set: { isActive: false, status: "sold" } }
+            )
+          }
+
+          const uniqueCode = await generateUnique4DigitCode(db)
+          const purchase: ProxyPurchase = {
+            _id: new ObjectId(),
+            userId: user._id,
+            proxyId: lockedProxy._id,
+            orderId,
+            proxy: {
+              ip: lockedProxy.ip,
+              port: lockedProxy.port,
+              username: lockedProxy.username,
+              password: lockedProxy.password,
+              country: lockedProxy.country,
+              countryCode: lockedProxy.countryCode,
+              category: lockedProxy.category || safeCategory,
+              city: lockedProxy.city,
+              state: lockedProxy.state,
+              protocol: lockedProxy.protocol || "http",
+            },
+            expiresAt: lockedProxy.expiresAt,
+            purchasedAt: new Date(),
+            uniqueCode,
+          }
+          await db.collection<ProxyPurchase>("purchases").insertOne(purchase)
+          allocatedPurchases.push(purchase)
+        }
+      }
+
+      if (allocatedPurchases.length === 0) {
+        // Complete race rollback
+        await db.collection<User>("users").updateOne({ _id: user._id }, { $inc: { balance: totalPrice } })
+        return NextResponse.json({ error: "Proxies were claimed concurrently. Balance not charged." }, { status: 400 })
+      }
+
+      // If partial lock race happened, refund the difference
+      const unallocated = quantity - allocatedPurchases.length
+      const actualCharged = allocatedPurchases.length * unitPrice
+      if (unallocated > 0) {
+        await db.collection<User>("users").updateOne(
+          { _id: user._id },
+          { $inc: { balance: unallocated * unitPrice } }
+        )
+      }
 
       const order: Order = {
-        _id: new ObjectId(),
+        _id: orderId,
         userId: user._id,
         country,
-        duration: "daily",
-        price,
+        category: safeCategory,
+        duration: safeCategory === "static_isp" ? "term" : duration,
+        quantity: allocatedPurchases.length,
+        price: actualCharged,
+        currency: "KES",
         paymentMethod: "balance",
         status: "paid",
         createdAt: new Date(),
@@ -136,56 +171,73 @@ export async function POST(request: NextRequest) {
 
       await db.collection<Order>("orders").insertOne(order)
 
-      const uniqueCode = await generateUnique4DigitCode(db)
-
-      const purchase: ProxyPurchase = {
+      // Record double-entry ledger entry for balance audit
+      const balanceBefore = userFull.balance || 0
+      const balanceAfter = balanceBefore - actualCharged
+      await db.collection<WalletLedger>("wallet_ledgers").insertOne({
         _id: new ObjectId(),
         userId: user._id,
-        proxyId: proxy._id,
-        orderId: order._id,
-        proxy: {
-          ip: proxy.ip,
-          port: proxy.port,
-          username: proxy.username,
-          password: proxy.password,
-          country: proxy.country,
-          countryCode: proxy.countryCode,
-        },
-        expiresAt,
-        purchasedAt: new Date(),
-        uniqueCode,
-      }
+        amount: -actualCharged,
+        type: "purchase",
+        reference: `ORD-${order._id.toString().substring(18).toUpperCase()}`,
+        balanceBefore,
+        balanceAfter,
+        createdAt: new Date(),
+      })
 
-      await db.collection<ProxyPurchase>("purchases").insertOne(purchase)
+      // In-app notification
+      const codes = allocatedPurchases.map((p) => `#${p.uniqueCode}`).join(", ")
+      await db.collection("notifications").insertOne({
+        _id: new ObjectId(),
+        userId: user._id,
+        title: "Proxy Order Activated",
+        message: `${allocatedPurchases.length} ${safeCategory === "static_isp" ? "Static ISP" : "Residential"} proxy(s) for ${country} delivered (${codes}).`,
+        type: "success",
+        read: false,
+        createdAt: new Date(),
+      })
 
-      if (proxy.currentUsage >= proxy.maxUsage) {
-        await db.collection<Proxy>("proxies").updateOne({ _id: proxy._id }, { $set: { isActive: false } })
-      }
+      sendTelegramAlert(
+        `🛒 <b>BAMBI PROXY — WALLET ORDER COMPLETED</b>\n\n` +
+          `<b>Customer:</b> ${user.email}\n` +
+          `<b>Product:</b> ${safeCategory === "static_isp" ? "Static ISP" : "Residential"} (${country})\n` +
+          `<b>Quantity:</b> ${allocatedPurchases.length}\n` +
+          `<b>Total:</b> KES ${actualCharged.toLocaleString()}`
+      ).catch(() => {})
+
+      checkAndNotifyLowStock(country, safeCategory).catch(() => {})
 
       return NextResponse.json({
         success: true,
         paid: true,
         order: {
           id: order._id.toString(),
-          price,
+          price: actualCharged,
+          quantity: allocatedPurchases.length,
           country,
-          duration: "daily",
-          expiresAt: expiresAt.toISOString(),
+          category: safeCategory,
+          duration: order.duration,
+          expiresAt: allocatedPurchases[0].expiresAt.toISOString(),
+          uniqueCode: allocatedPurchases[0].uniqueCode,
         },
       })
     }
 
+    // M-Pesa pending order creation
     const order: Order = {
       _id: new ObjectId(),
       userId: user._id,
       country,
-      duration: "daily",
-      price,
+      category: safeCategory,
+      duration: safeCategory === "static_isp" ? "term" : duration,
+      quantity,
+      price: totalPrice,
+      currency: "KES",
       phoneNumber,
       paymentMethod: "mpesa",
       status: "pending",
       createdAt: new Date(),
-      targetProxyId: availableProxy._id, // Store the proxy to assign later
+      targetProxyId: availableProxies[0]._id,
     }
 
     await db.collection<Order>("orders").insertOne(order)
@@ -195,14 +247,20 @@ export async function POST(request: NextRequest) {
       paid: false,
       order: {
         id: order._id.toString(),
-        price,
+        price: totalPrice,
+        quantity,
         country,
-        duration: "daily",
-        expiresAt: availableProxy.expiresAt.toISOString(),
+        category: safeCategory,
+        duration: order.duration,
+        expiresAt: availableProxies[0].expiresAt.toISOString(),
       },
     })
   } catch (error: any) {
-    if (error.message === "Unauthorized" || error.message === "Forbidden" || error.message.includes("vercel resources exceeded")) {
+    if (
+      error.message === "Unauthorized" ||
+      error.message === "Forbidden" ||
+      error.message?.includes("vercel resources exceeded")
+    ) {
       return NextResponse.json({ error: error.message }, { status: error.message === "Unauthorized" ? 401 : 403 })
     }
     console.error("Order creation error:", error)

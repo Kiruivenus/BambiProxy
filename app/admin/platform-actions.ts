@@ -18,6 +18,11 @@ export interface PlatformSettings {
   smtpSender?: string
   showWhatsappModal?: boolean
   whatsappGroupUrl?: string
+  telegramBotToken?: string
+  telegramChatId?: string
+  telegramSupportUrl?: string
+  ltcAddress?: string
+  kesToUsdRate?: number
 }
 
 const DEFAULT_SETTINGS: PlatformSettings = {
@@ -26,7 +31,7 @@ const DEFAULT_SETTINGS: PlatformSettings = {
   disableEmailPurchase: false,
   disableUserRegistration: false,
   maintenanceMode: false,
-  companyName: "Proxiva",
+  companyName: "BAMBI PROXY",
   companyLogoUrl: "",
   smtpHost: "",
   smtpPort: 587,
@@ -35,6 +40,11 @@ const DEFAULT_SETTINGS: PlatformSettings = {
   smtpSender: "",
   showWhatsappModal: false,
   whatsappGroupUrl: "",
+  telegramBotToken: "",
+  telegramChatId: "",
+  telegramSupportUrl: "https://t.me/bambiproxy",
+  ltcAddress: "",
+  kesToUsdRate: 130,
 }
 
 export async function getPlatformSettings(): Promise<PlatformSettings> {
@@ -48,7 +58,7 @@ export async function getPlatformSettings(): Promise<PlatformSettings> {
       disableEmailPurchase: doc.disableEmailPurchase ?? false,
       disableUserRegistration: doc.disableUserRegistration ?? false,
       maintenanceMode: doc.maintenanceMode ?? false,
-      companyName: doc.companyName ?? "Proxiva",
+      companyName: doc.companyName || "BAMBI PROXY",
       companyLogoUrl: doc.companyLogoUrl ?? "",
       smtpHost: doc.smtpHost ?? "",
       smtpPort: doc.smtpPort ?? 587,
@@ -57,6 +67,11 @@ export async function getPlatformSettings(): Promise<PlatformSettings> {
       smtpSender: doc.smtpSender ?? "",
       showWhatsappModal: doc.showWhatsappModal ?? false,
       whatsappGroupUrl: doc.whatsappGroupUrl ?? "",
+      telegramBotToken: doc.telegramBotToken ?? "",
+      telegramChatId: doc.telegramChatId ?? "",
+      telegramSupportUrl: doc.telegramSupportUrl || "https://t.me/bambiproxy",
+      ltcAddress: doc.ltcAddress ?? "",
+      kesToUsdRate: doc.kesToUsdRate ?? 130,
     }
   } catch {
     return DEFAULT_SETTINGS

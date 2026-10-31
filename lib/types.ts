@@ -1,5 +1,7 @@
 import type { ObjectId } from "mongodb"
 
+export type ProxyCategory = "residential" | "static_isp"
+
 export interface Proxy {
   _id: ObjectId
   ip: string
@@ -8,11 +10,15 @@ export interface Proxy {
   password?: string
   country: string
   countryCode: string
+  category?: ProxyCategory
+  city?: string
+  state?: string
+  protocol?: "http" | "socks5" | "both"
   maxUsage: number
   currentUsage: number
   expiresAt: Date
   isActive: boolean
-  status: "available" | "expired" | "dead"
+  status: "available" | "reserved" | "sold" | "expired" | "dead" | "disabled"
   createdAt: Date
 }
 
@@ -28,6 +34,10 @@ export interface ProxyPurchase {
     password?: string
     country: string
     countryCode: string
+    category?: ProxyCategory
+    city?: string
+    state?: string
+    protocol?: "http" | "socks5" | "both"
   }
   expiresAt: Date
   purchasedAt: Date
@@ -38,13 +48,18 @@ export interface Order {
   _id: ObjectId
   userId: ObjectId
   country: string
-  duration: "daily"
+  category?: ProxyCategory
+  duration: "daily" | "term" | string
   price: number
+  currency?: "KES" | "USD"
+  quantity?: number
   phoneNumber?: string
-  paymentMethod: "mpesa" | "balance"
+  paymentMethod: "mpesa" | "balance" | "ltc"
   mpesaCheckoutRequestId?: string
   mpesaReceiptNumber?: string
-  status: "pending" | "paid" | "failed" | "cancelled" | "expired"
+  ltcTransactionId?: string
+  ltcAddress?: string
+  status: "pending" | "paid" | "failed" | "cancelled" | "expired" | "pending_verification"
   failureReason?: string
   createdAt: Date
   paidAt?: Date
@@ -55,27 +70,40 @@ export interface TopUp {
   _id: ObjectId
   userId: ObjectId
   amount: number
-  phoneNumber: string
+  currency?: "KES" | "USD"
+  phoneNumber?: string
+  paymentMethod?: "mpesa" | "ltc"
   mpesaCheckoutRequestId?: string
   mpesaReceiptNumber?: string
-  status: "pending" | "completed" | "failed"
+  ltcTransactionId?: string
+  status: "pending" | "completed" | "failed" | "pending_verification"
   failureReason?: string
   createdAt: Date
   completedAt?: Date
 }
 
 export interface Pricing {
-  _id: ObjectId
+  _id: ObjectId | string
   country: string
-  countryCode: string
-  daily: number
-  isEnabled: boolean
+  countryCode?: string
+  category?: ProxyCategory
+  daily: number // Price in KES
+  priceKES?: number
+  usdDaily?: number // Optional Price in USD
+  description?: string
+  features?: string[]
+  isPopular?: boolean
+  productType?: string
+  durationDays?: number
+  minQuantity?: number
+  isEnabled?: boolean
+  updatedAt?: Date
 }
 
 export interface EmailDomain {
   _id: ObjectId
   domain: string
-  type: "gmail" | "rayproxy"
+  type: "gmail" | "rayproxy" | "custom"
   server?: string
   isEnabled: boolean
   createdAt: Date
@@ -125,7 +153,7 @@ export interface EmailOrder {
   pricePerEmail: number
   totalPrice: number
   phoneNumber?: string
-  paymentMethod: "mpesa" | "balance"
+  paymentMethod: "mpesa" | "balance" | "ltc"
   mpesaCheckoutRequestId?: string
   mpesaReceiptNumber?: string
   status: "pending" | "paid" | "failed" | "cancelled"
@@ -135,21 +163,40 @@ export interface EmailOrder {
 }
 
 export interface SupportConfig {
-  _id: ObjectId
+  _id?: ObjectId
   whatsappNumber: string
   whatsappGroup: string
   telegramAgent: string
   telegramGroup: string
-  updatedAt: Date
+  updatedAt?: Date
 }
 
 export interface WebsiteSettings {
   _id: ObjectId
-  subscriptionActive: boolean
-  subscriptionDuration: "1min" | "1day" | "1week" | "2weeks" | "1month"
-  subscriptionExpiresAt: Date
+  subscriptionActive?: boolean
+  subscriptionDuration?: "1min" | "1day" | "1week" | "2weeks" | "1month"
+  subscriptionExpiresAt?: Date
   lastPaymentAt?: Date
-  updatedAt: Date
+  updatedAt?: Date
+  disableProxyPurchase?: boolean
+  disableMpesaDeposits?: boolean
+  disableEmailPurchase?: boolean
+  disableUserRegistration?: boolean
+  maintenanceMode?: boolean
+  companyName?: string
+  companyLogoUrl?: string
+  smtpHost?: string
+  smtpPort?: number
+  smtpUser?: string
+  smtpPass?: string
+  smtpSender?: string
+  showWhatsappModal?: boolean
+  whatsappGroupUrl?: string
+  telegramBotToken?: string
+  telegramChatId?: string
+  telegramSupportUrl?: string
+  ltcAddress?: string
+  kesToUsdRate?: number
 }
 
 export interface Transaction {
@@ -157,7 +204,7 @@ export interface Transaction {
   userId: ObjectId
   transactionId?: string
   reference: string
-  phone: string
+  phone?: string
   amount: number
   currency: string
   provider: string
@@ -195,4 +242,47 @@ export interface Notification {
   type: "info" | "success" | "warning" | "error"
   read: boolean
   createdAt: Date
+}
+
+export interface SupportTicketMessage {
+  _id: ObjectId
+  senderId: ObjectId
+  senderRole: "user" | "admin" | "superadmin"
+  senderName: string
+  message: string
+  createdAt: Date
+}
+
+export interface SupportTicket {
+  _id: ObjectId
+  ticketNumber: string
+  userId: ObjectId
+  userEmail: string
+  userName: string
+  subject: string
+  category: "general" | "residential_proxy" | "static_isp_proxy" | "payment" | "replacement" | "other"
+  priority: "low" | "medium" | "high" | "urgent"
+  status: "open" | "in_progress" | "resolved" | "closed"
+  messages: SupportTicketMessage[]
+  createdAt: Date
+  updatedAt: Date
+}
+
+export interface LtcPayment {
+  _id: ObjectId
+  orderId?: ObjectId
+  topUpId?: ObjectId
+  userId: ObjectId
+  userEmail: string
+  amountLtc: number
+  amountUsd: number
+  amountKes: number
+  receivingAddress: string
+  customerTxId: string
+  status: "pending_verification" | "approved" | "rejected"
+  adminNotes?: string
+  verifiedBy?: ObjectId
+  verifiedAt?: Date
+  createdAt: Date
+  updatedAt: Date
 }

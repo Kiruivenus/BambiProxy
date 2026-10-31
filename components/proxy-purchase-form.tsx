@@ -8,23 +8,45 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Loader2, CheckCircle, XCircle, AlertCircle, Wallet, Smartphone } from "lucide-react"
+import {
+  Loader2,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+  Wallet,
+  Smartphone,
+  Globe,
+  Server,
+  Layers,
+  ArrowRight,
+  Copy,
+  Check,
+  Coins
+} from "lucide-react"
+import type { ProxyCategory } from "@/lib/types"
 
-interface PricingItem {
+export interface PricingItem {
   country: string
   countryCode: string
   daily: number
+  category?: ProxyCategory
+  durationDays?: number
 }
 
 interface AvailableProxy {
   id: string
   country: string
+  category?: string
   expiresAt: string
 }
 
 interface ProxyPurchaseFormProps {
   pricing: PricingItem[]
   userId?: string
+  initialCategory?: ProxyCategory
+  initialCountry?: string
+  ltcAddress?: string
+  kesToUsdRate?: number
 }
 
 const MpesaWhiteIcon = () => (
@@ -35,23 +57,56 @@ const MpesaWhiteIcon = () => (
   </svg>
 )
 
-export function ProxyPurchaseForm({ pricing, userId }: ProxyPurchaseFormProps) {
+export function ProxyPurchaseForm({
+  pricing,
+  userId,
+  initialCategory = "residential",
+  initialCountry = "",
+  ltcAddress = "",
+  kesToUsdRate = 130,
+}: ProxyPurchaseFormProps) {
   const router = useRouter()
-  const [country, setCountry] = useState("")
+  const [category, setCategory] = useState<ProxyCategory>(initialCategory)
+  const [country, setCountry] = useState(initialCountry)
+  const [quantity, setQuantity] = useState<number>(1)
   const [phoneNumber, setPhoneNumber] = useState("")
-  const [paymentMethod, setPaymentMethod] = useState<"mpesa" | "balance">("mpesa")
+  const [paymentMethod, setPaymentMethod] = useState<"mpesa" | "balance" | "ltc">("mpesa")
   const [loading, setLoading] = useState(false)
   const [checking, setChecking] = useState(false)
   const [available, setAvailable] = useState<boolean | null>(null)
+  const [stockCount, setStockCount] = useState<number>(0)
   const [availableProxy, setAvailableProxy] = useState<AvailableProxy | null>(null)
   const [error, setError] = useState("")
   const [paymentStatus, setPaymentStatus] = useState<"idle" | "pending" | "success" | "failed">("idle")
   const [balance, setBalance] = useState<number>(0)
   const [balanceLoading, setBalanceLoading] = useState(true)
+  const [copiedLtc, setCopiedLtc] = useState(false)
 
-  const selectedPricing = pricing.find((p) => p.country === country)
-  const price = selectedPricing ? selectedPricing.daily : 0
-  const hasEnoughBalance = balance >= price
+  // Filter pricing options for the active category
+  const filteredPricing = pricing.filter((p) => {
+    if (category === "static_isp") return p.category === "static_isp"
+    return !p.category || p.category === "residential"
+  })
+
+  // Selected pricing item
+  const selectedPricing = filteredPricing.find((p) => p.country === country) || null
+  const unitPrice = selectedPricing ? selectedPricing.daily : 0
+  const totalPrice = unitPrice * quantity
+  const hasEnoughBalance = balance >= totalPrice
+
+  // Reset country when category changes if country isn't in new category
+  useEffect(() => {
+    if (country) {
+      const match = filteredPricing.find((p) => p.country === country)
+      if (!match && filteredPricing.length > 0) {
+        setCountry(filteredPricing[0].country)
+      } else if (!match) {
+        setCountry("")
+      }
+    } else if (filteredPricing.length > 0) {
+      setCountry(filteredPricing[0].country)
+    }
+  }, [category, pricing])
 
   useEffect(() => {
     fetchBalance()
@@ -60,8 +115,12 @@ export function ProxyPurchaseForm({ pricing, userId }: ProxyPurchaseFormProps) {
   useEffect(() => {
     if (country) {
       checkAvailability()
+    } else {
+      setAvailable(null)
+      setStockCount(0)
+      setAvailableProxy(null)
     }
-  }, [country])
+  }, [country, category])
 
   const fetchBalance = async () => {
     try {
@@ -82,12 +141,14 @@ export function ProxyPurchaseForm({ pricing, userId }: ProxyPurchaseFormProps) {
     try {
       const url = new URL("/api/proxies/available", window.location.origin)
       url.searchParams.set("country", country)
+      url.searchParams.set("category", category)
       if (userId) {
         url.searchParams.set("userId", userId)
       }
       const res = await fetch(url.toString())
       const data = await res.json()
       setAvailable(data.available)
+      setStockCount(data.count || 0)
       if (data.available && data.proxy) {
         setAvailableProxy(data.proxy)
       } else {
@@ -95,9 +156,18 @@ export function ProxyPurchaseForm({ pricing, userId }: ProxyPurchaseFormProps) {
       }
     } catch {
       setAvailable(null)
+      setStockCount(0)
       setAvailableProxy(null)
     } finally {
       setChecking(false)
+    }
+  }
+
+  const handleCopyLtc = () => {
+    if (ltcAddress) {
+      navigator.clipboard.writeText(ltcAddress)
+      setCopiedLtc(true)
+      setTimeout(() => setCopiedLtc(false), 2000)
     }
   }
 
@@ -107,12 +177,17 @@ export function ProxyPurchaseForm({ pricing, userId }: ProxyPurchaseFormProps) {
     setLoading(true)
     setPaymentStatus("idle")
 
+    if (paymentMethod === "ltc") {
+      router.push("/topup?method=ltc")
+      setLoading(false)
+      return
+    }
+
     let formattedPhone = ""
     if (paymentMethod === "mpesa") {
-      // Validate phone number (Kenyan format)
       const cleanPhone = phoneNumber.replace(/\D/g, "")
       if (!cleanPhone.match(/^(254|0)?[17]\d{8}$/)) {
-        setError("Please enter a valid M-Pesa phone number")
+        setError("Please enter a valid M-Pesa phone number (e.g. 0712345678 or 254712345678)")
         setLoading(false)
         return
       }
@@ -130,7 +205,9 @@ export function ProxyPurchaseForm({ pricing, userId }: ProxyPurchaseFormProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           country,
-          duration: "daily",
+          category,
+          quantity,
+          duration: category === "static_isp" ? "term" : "daily",
           phoneNumber: formattedPhone,
           paymentMethod,
         }),
@@ -144,7 +221,7 @@ export function ProxyPurchaseForm({ pricing, userId }: ProxyPurchaseFormProps) {
         return
       }
 
-      // If paid with balance, redirect immediately
+      // If paid with wallet balance, redirect immediately
       if (orderData.paid) {
         setPaymentStatus("success")
         setTimeout(() => {
@@ -172,7 +249,7 @@ export function ProxyPurchaseForm({ pricing, userId }: ProxyPurchaseFormProps) {
 
       // Poll for payment status
       let attempts = 0
-      const maxAttempts = 30 // 60 seconds
+      const maxAttempts = 35 // 70 seconds
 
       const pollInterval = setInterval(async () => {
         attempts++
@@ -180,13 +257,16 @@ export function ProxyPurchaseForm({ pricing, userId }: ProxyPurchaseFormProps) {
         if (attempts >= maxAttempts) {
           clearInterval(pollInterval)
           setPaymentStatus("failed")
-          setError("Payment timeout. Please try again.")
+          setError("Payment timed out. If money was deducted, our automated webhook will credit your proxies shortly.")
           setLoading(false)
           return
         }
 
         try {
-          const statusRes = await fetch(`/api/palpluss/query-status?checkoutRequestId=${stkData.checkoutRequestId}&type=proxy`, { cache: "no-store" })
+          const statusRes = await fetch(
+            `/api/palpluss/query-status?checkoutRequestId=${stkData.checkoutRequestId}&type=proxy`,
+            { cache: "no-store" }
+          )
           const statusData = await statusRes.json()
 
           if (statusData.status === "paid" || statusData.status === "completed") {
@@ -198,7 +278,7 @@ export function ProxyPurchaseForm({ pricing, userId }: ProxyPurchaseFormProps) {
           } else if (statusData.status === "failed") {
             clearInterval(pollInterval)
             setPaymentStatus("failed")
-            setError(statusData.error || "Payment failed. Please try again.")
+            setError(statusData.error || "Payment was rejected or cancelled.")
             setLoading(false)
           }
         } catch {
@@ -206,7 +286,7 @@ export function ProxyPurchaseForm({ pricing, userId }: ProxyPurchaseFormProps) {
         }
       }, 2000)
     } catch {
-      setError("Something went wrong")
+      setError("An unexpected network error occurred")
       setPaymentStatus("failed")
       setLoading(false)
     }
@@ -214,203 +294,290 @@ export function ProxyPurchaseForm({ pricing, userId }: ProxyPurchaseFormProps) {
 
   if (pricing.length === 0) {
     return (
-      <div className="max-w-xl mx-auto bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl shadow-md p-12 text-center animate-in fade-in duration-500">
-        <AlertCircle className="mx-auto h-12 w-12 text-slate-400 dark:text-zinc-550 mb-3" />
-        <p className="text-sm font-semibold text-slate-650 dark:text-zinc-400">
-          No proxies available at the moment. Please check back later.
+      <div className="max-w-xl mx-auto bg-[#0B0D12] border border-[#181D29] rounded-2xl p-12 text-center">
+        <AlertCircle className="mx-auto h-12 w-12 text-slate-500 mb-3" />
+        <p className="text-sm font-semibold text-slate-300">
+          No proxy inventory currently listed. Please check back shortly.
         </p>
       </div>
     )
   }
 
   return (
-    <div className="max-w-xl mx-auto bg-white dark:bg-zinc-900 rounded-2xl shadow-md border border-slate-200 dark:border-zinc-800/80 overflow-hidden animate-in fade-in duration-500">
-      {/* Wallet Row (Header of the card) */}
-      <div className="bg-slate-50 dark:bg-zinc-900/60 p-6 rounded-t-2xl border-b border-slate-100 dark:border-zinc-800/85 flex justify-between items-center">
+    <div className="max-w-xl mx-auto bg-[#0B0D12] rounded-2xl shadow-xl border border-[#181D29] overflow-hidden text-white">
+      {/* Wallet Balance Header */}
+      <div className="bg-[#11151D] p-5 border-b border-[#181D29] flex justify-between items-center">
         <div>
-          <p className="text-xs font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
             WALLET BALANCE
           </p>
-          <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
+          <p className="text-xl sm:text-2xl font-black text-white mt-0.5">
             {balanceLoading ? (
-              <span className="inline-block h-6 w-20 bg-slate-200 dark:bg-zinc-850 animate-pulse rounded-md mt-1" />
+              <span className="inline-block h-6 w-24 bg-slate-800 animate-pulse rounded-md" />
             ) : (
               `KES ${balance.toLocaleString()}`
             )}
           </p>
         </div>
-        <Button 
-          variant="ghost" 
-          size="sm" 
-          type="button" 
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
           onClick={() => router.push("/topup")}
-          className="text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/20 dark:text-emerald-450 dark:hover:bg-emerald-900/10 px-4 py-2 rounded-full text-sm font-semibold transition-colors border-0 h-auto"
+          className="text-xs font-bold border-[#181D29] bg-[#0B0D12] text-blue-400 hover:text-white hover:bg-[#181D29] px-3.5 py-1.5 rounded-lg"
         >
-          Top Up
+          Top Up Funds
         </Button>
       </div>
 
-      <form onSubmit={handleSubmit} className="p-6 md:p-8 flex flex-col gap-6 bg-white dark:bg-zinc-900 rounded-b-2xl">
+      <form onSubmit={handleSubmit} className="p-6 sm:p-8 flex flex-col gap-6">
         {error && (
-          <div className="rounded-xl bg-destructive/10 p-3 text-xs font-semibold text-destructive flex items-center gap-2 border border-destructive/20 animate-in fade-in">
-            <AlertCircle className="h-4 w-4 flex-shrink-0" />
+          <div className="rounded-xl bg-red-950/30 p-3.5 text-xs font-semibold text-red-300 flex items-center gap-2 border border-red-900/50">
+            <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
             <span>{error}</span>
           </div>
         )}
 
         {paymentStatus === "pending" && (
-          <div className="rounded-xl bg-indigo-50/50 dark:bg-zinc-800/40 p-5 text-center border border-indigo-100/40 dark:border-zinc-800 space-y-2 animate-in fade-in">
-            <Loader2 className="mx-auto h-8 w-8 animate-spin text-indigo-600 dark:text-indigo-400" />
-            <p className="font-bold text-sm text-slate-800 dark:text-zinc-200">Check your phone for M-Pesa prompt</p>
-            <p className="text-xs text-slate-500 dark:text-zinc-400">Enter your secure PIN to complete this payment</p>
+          <div className="rounded-xl bg-blue-950/20 p-5 text-center border border-blue-900/40 space-y-2">
+            <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#1677FF]" />
+            <p className="font-bold text-sm text-white">Check your phone for M-Pesa prompt</p>
+            <p className="text-xs text-slate-400">Enter your secure PIN to authorize payment</p>
           </div>
         )}
 
         {paymentStatus === "success" && (
-          <div className="rounded-xl bg-emerald-50/65 dark:bg-emerald-950/20 p-5 text-center border border-emerald-100/40 dark:border-emerald-900/30 space-y-2 animate-in fade-in">
-            <CheckCircle className="mx-auto h-8 w-8 text-emerald-600 dark:text-emerald-450 animate-bounce" />
-            <p className="font-bold text-sm text-emerald-700 dark:text-emerald-400">Payment Successful!</p>
-            <p className="text-xs text-slate-500 dark:text-zinc-400">Redirecting secure session to your dashboard...</p>
+          <div className="rounded-xl bg-emerald-950/20 p-5 text-center border border-emerald-900/40 space-y-2">
+            <CheckCircle className="mx-auto h-8 w-8 text-emerald-400 animate-bounce" />
+            <p className="font-bold text-sm text-emerald-400">Payment Successful!</p>
+            <p className="text-xs text-slate-400">Allocating your proxy IP credentials now...</p>
           </div>
         )}
 
         {paymentStatus !== "success" && (
           <>
-            {/* Region Selector */}
-            <div>
-              <Label className="text-xs font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider mb-2 block">
-                SELECT REGION
+            {/* Category Selector Tabs */}
+            <div className="space-y-2">
+              <Label className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
+                1. Select Proxy Product
               </Label>
+              <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#11151D] border border-[#181D29]">
+                <button
+                  type="button"
+                  onClick={() => setCategory("residential")}
+                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-bold transition-all ${
+                    category === "residential"
+                      ? "bg-[#245BDB] text-white shadow-md shadow-blue-600/30"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  <Globe className="h-3.5 w-3.5 shrink-0" />
+                  <span>Residential</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCategory("static_isp")}
+                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-bold transition-all ${
+                    category === "static_isp"
+                      ? "bg-[#245BDB] text-white shadow-md shadow-blue-600/30"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  <Server className="h-3.5 w-3.5 shrink-0" />
+                  <span>Static ISP</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Region Selector */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                  2. Select Country / Region
+                </Label>
+                {checking && (
+                  <span className="text-[10px] text-blue-400 animate-pulse font-medium">Checking live inventory...</span>
+                )}
+                {!checking && available === true && (
+                  <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    {stockCount} in stock
+                  </span>
+                )}
+                {!checking && available === false && (
+                  <span className="text-[10px] font-bold text-rose-400">Sold out</span>
+                )}
+              </div>
+
               <Select value={country} onValueChange={setCountry}>
-                <SelectTrigger className="w-full h-14 bg-white dark:bg-zinc-900 border border-slate-350 dark:border-zinc-800 rounded-xl px-4 flex items-center justify-between text-slate-700 dark:text-zinc-300 hover:border-slate-400 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none cursor-pointer text-sm font-semibold shadow-2xs">
+                <SelectTrigger className="w-full h-12 bg-[#11151D] border-[#181D29] rounded-xl px-4 text-white text-xs font-semibold focus:ring-2 focus:ring-blue-500/20">
                   <SelectValue placeholder="Choose a country..." />
                 </SelectTrigger>
-                <SelectContent className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-md">
-                  {pricing.map((p) => (
-                    <SelectItem 
-                      key={p.countryCode} 
+                <SelectContent className="bg-[#11151D] border-[#181D29] text-white rounded-xl">
+                  {filteredPricing.map((p) => (
+                    <SelectItem
+                      key={p.countryCode || p.country}
                       value={p.country}
-                      className="text-xs font-semibold py-2.5 focus:bg-indigo-50 dark:focus:bg-zinc-800/80 focus:text-indigo-600 dark:focus:text-indigo-400 rounded-lg cursor-pointer"
+                      className="text-xs font-semibold py-2.5 focus:bg-[#181D29] focus:text-white cursor-pointer"
                     >
-                      {p.country} — KES {p.daily}/day
+                      {p.country} — KES {p.daily} ({category === "static_isp" ? `${p.durationDays || 30} days` : "1 day"})
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              {checking && <p className="text-[11px] font-semibold text-slate-400 dark:text-zinc-550 mt-1.5 animate-pulse">Checking network availability...</p>}
-              {available === true && !checking && (
-                <p className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-450 mt-1.5">
-                  <CheckCircle className="h-4 w-4" /> <span>Region Node Available</span>
-                </p>
-              )}
-              {available === false && !checking && (
-                <p className="flex items-center gap-1.5 text-xs font-bold text-rose-600 dark:text-rose-450 mt-1.5">
-                  <XCircle className="h-4 w-4" /> <span>Region Node Unavailable</span>
-                </p>
-              )}
             </div>
 
-            {selectedPricing && (
-              <>
-                <div className="rounded-xl border border-slate-100 dark:border-zinc-850 bg-slate-50/50 dark:bg-zinc-900/40 p-4 space-y-2 animate-in fade-in">
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-550 dark:text-zinc-400 uppercase">
-                    <span>Daily Access</span>
-                    <span className="text-sm font-black text-slate-800 dark:text-white">KES {selectedPricing.daily}</span>
-                  </div>
-                  <p className="text-[11px] font-medium text-slate-400 dark:text-zinc-550">
-                    Provides immediate access to a premium, high-speed proxy.
-                  </p>
-                  {availableProxy && (
-                    <div className="border-t border-slate-100 dark:border-zinc-800/80 pt-2.5 mt-2.5 flex justify-between text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
-                      <span>Proxy Expires (UTC):</span>
-                      <span className="text-indigo-600 dark:text-indigo-400">
-                        {(() => {
-                          const date = new Date(availableProxy.expiresAt)
-                          const year = date.getUTCFullYear()
-                          const month = String(date.getUTCMonth() + 1).padStart(2, "0")
-                          const day = String(date.getUTCDate()).padStart(2, "0")
-                          const hours = String(date.getUTCHours()).padStart(2, "0")
-                          const minutes = String(date.getUTCMinutes()).padStart(2, "0")
-                          return `${month}/${day}/${year} at ${hours}:${minutes}`
-                        })()}
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Payment Method Selection */}
-                <div className="space-y-3">
-                  <Label className="text-xs font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">
-                    Payment Method
-                  </Label>
-                  <RadioGroup
-                    value={paymentMethod}
-                    onValueChange={(v) => setPaymentMethod(v as "mpesa" | "balance")}
-                    className="grid grid-cols-2 gap-4"
+            {/* Quantity Selector */}
+            <div className="space-y-2">
+              <Label className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
+                3. Quantity of Proxies
+              </Label>
+              <div className="flex items-center gap-2">
+                {[1, 2, 5, 10].map((qty) => (
+                  <button
+                    key={qty}
+                    type="button"
+                    onClick={() => setQuantity(qty)}
+                    className={`flex-1 py-2 rounded-lg text-xs font-bold border transition-all ${
+                      quantity === qty
+                        ? "bg-[#245BDB] border-[#245BDB] text-white shadow-sm"
+                        : "bg-[#11151D] border-[#181D29] text-slate-400 hover:text-white hover:border-slate-700"
+                    }`}
                   >
-                    <div>
-                      <RadioGroupItem
-                        value="balance"
-                        id="balance"
-                        className="peer sr-only"
-                        disabled={!hasEnoughBalance && price > 0}
-                      />
-                      <Label
-                        htmlFor="balance"
-                        className={`flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-4 hover:bg-slate-50/50 dark:hover:bg-zinc-800/40 peer-data-[state=checked]:border-indigo-650 peer-data-[state=checked]:bg-indigo-50/10 peer-data-[state=checked]:text-indigo-600 dark:peer-data-[state=checked]:border-indigo-500 dark:peer-data-[state=checked]:bg-indigo-950/20 dark:peer-data-[state=checked]:text-indigo-400 transition-all duration-200 shadow-2xs ${
-                          !hasEnoughBalance && price > 0 ? "cursor-not-allowed opacity-50 bg-slate-50 dark:bg-zinc-900/20" : ""
-                        }`}
-                      >
-                        <Wallet className="mb-2 h-5 w-5 stroke-[1.5]" />
-                        <span className="text-xs font-bold">Wallet Balance</span>
-                        {!hasEnoughBalance && price > 0 && (
-                          <span className="mt-1.5 text-[9px] font-bold text-rose-650 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 px-2 py-0.5 rounded-full">
-                            Insufficient
-                          </span>
-                        )}
-                      </Label>
-                    </div>
-                    <div>
-                      <RadioGroupItem value="mpesa" id="mpesa" className="peer sr-only" />
-                      <Label
-                        htmlFor="mpesa"
-                        className="flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-4 hover:bg-slate-50/50 dark:hover:bg-zinc-800/40 peer-data-[state=checked]:border-indigo-650 peer-data-[state=checked]:bg-indigo-50/10 peer-data-[state=checked]:text-indigo-600 dark:peer-data-[state=checked]:border-indigo-500 dark:peer-data-[state=checked]:bg-indigo-950/20 dark:peer-data-[state=checked]:text-indigo-400 transition-all duration-200 shadow-2xs"
-                      >
-                        <Smartphone className="mb-2 h-5 w-5 stroke-[1.5]" />
-                        <span className="text-xs font-bold">M-Pesa</span>
-                      </Label>
-                    </div>
-                  </RadioGroup>
+                    {qty} {qty === 1 ? "IP" : "IPs"}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Order Summary Box */}
+            {selectedPricing && (
+              <div className="rounded-xl border border-[#181D29] bg-[#11151D] p-4 space-y-2 text-xs">
+                <div className="flex items-center justify-between text-slate-300">
+                  <span>Unit Price:</span>
+                  <span className="font-semibold text-white">KES {unitPrice.toLocaleString()} / proxy</span>
+                </div>
+                <div className="flex items-center justify-between text-slate-300">
+                  <span>Quantity:</span>
+                  <span className="font-semibold text-white">{quantity}</span>
+                </div>
+                <div className="flex items-center justify-between text-slate-300">
+                  <span>Est. USD Equivalent:</span>
+                  <span className="text-slate-400">${(totalPrice / kesToUsdRate).toFixed(2)}</span>
+                </div>
+                <div className="border-t border-[#181D29] pt-2 flex items-center justify-between font-bold">
+                  <span className="text-slate-200">Total Price:</span>
+                  <span className="text-base text-blue-400">KES {totalPrice.toLocaleString()}</span>
+                </div>
+              </div>
+            )}
+
+            {/* Payment Method Selector */}
+            <div className="space-y-3">
+              <Label className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
+                4. Select Payment Method
+              </Label>
+              <RadioGroup
+                value={paymentMethod}
+                onValueChange={(v) => setPaymentMethod(v as "mpesa" | "balance" | "ltc")}
+                className="grid grid-cols-3 gap-2"
+              >
+                <div>
+                  <RadioGroupItem value="mpesa" id="mpesa" className="peer sr-only" />
+                  <Label
+                    htmlFor="mpesa"
+                    className="flex cursor-pointer flex-col items-center justify-between rounded-xl border border-[#181D29] bg-[#11151D] p-3 hover:bg-[#181D29] peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-white text-slate-300 transition-all text-center h-full"
+                  >
+                    <Smartphone className="mb-1.5 h-4 w-4 text-[#245BDB]" />
+                    <span className="text-[11px] font-bold">M-Pesa STK</span>
+                  </Label>
                 </div>
 
-                {paymentMethod === "mpesa" && (
-                  <div className="space-y-2 animate-in fade-in">
-                    <Label htmlFor="phone" className="text-xs font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">
-                      M-Pesa Phone Number
-                    </Label>
-                    <Input
-                      id="phone"
-                      type="tel"
-                      placeholder="0712345678 or 254712345678"
-                      value={phoneNumber}
-                      onChange={(e) => setPhoneNumber(e.target.value)}
-                      required
-                      className="h-12 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 focus-visible:ring-2 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500 hover:border-slate-300 dark:hover:border-zinc-705 text-sm font-semibold rounded-xl transition-all shadow-xs"
-                    />
-                    <p className="text-[10px] font-medium text-slate-400 dark:text-zinc-500">
-                      You will receive an STK push prompt on your mobile phone
-                    </p>
+                <div>
+                  <RadioGroupItem
+                    value="balance"
+                    id="balance"
+                    className="peer sr-only"
+                    disabled={!hasEnoughBalance && totalPrice > 0}
+                  />
+                  <Label
+                    htmlFor="balance"
+                    className={`flex cursor-pointer flex-col items-center justify-between rounded-xl border border-[#181D29] bg-[#11151D] p-3 hover:bg-[#181D29] peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-white text-slate-300 transition-all text-center h-full ${
+                      !hasEnoughBalance && totalPrice > 0 ? "opacity-50 cursor-not-allowed" : ""
+                    }`}
+                  >
+                    <Wallet className="mb-1.5 h-4 w-4 text-emerald-400" />
+                    <span className="text-[11px] font-bold">Wallet</span>
+                    {!hasEnoughBalance && totalPrice > 0 && (
+                      <span className="text-[9px] text-red-400 font-semibold mt-0.5">Low funds</span>
+                    )}
+                  </Label>
+                </div>
+
+                <div>
+                  <RadioGroupItem value="ltc" id="ltc" className="peer sr-only" />
+                  <Label
+                    htmlFor="ltc"
+                    className="flex cursor-pointer flex-col items-center justify-between rounded-xl border border-[#181D29] bg-[#11151D] p-3 hover:bg-[#181D29] peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-white text-slate-300 transition-all text-center h-full"
+                  >
+                    <Coins className="mb-1.5 h-4 w-4 text-amber-400" />
+                    <span className="text-[11px] font-bold">Litecoin</span>
+                  </Label>
+                </div>
+              </RadioGroup>
+            </div>
+
+            {/* M-Pesa Phone Input */}
+            {paymentMethod === "mpesa" && (
+              <div className="space-y-1.5 animate-in fade-in">
+                <Label htmlFor="phone" className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
+                  M-Pesa Phone Number
+                </Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  placeholder="0712345678 or 254712345678"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  required
+                  className="h-11 bg-[#11151D] border-[#181D29] text-white text-xs font-semibold rounded-xl"
+                />
+                <p className="text-[10px] text-slate-500">
+                  A Safaricom STK prompt will appear on your phone asking for your PIN.
+                </p>
+              </div>
+            )}
+
+            {/* Litecoin Info */}
+            {paymentMethod === "ltc" && (
+              <div className="p-4 rounded-xl bg-[#11151D] border border-amber-500/20 space-y-2 text-xs animate-in fade-in">
+                <p className="font-bold text-amber-400">Litecoin (LTC) Payment:</p>
+                <p className="text-slate-300 text-[11px]">
+                  Clicking proceed will take you to the secure crypto top-up portal where you can deposit LTC to your wallet or submit transaction hashes.
+                </p>
+                {ltcAddress && (
+                  <div className="flex items-center gap-2 p-2 rounded bg-[#000000] border border-[#181D29]">
+                    <span className="font-mono text-[10px] text-slate-300 truncate flex-1">{ltcAddress}</span>
+                    <button
+                      type="button"
+                      onClick={handleCopyLtc}
+                      className="p-1 text-slate-400 hover:text-white"
+                      title="Copy LTC Address"
+                    >
+                      {copiedLtc ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                    </button>
                   </div>
                 )}
-              </>
+              </div>
             )}
           </>
         )}
 
+        {/* Submit Button */}
         {paymentStatus !== "success" && (
           <Button
             type="submit"
-            className="w-full h-14 mt-4 bg-[#00A859] hover:bg-[#008f4c] text-white font-bold text-lg rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all focus:ring-2 focus:ring-[#00A859] focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none"
+            className="w-full h-12 bg-[#245BDB] hover:bg-[#1677FF] text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30 transition-all disabled:opacity-50"
             disabled={
               loading ||
               !country ||
@@ -421,18 +588,23 @@ export function ProxyPurchaseForm({ pricing, userId }: ProxyPurchaseFormProps) {
           >
             {loading ? (
               <>
-                <Loader2 className="mr-2 h-5 w-5 animate-spin text-white" />
-                Processing...
+                <Loader2 className="h-4 w-4 animate-spin text-white" />
+                <span>Processing Order...</span>
               </>
             ) : paymentMethod === "balance" ? (
               <>
-                <Wallet className="h-5 w-5 stroke-[2.5]" />
-                <span>Pay KES {price} from Balance</span>
+                <Wallet className="h-4 w-4" />
+                <span>Pay KES {totalPrice.toLocaleString()} from Wallet</span>
+              </>
+            ) : paymentMethod === "ltc" ? (
+              <>
+                <Coins className="h-4 w-4" />
+                <span>Proceed to Crypto Checkout</span>
               </>
             ) : (
               <>
                 <MpesaWhiteIcon />
-                <span>Pay KES {price} via M-Pesa</span>
+                <span>Pay KES {totalPrice.toLocaleString()} via M-Pesa</span>
               </>
             )}
           </Button>

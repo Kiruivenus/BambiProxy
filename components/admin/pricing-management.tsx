@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
+import { Badge } from "@/components/ui/badge"
 import {
   Dialog,
   DialogContent,
@@ -32,7 +33,11 @@ interface PricingItem {
   id: string
   country: string
   countryCode: string
+  category?: "residential" | "static_isp"
   daily: number
+  durationDays?: number
+  description?: string
+  isPopular?: boolean
   isEnabled: boolean
 }
 
@@ -69,12 +74,16 @@ export function PricingManagement() {
     title: string
     description: string
     onConfirm: () => void
-  }>({ open: false, title: "", description: "", onConfirm: () => { } })
+  }>({ open: false, title: "", description: "", onConfirm: () => {} })
 
   const [newPricing, setNewPricing] = useState({
     country: "",
     countryCode: "",
+    category: "residential" as "residential" | "static_isp",
     daily: "",
+    durationDays: "1",
+    description: "",
+    isPopular: false,
   })
 
   const [newEmailPricing, setNewEmailPricing] = useState({
@@ -97,7 +106,7 @@ export function PricingManagement() {
       const [pricingData, domainsData, emailPricingData] = await Promise.all([
         pricingRes.json(),
         domainsRes.json(),
-        emailPricingRes.json()
+        emailPricingRes.json(),
       ])
 
       if (!pricingRes.ok) throw new Error(pricingData.error || "Failed to fetch pricing")
@@ -107,12 +116,24 @@ export function PricingManagement() {
       setPricing(pricingData.pricing || [])
       setEmailDomains(domainsData.domains || [])
       setEmailPricing(emailPricingData.pricing || [])
-    } catch (error: any) {
-      console.error("Failed to fetch data:", error)
-      setError(error.message)
+    } catch (err: any) {
+      console.error("Failed to fetch data:", err)
+      setError(err.message)
     } finally {
       setLoading(false)
     }
+  }
+
+  const resetPricingForm = () => {
+    setNewPricing({
+      country: "",
+      countryCode: "",
+      category: "residential",
+      daily: "",
+      durationDays: "1",
+      description: "",
+      isPopular: false,
+    })
   }
 
   const handleAddPricing = async () => {
@@ -122,19 +143,21 @@ export function PricingManagement() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...newPricing,
-          daily: Number.parseInt(newPricing.daily),
+          country: newPricing.country.trim(),
+          countryCode: newPricing.countryCode.trim().toUpperCase(),
+          category: newPricing.category,
+          daily: Number.parseInt(newPricing.daily, 10),
+          durationDays: Number.parseInt(newPricing.durationDays, 10) || (newPricing.category === "static_isp" ? 30 : 1),
+          description: newPricing.description.trim() || undefined,
+          isPopular: newPricing.isPopular,
         }),
       })
 
       if (res.ok) {
         setAddOpen(false)
-        setNewPricing({
-          country: "",
-          countryCode: "",
-          daily: "",
-        })
+        resetPricingForm()
         fetchData()
+        toast({ title: "Pricing Saved", description: "Proxy product pricing saved successfully." })
       } else {
         const data = await res.json()
         toast({
@@ -143,8 +166,8 @@ export function PricingManagement() {
           variant: "destructive",
         })
       }
-    } catch (error) {
-      console.error("Failed to add pricing:", error)
+    } catch (err) {
+      console.error("Failed to add pricing:", err)
       toast({
         title: "Error",
         description: "An unexpected error occurred",
@@ -172,17 +195,22 @@ export function PricingManagement() {
           variant: "destructive",
         })
       }
-    } catch (error) {
-      console.error("Failed to update pricing:", error)
+    } catch (err) {
+      console.error("Failed to update pricing:", err)
     }
   }
 
   const handleEditProxyPricing = (item: PricingItem) => {
     setEditingProxyPricing(item)
+    const cat = item.category === "static_isp" ? "static_isp" : "residential"
     setNewPricing({
       country: item.country,
       countryCode: item.countryCode,
+      category: cat,
       daily: item.daily.toString(),
+      durationDays: String(item.durationDays || (cat === "static_isp" ? 30 : 1)),
+      description: item.description || "",
+      isPopular: Boolean(item.isPopular),
     })
     setEditProxyPricingOpen(true)
   }
@@ -195,7 +223,13 @@ export function PricingManagement() {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          daily: Number.parseInt(newPricing.daily),
+          country: newPricing.country.trim(),
+          countryCode: newPricing.countryCode.trim().toUpperCase(),
+          category: newPricing.category,
+          daily: Number.parseInt(newPricing.daily, 10),
+          durationDays: Number.parseInt(newPricing.durationDays, 10) || 1,
+          description: newPricing.description.trim(),
+          isPopular: newPricing.isPopular,
           isEnabled: editingProxyPricing.isEnabled,
         }),
       })
@@ -203,8 +237,9 @@ export function PricingManagement() {
       if (res.ok) {
         setEditProxyPricingOpen(false)
         setEditingProxyPricing(null)
-        setNewPricing({ country: "", countryCode: "", daily: "" })
+        resetPricingForm()
         fetchData()
+        toast({ title: "Updated", description: "Pricing updated successfully." })
       } else {
         const data = await res.json()
         toast({
@@ -213,8 +248,8 @@ export function PricingManagement() {
           variant: "destructive",
         })
       }
-    } catch (error) {
-      console.error("Failed to update pricing:", error)
+    } catch (err) {
+      console.error("Failed to update pricing:", err)
       toast({
         title: "Error",
         description: "An unexpected error occurred",
@@ -235,6 +270,7 @@ export function PricingManagement() {
         try {
           const res = await fetch(`/api/admin/pricing/${id}`, { method: "DELETE" })
           if (res.ok) {
+            setConfirmDialog((prev) => ({ ...prev, open: false }))
             fetchData()
           } else {
             const data = await res.json()
@@ -244,8 +280,8 @@ export function PricingManagement() {
               variant: "destructive",
             })
           }
-        } catch (error) {
-          console.error("Failed to delete pricing:", error)
+        } catch (err) {
+          console.error("Failed to delete pricing:", err)
           toast({
             title: "Error",
             description: "An unexpected error occurred",
@@ -266,7 +302,7 @@ export function PricingManagement() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           domainId: newEmailPricing.domainId,
-          pricePerEmail: Number.parseInt(newEmailPricing.pricePerEmail),
+          pricePerEmail: Number.parseInt(newEmailPricing.pricePerEmail, 10),
         }),
       })
 
@@ -282,8 +318,8 @@ export function PricingManagement() {
           variant: "destructive",
         })
       }
-    } catch (error) {
-      console.error("Failed to add email pricing:", error)
+    } catch (err) {
+      console.error("Failed to add email pricing:", err)
       toast({
         title: "Error",
         description: "An unexpected error occurred",
@@ -311,7 +347,7 @@ export function PricingManagement() {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          pricePerEmail: Number.parseInt(newEmailPricing.pricePerEmail),
+          pricePerEmail: Number.parseInt(newEmailPricing.pricePerEmail, 10),
         }),
       })
 
@@ -328,8 +364,8 @@ export function PricingManagement() {
           variant: "destructive",
         })
       }
-    } catch (error) {
-      console.error("Failed to update email pricing:", error)
+    } catch (err) {
+      console.error("Failed to update email pricing:", err)
       toast({
         title: "Error",
         description: "An unexpected error occurred",
@@ -350,6 +386,7 @@ export function PricingManagement() {
         try {
           const res = await fetch(`/api/admin/emails/pricing/${id}`, { method: "DELETE" })
           if (res.ok) {
+            setConfirmDialog((prev) => ({ ...prev, open: false }))
             fetchData()
           } else {
             const data = await res.json()
@@ -359,8 +396,8 @@ export function PricingManagement() {
               variant: "destructive",
             })
           }
-        } catch (error) {
-          console.error("Failed to delete email pricing:", error)
+        } catch (err) {
+          console.error("Failed to delete email pricing:", err)
           toast({
             title: "Error",
             description: "An unexpected error occurred",
@@ -390,15 +427,15 @@ export function PricingManagement() {
           variant: "destructive",
         })
       }
-    } catch (error) {
-      console.error("Failed to update email pricing:", error)
+    } catch (err) {
+      console.error("Failed to update email pricing:", err)
     }
   }
 
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#245BDB]" />
       </div>
     )
   }
@@ -419,44 +456,83 @@ export function PricingManagement() {
     <div className="space-y-6">
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="proxy">Proxy Pricing</TabsTrigger>
+          <TabsTrigger value="proxy">Proxy Product Pricing</TabsTrigger>
           <TabsTrigger value="email">Email Pricing</TabsTrigger>
         </TabsList>
 
         <TabsContent value="proxy" className="space-y-6">
-          <Dialog open={addOpen} onOpenChange={setAddOpen}>
+          <Dialog
+            open={addOpen}
+            onOpenChange={(open) => {
+              setAddOpen(open)
+              if (open) resetPricingForm()
+            }}
+          >
             <DialogTrigger asChild>
-              <Button>
+              <Button className="bg-[#245BDB] hover:bg-[#1677FF] text-white">
                 <Plus className="mr-2 h-4 w-4" />
-                Add Country Pricing
+                Add Product Pricing
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Add Country Pricing</DialogTitle>
-                <DialogDescription>Set daily proxy price for a country</DialogDescription>
+                <DialogTitle>Add Proxy Product Pricing</DialogTitle>
+                <DialogDescription>Configure country pricing for Residential or Static ISP proxies.</DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Category</Label>
+                    <Select
+                      value={newPricing.category}
+                      onValueChange={(v) =>
+                        setNewPricing({
+                          ...newPricing,
+                          category: v as "residential" | "static_isp",
+                          durationDays: v === "static_isp" ? "30" : "1",
+                        })
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="residential">Residential Proxy</SelectItem>
+                        <SelectItem value="static_isp">Static ISP Proxy</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Duration (Days)</Label>
+                    <Input
+                      type="number"
+                      min={1}
+                      value={newPricing.durationDays}
+                      onChange={(e) => setNewPricing({ ...newPricing, durationDays: e.target.value })}
+                      placeholder="1"
+                    />
+                  </div>
+                </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>Country</Label>
                     <Input
                       value={newPricing.country}
                       onChange={(e) => setNewPricing({ ...newPricing, country: e.target.value })}
-                      placeholder="Kenya"
+                      placeholder="United States"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Country Code</Label>
+                    <Label>Country Code (ISO)</Label>
                     <Input
                       value={newPricing.countryCode}
                       onChange={(e) => setNewPricing({ ...newPricing, countryCode: e.target.value })}
-                      placeholder="KE"
+                      placeholder="US"
                     />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label>Daily Price (KES)</Label>
+                  <Label>Unit Price (KES)</Label>
                   <Input
                     type="number"
                     value={newPricing.daily}
@@ -464,58 +540,106 @@ export function PricingManagement() {
                     placeholder="50"
                   />
                 </div>
+                <div className="space-y-2">
+                  <Label>Short Description (optional)</Label>
+                  <Input
+                    value={newPricing.description}
+                    onChange={(e) => setNewPricing({ ...newPricing, description: e.target.value })}
+                    placeholder="High-speed residential pool with instant allocation"
+                  />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border p-3">
+                  <div>
+                    <Label className="font-semibold">Featured / Popular</Label>
+                    <p className="text-xs text-muted-foreground">Highlight this location on pricing pages</p>
+                  </div>
+                  <Switch
+                    checked={newPricing.isPopular}
+                    onCheckedChange={(checked) => setNewPricing({ ...newPricing, isPopular: checked })}
+                  />
+                </div>
               </div>
               <DialogFooter>
-                <Button onClick={handleAddPricing} disabled={submitting}>
+                <Button
+                  onClick={handleAddPricing}
+                  disabled={submitting || !newPricing.country || !newPricing.countryCode || !newPricing.daily}
+                  className="bg-[#245BDB] hover:bg-[#1677FF] text-white"
+                >
                   {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Add Pricing
+                  Save Pricing
                 </Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
 
-          <Card>
+          <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#11151D]">
             <CardHeader>
-              <CardTitle>Country Pricing</CardTitle>
+              <CardTitle>Proxy Product Catalog & Pricing</CardTitle>
             </CardHeader>
             <CardContent>
               {pricing.length === 0 ? (
                 <p className="text-center text-muted-foreground py-8">No pricing configured yet</p>
               ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Country</TableHead>
-                      <TableHead>Daily Price</TableHead>
-                      <TableHead>Enabled</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {pricing.map((item) => (
-                      <TableRow key={item.id}>
-                        <TableCell>
-                          {item.country} ({item.countryCode})
-                        </TableCell>
-                        <TableCell>KES {item.daily}</TableCell>
-                        <TableCell>
-                          <Switch
-                            checked={item.isEnabled}
-                            onCheckedChange={(checked) => handleToggleEnabled(item.id, checked)}
-                          />
-                        </TableCell>
-                        <TableCell className="flex gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => handleEditProxyPricing(item)}>
-                            <Edit2 className="h-4 w-4 text-blue-500" />
-                          </Button>
-                          <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)}>
-                            <Trash2 className="h-4 w-4 text-destructive" />
-                          </Button>
-                        </TableCell>
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Country</TableHead>
+                        <TableHead>Category</TableHead>
+                        <TableHead>Unit Price</TableHead>
+                        <TableHead>Term</TableHead>
+                        <TableHead>Enabled</TableHead>
+                        <TableHead>Actions</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {pricing.map((item) => {
+                        const isStatic = item.category === "static_isp"
+                        return (
+                          <TableRow key={item.id}>
+                            <TableCell className="font-medium">
+                              {item.country} ({item.countryCode})
+                              {item.isPopular && (
+                                <Badge className="ml-2 bg-amber-500/15 text-amber-500 border border-amber-500/30 text-[10px]">
+                                  Popular
+                                </Badge>
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              {isStatic ? (
+                                <Badge className="bg-purple-500/15 text-purple-400 border border-purple-500/30">
+                                  Static ISP
+                                </Badge>
+                              ) : (
+                                <Badge className="bg-blue-500/15 text-blue-400 border border-blue-500/30">
+                                  Residential
+                                </Badge>
+                              )}
+                            </TableCell>
+                            <TableCell className="font-semibold">KES {item.daily}</TableCell>
+                            <TableCell className="text-muted-foreground text-sm">
+                              {item.durationDays || (isStatic ? 30 : 1)} day(s)
+                            </TableCell>
+                            <TableCell>
+                              <Switch
+                                checked={item.isEnabled}
+                                onCheckedChange={(checked) => handleToggleEnabled(item.id, checked)}
+                              />
+                            </TableCell>
+                            <TableCell className="flex gap-2">
+                              <Button variant="ghost" size="icon" onClick={() => handleEditProxyPricing(item)}>
+                                <Edit2 className="h-4 w-4 text-blue-500" />
+                              </Button>
+                              <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)}>
+                                <Trash2 className="h-4 w-4 text-destructive" />
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        )
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
               )}
             </CardContent>
           </Card>
@@ -524,7 +648,7 @@ export function PricingManagement() {
         <TabsContent value="email" className="space-y-6">
           <Dialog open={addEmailPricingOpen} onOpenChange={setAddEmailPricingOpen}>
             <DialogTrigger asChild>
-              <Button>
+              <Button className="bg-[#245BDB] hover:bg-[#1677FF] text-white">
                 <Plus className="mr-2 h-4 w-4" />
                 Add Email Domain Pricing
               </Button>
@@ -537,7 +661,10 @@ export function PricingManagement() {
               <div className="grid gap-4 py-4">
                 <div className="space-y-2">
                   <Label>Email Domain</Label>
-                  <Select value={newEmailPricing.domainId} onValueChange={(v) => setNewEmailPricing({ ...newEmailPricing, domainId: v })}>
+                  <Select
+                    value={newEmailPricing.domainId}
+                    onValueChange={(v) => setNewEmailPricing({ ...newEmailPricing, domainId: v })}
+                  >
                     <SelectTrigger>
                       <SelectValue placeholder="Select domain..." />
                     </SelectTrigger>
@@ -569,7 +696,7 @@ export function PricingManagement() {
             </DialogContent>
           </Dialog>
 
-          <Card>
+          <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#11151D]">
             <CardHeader>
               <CardTitle>Email Domain Pricing</CardTitle>
             </CardHeader>
@@ -590,7 +717,7 @@ export function PricingManagement() {
                     {emailPricing.map((item) => (
                       <TableRow key={item.id}>
                         <TableCell className="flex items-center gap-2">
-                          <Mail className="h-4 w-4 text-accent" />
+                          <Mail className="h-4 w-4 text-[#245BDB]" />
                           {item.domain}
                         </TableCell>
                         <TableCell>KES {item.pricePerEmail}</TableCell>
@@ -621,12 +748,56 @@ export function PricingManagement() {
       <Dialog open={editProxyPricingOpen} onOpenChange={setEditProxyPricingOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Country Pricing</DialogTitle>
-            <DialogDescription>Update daily proxy price for {editingProxyPricing?.country}</DialogDescription>
+            <DialogTitle>Edit Proxy Product Pricing</DialogTitle>
+            <DialogDescription>Update pricing configuration for {editingProxyPricing?.country}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Category</Label>
+                <Select
+                  value={newPricing.category}
+                  onValueChange={(v) =>
+                    setNewPricing({ ...newPricing, category: v as "residential" | "static_isp" })
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="residential">Residential Proxy</SelectItem>
+                    <SelectItem value="static_isp">Static ISP Proxy</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Duration (Days)</Label>
+                <Input
+                  type="number"
+                  min={1}
+                  value={newPricing.durationDays}
+                  onChange={(e) => setNewPricing({ ...newPricing, durationDays: e.target.value })}
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Country</Label>
+                <Input
+                  value={newPricing.country}
+                  onChange={(e) => setNewPricing({ ...newPricing, country: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Country Code</Label>
+                <Input
+                  value={newPricing.countryCode}
+                  onChange={(e) => setNewPricing({ ...newPricing, countryCode: e.target.value })}
+                />
+              </div>
+            </div>
             <div className="space-y-2">
-              <Label>Daily Price (KES)</Label>
+              <Label>Unit Price (KES)</Label>
               <Input
                 type="number"
                 value={newPricing.daily}
@@ -634,9 +805,30 @@ export function PricingManagement() {
                 placeholder="50"
               />
             </div>
+            <div className="space-y-2">
+              <Label>Short Description (optional)</Label>
+              <Input
+                value={newPricing.description}
+                onChange={(e) => setNewPricing({ ...newPricing, description: e.target.value })}
+              />
+            </div>
+            <div className="flex items-center justify-between rounded-lg border p-3">
+              <div>
+                <Label className="font-semibold">Featured / Popular</Label>
+                <p className="text-xs text-muted-foreground">Highlight this location on pricing pages</p>
+              </div>
+              <Switch
+                checked={newPricing.isPopular}
+                onCheckedChange={(checked) => setNewPricing({ ...newPricing, isPopular: checked })}
+              />
+            </div>
           </div>
           <DialogFooter>
-            <Button onClick={handleSaveEditProxyPricing} disabled={submitting}>
+            <Button
+              onClick={handleSaveEditProxyPricing}
+              disabled={submitting}
+              className="bg-[#245BDB] hover:bg-[#1677FF] text-white"
+            >
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Save Changes
             </Button>

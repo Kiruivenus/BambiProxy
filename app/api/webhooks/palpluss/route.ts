@@ -4,6 +4,8 @@ import { type Db, ObjectId } from "mongodb"
 import type { Order, Proxy, ProxyPurchase, Transaction, WalletLedger } from "@/lib/types"
 import { verifyWebhookSignature } from "@/lib/palpluss"
 import { sendDepositSuccessfulEmail, sendDepositFailedEmail } from "@/lib/mail"
+import { fulfillPaidProxyOrder } from "@/lib/fulfillment"
+import { sendTelegramAlert } from "@/lib/telegram"
 
 // Helper function to find available proxies
 async function findAvailableProxyForCallback(db: Db, country: string, userId: ObjectId) {
@@ -215,74 +217,20 @@ export async function POST(request: NextRequest) {
                 createdAt: new Date(),
               })
 
-              // Email Notification
+              // Email & Telegram Notification
               await sendDepositSuccessfulEmail(user.email, user.name || user.email, amount, transaction.reference, receiptNumber)
+              sendTelegramAlert(
+                `💰 <b>BAMBI PROXY — M-PESA DEPOSIT</b>\n\n` +
+                  `<b>Customer:</b> ${user.email}\n` +
+                  `<b>Amount:</b> KES ${amount.toLocaleString()}\n` +
+                  `<b>Receipt:</b> ${receiptNumber || transaction.reference}`
+              ).catch(() => {})
             }
           } else if (transaction.type === "proxy") {
-            // Handle proxy purchase order
+            // Handle proxy purchase order with multi-quantity & automatic wallet refund on stockout
             const order = await db.collection<Order>("orders").findOne({ _id: transaction.targetId })
             if (order && order.status === "pending") {
-              const selectedProxy = await findAvailableProxyForCallback(db, order.country, order.userId)
-              let proxy = null
-
-              if (selectedProxy) {
-                proxy = await db
-                  .collection<Proxy>("proxies")
-                  .findOneAndUpdate({ _id: selectedProxy._id }, { $inc: { currentUsage: 1 } }, { returnDocument: "after" })
-              }
-
-              if (proxy) {
-                const uniqueCode = await generateUnique4DigitCode(db)
-
-                const purchase: ProxyPurchase = {
-                  _id: new ObjectId(),
-                  userId: order.userId,
-                  proxyId: proxy._id,
-                  orderId: order._id,
-                  proxy: {
-                    ip: proxy.ip,
-                    port: proxy.port,
-                    username: proxy.username,
-                    password: proxy.password,
-                    country: proxy.country,
-                    countryCode: proxy.countryCode,
-                  },
-                  expiresAt: proxy.expiresAt,
-                  purchasedAt: new Date(),
-                  uniqueCode,
-                }
-
-                await db.collection<ProxyPurchase>("purchases").insertOne(purchase)
-
-                if (proxy.currentUsage >= proxy.maxUsage) {
-                  await db.collection<Proxy>("proxies").updateOne({ _id: proxy._id }, { $set: { isActive: false } })
-                }
-              }
-
-              await db.collection<Order>("orders").updateOne(
-                { _id: order._id },
-                {
-                  $set: {
-                    status: proxy ? "paid" : "failed",
-                    failureReason: proxy ? undefined : "No proxies available in this country",
-                    mpesaReceiptNumber: receiptNumber,
-                    paidAt: new Date(),
-                  },
-                }
-              )
-
-              // Notifications
-              await db.collection("notifications").insertOne({
-                _id: new ObjectId(),
-                userId: order.userId,
-                title: proxy ? "Proxy Activated" : "Proxy Purchase Failed",
-                message: proxy 
-                  ? `Your proxy order was processed successfully. Details available on dashboard.`
-                  : `Your payment was accepted but no proxies were available. Please contact support.`,
-                type: proxy ? "success" : "error",
-                read: false,
-                createdAt: new Date(),
-              })
+              await fulfillPaidProxyOrder(db, order, receiptNumber)
             }
           } else if (transaction.type === "email") {
             // Handle email purchase order

@@ -1,24 +1,26 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/mongodb"
 import { requireAdmin } from "@/lib/auth"
+import { ObjectId } from "mongodb"
+import type { SupportConfig } from "@/lib/types"
 
 export async function GET() {
   try {
     await requireAdmin()
 
     const db = await getDb()
-    let config = await db.collection("supportConfig").findOne({})
+    const config = await db.collection<SupportConfig>("supportConfig").findOne({})
 
-    if (!config) {
-      config = {
-        whatsappNumber: "",
-        whatsappGroup: "",
-        telegramAgent: "",
-        telegramGroup: "",
-      }
+    const safeConfig: SupportConfig = config || {
+      _id: new ObjectId(),
+      whatsappNumber: "",
+      whatsappGroup: "",
+      telegramAgent: "",
+      telegramGroup: "",
+      updatedAt: new Date(),
     }
 
-    return NextResponse.json({ config })
+    return NextResponse.json({ config: safeConfig })
   } catch (error: any) {
     if (error.message === "Unauthorized" || error.message === "Forbidden" || error.message.includes("vercel resources exceeded")) {
       return NextResponse.json({ error: error.message }, { status: error.message === "Unauthorized" ? 401 : 403 })

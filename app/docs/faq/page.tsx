@@ -7,8 +7,8 @@ import { DashboardLayoutClient } from '@/components/dashboard-layout-client'
 import { PublicNavBar } from '@/components/public-navbar'
 
 export const metadata = {
-  title: 'FAQ - Proxiva',
-  description: 'Frequently asked questions about Proxiva proxies and email services',
+  title: 'FAQ | BAMBI PROXY',
+  description: 'Frequently asked questions about BAMBI PROXY residential and static ISP proxies',
 }
 
 const faqCategories = [
@@ -291,7 +291,7 @@ export default async function FAQPage() {
           <div className="text-center">
             <h1 className="text-4xl font-bold font-sans tracking-tight text-slate-900 dark:text-white">Frequently Asked Questions</h1>
             <p className="mt-2 text-lg text-slate-500 dark:text-zinc-400">
-              Find answers to common questions about RayProxy Hub
+              Find answers to common questions about BAMBI PROXY
             </p>
           </div>
           {mainContent}
@@ -307,7 +307,7 @@ export default async function FAQPage() {
         <div className="mb-12 text-center">
           <h1 className="text-4xl font-bold font-sans tracking-tight text-slate-900 dark:text-white">Frequently Asked Questions</h1>
           <p className="mt-2 text-lg text-slate-500 dark:text-zinc-400">
-            Find answers to common questions about RayProxy Hub
+            Find answers to common questions about BAMBI PROXY
           </p>
         </div>
         <div className="max-w-4xl mx-auto">

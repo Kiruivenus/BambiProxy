@@ -1,6 +1,10 @@
 const { MongoClient } = require("mongodb")
 
-const MONGODB_URI = process.env.MONGODB_URI || "mongodb+srv://patrickkirui413:41365475@cluster0.kyti0.mongodb.net/"
+const MONGODB_URI = process.env.MONGODB_URI
+if (!MONGODB_URI) {
+  console.error("Error: MONGODB_URI is not defined in environment variables.")
+  process.exit(1)
+}
 const DB_NAME = "venproxy"
 
 async function run() {

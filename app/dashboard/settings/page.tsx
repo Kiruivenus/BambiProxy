@@ -5,7 +5,7 @@ import { SettingsProfileForm } from "@/components/settings-profile-form"
 import { SettingsPasswordForm } from "@/components/settings-password-form"
 
 export const metadata = {
-  title: "Settings - RayProxy Hub",
+  title: "Account Settings — BAMBI PROXY",
   description: "Manage your personal information and security preferences.",
 }
 

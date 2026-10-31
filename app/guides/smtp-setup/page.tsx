@@ -4,7 +4,7 @@ import { PublicNavBar } from '@/components/public-navbar'
 import { SMTPSetupContent } from './smtp-setup-content'
 
 export const metadata = {
-  title: 'SMTP Setup Guide - Proxiva',
+  title: 'SMTP Setup Guide | BAMBI PROXY',
   description: 'Configure email sending for your application',
 }
 

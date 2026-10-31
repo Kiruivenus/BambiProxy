@@ -73,8 +73,8 @@ export function EmailPurchaseForm() {
 
       if (pricingRes.ok) {
         const data = await pricingRes.json()
-        const pricingMap = new Map(
-          data.pricing?.map((p: EmailPricing) => [p.domainId, p]) || []
+        const pricingMap = new Map<string, EmailPricing>(
+          (data.pricing || []).map((p: EmailPricing) => [p.domainId, p] as [string, EmailPricing])
         )
         setPricing(pricingMap)
       }
@@ -88,8 +88,8 @@ export function EmailPurchaseForm() {
 
       if (availableRes.ok) {
         const data = await availableRes.json()
-        const availableMap = new Map(
-          data.available?.map((item: { domainId: string; count: number }) => [item.domainId, item.count]) || []
+        const availableMap = new Map<string, number>(
+          (data.available || []).map((item: { domainId: string; count: number }) => [item.domainId, item.count] as [string, number])
         )
         setAvailableEmails(availableMap)
       }
@@ -351,7 +351,7 @@ export function EmailPurchaseForm() {
                         value={domain._id}
                         className="text-xs font-semibold py-2.5 focus:bg-indigo-50 dark:focus:bg-zinc-800/80 focus:text-indigo-600 dark:focus:text-indigo-400 rounded-lg cursor-pointer"
                       >
-                        {domain.domain} ({domain.type === "gmail" ? "Gmail" : "Proxiva SMTP"}) — {available} available
+                        {domain.domain} ({domain.type === "gmail" ? "Gmail" : "BAMBI SMTP"}) — {available} available
                       </SelectItem>
                     )
                   })}

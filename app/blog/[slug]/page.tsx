@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const post = blogPosts[slug]
   if (!post) return {}
 
-  const canonicalUrl = `https://www.proxiva.co.ke/blog/${slug}`
+  const canonicalUrl = `https://bambiproxy.com/blog/${slug}`
 
   return {
     title: post.title,
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       url: canonicalUrl,
       images: [
         {
-          url: "https://www.proxiva.co.ke/og-image.png",
+          url: "https://bambiproxy.com/og-image.png",
           width: 1200,
           height: 630,
           alt: post.title,
@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       card: "summary_large_image",
       title: post.title,
       description: post.description,
-      images: ["https://www.proxiva.co.ke/og-image.png"],
+      images: ["https://bambiproxy.com/og-image.png"],
     },
   }
 }
@@ -66,23 +66,23 @@ export default async function BlogPostPage({ params }: PageProps) {
     "@type": "BlogPosting",
     "headline": post.h1,
     "description": post.description,
-    "image": "https://www.proxiva.co.ke/og-image.png",
+    "image": "https://bambiproxy.com/og-image.png",
     "datePublished": new Date(post.date).toISOString(),
     "author": {
       "@type": "Organization",
-      "name": "Proxiva"
+      "name": "BAMBI PROXY"
     },
     "publisher": {
       "@type": "Organization",
-      "name": "Proxiva",
+      "name": "BAMBI PROXY",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://www.proxiva.co.ke/favicon.png"
+        "url": "https://bambiproxy.com/favicon.png"
       }
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": `https://www.proxiva.co.ke/blog/${post.slug}`
+      "@id": `https://bambiproxy.com/blog/${post.slug}`
     }
   }
 
@@ -179,7 +179,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                   Need Premium Proxies?
                 </h3>
                 <p className="text-xs text-muted-foreground font-medium max-w-md">
-                  Proxiva offers dynamic residential, mobile carrier and static ISP proxies with instant delivery and secure M-Pesa automated billing.
+                  BAMBI PROXY offers dynamic residential, mobile carrier and static ISP proxies with instant delivery and secure M-Pesa automated billing.
                 </p>
               </div>
               <Button className="bg-primary hover:bg-primary/95 text-white font-bold h-10 px-6 rounded-xl text-xs flex-shrink-0 shadow-lg shadow-primary/20" asChild>
@@ -242,7 +242,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             </div>
           </div>
           <div className="pt-8 border-t border-border/40 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-semibold">
-            <p>&copy; {new Date().getFullYear()} Proxiva. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()} BAMBI PROXY. All rights reserved.</p>
             <div className="flex items-center gap-2">
               <span className="flex h-2 w-2 rounded-full bg-emerald-500"></span>
               Systems Operational

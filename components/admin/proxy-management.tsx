@@ -8,12 +8,13 @@ import { Badge } from "@/components/ui/badge"
 import { Switch } from "@/components/ui/switch"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Loader2, Trash2, AlertCircle, Edit2, ChevronLeft, ChevronRight, Search } from "lucide-react"
+import { Loader2, Trash2, AlertCircle, Edit2, ChevronLeft, ChevronRight, Search, Globe, ShieldCheck } from "lucide-react"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { useToast } from "@/components/ui/use-toast"
 import { AddProxyModal } from "./add-proxy-modal"
 import { EditProxyModal } from "./edit-proxy-modal"
-import { BulkUploadModal } from "./bulk-upload-modal"
+import { BulkUploadModal, type BulkUploadConfig } from "./bulk-upload-modal"
+import { parseProxyString } from "@/lib/proxy-parser"
 
 interface Proxy {
   id: string
@@ -23,6 +24,10 @@ interface Proxy {
   password?: string
   country: string
   countryCode: string
+  category?: "residential" | "static_isp"
+  city?: string
+  state?: string
+  protocol?: "http" | "socks5" | "both"
   maxUsage: number
   currentUsage: number
   expiresAt: string
@@ -35,35 +40,34 @@ interface PricingItem {
   id: string
   country: string
   countryCode: string
+  category?: string
   daily: number
   isEnabled: boolean
 }
 
 export function ProxyManagement() {
   const { toast } = useToast()
-  
-  // Table state
+
   const [proxies, setProxies] = useState<Proxy[]>([])
   const [pricing, setPricing] = useState<PricingItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  
-  // Pagination & Filtering state
+
   const [page, setPage] = useState(1)
   const [limit, setLimit] = useState(50)
   const [totalPages, setTotalPages] = useState(1)
   const [total, setTotal] = useState(0)
-  
+
   const [search, setSearch] = useState("")
   const [debouncedSearch, setDebouncedSearch] = useState("")
+  const [categoryFilter, setCategoryFilter] = useState("all")
   const [statusFilter, setStatusFilter] = useState("")
   const [activeFilter, setActiveFilter] = useState("")
 
-  // Modal control states (edit is managed externally because it loads specific proxy)
   const [editOpen, setEditOpen] = useState(false)
   const [editingProxy, setEditingProxy] = useState<Proxy | null>(null)
   const [submitting, setSubmitting] = useState(false)
-  
+
   const [confirmDialog, setConfirmDialog] = useState<{
     open: boolean
     title: string
@@ -71,7 +75,6 @@ export function ProxyManagement() {
     onConfirm: () => void
   }>({ open: false, title: "", description: "", onConfirm: () => {} })
 
-  // Search input debouncer
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedSearch(search)
@@ -81,59 +84,65 @@ export function ProxyManagement() {
     return () => clearTimeout(handler)
   }, [search])
 
-  // Fetch paginated proxies from server
-  const fetchProxies = useCallback(async (
-    currentPage: number, 
-    currentLimit: number, 
-    currentSearch: string,
-    currentStatus: string,
-    currentActive: string
-  ) => {
-    setLoading(true)
-    try {
-      const url = new URL("/api/admin/proxies", window.location.origin)
-      url.searchParams.set("page", currentPage.toString())
-      url.searchParams.set("limit", currentLimit.toString())
-      if (currentSearch) url.searchParams.set("search", currentSearch)
-      if (currentStatus) url.searchParams.set("status", currentStatus)
-      if (currentActive) url.searchParams.set("isActive", currentActive)
+  const fetchProxies = useCallback(
+    async (
+      currentPage: number,
+      currentLimit: number,
+      currentSearch: string,
+      currentCategory: string,
+      currentStatus: string,
+      currentActive: string
+    ) => {
+      setLoading(true)
+      try {
+        const url = new URL("/api/admin/proxies", window.location.origin)
+        url.searchParams.set("page", currentPage.toString())
+        url.searchParams.set("limit", currentLimit.toString())
+        if (currentSearch) url.searchParams.set("search", currentSearch)
+        if (currentCategory && currentCategory !== "all") {
+          url.searchParams.set("category", currentCategory)
+        }
+        if (currentStatus && currentStatus !== "all_statuses") {
+          url.searchParams.set("status", currentStatus)
+        }
+        if (currentActive && currentActive !== "all_visibility") {
+          url.searchParams.set("isActive", currentActive)
+        }
 
-      const res = await fetch(url.toString())
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error || "Failed to fetch proxies")
+        const res = await fetch(url.toString())
+        const data = await res.json()
+        if (!res.ok) throw new Error(data.error || "Failed to fetch proxies")
 
-      setProxies(data.proxies || [])
-      setTotalPages(data.pagination?.totalPages || 1)
-      setTotal(data.pagination?.total || 0)
-    } catch (error: any) {
-      console.error("Failed to fetch proxies:", error)
-      setError(error.message)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+        setProxies(data.proxies || [])
+        setTotalPages(data.pagination?.totalPages || 1)
+        setTotal(data.pagination?.total || 0)
+      } catch (err: any) {
+        console.error("Failed to fetch proxies:", err)
+        setError(err.message)
+      } finally {
+        setLoading(false)
+      }
+    },
+    []
+  )
 
   const fetchPricing = async () => {
     try {
       const res = await fetch("/api/admin/pricing")
       const data = await res.json()
       setPricing(data.pricing || [])
-    } catch (error) {
-      console.error("Failed to fetch pricing:", error)
+    } catch (err) {
+      console.error("Failed to fetch pricing:", err)
     }
   }
 
-  // Load initial settings
   useEffect(() => {
     fetchPricing()
   }, [])
 
-  // Auto reload when page/filters change
   useEffect(() => {
-    fetchProxies(page, limit, debouncedSearch, statusFilter, activeFilter)
-  }, [page, limit, debouncedSearch, statusFilter, activeFilter, fetchProxies])
-
-  // CRUD Operations
+    fetchProxies(page, limit, debouncedSearch, categoryFilter, statusFilter, activeFilter)
+  }, [page, limit, debouncedSearch, categoryFilter, statusFilter, activeFilter, fetchProxies])
 
   const handleAddProxy = async (proxyData: any) => {
     try {
@@ -145,11 +154,11 @@ export function ProxyManagement() {
 
       if (res.ok) {
         toast({
-          title: "Success",
-          description: "Proxy added successfully",
+          title: "Proxy Added",
+          description: "Inventory endpoint saved successfully.",
         })
         setPage(1)
-        fetchProxies(1, limit, debouncedSearch, statusFilter, activeFilter)
+        fetchProxies(1, limit, debouncedSearch, categoryFilter, statusFilter, activeFilter)
         return true
       } else {
         const data = await res.json()
@@ -160,8 +169,8 @@ export function ProxyManagement() {
         })
         return false
       }
-    } catch (error) {
-      console.error("Failed to add proxy:", error)
+    } catch (err) {
+      console.error("Failed to add proxy:", err)
       toast({
         title: "Error",
         description: "An unexpected error occurred",
@@ -171,25 +180,85 @@ export function ProxyManagement() {
     }
   }
 
-  const handleBulkUpload = async (bulkCountry: string, bulkData: string) => {
+  const handleBulkUpload = async (config: BulkUploadConfig): Promise<boolean> => {
     try {
-      const selectedPricing = pricing.find((p) => p.country === bulkCountry)
-      if (!selectedPricing) return false
+      const selectedPricing =
+        pricing.find((p) => p.country === config.country && (p.category || "residential") === config.category) ||
+        pricing.find((p) => p.country === config.country)
 
-      const lines = bulkData.split("\n").filter((line) => line.trim())
-      const proxiesToAdd = lines.map((line) => {
-        const parts = line.split(":")
-        return {
-          ip: parts[0],
-          port: parts[1],
-          username: parts[2] || "",
-          password: parts[3] || "",
-          country: selectedPricing.country,
-          countryCode: selectedPricing.countryCode,
-          maxUsage: parts[4] || "10",
-          expiresAt: parts[5],
-        }
-      })
+      if (!selectedPricing) {
+        toast({
+          title: "Pricing Not Found",
+          description: "Please select a valid country from configured pricing.",
+          variant: "destructive",
+        })
+        return false
+      }
+
+      const lines = config.rawLines
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => line && !line.toLowerCase().startsWith("ip,") && !line.toLowerCase().startsWith("ip:"))
+
+      const proxiesToAdd = lines
+        .map((line) => {
+          // Support CSV lines `ip,port,user,pass,maxUsage,expiresAt` as well as standard proxy strings
+          if (line.includes(",") && !line.includes(":")) {
+            const parts = line.split(",").map((s) => s.trim())
+            return {
+              ip: parts[0],
+              port: parts[1],
+              username: parts[2] || "",
+              password: parts[3] || "",
+              country: selectedPricing.country,
+              countryCode: selectedPricing.countryCode,
+              category: config.category,
+              protocol: config.protocol,
+              maxUsage: parts[4] || config.defaultMaxUsage,
+              expiresAt: parts[5] || config.defaultExpiresAt,
+            }
+          }
+
+          const parsed = parseProxyString(line)
+          if (parsed) {
+            return {
+              ip: parsed.ip,
+              port: parsed.port,
+              username: parsed.username || "",
+              password: parsed.password || "",
+              country: selectedPricing.country,
+              countryCode: selectedPricing.countryCode,
+              category: config.category,
+              protocol: config.protocol,
+              maxUsage: config.defaultMaxUsage,
+              expiresAt: config.defaultExpiresAt,
+            }
+          }
+
+          const parts = line.split(line.includes(",") ? "," : ":").map((s) => s.trim())
+          return {
+            ip: parts[0],
+            port: parts[1],
+            username: parts[2] || "",
+            password: parts[3] || "",
+            country: selectedPricing.country,
+            countryCode: selectedPricing.countryCode,
+            category: config.category,
+            protocol: config.protocol,
+            maxUsage: parts[4] || config.defaultMaxUsage,
+            expiresAt: parts[5] || config.defaultExpiresAt,
+          }
+        })
+        .filter((p) => p.ip && p.port)
+
+      if (proxiesToAdd.length === 0) {
+        toast({
+          title: "No Valid Proxies",
+          description: "Could not parse any valid IP:Port lines from the input.",
+          variant: "destructive",
+        })
+        return false
+      }
 
       const res = await fetch("/api/admin/proxies/bulk", {
         method: "POST",
@@ -197,16 +266,17 @@ export function ProxyManagement() {
         body: JSON.stringify({ proxies: proxiesToAdd }),
       })
 
+      const data = await res.json()
       if (res.ok) {
+        const dupInfo = data.skippedDuplicates > 0 ? ` (${data.skippedDuplicates} duplicates skipped)` : ""
         toast({
-          title: "Success",
-          description: `Successfully uploaded ${proxiesToAdd.length} proxies`,
+          title: "Bulk Upload Complete",
+          description: `Imported ${data.count} proxies${dupInfo}.`,
         })
         setPage(1)
-        fetchProxies(1, limit, debouncedSearch, statusFilter, activeFilter)
+        fetchProxies(1, limit, debouncedSearch, categoryFilter, statusFilter, activeFilter)
         return true
       } else {
-        const data = await res.json()
         toast({
           title: "Error",
           description: data.error || "Failed to bulk upload",
@@ -214,8 +284,8 @@ export function ProxyManagement() {
         })
         return false
       }
-    } catch (error) {
-      console.error("Failed to bulk upload:", error)
+    } catch (err) {
+      console.error("Failed to bulk upload:", err)
       toast({
         title: "Error",
         description: "An unexpected error occurred",
@@ -226,9 +296,8 @@ export function ProxyManagement() {
   }
 
   const handleToggleActive = async (id: string, isActive: boolean) => {
-    // Optimistic Update
     const originalProxies = [...proxies]
-    setProxies(prev => prev.map(p => p.id === id ? { ...p, isActive } : p))
+    setProxies((prev) => prev.map((p) => (p.id === id ? { ...p, isActive } : p)))
 
     try {
       const res = await fetch(`/api/admin/proxies/${id}`, {
@@ -245,8 +314,8 @@ export function ProxyManagement() {
           variant: "destructive",
         })
       }
-    } catch (error) {
-      console.error("Failed to toggle active state:", error)
+    } catch (err) {
+      console.error("Failed to toggle active state:", err)
       setProxies(originalProxies)
       toast({
         title: "Error",
@@ -257,9 +326,8 @@ export function ProxyManagement() {
   }
 
   const handleStatusChange = async (id: string, status: "available" | "expired" | "dead") => {
-    // Optimistic Update
     const originalProxies = [...proxies]
-    setProxies(prev => prev.map(p => p.id === id ? { ...p, status } : p))
+    setProxies((prev) => prev.map((p) => (p.id === id ? { ...p, status } : p)))
 
     try {
       const res = await fetch(`/api/admin/proxies/${id}`, {
@@ -276,8 +344,8 @@ export function ProxyManagement() {
           variant: "destructive",
         })
       }
-    } catch (error) {
-      console.error("Failed to update status:", error)
+    } catch (err) {
+      console.error("Failed to update status:", err)
       setProxies(originalProxies)
       toast({
         title: "Error",
@@ -293,9 +361,8 @@ export function ProxyManagement() {
   }
 
   const handleSaveEdit = async (id: string, updatedFields: any) => {
-    // Optimistic Update
     const originalProxies = [...proxies]
-    setProxies(prev => prev.map(p => p.id === id ? { ...p, ...updatedFields } : p))
+    setProxies((prev) => prev.map((p) => (p.id === id ? { ...p, ...updatedFields } : p)))
 
     try {
       const res = await fetch(`/api/admin/proxies/${id}`, {
@@ -320,8 +387,8 @@ export function ProxyManagement() {
         })
         return false
       }
-    } catch (error) {
-      console.error("Failed to update proxy:", error)
+    } catch (err) {
+      console.error("Failed to update proxy:", err)
       setProxies(originalProxies)
       toast({
         title: "Error",
@@ -339,21 +406,20 @@ export function ProxyManagement() {
       description: "This proxy will be permanently deleted. This action cannot be undone.",
       onConfirm: async () => {
         setSubmitting(true)
-        // Optimistic Update
         const originalProxies = [...proxies]
-        setProxies(prev => prev.filter(p => p.id !== id))
+        setProxies((prev) => prev.filter((p) => p.id !== id))
         const prevTotal = total
-        setTotal(prev => Math.max(0, prev - 1))
+        setTotal((prev) => Math.max(0, prev - 1))
 
         try {
           const res = await fetch(`/api/admin/proxies/${id}`, { method: "DELETE" })
           if (res.ok) {
-            setConfirmDialog(prev => ({ ...prev, open: false }))
+            setConfirmDialog((prev) => ({ ...prev, open: false }))
             toast({
               title: "Success",
               description: "Proxy deleted successfully",
             })
-            fetchProxies(page, limit, debouncedSearch, statusFilter, activeFilter)
+            fetchProxies(page, limit, debouncedSearch, categoryFilter, statusFilter, activeFilter)
           } else {
             const data = await res.json()
             setProxies(originalProxies)
@@ -364,8 +430,8 @@ export function ProxyManagement() {
               variant: "destructive",
             })
           }
-        } catch (error) {
-          console.error("Failed to delete proxy:", error)
+        } catch (err) {
+          console.error("Failed to delete proxy:", err)
           setProxies(originalProxies)
           setTotal(prevTotal)
           toast({
@@ -403,42 +469,95 @@ export function ProxyManagement() {
         </div>
       )}
 
-      {/* Action Header */}
-      <div className="flex gap-4">
-        <AddProxyModal
-          pricing={pricing}
-          onAdd={handleAddProxy}
-          noPricingConfigured={noPricingConfigured}
-        />
-        <BulkUploadModal
-          pricing={pricing}
-          onUpload={handleBulkUpload}
-          noPricingConfigured={noPricingConfigured}
-        />
-        <EditProxyModal
-          proxy={editingProxy}
-          open={editOpen}
-          onOpenChange={setEditOpen}
-          onSave={handleSaveEdit}
-        />
+      {/* Action Header & Category Filter Tabs */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="inline-flex rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] p-1 w-fit">
+          <button
+            type="button"
+            onClick={() => {
+              setCategoryFilter("all")
+              setPage(1)
+            }}
+            className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-colors ${
+              categoryFilter === "all"
+                ? "bg-[#245BDB] text-white"
+                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
+            }`}
+          >
+            All Inventory
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setCategoryFilter("residential")
+              setPage(1)
+            }}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors ${
+              categoryFilter === "residential"
+                ? "bg-[#245BDB] text-white"
+                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
+            }`}
+          >
+            <Globe className="h-3.5 w-3.5" />
+            Residential
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setCategoryFilter("static_isp")
+              setPage(1)
+            }}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors ${
+              categoryFilter === "static_isp"
+                ? "bg-[#245BDB] text-white"
+                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
+            }`}
+          >
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Static ISP
+          </button>
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          <AddProxyModal
+            pricing={pricing}
+            onAdd={handleAddProxy}
+            noPricingConfigured={noPricingConfigured}
+          />
+          <BulkUploadModal
+            pricing={pricing}
+            onUpload={handleBulkUpload}
+            noPricingConfigured={noPricingConfigured}
+          />
+          <EditProxyModal
+            proxy={editingProxy}
+            open={editOpen}
+            onOpenChange={setEditOpen}
+            onSave={handleSaveEdit}
+          />
+        </div>
       </div>
 
       {/* Filtering Toolbar */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-        {/* Search */}
         <div className="relative">
           <Search className="absolute left-3 top-3.5 h-4 w-4 text-slate-400 dark:text-zinc-500" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search IP, country..."
-            className="pl-9 bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-border h-11 rounded-xl focus:border-blue-600 dark:focus:border-blue-600 focus:ring-1 focus:ring-blue-650"
+            placeholder="Search IP, country, city..."
+            className="pl-9 bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] h-11 rounded-xl"
           />
         </div>
 
-        {/* Status Filter */}
-        <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(1); }}>
-          <SelectTrigger className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-border h-11 rounded-xl focus:border-blue-600 dark:focus:border-blue-600">
+        <Select
+          value={statusFilter}
+          onValueChange={(v) => {
+            setStatusFilter(v)
+            setPage(1)
+          }}
+        >
+          <SelectTrigger className="bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] h-11 rounded-xl">
             <SelectValue placeholder="All Statuses" />
           </SelectTrigger>
           <SelectContent>
@@ -449,9 +568,14 @@ export function ProxyManagement() {
           </SelectContent>
         </Select>
 
-        {/* Active/Visibility Filter */}
-        <Select value={activeFilter} onValueChange={(v) => { setActiveFilter(v); setPage(1); }}>
-          <SelectTrigger className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-border h-11 rounded-xl focus:border-blue-600 dark:focus:border-blue-600">
+        <Select
+          value={activeFilter}
+          onValueChange={(v) => {
+            setActiveFilter(v)
+            setPage(1)
+          }}
+        >
+          <SelectTrigger className="bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] h-11 rounded-xl">
             <SelectValue placeholder="All Visibility" />
           </SelectTrigger>
           <SelectContent>
@@ -461,9 +585,14 @@ export function ProxyManagement() {
           </SelectContent>
         </Select>
 
-        {/* Page Limit */}
-        <Select value={limit.toString()} onValueChange={(v) => { setLimit(Number(v)); setPage(1); }}>
-          <SelectTrigger className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-border h-11 rounded-xl focus:border-blue-600 dark:focus:border-blue-600">
+        <Select
+          value={limit.toString()}
+          onValueChange={(v) => {
+            setLimit(Number(v))
+            setPage(1)
+          }}
+        >
+          <SelectTrigger className="bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] h-11 rounded-xl">
             <SelectValue placeholder="50 rows per page" />
           </SelectTrigger>
           <SelectContent>
@@ -475,14 +604,14 @@ export function ProxyManagement() {
         </Select>
       </div>
 
-      <Card>
+      <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#11151D]">
         <CardHeader>
-          <CardTitle>All Proxies ({total})</CardTitle>
+          <CardTitle>Proxy Inventory ({total})</CardTitle>
         </CardHeader>
         <CardContent className="p-0 sm:p-6 overflow-hidden">
           {loading ? (
             <div className="flex items-center justify-center py-16">
-              <Loader2 className="h-8 w-8 animate-spin text-accent" />
+              <Loader2 className="h-8 w-8 animate-spin text-[#245BDB]" />
             </div>
           ) : proxies.length === 0 ? (
             <p className="text-center text-muted-foreground py-16">No proxies found matching your criteria</p>
@@ -492,7 +621,9 @@ export function ProxyManagement() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>IP:Port</TableHead>
-                    <TableHead>Country</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Location</TableHead>
+                    <TableHead>Protocol</TableHead>
                     <TableHead>Usage</TableHead>
                     <TableHead>Expires</TableHead>
                     <TableHead>Status</TableHead>
@@ -502,63 +633,89 @@ export function ProxyManagement() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {proxies.map((proxy) => (
-                    <TableRow key={proxy.id} className="transition-colors hover:bg-muted/30">
-                      <TableCell className="font-mono text-sm whitespace-nowrap">
-                        {proxy.ip}:{proxy.port}
-                      </TableCell>
-                      <TableCell>{proxy.country}</TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        {proxy.currentUsage}/{proxy.maxUsage}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        {new Date(proxy.expiresAt).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell>
-                        {proxy.status === "dead" ? (
-                          <Badge className="bg-red-500/20 text-red-500 hover:bg-red-500/30">Dead</Badge>
-                        ) : new Date(proxy.expiresAt) < new Date() ? (
-                          <Badge variant="destructive">Expired</Badge>
-                        ) : proxy.currentUsage >= proxy.maxUsage ? (
-                          <Badge variant="secondary">Full</Badge>
-                        ) : (
-                          <Badge className="bg-green-500/20 text-green-500 hover:bg-green-500/30">Available</Badge>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <Select value={proxy.status} onValueChange={(v) => handleStatusChange(proxy.id, v as any)}>
-                          <SelectTrigger className="w-32 bg-zinc-950/40 border-border/50">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="available">Available</SelectItem>
-                            <SelectItem value="expired">Expired</SelectItem>
-                            <SelectItem value="dead">Dead</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </TableCell>
-                      <TableCell>
-                        <Switch
-                          checked={proxy.isActive}
-                          onCheckedChange={(checked) => handleToggleActive(proxy.id, checked)}
-                        />
-                      </TableCell>
-                      <TableCell className="flex gap-1.5">
-                        <Button variant="ghost" size="icon" onClick={() => handleEditClick(proxy)}>
-                          <Edit2 className="h-4 w-4 text-blue-500" />
-                        </Button>
-                        <Button variant="ghost" size="icon" onClick={() => handleDelete(proxy.id)}>
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                  {proxies.map((proxy) => {
+                    const isStatic = proxy.category === "static_isp"
+                    return (
+                      <TableRow key={proxy.id} className="transition-colors hover:bg-muted/30">
+                        <TableCell className="font-mono text-sm whitespace-nowrap">
+                          {proxy.ip}:{proxy.port}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {isStatic ? (
+                            <Badge className="bg-purple-500/15 text-purple-400 border border-purple-500/30 hover:bg-purple-500/20">
+                              Static ISP
+                            </Badge>
+                          ) : (
+                            <Badge className="bg-blue-500/15 text-blue-400 border border-blue-500/30 hover:bg-blue-500/20">
+                              Residential
+                            </Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          <div className="font-medium">{proxy.country}</div>
+                          {(proxy.city || proxy.state) && (
+                            <div className="text-xs text-muted-foreground">
+                              {[proxy.city, proxy.state].filter(Boolean).join(", ")}
+                            </div>
+                          )}
+                        </TableCell>
+                        <TableCell className="uppercase text-xs font-mono text-muted-foreground">
+                          {proxy.protocol === "both" ? "HTTP/SOCKS5" : proxy.protocol || "HTTP"}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {proxy.currentUsage}/{proxy.maxUsage}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {new Date(proxy.expiresAt).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell>
+                          {proxy.status === "dead" ? (
+                            <Badge className="bg-red-500/20 text-red-500 hover:bg-red-500/30">Dead</Badge>
+                          ) : new Date(proxy.expiresAt) < new Date() ? (
+                            <Badge variant="destructive">Expired</Badge>
+                          ) : proxy.currentUsage >= proxy.maxUsage ? (
+                            <Badge variant="secondary">Full</Badge>
+                          ) : (
+                            <Badge className="bg-green-500/20 text-green-500 hover:bg-green-500/30">Available</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <Select
+                            value={proxy.status}
+                            onValueChange={(v) => handleStatusChange(proxy.id, v as any)}
+                          >
+                            <SelectTrigger className="w-32 bg-zinc-950/40 border-border/50">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="available">Available</SelectItem>
+                              <SelectItem value="expired">Expired</SelectItem>
+                              <SelectItem value="dead">Dead</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </TableCell>
+                        <TableCell>
+                          <Switch
+                            checked={proxy.isActive}
+                            onCheckedChange={(checked) => handleToggleActive(proxy.id, checked)}
+                          />
+                        </TableCell>
+                        <TableCell className="flex gap-1.5">
+                          <Button variant="ghost" size="icon" onClick={() => handleEditClick(proxy)}>
+                            <Edit2 className="h-4 w-4 text-blue-500" />
+                          </Button>
+                          <Button variant="ghost" size="icon" onClick={() => handleDelete(proxy.id)}>
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
                 </TableBody>
               </Table>
             </div>
           )}
 
-          {/* Pagination Controls */}
           {!loading && totalPages > 1 && (
             <div className="flex flex-col sm:flex-row items-center justify-between border-t border-border/10 pt-4 mt-6 gap-4 px-4 sm:px-0">
               <div className="text-sm text-muted-foreground text-center sm:text-left">

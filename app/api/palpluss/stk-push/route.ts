@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
       }
 
       amount = topUp.amount
-      phoneNumber = topUp.phoneNumber
+      phoneNumber = topUp.phoneNumber || ""
       prefix = "DEP"
       updateCollection = "topups"
       documentId = topUp._id

@@ -13,24 +13,27 @@ export async function GET(request: NextRequest) {
     
     if (!settings) {
       // Initialize default settings if not found
-      const defaultSettings: any = {
+      const defaultSettings: WebsiteSettings = {
+        _id: new ObjectId(),
         subscriptionActive: true,
         subscriptionDuration: "1month",
         subscriptionExpiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-        updatedAt: new Date()
+        updatedAt: new Date(),
+        companyName: "BAMBI PROXY",
       }
-      const result = await db.collection("website_settings").insertOne(defaultSettings)
-      settings = { ...defaultSettings, _id: result.insertedId }
+      await db.collection<WebsiteSettings>("website_settings").insertOne(defaultSettings)
+      settings = defaultSettings
     }
 
     // Check if subscription has expired
     const now = new Date()
-    if (settings.subscriptionActive && now > new Date(settings.subscriptionExpiresAt)) {
-      console.log(`Subscription expired for ${settings._id}. Disabling...`)
-      await db.collection("website_settings").updateOne(
-        { _id: settings._id },
-        { $set: { subscriptionActive: false, updatedAt: new Date() } }
-      )
+    if (settings && settings.subscriptionActive && settings.subscriptionExpiresAt && now > new Date(settings.subscriptionExpiresAt)) {
+      if (settings._id) {
+        await db.collection("website_settings").updateOne(
+          { _id: settings._id },
+          { $set: { subscriptionActive: false, updatedAt: new Date() } }
+        )
+      }
       settings.subscriptionActive = false
     }
 

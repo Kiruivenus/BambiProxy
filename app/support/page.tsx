@@ -5,8 +5,8 @@ import { DashboardLayoutClient } from "@/components/dashboard-layout-client"
 import { PublicNavBar } from "@/components/public-navbar"
 
 export const metadata: Metadata = {
-  title: "Support - Proxiva",
-  description: "Get support from our team via WhatsApp and Telegram",
+  title: "Support | BAMBI PROXY",
+  description: "Get dedicated support from our team via Telegram and WhatsApp",
 }
 
 export default async function SupportPage() {

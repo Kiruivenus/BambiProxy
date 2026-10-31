@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const data = landingPagesData[productSlug]
   if (!data) return {}
 
-  const canonicalUrl = `https://www.proxiva.co.ke/${productSlug}`
+  const canonicalUrl = `https://bambiproxy.com/${productSlug}`
 
   return {
     title: data.title,
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       url: canonicalUrl,
       images: [
         {
-          url: "https://www.proxiva.co.ke/og-image.png",
+          url: "https://bambiproxy.com/og-image.png",
           width: 1200,
           height: 630,
           alt: data.title,
@@ -43,15 +43,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       card: "summary_large_image",
       title: data.title,
       description: data.description,
-      images: ["https://www.proxiva.co.ke/og-image.png"],
+      images: ["https://bambiproxy.com/og-image.png"],
     },
   }
 }
 
 export async function generateStaticParams() {
-  return Object.keys(landingPagesData).map(slug => ({
-    "product-slug": slug,
-  }))
+  const dedicatedRoutes = new Set(["residential-proxies", "static-isp-proxies"])
+  return Object.keys(landingPagesData)
+    .filter((slug) => !dedicatedRoutes.has(slug))
+    .map((slug) => ({
+      "product-slug": slug,
+    }))
 }
 
 export default async function LandingPage({ params }: PageProps) {
@@ -68,13 +71,13 @@ export default async function LandingPage({ params }: PageProps) {
         "@type": "ListItem",
         "position": 1,
         "name": "Home",
-        "item": "https://www.proxiva.co.ke"
+        "item": "https://bambiproxy.com"
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": "Proxies",
-        "item": `https://www.proxiva.co.ke/${data.slug}`
+        "item": `https://bambiproxy.com/${data.slug}`
       }
     ]
   }
@@ -84,13 +87,13 @@ export default async function LandingPage({ params }: PageProps) {
     "@type": "Product",
     "name": data.h1,
     "description": data.description,
-    "image": "https://www.proxiva.co.ke/og-image.png",
+    "image": "https://bambiproxy.com/og-image.png",
     "offers": {
       "@type": "Offer",
       "price": data.startingPrice.replace("$", ""),
       "priceCurrency": "USD",
       "availability": "https://schema.org/InStock",
-      "url": `https://www.proxiva.co.ke/${data.slug}`
+      "url": `https://bambiproxy.com/${data.slug}`
     }
   }
 
@@ -235,7 +238,7 @@ export default async function LandingPage({ params }: PageProps) {
           <div className="container mx-auto px-4 text-center max-w-2xl">
             <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4">Start Scraping with High-Speed IPs</h2>
             <p className="text-base text-muted-foreground font-medium mb-8">
-              Access Proxiva's premium {data.h1} instantly. Buy with M-Pesa STK Push. Uptime guaranteed.
+              Access BAMBI PROXY's premium {data.h1} instantly. Buy with M-Pesa STK Push. Uptime guaranteed.
             </p>
             <Button size="lg" className="h-12 px-8 text-sm bg-primary hover:bg-primary/95 text-white font-bold rounded-xl shadow-lg shadow-primary/20" asChild>
               <Link href="/buy">
@@ -276,7 +279,7 @@ export default async function LandingPage({ params }: PageProps) {
             </div>
           </div>
           <div className="pt-8 border-t border-border/40 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-semibold">
-            <p>&copy; {new Date().getFullYear()} Proxiva. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()} BAMBI PROXY. All rights reserved.</p>
             <div className="flex items-center gap-2">
               <span className="flex h-2 w-2 rounded-full bg-emerald-500"></span>
               Systems Operational

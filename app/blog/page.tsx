@@ -9,15 +9,15 @@ import { JsonLd } from "@/components/json-ld"
 import { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Enterprise Proxy Blog: Insights, Guides & Tutorials | Proxiva",
+  title: "Enterprise Proxy Blog: Insights, Guides & Tutorials | BAMBI PROXY",
   description: "Read expert articles on residential, mobile, and datacenter proxy servers. Learn about dynamic rotation, scraping strategies, and M-Pesa payments in Kenya.",
   alternates: {
-    canonical: "https://www.proxiva.co.ke/blog",
+    canonical: "https://bambiproxy.com/blog",
   },
   openGraph: {
-    title: "Enterprise Proxy Blog: Insights, Guides & Tutorials | Proxiva",
+    title: "Enterprise Proxy Blog: Insights, Guides & Tutorials | BAMBI PROXY",
     description: "Read expert articles on residential, mobile, and datacenter proxy servers. Learn about dynamic rotation, scraping strategies, and M-Pesa payments in Kenya.",
-    url: "https://www.proxiva.co.ke/blog",
+    url: "https://bambiproxy.com/blog",
     type: "website",
   },
 }
@@ -28,15 +28,15 @@ export default function BlogIndex() {
   const webPageSchema = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Proxiva Proxy Resource Blog",
+    "name": "BAMBI PROXY Proxy Resource Blog",
     "description": "Educational articles, guides, and tutorials on proxy servers, web scraping, and automation.",
-    "url": "https://www.proxiva.co.ke/blog",
+    "url": "https://bambiproxy.com/blog",
     "publisher": {
       "@type": "Organization",
-      "name": "Proxiva",
+      "name": "BAMBI PROXY",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://www.proxiva.co.ke/favicon.png"
+        "url": "https://bambiproxy.com/favicon.png"
       }
     }
   }
@@ -62,7 +62,7 @@ export default function BlogIndex() {
         <section className="py-16 text-center border-b border-border/40 bg-radial-gradient">
           <div className="container mx-auto px-4 max-w-3xl">
             <h1 className="text-4xl md:text-5xl font-black tracking-tight text-slate-900 dark:text-white mb-4">
-              Proxiva Insights & Guides
+              BAMBI PROXY Insights & Guides
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed font-medium">
               Deep dives into web scraping architecture, proxy rotation technologies, digital marketing security, and localized Kenyan automation guidelines.
@@ -136,7 +136,7 @@ export default function BlogIndex() {
             </div>
           </div>
           <div className="pt-8 border-t border-border/40 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-semibold">
-            <p>&copy; {new Date().getFullYear()} Proxiva. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()} BAMBI PROXY. All rights reserved.</p>
             <div className="flex items-center gap-2">
               <span className="flex h-2 w-2 rounded-full bg-emerald-500"></span>
               Systems Operational

@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/mongodb"
-import type { Proxy } from "@/lib/types"
+import type { Proxy, ProxyCategory } from "@/lib/types"
 
 export async function GET(request: NextRequest) {
   try {
@@ -12,10 +12,21 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const country = searchParams.get("country")
     const userIdParam = searchParams.get("userId")
+    const categoryParam = searchParams.get("category") as ProxyCategory | null
 
     if (!country) {
       return NextResponse.json({ error: "Country is required" }, { status: 400 })
     }
+
+    const categoryCondition: any = categoryParam === "static_isp"
+      ? { category: "static_isp" }
+      : {
+          $or: [
+            { category: "residential" },
+            { category: { $exists: false } },
+            { category: null }
+          ]
+        }
 
     // If userId is provided, get the actual proxy that would be selected for this user
     let selectedProxy = null
@@ -42,6 +53,7 @@ export async function GET(request: NextRequest) {
         .collection<Proxy>("proxies")
         .find({
           country,
+          ...categoryCondition,
           isActive: true,
           status: { $nin: ["expired", "dead"] },
           expiresAt: { $gt: sixHoursFromNow },
@@ -60,6 +72,7 @@ export async function GET(request: NextRequest) {
           .collection<Proxy>("proxies")
           .find({
             country,
+            ...categoryCondition,
             isActive: true,
             status: { $nin: ["expired", "dead"] },
             expiresAt: { $gt: now },
@@ -78,6 +91,7 @@ export async function GET(request: NextRequest) {
       // If no userId, just get the first available proxy
       const baseQuery: any = {
         country,
+        ...categoryCondition,
         isActive: true,
         status: { $nin: ["expired", "dead"] },
         expiresAt: { $gt: new Date() },
@@ -88,11 +102,12 @@ export async function GET(request: NextRequest) {
     }
 
     const query: any = {
+      country,
+      ...categoryCondition,
       isActive: true,
       status: { $nin: ["expired", "dead"] },
       expiresAt: { $gt: new Date() },
       $expr: { $lt: ["$currentUsage", "$maxUsage"] },
-      country,
     }
 
     const availableCount = await database.collection<Proxy>("proxies").countDocuments(query)
@@ -102,6 +117,7 @@ export async function GET(request: NextRequest) {
       proxy = {
         id: selectedProxy._id.toString(),
         country: selectedProxy.country,
+        category: selectedProxy.category || "residential",
         expiresAt: selectedProxy.expiresAt.toISOString(),
       }
     }

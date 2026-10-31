@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/mongodb"
 import { requireAdmin } from "@/lib/auth"
-import type { Pricing } from "@/lib/types"
+import type { Pricing, ProxyCategory } from "@/lib/types"
 import { ObjectId } from "mongodb"
 
 export async function GET() {
@@ -9,19 +9,27 @@ export async function GET() {
     await requireAdmin()
 
     const db = await getDb()
-    const pricing = await db.collection<Pricing>("pricing").find().toArray()
+    const pricing = await db.collection<Pricing>("pricing").find().sort({ country: 1 }).toArray()
 
     return NextResponse.json({
       pricing: pricing.map((p) => ({
         id: p._id.toString(),
         country: p.country,
-        countryCode: p.countryCode,
-        daily: p.daily,
-        isEnabled: p.isEnabled,
+        countryCode: p.countryCode || "",
+        category: p.category || "residential",
+        daily: p.daily || p.priceKES || 0,
+        durationDays: p.durationDays || (p.category === "static_isp" ? 30 : 1),
+        description: p.description || "",
+        isPopular: Boolean(p.isPopular),
+        isEnabled: p.isEnabled !== false,
       })),
     })
   } catch (error: any) {
-    if (error.message === "Unauthorized" || error.message === "Forbidden" || error.message.includes("vercel resources exceeded")) {
+    if (
+      error.message === "Unauthorized" ||
+      error.message === "Forbidden" ||
+      error.message?.includes("vercel resources exceeded")
+    ) {
       return NextResponse.json({ error: error.message }, { status: error.message === "Unauthorized" ? 401 : 403 })
     }
     console.error("Pricing fetch error:", error)
@@ -36,31 +44,78 @@ export async function POST(request: NextRequest) {
     const restricted = await restrictActionsIfExpired(user.role)
     if (restricted) return NextResponse.json({ error: restricted }, { status: 403 })
 
-    const { country, countryCode, daily } = await request.json()
+    const {
+      country,
+      countryCode,
+      daily,
+      category = "residential",
+      durationDays,
+      description,
+      isPopular = false,
+    } = await request.json()
 
     if (!country || !countryCode || !daily) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
     }
 
+    const safeCategory: ProxyCategory = category === "static_isp" ? "static_isp" : "residential"
+    const numericPrice = Number(daily)
+    const numericDays = Number(durationDays) || (safeCategory === "static_isp" ? 30 : 1)
+
     const db = await getDb()
 
-    const existing = await db.collection<Pricing>("pricing").findOne({ countryCode })
+    const categoryMatch =
+      safeCategory === "static_isp"
+        ? { category: "static_isp" }
+        : { $or: [{ category: "residential" }, { category: { $exists: false } }, { category: null }] }
+
+    const existing = await db.collection<Pricing>("pricing").findOne({
+      countryCode,
+      ...categoryMatch,
+    } as any)
+
     if (existing) {
-      await db.collection<Pricing>("pricing").updateOne({ countryCode }, { $set: { country, daily, isEnabled: true } })
+      await db.collection<Pricing>("pricing").updateOne(
+        { _id: existing._id },
+        {
+          $set: {
+            country,
+            countryCode,
+            category: safeCategory,
+            daily: numericPrice,
+            priceKES: numericPrice,
+            durationDays: numericDays,
+            description: description || undefined,
+            isPopular: Boolean(isPopular),
+            isEnabled: true,
+            updatedAt: new Date(),
+          },
+        }
+      )
     } else {
       const pricing: Pricing = {
         _id: new ObjectId(),
         country,
         countryCode,
-        daily,
+        category: safeCategory,
+        daily: numericPrice,
+        priceKES: numericPrice,
+        durationDays: numericDays,
+        description: description || undefined,
+        isPopular: Boolean(isPopular),
         isEnabled: true,
+        updatedAt: new Date(),
       }
       await db.collection<Pricing>("pricing").insertOne(pricing)
     }
 
     return NextResponse.json({ success: true })
   } catch (error: any) {
-    if (error.message === "Unauthorized" || error.message === "Forbidden" || error.message.includes("vercel resources exceeded")) {
+    if (
+      error.message === "Unauthorized" ||
+      error.message === "Forbidden" ||
+      error.message?.includes("vercel resources exceeded")
+    ) {
       return NextResponse.json({ error: error.message }, { status: error.message === "Unauthorized" ? 401 : 403 })
     }
     console.error("Pricing creation error:", error)

@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
     }
 
     const now = new Date()
-    const currentExpiry = new Date(settings.subscriptionExpiresAt)
+    const currentExpiry = new Date(settings.subscriptionExpiresAt || Date.now())
     
     // For 1min testing, we reset the expiry to now + 1min to allow testing the expiration flow.
     // For other durations, we extend the current expiry if it's still active.

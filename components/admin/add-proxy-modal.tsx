@@ -21,6 +21,7 @@ interface PricingItem {
   id: string
   country: string
   countryCode: string
+  category?: string
 }
 
 interface AddProxyModalProps {
@@ -29,10 +30,9 @@ interface AddProxyModalProps {
   noPricingConfigured: boolean
 }
 
-// Helper to generate local current datetime + 24 hours in YYYY-MM-DDTHH:mm format
-const getFutureExpiry = () => {
+const getFutureExpiry = (hours = 24) => {
   const d = new Date()
-  d.setHours(d.getHours() + 24)
+  d.setHours(d.getHours() + hours)
   const pad = (n: number) => n.toString().padStart(2, "0")
   const yyyy = d.getFullYear()
   const MM = pad(d.getMonth() + 1)
@@ -49,36 +49,55 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
   const [parseError, setParseError] = useState<string | null>(null)
 
   const [form, setForm] = useState({
+    category: "residential",
     ip: "",
     port: "",
     username: "",
     password: "",
     country: "",
     countryCode: "",
+    city: "",
+    protocol: "both",
     maxUsage: "5",
     expiresAt: "",
   })
 
-  // Sync form defaults when the modal opens
   useEffect(() => {
     if (open) {
       setForm({
+        category: "residential",
         ip: "",
         port: "",
         username: "",
         password: "",
         country: "",
         countryCode: "",
+        city: "",
+        protocol: "both",
         maxUsage: "5",
-        expiresAt: getFutureExpiry(),
+        expiresAt: getFutureExpiry(24),
       })
       setPasteValue("")
       setParseError(null)
     }
   }, [open])
 
+  const filteredPricing = pricing.filter((p) =>
+    form.category === "static_isp" ? p.category === "static_isp" : !p.category || p.category === "residential"
+  )
+  const displayPricing = filteredPricing.length > 0 ? filteredPricing : pricing
+
+  const handleCategoryChange = (cat: string) => {
+    setForm((prev) => ({
+      ...prev,
+      category: cat,
+      maxUsage: cat === "static_isp" ? "1" : "5",
+      expiresAt: cat === "static_isp" ? getFutureExpiry(24 * 30) : getFutureExpiry(24),
+    }))
+  }
+
   const handleCountrySelect = (countryName: string) => {
-    const selectedPricing = pricing.find((p) => p.country === countryName)
+    const selectedPricing = displayPricing.find((p) => p.country === countryName)
     if (selectedPricing) {
       setForm((prev) => ({
         ...prev,
@@ -106,23 +125,8 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
       }))
       setParseError(null)
     } else {
-      setParseError("Could not auto-detect format. Expected: username:password@ip:port, ip:port:username:password, ip:port, or username:password:ip:port")
+      setParseError("Could not auto-detect format. Expected ip:port:user:pass or user:pass@ip:port")
     }
-  }
-
-  const handleClear = () => {
-    setForm({
-      ip: "",
-      port: "",
-      username: "",
-      password: "",
-      country: "",
-      countryCode: "",
-      maxUsage: "5",
-      expiresAt: getFutureExpiry(),
-    })
-    setPasteValue("")
-    setParseError(null)
   }
 
   const handleSubmit = async () => {
@@ -130,8 +134,8 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
     setSubmitting(true)
     const success = await onAdd({
       ...form,
-      port: Number.parseInt(form.port) || 0,
-      maxUsage: Number.parseInt(form.maxUsage) || 5,
+      port: Number.parseInt(form.port, 10) || 0,
+      maxUsage: Number.parseInt(form.maxUsage, 10) || 1,
     })
     setSubmitting(false)
     if (success) {
@@ -142,43 +146,59 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button disabled={noPricingConfigured}>
+        <Button disabled={noPricingConfigured} className="bg-[#245BDB] hover:bg-[#1677FF] text-white">
           <Plus className="mr-2 h-4 w-4" />
-          Add Proxy
+          Add Single Proxy
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Add New Proxy</DialogTitle>
-          <DialogDescription>Paste a proxy string to auto-fill or enter manually</DialogDescription>
+          <DialogTitle>Add Proxy Endpoint</DialogTitle>
+          <DialogDescription>Assign to Residential or Static ISP inventory</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-2">
-          
-          {/* Paste Proxy Field */}
-          <div className="space-y-2">
-            <Label htmlFor="paste-proxy">Paste Proxy</Label>
+
+        <div className="grid gap-3.5 py-2">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label>Category</Label>
+              <Select value={form.category} onValueChange={handleCategoryChange}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="residential">Residential Proxy</SelectItem>
+                  <SelectItem value="static_isp">Static ISP Proxy</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Protocol</Label>
+              <Select value={form.protocol} onValueChange={(v) => setForm((prev) => ({ ...prev, protocol: v }))}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="both">HTTP & SOCKS5</SelectItem>
+                  <SelectItem value="http">HTTP Only</SelectItem>
+                  <SelectItem value="socks5">SOCKS5 Only</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="paste-proxy">Quick Paste String</Label>
             <Input
               id="paste-proxy"
               value={pasteValue}
               onChange={(e) => handlePasteChange(e.target.value)}
-              placeholder="e.g. username:password@ip:port or ip:port"
-              className={parseError ? "border-destructive focus-visible:ring-destructive" : ""}
+              placeholder="ip:port:username:password or user:pass@ip:port"
             />
-            <p className="text-[11px] text-muted-foreground">
-              Paste proxy in any supported format and fields will be filled automatically.
-            </p>
-            {parseError && (
-              <p className="text-[11px] text-destructive font-medium mt-1">
-                {parseError}
-              </p>
-            )}
+            {parseError && <p className="text-[11px] text-destructive font-medium">{parseError}</p>}
           </div>
 
-          <div className="border-t border-border/30 my-1" />
-
-          {/* Manual Input Fields */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
               <Label>IP Address</Label>
               <Input
                 value={form.ip}
@@ -186,7 +206,7 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
                 placeholder="192.168.1.1"
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label>Port</Label>
               <Input
                 value={form.port}
@@ -195,49 +215,62 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
               />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Username (optional)</Label>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label>Username</Label>
               <Input
                 value={form.username}
                 onChange={(e) => setForm((prev) => ({ ...prev, username: e.target.value }))}
-                placeholder="user"
+                placeholder="Optional"
               />
             </div>
-            <div className="space-y-2">
-              <Label>Password (optional)</Label>
+            <div className="space-y-1.5">
+              <Label>Password</Label>
               <Input
                 value={form.password}
                 onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))}
-                placeholder="pass"
+                placeholder="Optional"
               />
             </div>
           </div>
-          <div className="space-y-2">
-            <Label>Country</Label>
-            <Select value={form.country} onValueChange={handleCountrySelect}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select a country" />
-              </SelectTrigger>
-              <SelectContent>
-                {pricing.map((p) => (
-                  <SelectItem key={p.id} value={p.country}>
-                    {p.country} ({p.countryCode})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label>Country</Label>
+              <Select value={form.country} onValueChange={handleCountrySelect}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select country" />
+                </SelectTrigger>
+                <SelectContent>
+                  {displayPricing.map((p) => (
+                    <SelectItem key={p.id} value={p.country}>
+                      {p.country} ({p.countryCode})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>City / State (Optional)</Label>
+              <Input
+                value={form.city}
+                onChange={(e) => setForm((prev) => ({ ...prev, city: e.target.value }))}
+                placeholder="e.g. New York"
+              />
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Max Usage</Label>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label>Max Concurrent Buyers</Label>
               <Input
                 type="number"
                 value={form.maxUsage}
                 onChange={(e) => setForm((prev) => ({ ...prev, maxUsage: e.target.value }))}
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label>Expires At</Label>
               <Input
                 type="datetime-local"
@@ -247,13 +280,11 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
             </div>
           </div>
         </div>
-        <DialogFooter className="flex flex-row justify-between items-center sm:justify-between gap-2 mt-2">
-          <Button variant="outline" type="button" onClick={handleClear} disabled={submitting}>
-            Clear
-          </Button>
+
+        <DialogFooter>
           <Button onClick={handleSubmit} disabled={submitting || !form.country || !form.ip || !form.port}>
             {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Add Proxy
+            Save Proxy
           </Button>
         </DialogFooter>
       </DialogContent>

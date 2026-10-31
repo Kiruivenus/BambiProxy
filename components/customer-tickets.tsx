@@ -1,0 +1,377 @@
+"use client"
+
+import type React from "react"
+import { useState, useEffect } from "react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { Loader2, MessageSquarePlus, Send, ArrowLeft, CheckCircle2, Clock, AlertCircle, Ticket } from "lucide-react"
+
+interface TicketMessage {
+  id: string
+  senderRole: string
+  senderName: string
+  message: string
+  createdAt: string
+}
+
+interface TicketItem {
+  id: string
+  ticketNumber: string
+  subject: string
+  category: string
+  priority: string
+  status: "open" | "in_progress" | "resolved" | "closed"
+  messages: TicketMessage[]
+  createdAt: string
+  updatedAt: string
+}
+
+export function CustomerTickets() {
+  const [tickets, setTickets] = useState<TicketItem[]>([])
+  const [loading, setLoading] = useState(true)
+  const [creating, setCreating] = useState(false)
+  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null)
+
+  const [subject, setSubject] = useState("")
+  const [category, setCategory] = useState("residential_proxy")
+  const [priority, setPriority] = useState("medium")
+  const [message, setMessage] = useState("")
+  const [replyText, setReplyText] = useState("")
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState("")
+
+  useEffect(() => {
+    fetchTickets()
+  }, [])
+
+  const fetchTickets = async () => {
+    try {
+      const res = await fetch("/api/tickets")
+      const data = await res.json()
+      if (data.success) {
+        setTickets(data.tickets || [])
+      }
+    } catch (err) {
+      console.error("Failed to fetch tickets:", err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleCreateTicket = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError("")
+    setSubmitting(true)
+
+    try {
+      const res = await fetch("/api/tickets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subject, category, priority, message }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setError(data.error || "Failed to create ticket")
+        setSubmitting(false)
+        return
+      }
+
+      setSubject("")
+      setMessage("")
+      setCreating(false)
+      await fetchTickets()
+    } catch {
+      setError("Network error creating support ticket")
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleSendReply = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!selectedTicketId || !replyText.trim()) return
+
+    setSubmitting(true)
+    setError("")
+
+    try {
+      const res = await fetch(`/api/tickets/${selectedTicketId}/reply`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: replyText }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setError(data.error || "Failed to send reply")
+        setSubmitting(false)
+        return
+      }
+
+      setReplyText("")
+      await fetchTickets()
+    } catch {
+      setError("Network error sending reply")
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const selectedTicket = tickets.find((t) => t.id === selectedTicketId) || null
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "open":
+        return <Badge className="bg-blue-500/15 text-blue-400 border-blue-500/30">Open</Badge>
+      case "in_progress":
+        return <Badge className="bg-amber-500/15 text-amber-400 border-amber-500/30">Staff Replied</Badge>
+      case "resolved":
+        return <Badge className="bg-emerald-500/15 text-emerald-400 border-emerald-500/30">Resolved</Badge>
+      default:
+        return <Badge variant="secondary">Closed</Badge>
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-16 bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] rounded-2xl">
+        <Loader2 className="h-6 w-6 animate-spin text-[#245BDB]" />
+      </div>
+    )
+  }
+
+  if (selectedTicket) {
+    return (
+      <Card className="bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] rounded-2xl">
+        <CardHeader className="border-b border-slate-200 dark:border-[#181D29] flex flex-row items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setSelectedTicketId(null)}
+                className="h-7 px-2 text-xs text-slate-400 hover:text-white"
+              >
+                <ArrowLeft className="h-3.5 w-3.5 mr-1" />
+                Back
+              </Button>
+              <span className="text-xs font-mono font-bold text-[#3B82F6]">{selectedTicket.ticketNumber}</span>
+              {getStatusBadge(selectedTicket.status)}
+            </div>
+            <CardTitle className="text-base font-bold text-slate-900 dark:text-white">
+              {selectedTicket.subject}
+            </CardTitle>
+          </div>
+        </CardHeader>
+        <CardContent className="p-5 space-y-5">
+          {error && (
+            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-400 flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+            {selectedTicket.messages.map((m) => {
+              const isStaff = m.senderRole === "admin" || m.senderRole === "superadmin"
+              return (
+                <div
+                  key={m.id}
+                  className={`p-4 rounded-xl border text-xs space-y-1.5 ${
+                    isStaff
+                      ? "bg-[#245BDB]/10 border-[#245BDB]/30 ml-4"
+                      : "bg-slate-50 dark:bg-[#11151D] border-slate-200 dark:border-[#181D29] mr-4"
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className={`font-bold ${isStaff ? "text-[#3B82F6]" : "text-slate-700 dark:text-slate-200"}`}>
+                      {m.senderName}
+                    </span>
+                    <span className="text-slate-400">
+                      {new Date(m.createdAt).toLocaleString()}
+                    </span>
+                  </div>
+                  <p className="text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
+                    {m.message}
+                  </p>
+                </div>
+              )
+            })}
+          </div>
+
+          {selectedTicket.status !== "closed" && (
+            <form onSubmit={handleSendReply} className="flex gap-2 pt-2 border-t border-slate-200 dark:border-[#181D29]">
+              <Input
+                placeholder="Write a reply to support..."
+                value={replyText}
+                onChange={(e) => setReplyText(e.target.value)}
+                className="flex-1 bg-white dark:bg-[#11151D] border-slate-200 dark:border-[#181D29] text-xs h-10 rounded-xl"
+              />
+              <Button
+                type="submit"
+                disabled={submitting || !replyText.trim()}
+                className="bg-[#245BDB] hover:bg-[#1677FF] text-white h-10 px-4 rounded-xl text-xs font-bold gap-1.5"
+              >
+                {submitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+                <span>Reply</span>
+              </Button>
+            </form>
+          )}
+        </CardContent>
+      </Card>
+    )
+  }
+
+  if (creating) {
+    return (
+      <Card className="bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] rounded-2xl">
+        <CardHeader className="border-b border-slate-200 dark:border-[#181D29]">
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="text-base font-bold text-slate-900 dark:text-white">
+                Open New Support Ticket
+              </CardTitle>
+              <CardDescription className="text-xs">
+                Include your Proxy #ID Code or M-Pesa Reference for fastest resolution.
+              </CardDescription>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => setCreating(false)} className="text-xs">
+              Cancel
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="p-6">
+          <form onSubmit={handleCreateTicket} className="space-y-4">
+            {error && (
+              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-400">
+                {error}
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold uppercase text-slate-400">Subject</Label>
+              <Input
+                placeholder="e.g. Replacement request for Residential Proxy #4821"
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                required
+                className="bg-white dark:bg-[#11151D] border-slate-200 dark:border-[#181D29] rounded-xl text-xs h-11"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-bold uppercase text-slate-400">Category</Label>
+                <Select value={category} onValueChange={setCategory}>
+                  <SelectTrigger className="bg-white dark:bg-[#11151D] border-slate-200 dark:border-[#181D29] rounded-xl text-xs h-11">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="residential_proxy">Residential Proxies</SelectItem>
+                    <SelectItem value="static_isp_proxy">Static ISP Proxies</SelectItem>
+                    <SelectItem value="replacement">Proxy Replacement</SelectItem>
+                    <SelectItem value="payment">M-Pesa / LTC Billing</SelectItem>
+                    <SelectItem value="general">General Inquiry</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs font-bold uppercase text-slate-400">Priority</Label>
+                <Select value={priority} onValueChange={setPriority}>
+                  <SelectTrigger className="bg-white dark:bg-[#11151D] border-slate-200 dark:border-[#181D29] rounded-xl text-xs h-11">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="low">Low</SelectItem>
+                    <SelectItem value="medium">Medium</SelectItem>
+                    <SelectItem value="high">High</SelectItem>
+                    <SelectItem value="urgent">Urgent</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold uppercase text-slate-400">Detailed Description</Label>
+              <textarea
+                rows={4}
+                placeholder="Describe your issue, proxy ID code, or transaction reference..."
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                required
+                className="w-full rounded-xl bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29] p-3 text-xs focus:outline-none focus:ring-2 focus:ring-[#245BDB]/40"
+              />
+            </div>
+
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="w-full h-11 bg-[#245BDB] hover:bg-[#1677FF] text-white font-bold text-xs rounded-xl"
+            >
+              {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+              Submit Support Ticket
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white">My Support Tickets</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Track proxy replacement requests and technical assistance threads
+          </p>
+        </div>
+        <Button
+          onClick={() => setCreating(true)}
+          className="bg-[#245BDB] hover:bg-[#1677FF] text-white text-xs font-bold h-9 px-4 rounded-xl gap-1.5"
+        >
+          <MessageSquarePlus className="h-3.5 w-3.5" />
+          <span>New Ticket</span>
+        </Button>
+      </div>
+
+      {tickets.length === 0 ? (
+        <div className="p-12 rounded-2xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] text-center space-y-3">
+          <Ticket className="h-10 w-10 text-slate-400 mx-auto" />
+          <p className="text-sm font-bold text-slate-800 dark:text-slate-200">No Support Tickets Yet</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+            Need help with a proxy endpoint, custom order, or payment confirmation? Open a ticket anytime.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          {tickets.map((t) => (
+            <div
+              key={t.id}
+              onClick={() => setSelectedTicketId(t.id)}
+              className="p-4 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] hover:border-[#245BDB] transition-all cursor-pointer flex items-center justify-between gap-4"
+            >
+              <div className="min-w-0 space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-mono font-bold text-[#3B82F6]">{t.ticketNumber}</span>
+                  {getStatusBadge(t.status)}
+                  <span className="text-[10px] uppercase font-semibold text-slate-400">{t.category.replace(/_/g, " ")}</span>
+                </div>
+                <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{t.subject}</p>
+              </div>
+              <div className="text-right shrink-0 text-[11px] text-slate-400">
+                <p>{t.messages.length} msg(s)</p>
+                <p>{new Date(t.updatedAt).toLocaleDateString()}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+

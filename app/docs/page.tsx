@@ -1,14 +1,15 @@
-import { getSession } from '@/lib/auth'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { BookOpen, Shield, Zap, HelpCircle, ExternalLink } from 'lucide-react'
-import Link from 'next/link'
-import { DashboardLayoutClient } from '@/components/dashboard-layout-client'
-import { PublicNavBar } from '@/components/public-navbar'
+import { getSession } from "@/lib/auth"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { BookOpen, Shield, Zap, HelpCircle, ExternalLink, Globe, Server, Terminal, Lock } from "lucide-react"
+import Link from "next/link"
+import { DashboardLayoutClient } from "@/components/dashboard-layout-client"
+import { PublicNavBar } from "@/components/public-navbar"
+import { BrandLogo } from "@/components/brand-logo"
 
 export const metadata = {
-  title: 'Documentation - Proxiva',
-  description: 'Complete documentation and guides for Proxiva',
+  title: "Documentation & Guides | BAMBI PROXY",
+  description: "Complete documentation and integration guides for BAMBI PROXY residential and static ISP proxies.",
 }
 
 export default async function DocsPage() {
@@ -18,49 +19,50 @@ export default async function DocsPage() {
   const guides = [
     {
       icon: Zap,
-      title: 'Getting Started',
-      description: 'Learn the basics of using RayProxy Hub',
-      href: '/guides/getting-started',
-      color: 'text-yellow-500',
-      bg: 'bg-yellow-500/10',
+      title: "Quickstart Integration",
+      description: "Learn how to authenticate, retrieve, and use your proxy credentials in minutes.",
+      href: "/guides/getting-started",
+      color: "text-blue-500",
+      bg: "bg-blue-500/10",
     },
     {
       icon: Shield,
-      title: 'SMTP Setup Guide',
-      description: 'Configure email sending with SMTP',
-      href: '/guides/smtp-setup',
-      color: 'text-purple-500',
-      bg: 'bg-purple-500/10',
+      title: "Anti-Detect Browsers",
+      description: "Step-by-step setup for AdsPower, Dolphin{anty}, Multilogin, and GoLogin.",
+      href: "/docs/faq",
+      color: "text-emerald-500",
+      bg: "bg-emerald-500/10",
     },
     {
-      icon: HelpCircle,
-      title: 'FAQ',
-      description: 'Frequently asked questions and answers',
-      href: '/docs/faq',
-      color: 'text-blue-500',
-      bg: 'bg-blue-500/10',
+      icon: Server,
+      title: "Static ISP Setup",
+      description: "Best practices for managing dedicated static IPs and preventing leaks.",
+      href: "/static-isp-proxies",
+      color: "text-purple-500",
+      bg: "bg-purple-500/10",
     },
   ]
 
   const mainContent = (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      {/* Guides Grid */}
       <div className="grid gap-6 md:grid-cols-3">
         {guides.map((guide) => {
           const Icon = guide.icon
           return (
-            <Link key={guide.href} href={guide.href}>
-              <Card className="h-full transition-all hover:border-accent/50 hover:shadow-md">
+            <Link key={guide.title} href={guide.href}>
+              <Card className="h-full bg-[#0B0D12] border-[#181D29] text-white hover:border-[#245BDB]/60 transition-all">
                 <CardHeader>
                   <div className={`flex h-12 w-12 items-center justify-center rounded-lg ${guide.bg}`}>
                     <Icon className={`h-6 w-6 ${guide.color}`} />
                   </div>
-                  <CardTitle className="mt-4">{guide.title}</CardTitle>
-                  <CardDescription>{guide.description}</CardDescription>
+                  <CardTitle className="mt-4 text-base font-bold">{guide.title}</CardTitle>
+                  <CardDescription className="text-xs text-slate-400">{guide.description}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <Button variant="outline" size="sm" className="w-full bg-transparent">
+                  <Button variant="outline" size="sm" className="w-full bg-[#11151D] border-[#181D29] text-xs font-semibold hover:bg-[#181D29]">
                     Read Guide
-                    <ExternalLink className="ml-2 h-4 w-4" />
+                    <ExternalLink className="ml-2 h-3.5 w-3.5" />
                   </Button>
                 </CardContent>
               </Card>
@@ -70,50 +72,45 @@ export default async function DocsPage() {
       </div>
 
       {/* Getting Started Section */}
-      <Card className="mt-12">
+      <Card className="bg-[#0B0D12] border-[#181D29] text-white">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-accent" />
-            Getting Started with RayProxy Hub
+          <CardTitle className="flex items-center gap-2 text-lg font-bold">
+            <BookOpen className="h-5 w-5 text-blue-400" />
+            Getting Started with BAMBI PROXY
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-3">
             {[
               {
-                title: 'Create an Account',
+                title: "1. Create Your Account",
                 description:
-                  'Sign up for a free RayProxy Hub account to get started with proxies and emails.',
+                  "Sign up for a free BAMBI PROXY customer account with your email and secure password.",
               },
               {
-                title: 'Top Up Your Balance',
-                description: 'Add funds to your account using M-Pesa to start purchasing proxies and emails.',
+                title: "2. Choose Your Proxy Category",
+                description: "Select Premium Residential Proxies for rotating tasks or Static ISP Proxies for dedicated long-term sessions.",
               },
               {
-                title: 'Buy Proxies',
-                description: 'Browse available proxy locations and purchase daily proxy access.',
+                title: "3. Complete Checkout via M-Pesa or Crypto",
+                description: "Pay conveniently via Safaricom M-Pesa STK push, Wallet balance, or Litecoin (LTC) with automated confirmation.",
               },
               {
-                title: 'Use Your Proxies',
-                description: 'Access your purchased proxies from the dashboard and use them in your applications.',
+                title: "4. Receive Instant Credentials",
+                description: "Your proxies are allocated in seconds. Access IP, Port, Username, and Password in your dashboard or download as TXT/CSV.",
               },
               {
-                title: 'Buy Emails',
-                description:
-                  'Purchase email accounts from various domains for your business needs.',
-              },
-              {
-                title: 'Configure SMTP',
-                description: 'Set up SMTP environment variables to send emails from your application.',
+                title: "5. Configure Your Application or Browser",
+                description: "Plug the credentials directly into your anti-detect browser, curl commands, Python scraper, or bot software.",
               },
             ].map((item, index) => (
-              <div key={index} className="flex gap-4">
-                <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-accent text-white text-sm font-semibold">
+              <div key={index} className="flex gap-4 p-3 rounded-lg bg-[#11151D] border border-[#181D29]">
+                <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[#245BDB] text-white text-xs font-bold">
                   {index + 1}
                 </div>
                 <div>
-                  <p className="font-semibold">{item.title}</p>
-                  <p className="text-sm text-muted-foreground">{item.description}</p>
+                  <p className="text-xs font-bold text-white">{item.title}</p>
+                  <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">{item.description}</p>
                 </div>
               </div>
             ))}
@@ -121,61 +118,62 @@ export default async function DocsPage() {
         </CardContent>
       </Card>
 
-      {/* Features */}
-      <Card className="mt-6">
+      {/* Code Snippets Section */}
+      <Card className="bg-[#0B0D12] border-[#181D29] text-white">
         <CardHeader>
-          <CardTitle>Key Features</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-lg font-bold">
+            <Terminal className="h-5 w-5 text-blue-400" />
+            Integration Code Snippets
+          </CardTitle>
+          <CardDescription className="text-xs text-slate-400">
+            Use standard HTTP or SOCKS5 proxy strings with your favorite tools.
+          </CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="grid gap-6 md:grid-cols-2">
-            {[
-              {
-                title: 'Affordable Proxies',
-                description: 'Daily proxy access from various countries at competitive prices',
-              },
-              {
-                title: 'Email Services',
-                description: 'Purchase quality email accounts for business and personal use',
-              },
-              {
-                title: 'Easy Payments',
-                description: 'Secure M-Pesa payment integration for hassle-free transactions',
-              },
-              {
-                title: '24/7 Support',
-                description: 'Get help from our support team via WhatsApp or Telegram',
-              },
-              {
-                title: 'Dashboard',
-                description: 'Manage your proxies, emails, and purchases from one place',
-              },
-              {
-                title: 'SMTP Support',
-                description: 'Easy SMTP configuration guides for sending emails',
-              },
-            ].map((feature, index) => (
-              <div key={index} className="rounded-lg border border-border p-4">
-                <p className="font-semibold">{feature.title}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{feature.description}</p>
-              </div>
-            ))}
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-slate-300">cURL Example:</p>
+            <pre className="p-3 rounded-lg bg-[#000000] border border-[#181D29] text-[11px] font-mono text-emerald-400 overflow-x-auto">
+              curl -x http://username:password@ip:port https://ipinfo.io/json
+            </pre>
+          </div>
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-slate-300">Python Requests Example:</p>
+            <pre className="p-3 rounded-lg bg-[#000000] border border-[#181D29] text-[11px] font-mono text-emerald-400 overflow-x-auto">
+{`import requests
+
+proxies = {
+    "http": "http://username:password@ip:port",
+    "https": "http://username:password@ip:port",
+}
+
+response = requests.get("https://ipinfo.io/json", proxies=proxies)
+print(response.json())`}
+            </pre>
           </div>
         </CardContent>
       </Card>
 
       {/* Support CTA */}
-      <Card className="mt-6 border-accent/50 bg-accent/5">
+      <Card className="border-[#245BDB]/50 bg-[#245BDB]/5 text-white">
         <CardHeader>
-          <CardTitle>Need Help?</CardTitle>
-          <CardDescription>Can't find what you're looking for?</CardDescription>
+          <CardTitle className="text-base font-bold">Need Technical Assistance?</CardTitle>
+          <CardDescription className="text-xs text-slate-400">
+            Our network engineers are on standby 24/7 on Telegram and WhatsApp.
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild>
-            <Link href="/support" className="flex gap-2">
-              Contact Support
-              <ExternalLink className="h-4 w-4" />
+          <div className="flex gap-3">
+            <Link href="/support">
+              <Button className="h-9 px-4 text-xs font-bold bg-[#245BDB] hover:bg-[#1677FF] text-white rounded-lg">
+                Customer Support Hub
+              </Button>
             </Link>
-          </Button>
+            <a href="https://t.me/bambiproxy" target="_blank" rel="noopener noreferrer">
+              <Button variant="outline" className="h-9 px-4 text-xs font-semibold rounded-lg border-[#181D29] bg-[#11151D] text-white hover:bg-[#181D29]">
+                Telegram Channel
+              </Button>
+            </a>
+          </div>
         </CardContent>
       </Card>
     </div>
@@ -186,9 +184,9 @@ export default async function DocsPage() {
       <DashboardLayoutClient user={user}>
         <div className="max-w-4xl mx-auto space-y-8">
           <div className="text-center">
-            <h1 className="text-4xl font-bold font-sans tracking-tight text-slate-900 dark:text-white">Documentation</h1>
-            <p className="mt-2 text-lg text-slate-500 dark:text-zinc-400">
-              Everything you need to know about using RayProxy Hub
+            <h1 className="text-3xl font-extrabold font-sans tracking-tight text-white">BAMBI PROXY Documentation</h1>
+            <p className="mt-2 text-sm text-slate-400">
+              Technical specifications, setup guides, and proxy integration resources
             </p>
           </div>
           {mainContent}
@@ -198,19 +196,25 @@ export default async function DocsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-[#000000] text-white flex flex-col">
       <PublicNavBar mode="landing" />
-      <main className="flex-1 container mx-auto px-4 pt-28 pb-16">
-        <div className="mb-12 text-center">
-          <h1 className="text-4xl font-bold font-sans tracking-tight text-slate-900 dark:text-white">Documentation</h1>
-          <p className="mt-2 text-lg text-slate-500 dark:text-zinc-400">
-            Everything you need to know about using RayProxy Hub
+      <main className="flex-1 max-w-5xl mx-auto px-4 pt-28 pb-16 w-full">
+        <div className="mb-10 text-center space-y-2">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#1677FF]">Developer & User Docs</span>
+          <h1 className="text-3xl sm:text-4xl font-extrabold font-sans tracking-tight text-white">
+            BAMBI PROXY Documentation
+          </h1>
+          <p className="text-sm text-slate-400 max-w-xl mx-auto">
+            Everything you need to know about purchasing, configuring, and deploying your proxies
           </p>
         </div>
-        <div className="max-w-4xl mx-auto">
-          {mainContent}
-        </div>
+        {mainContent}
       </main>
+
+      {/* Footer */}
+      <footer className="bg-[#0B0D12] border-t border-[#181D29] py-12 px-4 text-center text-xs text-slate-500">
+        <p>&copy; {new Date().getFullYear()} BAMBI PROXY. All rights reserved.</p>
+      </footer>
     </div>
   )
 }

@@ -14,9 +14,9 @@ export interface BlogPost {
 export const blogPosts: Record<string, BlogPost> = {
   "what-are-residential-proxies": {
     slug: "what-are-residential-proxies",
-    title: "What Are Residential Proxies? Complete Beginner's Guide | Proxiva",
-    description: "Learn what residential proxies are, how they work, and why they offer the highest anonymity. Discover the differences from other proxies on Proxiva.",
-    author: "Proxiva Engineering Team",
+    title: "What Are Residential Proxies? Complete Beginner's Guide | BAMBI PROXY",
+    description: "Learn what residential proxies are, how they work, and why they offer the highest anonymity. Discover the differences from other proxies on BAMBI PROXY.",
+    author: "BAMBI PROXY Engineering Team",
     date: "July 15, 2026",
     readTime: "5 min read",
     h1: "What Are Residential Proxies? A Complete Beginner's Guide",
@@ -50,15 +50,15 @@ export const blogPosts: Record<string, BlogPost> = {
       },
       {
         question: "Can I buy residential proxies in Kenya?",
-        answer: "Yes, Proxiva offers premium residential proxies in Kenya and globally, allowing checkout using M-Pesa STK Push."
+        answer: "Yes, BAMBI PROXY offers premium residential proxies in Kenya and globally, allowing checkout using M-Pesa STK Push."
       }
     ]
   },
   "residential-vs-datacenter-proxies": {
     slug: "residential-vs-datacenter-proxies",
-    title: "Residential vs Datacenter Proxies: Which is Best? | Proxiva",
-    description: "Compare residential and datacenter proxies. Learn the pros, cons, and best use cases for speed, cost, and reputation on Proxiva.",
-    author: "Proxiva SEO Team",
+    title: "Residential vs Datacenter Proxies: Which is Best? | BAMBI PROXY",
+    description: "Compare residential and datacenter proxies. Learn the pros, cons, and best use cases for speed, cost, and reputation on BAMBI PROXY.",
+    author: "BAMBI PROXY SEO Team",
     date: "July 16, 2026",
     readTime: "6 min read",
     h1: "Residential vs Datacenter Proxies: Detailed Comparison",
@@ -125,19 +125,19 @@ export const blogPosts: Record<string, BlogPost> = {
   },
   "best-proxy-provider-in-kenya": {
     slug: "best-proxy-provider-in-kenya",
-    title: "Best Proxy Provider in Kenya: Why Proxiva Wins | Proxiva",
-    description: "Discover the best proxy provider in Kenya. Learn how Proxiva integrates local M-Pesa payments with high-speed proxy infrastructure.",
+    title: "Best Proxy Provider in Kenya: Why BAMBI PROXY Wins | BAMBI PROXY",
+    description: "Discover the best proxy provider in Kenya. Learn how BAMBI PROXY integrates local M-Pesa payments with high-speed proxy infrastructure.",
     author: "Marketing Department",
     date: "July 17, 2026",
     readTime: "4 min read",
-    h1: "Best Proxy Provider in Kenya: Why Proxiva is #1",
-    introduction: "For developers and businesses in East Africa, buying premium proxies has traditionally been difficult due to payment restrictions. Here is why Proxiva is the top local proxy solution.",
+    h1: "Best Proxy Provider in Kenya: Why BAMBI PROXY is #1",
+    introduction: "For developers and businesses in East Africa, buying premium proxies has traditionally been difficult due to payment restrictions. Here is why BAMBI PROXY is the top local proxy solution.",
     content: `
       <h2>The Kenyan Proxy Challenge</h2>
       <p>Most global proxy networks require credit cards or complex cryptocurrency payments, creating barriers for local Kenyan developers, agency owners, and companies.</p>
-      <p>Proxiva solves this by introducing <strong>native M-Pesa STK payments</strong> directly integrated into a high-performance global proxy infrastructure, delivering premium IPs with zero hassle.</p>
+      <p>BAMBI PROXY solves this by introducing <strong>native M-Pesa STK payments</strong> directly integrated into a high-performance global proxy infrastructure, delivering premium IPs with zero hassle.</p>
 
-      <h2>Key Reasons Why Proxiva Wins in Kenya</h2>
+      <h2>Key Reasons Why BAMBI PROXY Wins in Kenya</h2>
       <ol>
         <li><strong>Native M-Pesa Integration:</strong> Pay instantly from your Safaricom line using STK Push. No cards or exchange rate fees.</li>
         <li><strong>Local and Global IP Pools:</strong> Access local Kenyan IP nodes (Safaricom/Airtel) or connect to over 10 million IP addresses worldwide.</li>
@@ -154,7 +154,7 @@ export const blogPosts: Record<string, BlogPost> = {
   },
   "why-businesses-use-residential-proxies": {
     slug: "why-businesses-use-residential-proxies",
-    title: "Why Businesses Use Residential Proxies for Growth | Proxiva",
+    title: "Why Businesses Use Residential Proxies for Growth | BAMBI PROXY",
     description: "Learn how businesses leverage residential proxies for web scraping, ad verification, market research, and brand protection.",
     author: "Business Development Team",
     date: "July 18, 2026",
@@ -183,9 +183,9 @@ export const blogPosts: Record<string, BlogPost> = {
   },
   "mobile-proxies-explained": {
     slug: "mobile-proxies-explained",
-    title: "Mobile Proxies Explained: 4G/5G Cellular IP Networks | Proxiva",
+    title: "Mobile Proxies Explained: 4G/5G Cellular IP Networks | BAMBI PROXY",
     description: "What are mobile proxies? Learn how carrier-grade cellular NAT networks make mobile proxies impossible to block on social media.",
-    author: "Proxiva Tech Writer",
+    author: "BAMBI PROXY Tech Writer",
     date: "July 19, 2026",
     readTime: "5 min read",
     h1: "Mobile Proxies Explained: Cellular IP Architectures",
@@ -207,7 +207,7 @@ export const blogPosts: Record<string, BlogPost> = {
   },
   "how-proxy-rotation-works": {
     slug: "how-proxy-rotation-works",
-    title: "How Proxy Rotation Works: Rotating vs Sticky IPs | Proxiva",
+    title: "How Proxy Rotation Works: Rotating vs Sticky IPs | BAMBI PROXY",
     description: "Learn how proxy rotation works. Explore request-based and time-based rotation models to improve scraping success rates.",
     author: "Automation Engineer",
     date: "July 20, 2026",
@@ -233,8 +233,8 @@ export const blogPosts: Record<string, BlogPost> = {
   },
   "proxy-security-guide": {
     slug: "proxy-security-guide",
-    title: "Proxy Security Guide: Safe & Anonymous Web Scraping | Proxiva",
-    description: "Ensure your proxy connections are secure. Learn about HTTPS encryption, Socks5 credentials, and preventing leaks on Proxiva.",
+    title: "Proxy Security Guide: Safe & Anonymous Web Scraping | BAMBI PROXY",
+    description: "Ensure your proxy connections are secure. Learn about HTTPS encryption, Socks5 credentials, and preventing leaks on BAMBI PROXY.",
     author: "Security Architect",
     date: "July 20, 2026",
     readTime: "5 min read",
@@ -262,7 +262,7 @@ export const blogPosts: Record<string, BlogPost> = {
   },
   "choosing-daily-weekly-monthly-proxy-plans": {
     slug: "choosing-daily-weekly-monthly-proxy-plans",
-    title: "Daily, Weekly or Monthly Proxy Plans: How to Choose | Proxiva",
+    title: "Daily, Weekly or Monthly Proxy Plans: How to Choose | BAMBI PROXY",
     description: "Compare daily, weekly, and monthly proxy subscriptions. Save money by choosing the right duration plan for your project.",
     author: "Product Strategy Manager",
     date: "July 21, 2026",
@@ -285,24 +285,24 @@ export const blogPosts: Record<string, BlogPost> = {
     faqs: [
       {
         question: "Can I pay for monthly plans with M-Pesa?",
-        answer: "Yes, all plans on Proxiva support instant M-Pesa STK Push checkouts."
+        answer: "Yes, all plans on BAMBI PROXY support instant M-Pesa STK Push checkouts."
       }
     ]
   },
   "buy-proxies-with-mpesa-in-kenya": {
     slug: "buy-proxies-with-mpesa-in-kenya",
-    title: "How to Buy Proxies with M-Pesa in Kenya | Proxiva",
-    description: "Step-by-step tutorial on buying premium proxies with M-Pesa. Instant automated activation and Safaricom STK checkout on Proxiva.",
+    title: "How to Buy Proxies with M-Pesa in Kenya | BAMBI PROXY",
+    description: "Step-by-step tutorial on buying premium proxies with M-Pesa. Instant automated activation and Safaricom STK checkout on BAMBI PROXY.",
     author: "Support Team",
     date: "July 21, 2026",
     readTime: "3 min read",
     h1: "How to Buy Premium Proxies with M-Pesa",
-    introduction: "Proxiva is the first premium proxy marketplace with fully integrated Safaricom M-Pesa checkout. Here is a step-by-step guide to purchasing your proxy plan.",
+    introduction: "BAMBI PROXY is the first premium proxy marketplace with fully integrated Safaricom M-Pesa checkout. Here is a step-by-step guide to purchasing your proxy plan.",
     content: `
       <h2>Buying Proxies via M-Pesa: Step-by-Step</h2>
       <p>Follow these simple instructions to buy proxies instantly:</p>
       <ol>
-        <li>Create or log into your account on the <strong>Proxiva Client Dashboard</strong>.</li>
+        <li>Create or log into your account on the <strong>BAMBI PROXY Client Dashboard</strong>.</li>
         <li>Navigate to the proxy catalog page and select your plan (daily, weekly, or monthly).</li>
         <li>Select <strong>M-Pesa</strong> as your payment option.</li>
         <li>Enter your active Safaricom mobile phone number (format: 07xxxxxx or 2547xxxxxx).</li>
@@ -320,8 +320,8 @@ export const blogPosts: Record<string, BlogPost> = {
   },
   "best-proxies-for-web-scraping": {
     slug: "best-proxies-for-web-scraping",
-    title: "Best Proxies for Web Scraping & Data Extraction | Proxiva",
-    description: "Which proxies should you use for web scraping? Read our ranking of residential, mobile, and datacenter IPs on Proxiva.",
+    title: "Best Proxies for Web Scraping & Data Extraction | BAMBI PROXY",
+    description: "Which proxies should you use for web scraping? Read our ranking of residential, mobile, and datacenter IPs on BAMBI PROXY.",
     author: "Data Engineer",
     date: "July 21, 2026",
     readTime: "5 min read",
@@ -343,14 +343,14 @@ export const blogPosts: Record<string, BlogPost> = {
     faqs: [
       {
         question: "What is the success rate of residential proxies?",
-        answer: "Premium residential proxies on Proxiva carry a success rate of over 98% due to active pool monitoring."
+        answer: "Premium residential proxies on BAMBI PROXY carry a success rate of over 98% due to active pool monitoring."
       }
     ]
   },
   "isp-vs-residential-proxies": {
     slug: "isp-vs-residential-proxies",
-    title: "ISP vs Residential Proxies: What is the Difference? | Proxiva",
-    description: "Learn the differences between ISP proxies (static residential) and standard rotating residential proxies on Proxiva.",
+    title: "ISP vs Residential Proxies: What is the Difference? | BAMBI PROXY",
+    description: "Learn the differences between ISP proxies (static residential) and standard rotating residential proxies on BAMBI PROXY.",
     author: "Technical Support Analyst",
     date: "July 21, 2026",
     readTime: "5 min read",
@@ -383,8 +383,8 @@ export const blogPosts: Record<string, BlogPost> = {
   },
   "beginners-guide-to-buying-proxies": {
     slug: "beginners-guide-to-buying-proxies",
-    title: "Beginner's Guide to Buying Proxies Safely | Proxiva",
-    description: "A complete beginner's guide to buying proxies. Learn about protocols (HTTP/Socks5), authorization, and plans on Proxiva.",
+    title: "Beginner's Guide to Buying Proxies Safely | BAMBI PROXY",
+    description: "A complete beginner's guide to buying proxies. Learn about protocols (HTTP/Socks5), authorization, and plans on BAMBI PROXY.",
     author: "Customer Onboarding Specialist",
     date: "July 21, 2026",
     readTime: "6 min read",

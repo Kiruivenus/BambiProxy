@@ -254,14 +254,14 @@ export function SupportContent({ user, isEmbedded = false }: SupportContentProps
                         <code>SMTP_FROM=noreply@yourdomain.com</code>
                       </div>
                       <div className="mt-4 text-muted-foreground">
-                        <p># Custom SMTP (RayProxy)</p>
-                        <code>CUSTOM_SMTP_HOST=mail.rayproxy.com</code>
+                        <p># Custom SMTP (BAMBI PROXY)</p>
+                        <code>CUSTOM_SMTP_HOST=mail.bambiproxy.com</code>
                       </div>
                       <div>
                         <code>CUSTOM_SMTP_PORT=587</code>
                       </div>
                       <div>
-                        <code>CUSTOM_SMTP_USER=your-email@rayproxy.com</code>
+                        <code>CUSTOM_SMTP_USER=your-email@bambiproxy.com</code>
                       </div>
                       <div>
                         <code>CUSTOM_SMTP_PASSWORD=your-password</code>

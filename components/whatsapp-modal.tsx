@@ -15,7 +15,7 @@ export function WhatsappModal({ show = false, whatsappUrl = "" }: WhatsappModalP
     if (!show || !whatsappUrl) return
 
     // Check last dismissed timestamp from localStorage
-    const lastDismissedStr = localStorage.getItem("proxiva_whatsapp_modal_last_dismissed")
+    const lastDismissedStr = localStorage.getItem("bambiproxy_whatsapp_modal_last_dismissed")
     
     if (lastDismissedStr) {
       const lastDismissed = parseInt(lastDismissedStr, 10)
@@ -35,7 +35,7 @@ export function WhatsappModal({ show = false, whatsappUrl = "" }: WhatsappModalP
   }, [show, whatsappUrl])
 
   const handleDismiss = () => {
-    localStorage.setItem("proxiva_whatsapp_modal_last_dismissed", Date.now().toString())
+    localStorage.setItem("bambiproxy_whatsapp_modal_last_dismissed", Date.now().toString())
     setIsOpen(false)
   }
 

@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/mongodb"
 import { requireAdmin } from "@/lib/auth"
-import type { Proxy } from "@/lib/types"
+import type { Proxy, ProxyCategory } from "@/lib/types"
 import { ObjectId } from "mongodb"
 
 export async function GET(request: NextRequest) {
@@ -13,26 +13,40 @@ export async function GET(request: NextRequest) {
     const limit = Math.max(1, Math.min(250, Number(searchParams.get("limit")) || 50))
     const search = searchParams.get("search") || ""
     const status = searchParams.get("status") || ""
+    const category = searchParams.get("category") || ""
     const isActiveParam = searchParams.get("isActive")
 
     const db = await getDb()
-    const query: Record<string, any> = {}
+    const andConditions: Record<string, any>[] = []
 
     if (search) {
-      query.$or = [
-        { ip: { $regex: search, $options: "i" } },
-        { country: { $regex: search, $options: "i" } },
-        { username: { $regex: search, $options: "i" } },
-      ]
+      andConditions.push({
+        $or: [
+          { ip: { $regex: search, $options: "i" } },
+          { country: { $regex: search, $options: "i" } },
+          { username: { $regex: search, $options: "i" } },
+          { city: { $regex: search, $options: "i" } },
+        ],
+      })
+    }
+
+    if (category === "static_isp") {
+      andConditions.push({ category: "static_isp" })
+    } else if (category === "residential") {
+      andConditions.push({
+        $or: [{ category: "residential" }, { category: { $exists: false } }, { category: null }],
+      })
     }
 
     if (status) {
-      query.status = status
+      andConditions.push({ status })
     }
 
     if (isActiveParam === "true" || isActiveParam === "false") {
-      query.isActive = isActiveParam === "true"
+      andConditions.push({ isActive: isActiveParam === "true" })
     }
+
+    const query: Record<string, any> = andConditions.length > 0 ? { $and: andConditions } : {}
 
     const total = await db.collection<Proxy>("proxies").countDocuments(query)
     const proxies = await db
@@ -52,6 +66,10 @@ export async function GET(request: NextRequest) {
         password: p.password,
         country: p.country,
         countryCode: p.countryCode,
+        category: p.category || "residential",
+        city: p.city,
+        state: p.state,
+        protocol: p.protocol || "http",
         maxUsage: p.maxUsage,
         currentUsage: p.currentUsage,
         expiresAt: p.expiresAt,
@@ -64,10 +82,14 @@ export async function GET(request: NextRequest) {
         page,
         limit,
         totalPages: Math.ceil(total / limit),
-      }
+      },
     })
   } catch (error: any) {
-    if (error.message === "Unauthorized" || error.message === "Forbidden" || error.message.includes("vercel resources exceeded")) {
+    if (
+      error.message === "Unauthorized" ||
+      error.message === "Forbidden" ||
+      error.message?.includes("vercel resources exceeded")
+    ) {
       return NextResponse.json({ error: error.message }, { status: error.message === "Unauthorized" ? 401 : 403 })
     }
     console.error("Admin proxies fetch error:", error)
@@ -82,31 +104,60 @@ export async function POST(request: NextRequest) {
     const restricted = await restrictActionsIfExpired(user.role)
     if (restricted) return NextResponse.json({ error: restricted }, { status: 403 })
 
-    const { ip, port, username, password, country, countryCode, maxUsage, expiresAt } = await request.json()
-
-    if (!ip || !port || !country || !countryCode || !maxUsage || !expiresAt) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
-    }
-
-    const db = await getDb()
-
-    const expiryDate = new Date(expiresAt)
-    const now = new Date()
-    let status: "available" | "expired" | "dead" = "available"
-    
-    if (expiryDate <= now) {
-      status = "expired"
-    }
-
-    const proxy: Proxy = {
-      _id: new ObjectId(),
+    const {
       ip,
       port,
       username,
       password,
       country,
       countryCode,
+      category = "residential",
+      city,
+      state,
+      protocol = "http",
       maxUsage,
+      expiresAt,
+    } = await request.json()
+
+    if (!ip || !port || !country || !countryCode || !maxUsage || !expiresAt) {
+      return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
+    }
+
+    const db = await getDb()
+    const numericPort = Number(port)
+
+    // Duplicate check for active identical ip:port
+    const duplicate = await db.collection<Proxy>("proxies").findOne({
+      ip: ip.trim(),
+      port: numericPort,
+      expiresAt: { $gt: new Date() },
+    })
+
+    if (duplicate) {
+      return NextResponse.json(
+        { error: `Duplicate endpoint ${ip}:${numericPort} already exists in active inventory.` },
+        { status: 400 }
+      )
+    }
+
+    const expiryDate = new Date(expiresAt)
+    const now = new Date()
+    const status: "available" | "expired" = expiryDate <= now ? "expired" : "available"
+    const safeCategory: ProxyCategory = category === "static_isp" ? "static_isp" : "residential"
+
+    const proxy: Proxy = {
+      _id: new ObjectId(),
+      ip: ip.trim(),
+      port: numericPort,
+      username: username || undefined,
+      password: password || undefined,
+      country,
+      countryCode,
+      category: safeCategory,
+      city: city || undefined,
+      state: state || undefined,
+      protocol: protocol === "socks5" || protocol === "both" ? protocol : "http",
+      maxUsage: Number(maxUsage),
       currentUsage: 0,
       expiresAt: expiryDate,
       isActive: true,
@@ -118,7 +169,11 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, proxy: { id: proxy._id.toString() } })
   } catch (error: any) {
-    if (error.message === "Unauthorized" || error.message === "Forbidden" || error.message.includes("vercel resources exceeded")) {
+    if (
+      error.message === "Unauthorized" ||
+      error.message === "Forbidden" ||
+      error.message?.includes("vercel resources exceeded")
+    ) {
       return NextResponse.json({ error: error.message }, { status: error.message === "Unauthorized" ? 401 : 403 })
     }
     console.error("Proxy creation error:", error)

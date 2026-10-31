@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/mongodb"
 import { requireAdmin } from "@/lib/auth"
-import type { Proxy } from "@/lib/types"
+import type { Proxy, ProxyCategory } from "@/lib/types"
 import { ObjectId } from "mongodb"
 
 export async function POST(request: NextRequest) {
@@ -18,27 +18,75 @@ export async function POST(request: NextRequest) {
     }
 
     const db = await getDb()
+    const now = new Date()
 
-    const proxyDocs: Proxy[] = proxies.map((p: any) => ({
-      _id: new ObjectId(),
-      ip: p.ip,
-      port: Number.parseInt(p.port),
-      username: p.username || undefined,
-      password: p.password || undefined,
-      country: p.country,
-      countryCode: p.countryCode,
-      maxUsage: Number.parseInt(p.maxUsage) || 10,
-      currentUsage: 0,
-      expiresAt: new Date(p.expiresAt),
-      isActive: true,
-      createdAt: new Date(),
-    }))
+    // Deduplicate intra-batch and check active DB endpoints
+    const candidateIps = Array.from(new Set(proxies.map((p: any) => String(p.ip || "").trim()).filter(Boolean)))
+    const existingActive = candidateIps.length
+      ? await db
+          .collection<Proxy>("proxies")
+          .find({ ip: { $in: candidateIps }, expiresAt: { $gt: now } })
+          .project({ ip: 1, port: 1 })
+          .toArray()
+      : []
 
-    await db.collection<Proxy>("proxies").insertMany(proxyDocs)
+    const seenEndpoints = new Set<string>(existingActive.map((doc: any) => `${doc.ip}:${doc.port}`))
 
-    return NextResponse.json({ success: true, count: proxyDocs.length })
+    const proxyDocs: Proxy[] = []
+    let skippedDuplicates = 0
+
+    for (const p of proxies) {
+      const cleanIp = String(p.ip || "").trim()
+      const cleanPort = Number.parseInt(String(p.port), 10)
+      if (!cleanIp || isNaN(cleanPort)) continue
+
+      const endpointKey = `${cleanIp}:${cleanPort}`
+      if (seenEndpoints.has(endpointKey)) {
+        skippedDuplicates++
+        continue
+      }
+      seenEndpoints.add(endpointKey)
+
+      const expiresAt = new Date(p.expiresAt)
+      const status: "available" | "expired" | "dead" = p.status || (expiresAt <= now ? "expired" : "available")
+      const safeCategory: ProxyCategory = p.category === "static_isp" ? "static_isp" : "residential"
+
+      proxyDocs.push({
+        _id: new ObjectId(),
+        ip: cleanIp,
+        port: cleanPort,
+        username: p.username || undefined,
+        password: p.password || undefined,
+        country: p.country,
+        countryCode: p.countryCode,
+        category: safeCategory,
+        city: p.city || undefined,
+        state: p.state || undefined,
+        protocol: p.protocol === "socks5" || p.protocol === "both" ? p.protocol : "http",
+        maxUsage: Number.parseInt(String(p.maxUsage), 10) || (safeCategory === "static_isp" ? 1 : 10),
+        currentUsage: 0,
+        expiresAt,
+        isActive: true,
+        status,
+        createdAt: new Date(),
+      })
+    }
+
+    if (proxyDocs.length > 0) {
+      await db.collection<Proxy>("proxies").insertMany(proxyDocs)
+    }
+
+    return NextResponse.json({
+      success: true,
+      count: proxyDocs.length,
+      skippedDuplicates,
+    })
   } catch (error: any) {
-    if (error.message === "Unauthorized" || error.message === "Forbidden" || error.message.includes("vercel resources exceeded")) {
+    if (
+      error.message === "Unauthorized" ||
+      error.message === "Forbidden" ||
+      error.message?.includes("vercel resources exceeded")
+    ) {
       return NextResponse.json({ error: error.message }, { status: error.message === "Unauthorized" ? 401 : 403 })
     }
     console.error("Bulk proxy creation error:", error)

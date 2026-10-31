@@ -1,22 +1,24 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/mongodb"
 import { getSession } from "@/lib/auth"
+import { ObjectId } from "mongodb"
+import type { SupportConfig } from "@/lib/types"
 
 export async function GET() {
   try {
     const db = await getDb()
-    let config = await db.collection("supportConfig").findOne({})
+    const config = await db.collection<SupportConfig>("supportConfig").findOne({})
 
-    if (!config) {
-      config = {
-        whatsappNumber: "",
-        whatsappGroup: "",
-        telegramAgent: "",
-        telegramGroup: "",
-      }
+    const safeConfig: SupportConfig = config || {
+      _id: new ObjectId(),
+      whatsappNumber: "",
+      whatsappGroup: "",
+      telegramAgent: "",
+      telegramGroup: "",
+      updatedAt: new Date(),
     }
 
-    return NextResponse.json({ config })
+    return NextResponse.json({ config: safeConfig })
   } catch (error) {
     console.error("Failed to fetch support config:", error)
     return NextResponse.json({ error: "Failed to fetch config" }, { status: 500 })
@@ -26,7 +28,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const session = await getSession()
-    if (!session || session.user.role !== "admin") {
+    if (!session || (session.user.role !== "admin" && session.user.role !== "superadmin")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 

@@ -15,10 +15,10 @@ export interface LandingPageData {
 export const landingPagesData: Record<string, LandingPageData> = {
   "residential-proxies": {
     slug: "residential-proxies",
-    title: "Premium Residential Proxies Kenya | Buy Residential IPs with M-Pesa | Proxiva",
+    title: "Premium Residential Proxies Kenya | Buy Residential IPs with M-Pesa | BAMBI PROXY",
     description: "Get high-speed, ethically sourced premium residential proxies in Kenya with 99.9% uptime. Pay instantly via M-Pesa STK Push. Best for web scraping and automation.",
     h1: "Premium Residential Proxies Kenya",
-    heroDescription: "Access over 10 million real residential IP addresses worldwide. Proxiva is the #1 proxy provider in Kenya offering instant M-Pesa payments, high-speed connections, and absolute anonymity.",
+    heroDescription: "Access over 10 million real residential IP addresses worldwide. BAMBI PROXY is the #1 proxy provider in Kenya offering instant M-Pesa payments, high-speed connections, and absolute anonymity.",
     keywords: ["residential proxies", "residential proxies Kenya", "buy residential proxies", "premium proxies Kenya", "M-Pesa proxy payments"],
     startingPrice: "$3.50",
     pricingIntro: "Affordable premium residential proxy plans with instant activation and flexible bandwidth options.",
@@ -51,7 +51,7 @@ export const landingPagesData: Record<string, LandingPageData> = {
       },
       {
         question: "Can I buy residential proxies in Kenya with M-Pesa?",
-        answer: "Yes, Proxiva is specifically optimized for Kenyan users. You can buy premium residential proxies instantly using M-Pesa STK Push with immediate automatic delivery."
+        answer: "Yes, BAMBI PROXY is specifically optimized for Kenyan users. You can buy premium residential proxies instantly using M-Pesa STK Push with immediate automatic delivery."
       },
       {
         question: "What are the common use cases for residential proxies?",
@@ -61,7 +61,7 @@ export const landingPagesData: Record<string, LandingPageData> = {
   },
   "mobile-proxies": {
     slug: "mobile-proxies",
-    title: "4G/5G Mobile Proxies | Premium Mobile IPs with M-Pesa | Proxiva Kenya",
+    title: "4G/5G Mobile Proxies | Premium Mobile IPs with M-Pesa | BAMBI PROXY Kenya",
     description: "Buy high-trust 4G and 5G mobile proxies in Kenya. Pay instantly via M-Pesa. Avoid blocks on social media and account automation with real cellular network IPs.",
     h1: "Premium 4G/5G Mobile Proxies Kenya",
     heroDescription: "Scale your automated operations with residential mobile network IPs. Leverage clean cellular connections from major carriers with automatic rotation and instant M-Pesa checkout.",
@@ -103,7 +103,7 @@ export const landingPagesData: Record<string, LandingPageData> = {
   },
   "isp-proxies": {
     slug: "isp-proxies",
-    title: "Static residential ISP Proxies | High-Speed Proxy Provider Kenya | Proxiva",
+    title: "Static residential ISP Proxies | High-Speed Proxy Provider Kenya | BAMBI PROXY",
     description: "Get high-performance static residential ISP proxies in Kenya. Combines the speed of datacenter IPs with the high trust score of residential networks. Buy with M-Pesa.",
     h1: "Static Residential ISP Proxies",
     heroDescription: "Enjoy the best of both worlds: lightning-fast datacenter speeds coupled with the high authority of static residential IP addresses from top ISPs.",
@@ -145,7 +145,7 @@ export const landingPagesData: Record<string, LandingPageData> = {
   },
   "datacenter-proxies": {
     slug: "datacenter-proxies",
-    title: "High-Speed Datacenter Proxies | Cheapest Proxies Kenya | Proxiva",
+    title: "High-Speed Datacenter Proxies | Cheapest Proxies Kenya | BAMBI PROXY",
     description: "Buy cheap, fast datacenter proxies in Kenya. Instant setup, unlimited bandwidth, and premium subnets. Pay instantly via M-Pesa. Ideal for high-volume scraping.",
     h1: "Enterprise Datacenter Proxies",
     heroDescription: "Get the fastest response times and unmetered bandwidth with our clean, high-performance datacenter proxies. The most cost-effective proxy solution for massive web automation.",
@@ -187,7 +187,7 @@ export const landingPagesData: Record<string, LandingPageData> = {
   },
   "rotating-proxies": {
     slug: "rotating-proxies",
-    title: "Rotating Proxies for Scraping | Premium Rotating IPs Kenya | Proxiva",
+    title: "Rotating Proxies for Scraping | Premium Rotating IPs Kenya | BAMBI PROXY",
     description: "Buy premium rotating proxies in Kenya. Auto-rotation on every request or custom session times. Pay with M-Pesa. Avoid IP bans during web scraping.",
     h1: "High-Performance Rotating Proxies",
     heroDescription: "Prevent rate limits and IP blocks. Our rotating proxy system automatically assigns a new, fresh IP address for every request you send, or keeps a sticky session for up to 30 minutes.",
@@ -229,7 +229,7 @@ export const landingPagesData: Record<string, LandingPageData> = {
   },
   "static-residential-proxies": {
     slug: "static-residential-proxies",
-    title: "Static Residential Proxies | Buy Dedicated Home IPs Kenya | Proxiva",
+    title: "Static Residential Proxies | Buy Dedicated Home IPs Kenya | BAMBI PROXY",
     description: "Get static residential proxies that never rotate. Clean commercial ISP IP addresses for account creation and secure operations. Buy instantly with M-Pesa.",
     h1: "Dedicated Static Residential Proxies",
     heroDescription: "Secure static residential IP addresses from real home internet providers. Maintain the exact same IP identity for weeks or months to manage high-value accounts.",
@@ -271,7 +271,7 @@ export const landingPagesData: Record<string, LandingPageData> = {
   },
   "dedicated-proxies": {
     slug: "dedicated-proxies",
-    title: "Dedicated Proxies Kenya | Buy Private IPs with M-Pesa | Proxiva",
+    title: "Dedicated Proxies Kenya | Buy Private IPs with M-Pesa | BAMBI PROXY",
     description: "Buy dedicated proxies with 100% exclusive ownership. Fast gigabit speeds, clean subnets, and instant delivery. Pay via M-Pesa STK Push.",
     h1: "Exclusive Dedicated Proxies",
     heroDescription: "Get complete control over your IP address pool. Our dedicated proxies are reserved exclusively for you, preventing other users from impacting your search rankings or account standing.",
@@ -307,13 +307,13 @@ export const landingPagesData: Record<string, LandingPageData> = {
       },
       {
         question: "Can I buy dedicated proxies with M-Pesa?",
-        answer: "Yes, you can check out instantly using M-Pesa on Proxiva. The proxy credentials will be added to your account dashboard automatically."
+        answer: "Yes, you can check out instantly using M-Pesa on BAMBI PROXY. The proxy credentials will be added to your account dashboard automatically."
       }
     ]
   },
   "unlimited-proxies": {
     slug: "unlimited-proxies",
-    title: "Unlimited Bandwidth Proxies | Buy Unmetered IPs Kenya | Proxiva",
+    title: "Unlimited Bandwidth Proxies | Buy Unmetered IPs Kenya | BAMBI PROXY",
     description: "Buy premium proxies with unlimited bandwidth in Kenya. No data caps, no hidden fees, and high concurrent threads. Pay instantly via M-Pesa.",
     h1: "Unlimited Bandwidth Proxies",
     heroDescription: "Scrape, download, and automate without limits. Our unlimited bandwidth proxy plans offer unrestricted data usage with high-speed server links.",
@@ -355,7 +355,7 @@ export const landingPagesData: Record<string, LandingPageData> = {
   },
   "premium-proxy-plans": {
     slug: "premium-proxy-plans",
-    title: "Premium Proxy Plans Kenya | Buy High-Speed Proxies Online | Proxiva",
+    title: "Premium Proxy Plans Kenya | Buy High-Speed Proxies Online | BAMBI PROXY",
     description: "Compare premium residential, mobile, and static ISP proxy plans in Kenya. Instant payment via M-Pesa with dynamic proxy delivery.",
     h1: "Premium Proxy Plans",
     heroDescription: "Explore our highly-optimized proxy plans configured for web scraping, sneaker bots, social media management, and private surfing.",
@@ -397,10 +397,10 @@ export const landingPagesData: Record<string, LandingPageData> = {
   },
   "kenya-proxies": {
     slug: "kenya-proxies",
-    title: "Buy Kenya Proxies | Local Kenyan IPs with M-Pesa Checkout | Proxiva",
+    title: "Buy Kenya Proxies | Local Kenyan IPs with M-Pesa Checkout | BAMBI PROXY",
     description: "Get premium local Kenya proxies. Residential, mobile, and datacenter IP addresses located in Nairobi and other Kenyan cities. Buy instantly with M-Pesa.",
     h1: "Premium local Kenya Proxies",
-    heroDescription: "Access localized Kenyan content and search rankings. Proxiva provides secure residential and mobile IP addresses in Kenya, with easy payment via M-Pesa.",
+    heroDescription: "Access localized Kenyan content and search rankings. BAMBI PROXY provides secure residential and mobile IP addresses in Kenya, with easy payment via M-Pesa.",
     keywords: ["Kenya proxies", "Kenya proxy", "proxy Kenya", "residential proxies Kenya", "buy proxies Kenya"],
     startingPrice: "$3.50",
     pricingIntro: "Premium Kenyan proxy plans with localized IP addresses for geo-targeted scraping.",
@@ -439,7 +439,7 @@ export const landingPagesData: Record<string, LandingPageData> = {
   },
   "web-scraping-proxies": {
     slug: "web-scraping-proxies",
-    title: "Web Scraping Proxies | Buy Rotating Scraping IPs Kenya | Proxiva",
+    title: "Web Scraping Proxies | Buy Rotating Scraping IPs Kenya | BAMBI PROXY",
     description: "Buy web scraping proxies with rotating IPs in Kenya. Avoid rate limits, CAPTCHAs, and IP bans on Google, Amazon, and Shopify. Pay with M-Pesa.",
     h1: "Web Scraping Proxies",
     heroDescription: "Accelerate your data extraction pipelines. Our rotating residential and datacenter proxies allow your bots to scrape websites at scale without hitting blocklists.",
@@ -481,7 +481,7 @@ export const landingPagesData: Record<string, LandingPageData> = {
   },
   "automation-proxies": {
     slug: "automation-proxies",
-    title: "Automation Proxies | Buy Bot IPs with M-Pesa Kenya | Proxiva",
+    title: "Automation Proxies | Buy Bot IPs with M-Pesa Kenya | BAMBI PROXY",
     description: "Buy premium proxies for automation scripts. Perfect for social bots, checkout bots, and custom web crawlers. Pay instantly with M-Pesa.",
     h1: "Enterprise Automation Proxies",
     heroDescription: "Scale your software automation. Get stable, fast, and secure proxy servers optimized for custom automation scripts and bots.",
@@ -523,7 +523,7 @@ export const landingPagesData: Record<string, LandingPageData> = {
   },
   "seo-proxies": {
     slug: "seo-proxies",
-    title: "SEO Proxies for Rank Tracking | Buy SEO IPs with M-Pesa | Proxiva",
+    title: "SEO Proxies for Rank Tracking | Buy SEO IPs with M-Pesa | BAMBI PROXY",
     description: "Buy premium SEO proxies in Kenya. Track search rankings globally and locally. Access clean search engine scraping IPs with instant M-Pesa checkout.",
     h1: "SEO Proxies for Rank Tracking",
     heroDescription: "Monitor search engine results pages (SERPs) without getting blocked. Scrape search data, audit backlinks, and perform competitor research anonymously.",
@@ -565,7 +565,7 @@ export const landingPagesData: Record<string, LandingPageData> = {
   },
   "social-media-proxies": {
     slug: "social-media-proxies",
-    title: "Social Media Proxies | Buy Instagram & TikTok IPs Kenya | Proxiva",
+    title: "Social Media Proxies | Buy Instagram & TikTok IPs Kenya | BAMBI PROXY",
     description: "Buy social media proxies in Kenya. Manage multiple Facebook, Instagram, TikTok, and YouTube accounts safely. Pay instantly via M-Pesa STK Push.",
     h1: "Social Media Proxies Kenya",
     heroDescription: "Grow your social profiles without risk. Manage multiple Instagram, TikTok, Facebook, and YouTube accounts with high-reputation mobile and ISP proxies.",
@@ -607,10 +607,10 @@ export const landingPagesData: Record<string, LandingPageData> = {
   },
   "business-proxies": {
     slug: "business-proxies",
-    title: "Business Proxies for Market Research | Buy Corporate IPs | Proxiva",
+    title: "Business Proxies for Market Research | Buy Corporate IPs | BAMBI PROXY",
     description: "Premium business proxies in Kenya. Gather market intelligence, check ads, and bypass geo-blocks with secure corporate proxy pools. Buy with M-Pesa.",
     h1: "Corporate Business Proxies",
-    heroDescription: "Protect your corporate scraping tasks. Proxiva provides high-speed, secure, and completely anonymous proxy plans for market research and data gathering.",
+    heroDescription: "Protect your corporate scraping tasks. BAMBI PROXY provides high-speed, secure, and completely anonymous proxy plans for market research and data gathering.",
     keywords: ["premium proxies Kenya", "proxy provider Kenya", "best proxy provider", "private proxies", "M-Pesa proxy payments"],
     startingPrice: "$3.50",
     pricingIntro: "Enterprise business proxy plans designed for corporate market analysis and secure browsing.",
@@ -649,7 +649,7 @@ export const landingPagesData: Record<string, LandingPageData> = {
   },
   "enterprise-proxies": {
     slug: "enterprise-proxies",
-    title: "Enterprise Proxy Solutions Kenya | High-Scale Rotating IPs | Proxiva",
+    title: "Enterprise Proxy Solutions Kenya | High-Scale Rotating IPs | BAMBI PROXY",
     description: "Custom enterprise proxies in Kenya. Unmetered concurrent threads, dedicated infrastructure, and 24/7 technical SLAs. Buy instantly with M-Pesa.",
     h1: "Enterprise Proxy Solutions",
     heroDescription: "Scale your commercial data extraction with our high-availability enterprise proxy pools. Dedicated subnets, multi-gigabit connections, and 24/7 support integration.",
@@ -691,7 +691,7 @@ export const landingPagesData: Record<string, LandingPageData> = {
   },
   "daily-proxies": {
     slug: "daily-proxies",
-    title: "Daily Proxy Plans Kenya | Buy 24-Hour Proxies with M-Pesa | Proxiva",
+    title: "Daily Proxy Plans Kenya | Buy 24-Hour Proxies with M-Pesa | BAMBI PROXY",
     description: "Buy daily proxies in Kenya. 24-hour instant proxy activation with premium residential and datacenter IPs. Pay via M-Pesa STK Push.",
     h1: "24-Hour Daily Proxy Plans",
     heroDescription: "Need proxies for a short, fast project? Our daily proxy plans give you full premium residential or datacenter access for exactly 24 hours.",
@@ -733,7 +733,7 @@ export const landingPagesData: Record<string, LandingPageData> = {
   },
   "weekly-proxies": {
     slug: "weekly-proxies",
-    title: "Weekly Proxy Plans Kenya | Buy 7-Day Proxies with M-Pesa | Proxiva",
+    title: "Weekly Proxy Plans Kenya | Buy 7-Day Proxies with M-Pesa | BAMBI PROXY",
     description: "Buy weekly proxies in Kenya. 7-day premium residential, mobile, and datacenter proxy plans. Instant activation and payment via M-Pesa.",
     h1: "7-Day Weekly Proxy Plans",
     heroDescription: "Scale your automated work with our 7-day proxy subscriptions. Access clean, high-reputation IP networks with easy M-Pesa payments.",
@@ -775,7 +775,7 @@ export const landingPagesData: Record<string, LandingPageData> = {
   },
   "monthly-proxies": {
     slug: "monthly-proxies",
-    title: "Monthly Proxy Subscriptions Kenya | Buy 30-Day Proxies | Proxiva",
+    title: "Monthly Proxy Subscriptions Kenya | Buy 30-Day Proxies | BAMBI PROXY",
     description: "Buy monthly proxies in Kenya. Save with 30-day proxy subscriptions for residential, mobile, and ISP networks. Pay instantly via M-Pesa.",
     h1: "30-Day Monthly Proxy Plans",
     heroDescription: "Get the best value with our monthly proxy subscriptions. Access millions of residential, mobile, and datacenter IPs for all your web projects.",

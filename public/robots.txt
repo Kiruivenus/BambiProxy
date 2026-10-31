@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin/
 Disallow: /api/
 
-Sitemap: https://www.proxiva.co.ke/sitemap.xml
+Sitemap: https://bambiproxy.com/sitemap.xml

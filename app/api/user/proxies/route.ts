@@ -37,29 +37,39 @@ export async function GET(request: NextRequest) {
 
     const purchases = await db.collection<ProxyPurchase>("purchases").find(query).sort({ purchasedAt: -1 }).toArray()
 
-    // Get proxy statuses
-    const proxyIds = purchases.map((p) => p._id)
-    const proxyStatuses = await db
-      .collection("proxies")
-      .find({ _id: { $in: purchases.map((p: any) => p._id) } })
-      .toArray()
-    const statusMap = new Map(proxyStatuses.map((p: any) => [p._id.toString(), p.status || "available"]))
+    // Lookup actual proxy documents by proxyId
+    const proxyIds = purchases.map((p) => p.proxyId).filter(Boolean)
+    const proxyDocs = proxyIds.length
+      ? await db
+          .collection("proxies")
+          .find({ _id: { $in: proxyIds } })
+          .toArray()
+      : []
+
+    const proxyMap = new Map(proxyDocs.map((doc: any) => [doc._id.toString(), doc]))
 
     return NextResponse.json({
-      proxies: purchases.map((p) => ({
-        id: p._id.toString(),
-        ip: p.proxy.ip,
-        port: p.proxy.port,
-        username: p.proxy.username,
-        password: p.proxy.password,
-        country: p.proxy.country,
-        countryCode: p.proxy.countryCode,
-        expiresAt: p.expiresAt,
-        purchasedAt: p.purchasedAt,
-        isExpired: p.expiresAt <= now,
-        status: statusMap.get(p._id.toString()) || "available",
-        uniqueCode: p.uniqueCode,
-      })),
+      proxies: purchases.map((p) => {
+        const linkedProxy = p.proxyId ? proxyMap.get(p.proxyId.toString()) : null
+        return {
+          id: p._id.toString(),
+          ip: p.proxy.ip,
+          port: p.proxy.port,
+          username: p.proxy.username,
+          password: p.proxy.password,
+          country: p.proxy.country,
+          countryCode: p.proxy.countryCode,
+          category: p.proxy.category || linkedProxy?.category || "residential",
+          city: p.proxy.city || linkedProxy?.city,
+          state: p.proxy.state || linkedProxy?.state,
+          protocol: p.proxy.protocol || linkedProxy?.protocol || "http",
+          expiresAt: p.expiresAt,
+          purchasedAt: p.purchasedAt,
+          isExpired: p.expiresAt <= now,
+          status: linkedProxy?.status === "dead" ? "dead" : p.expiresAt <= now ? "expired" : "available",
+          uniqueCode: p.uniqueCode,
+        }
+      }),
     })
   } catch (error) {
     console.error("Proxies fetch error:", error)
