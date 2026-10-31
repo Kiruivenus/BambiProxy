@@ -9,6 +9,7 @@ export interface User {
   email: string
   password: string
   name: string
+  googleId?: string
   role: "user" | "admin" | "superadmin"
   balance: number
   isBanned: boolean

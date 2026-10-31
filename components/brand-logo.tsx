@@ -83,7 +83,7 @@ export function BrandLogo({ size = "sm", className = "", textColor }: BrandLogoP
 
       {(!companyLogoUrl || imageError || !isWide) && (
         <div className="flex items-center gap-1">
-          <span className={`${textClass} font-black tracking-tight font-sans text-slate-900 dark:text-white`}>
+          <span className={`${textClass} font-black tracking-tight font-sans ${textColor || "text-slate-900 dark:text-white"}`}>
             {displayName.includes(" ") ? (
               <>
                 <span>{displayName.split(" ")[0]}</span>{" "}
