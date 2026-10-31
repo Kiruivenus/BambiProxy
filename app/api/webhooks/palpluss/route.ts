@@ -220,7 +220,7 @@ export async function POST(request: NextRequest) {
               // Email & Telegram Notification
               await sendDepositSuccessfulEmail(user.email, user.name || user.email, amount, transaction.reference, receiptNumber)
               sendTelegramAlert(
-                `💰 <b>BAMBI PROXY — M-PESA DEPOSIT</b>\n\n` +
+                `💰 <b>Bambi Proxy — M-PESA DEPOSIT</b>\n\n` +
                   `<b>Customer:</b> ${user.email}\n` +
                   `<b>Amount:</b> KES ${amount.toLocaleString()}\n` +
                   `<b>Receipt:</b> ${receiptNumber || transaction.reference}`

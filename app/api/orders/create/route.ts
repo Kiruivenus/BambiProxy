@@ -206,7 +206,7 @@ export async function POST(request: NextRequest) {
       })
 
       sendTelegramAlert(
-        `🛒 <b>BAMBI PROXY — WALLET ORDER COMPLETED</b>\n\n` +
+        `🛒 <b>Bambi Proxy — WALLET ORDER COMPLETED</b>\n\n` +
           `<b>Customer:</b> ${user.email}\n` +
           `<b>Product:</b> ${safeCategory === "static_isp" ? "Static ISP" : "Residential"} (${country})\n` +
           `<b>Quantity:</b> ${allocatedPurchases.length}\n` +

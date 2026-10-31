@@ -238,7 +238,7 @@ export default async function LandingPage({ params }: PageProps) {
           <div className="container mx-auto px-4 text-center max-w-2xl">
             <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4">Start Scraping with High-Speed IPs</h2>
             <p className="text-base text-muted-foreground font-medium mb-8">
-              Access BAMBI PROXY's premium {data.h1} instantly. Buy with M-Pesa STK Push. Uptime guaranteed.
+              Access Bambi Proxy's premium {data.h1} instantly. Buy with M-Pesa STK Push. Uptime guaranteed.
             </p>
             <Button size="lg" className="h-12 px-8 text-sm bg-primary hover:bg-primary/95 text-white font-bold rounded-xl shadow-lg shadow-primary/20" asChild>
               <Link href="/buy">
@@ -279,7 +279,7 @@ export default async function LandingPage({ params }: PageProps) {
             </div>
           </div>
           <div className="pt-8 border-t border-border/40 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-semibold">
-            <p>&copy; {new Date().getFullYear()} BAMBI PROXY. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()} Bambi Proxy. All rights reserved.</p>
             <div className="flex items-center gap-2">
               <span className="flex h-2 w-2 rounded-full bg-emerald-500"></span>
               Systems Operational

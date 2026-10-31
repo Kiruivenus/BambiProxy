@@ -2,9 +2,9 @@ import Link from "next/link"
 import { PublicNavBar } from "@/components/public-navbar"
 
 export const metadata = {
-  title: "Proxy Usage Rules & Acceptable Use Policy | BAMBI PROXY",
+  title: "Proxy Usage Rules & Acceptable Use Policy | Bambi Proxy",
   description:
-    "Official BAMBI PROXY Proxy Usage Rules, Prohibited Activities, Single-IP Thread Rules, and SOCKS5 Security Standards.",
+    "Official Bambi Proxy Proxy Usage Rules, Prohibited Activities, Single-IP Thread Rules, and SOCKS5 Security Standards.",
 }
 
 export default function AcceptableUsePage() {
@@ -30,7 +30,7 @@ export default function AcceptableUsePage() {
             <section className="space-y-3">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">1. Compliance Requirement</h2>
               <p>
-                By accessing, purchasing, or using any services provided by <strong>BAMBI PROXY</strong>, you
+                By accessing, purchasing, or using any services provided by <strong>Bambi Proxy</strong>, you
                 acknowledge that you have read, understood, and agreed to comply with our{" "}
                 <Link href="/terms" className="text-[#245BDB] dark:text-[#3B82F6] font-semibold hover:underline">
                   Terms and Conditions
@@ -39,7 +39,7 @@ export default function AcceptableUsePage() {
                 <Link href="/privacy" className="text-[#245BDB] dark:text-[#3B82F6] font-semibold hover:underline">
                   Privacy Policy
                 </Link>
-                , and Account Policy. BAMBI PROXY reserves the right to suspend or terminate accounts that violate these
+                , and Account Policy. Bambi Proxy reserves the right to suspend or terminate accounts that violate these
                 policies.
               </p>
             </section>
@@ -52,11 +52,11 @@ export default function AcceptableUsePage() {
                 <li>Using software that grants unauthorized third parties access to purchased proxies.</li>
                 <li>Using proxies for spam or activities that may result in Spamhaus blacklisting.</li>
                 <li>
-                  Attempting to hack BAMBI PROXY systems or running unauthorized security scanners and
+                  Attempting to hack Bambi Proxy systems or running unauthorized security scanners and
                   penetration-testing software.
                 </li>
                 <li>
-                  Using proxy checkers, brute-force tools, port scanners, or similar software to attack BAMBI PROXY
+                  Using proxy checkers, brute-force tools, port scanners, or similar software to attack Bambi Proxy
                   servers.
                 </li>
               </ol>
@@ -74,7 +74,7 @@ export default function AcceptableUsePage() {
                   subject to applicable law.
                 </li>
                 <li>
-                  <strong>SMTP Ports Closed:</strong> SMTP ports are closed across all BAMBI PROXY servers to prevent
+                  <strong>SMTP Ports Closed:</strong> SMTP ports are closed across all Bambi Proxy servers to prevent
                   spam-related activities and IP blacklisting.
                 </li>
                 <li>
@@ -90,9 +90,9 @@ export default function AcceptableUsePage() {
                 4. SOCKS5 Authentication Security Rule
               </h2>
               <p>
-                BAMBI PROXY strongly recommends enabling SOCKS5 username and password authentication (`Login:Password`)
+                Bambi Proxy strongly recommends enabling SOCKS5 username and password authentication (`Login:Password`)
                 in your Profile / Account Settings to protect your proxy endpoints against unauthorized access. Never
-                reuse your BAMBI PROXY account login password as your SOCKS5 proxy password.
+                reuse your Bambi Proxy account login password as your SOCKS5 proxy password.
               </p>
             </section>
           </div>
@@ -100,7 +100,7 @@ export default function AcceptableUsePage() {
       </main>
 
       <footer className="bg-white dark:bg-black border-t border-slate-200 dark:border-[#181D29] py-12 px-4 sm:px-6 md:px-12 lg:px-20 text-center text-xs text-slate-500">
-        <p>&copy; {new Date().getFullYear()} BAMBI PROXY. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} Bambi Proxy. All rights reserved.</p>
       </footer>
     </div>
   )

@@ -9,13 +9,13 @@ import { JsonLd } from "@/components/json-ld"
 import { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Enterprise Proxy Blog: Insights, Guides & Tutorials | BAMBI PROXY",
+  title: "Enterprise Proxy Blog: Insights, Guides & Tutorials | Bambi Proxy",
   description: "Read expert articles on residential, mobile, and datacenter proxy servers. Learn about dynamic rotation, scraping strategies, and M-Pesa payments in Kenya.",
   alternates: {
     canonical: "https://bambiproxy.com/blog",
   },
   openGraph: {
-    title: "Enterprise Proxy Blog: Insights, Guides & Tutorials | BAMBI PROXY",
+    title: "Enterprise Proxy Blog: Insights, Guides & Tutorials | Bambi Proxy",
     description: "Read expert articles on residential, mobile, and datacenter proxy servers. Learn about dynamic rotation, scraping strategies, and M-Pesa payments in Kenya.",
     url: "https://bambiproxy.com/blog",
     type: "website",
@@ -28,12 +28,12 @@ export default function BlogIndex() {
   const webPageSchema = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "BAMBI PROXY Proxy Resource Blog",
+    "name": "Bambi Proxy Proxy Resource Blog",
     "description": "Educational articles, guides, and tutorials on proxy servers, web scraping, and automation.",
     "url": "https://bambiproxy.com/blog",
     "publisher": {
       "@type": "Organization",
-      "name": "BAMBI PROXY",
+      "name": "Bambi Proxy",
       "logo": {
         "@type": "ImageObject",
         "url": "https://bambiproxy.com/favicon.png"
@@ -62,7 +62,7 @@ export default function BlogIndex() {
         <section className="py-16 text-center border-b border-border/40 bg-radial-gradient">
           <div className="container mx-auto px-4 max-w-3xl">
             <h1 className="text-4xl md:text-5xl font-black tracking-tight text-slate-900 dark:text-white mb-4">
-              BAMBI PROXY Insights & Guides
+              Bambi Proxy Insights & Guides
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed font-medium">
               Deep dives into web scraping architecture, proxy rotation technologies, digital marketing security, and localized Kenyan automation guidelines.
@@ -136,7 +136,7 @@ export default function BlogIndex() {
             </div>
           </div>
           <div className="pt-8 border-t border-border/40 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-semibold">
-            <p>&copy; {new Date().getFullYear()} BAMBI PROXY. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()} Bambi Proxy. All rights reserved.</p>
             <div className="flex items-center gap-2">
               <span className="flex h-2 w-2 rounded-full bg-emerald-500"></span>
               Systems Operational

@@ -142,7 +142,7 @@ export async function POST(request: NextRequest) {
     ])
 
     sendTelegramAlert(
-      `🪙 <b>BAMBI PROXY — NEW LITECOIN DEPOSIT SUBMITTED</b>\n\n` +
+      `🪙 <b>Bambi Proxy — NEW LITECOIN DEPOSIT SUBMITTED</b>\n\n` +
         `<b>Customer:</b> ${user.email}\n` +
         `<b>Amount:</b> KES ${parsedKes.toLocaleString()} (~$${amountUsd})\n` +
         `<b>LTC Reported:</b> ${parsedLtc || "N/A"} LTC\n` +

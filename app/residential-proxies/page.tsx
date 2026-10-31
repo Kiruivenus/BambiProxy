@@ -22,7 +22,7 @@ import type { Pricing } from "@/lib/types"
 export const dynamic = "force-dynamic"
 
 export const metadata = {
-  title: "Premium Residential Proxies | BAMBI PROXY",
+  title: "Premium Residential Proxies | Bambi Proxy",
   description:
     "High-quality residential proxy solutions with flexible geographic coverage, reliable connectivity, HTTP/SOCKS5 protocols, and automated instant delivery.",
 }
@@ -132,7 +132,7 @@ export default async function ResidentialProxiesPage() {
 
   const faqs = [
     {
-      q: "What protocols do BAMBI PROXY residential proxies support?",
+      q: "What protocols do Bambi Proxy residential proxies support?",
       a: "Our residential proxies support both HTTP/HTTPS and SOCKS5 protocols. You receive credentials in IP:Port:User:Pass format ready for any browser, anti-detect tool, or automation script.",
     },
     {
@@ -141,7 +141,7 @@ export default async function ResidentialProxiesPage() {
     },
     {
       q: "Can I use these proxies with anti-detect browsers?",
-      a: "Yes. BAMBI PROXY is fully tested and verified with AdsPower, Dolphin{anty}, Multilogin, GoLogin, Incogniton, and Kameleo.",
+      a: "Yes. Bambi Proxy is fully tested and verified with AdsPower, Dolphin{anty}, Multilogin, GoLogin, Incogniton, and Kameleo.",
     },
     {
       q: "What is your replacement policy if an IP is offline?",
@@ -459,12 +459,12 @@ export default async function ResidentialProxiesPage() {
 
         <div className="max-w-6xl mx-auto mt-8 pt-8 border-t border-slate-200 dark:border-[#181D29] text-center space-y-3">
           <p className="text-[11px] text-slate-500 max-w-4xl mx-auto leading-relaxed">
-            Disclaimer: BAMBI PROXY (bambiproxy.com) is an independent provider of network infrastructure and proxy services.
-            BAMBI PROXY is NOT affiliated with, endorsed by, or sponsored by Meta Platforms, Inc., Facebook, Instagram, or WhatsApp.
+            Disclaimer: Bambi Proxy (bambiproxy.com) is an independent provider of network infrastructure and proxy services.
+            Bambi Proxy is NOT affiliated with, endorsed by, or sponsored by Meta Platforms, Inc., Facebook, Instagram, or WhatsApp.
             All product names, logos, and brands are property of their respective owners.
           </p>
           <p className="text-xs text-slate-500">
-            &copy; {new Date().getFullYear()} BAMBI PROXY. All rights reserved.
+            &copy; {new Date().getFullYear()} Bambi Proxy. All rights reserved.
           </p>
         </div>
       </footer>

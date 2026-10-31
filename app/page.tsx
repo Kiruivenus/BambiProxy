@@ -66,8 +66,8 @@ export default async function HomePage() {
 
   const faqs = [
     {
-      q: "What types of proxy protocols does BAMBI PROXY support?",
-      a: "BAMBI PROXY supports SOCKS4, SOCKS5 (including UDP support except for MOB-type proxies), and HTTPS proxy protocols.",
+      q: "What types of proxy protocols does Bambi Proxy support?",
+      a: "Bambi Proxy supports SOCKS4, SOCKS5 (including UDP support except for MOB-type proxies), and HTTPS proxy protocols.",
     },
     {
       q: "How many threads can I use simultaneously?",
@@ -75,7 +75,7 @@ export default async function HomePage() {
     },
     {
       q: "Are SMTP ports open, and is API access available?",
-      a: "SMTP ports are closed on BAMBI PROXY servers to prevent spam and IP blacklisting. API access for purchasing proxies is available—contact BAMBI PROXY support for integration assistance.",
+      a: "SMTP ports are closed on Bambi Proxy servers to prevent spam and IP blacklisting. API access for purchasing proxies is available—contact Bambi Proxy support for integration assistance.",
     },
     {
       q: "How do SOCKS5 authentication and proxy notes work?",
@@ -97,14 +97,6 @@ export default async function HomePage() {
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-[#245BDB]/10 dark:from-[#245BDB]/15 via-transparent to-transparent pointer-events-none" />
 
           <div className="container relative z-10 mx-auto px-4 sm:px-6 max-w-5xl text-center">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29] text-xs font-semibold tracking-wide text-slate-700 dark:text-slate-300 mb-8 shadow-xs">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22C55E] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#22C55E]"></span>
-              </span>
-              <span>BAMBI PROXY Network • Automated M-Pesa Delivery</span>
-            </div>
-
             <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[1.1] mb-6 text-slate-900 dark:text-white uppercase">
               Premium Residential Proxies <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#245BDB] via-[#1677FF] to-[#3B82F6]">
@@ -217,9 +209,6 @@ export default async function HomePage() {
         <section id="products" className="py-20 md:py-28 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
           <div className="container mx-auto px-4 max-w-6xl">
             <div className="text-center max-w-2xl mx-auto mb-16">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29] text-xs font-semibold text-[#245BDB] dark:text-[#3B82F6] uppercase tracking-wider mb-3">
-                Core Products
-              </div>
               <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 Two Purpose-Built Proxy Solutions
               </h2>
@@ -339,7 +328,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* WHY CHOOSE BAMBI PROXY */}
+        {/* WHY CHOOSE Bambi Proxy */}
         <section className="py-20 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
           <div className="container mx-auto px-4 max-w-6xl">
             <div className="text-center max-w-2xl mx-auto mb-16">
@@ -347,7 +336,7 @@ export default async function HomePage() {
                 Engineered for Enterprise Stability
               </h2>
               <p className="text-sm text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
-                Why developers, data teams, and automation engineers trust the BAMBI PROXY infrastructure.
+                Why developers, data teams, and automation engineers trust the Bambi Proxy infrastructure.
               </p>
             </div>
 
@@ -406,9 +395,6 @@ export default async function HomePage() {
         <section className="py-20 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
           <div className="container mx-auto px-4 max-w-5xl">
             <div className="text-center max-w-2xl mx-auto mb-16">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29] text-xs font-semibold text-[#245BDB] dark:text-[#3B82F6] uppercase tracking-wider mb-3">
-                Simple Workflow
-              </div>
               <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 How to Get Started in 3 Steps
               </h2>
@@ -458,7 +444,7 @@ export default async function HomePage() {
                     Supported Geographic Locations
                   </h2>
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                    Live rates dynamically queried from the BAMBI PROXY pricing engine.
+                    Live rates dynamically queried from the Bambi Proxy pricing engine.
                   </p>
                 </div>
                 <Button
@@ -551,7 +537,7 @@ export default async function HomePage() {
               Ready to Upgrade Your Proxy Infrastructure?
             </h2>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-xl mx-auto mb-8">
-              Join businesses, scraping teams, and developers using BAMBI PROXY for secure, high-speed, automated proxy provisioning.
+              Join businesses, scraping teams, and developers using Bambi Proxy for secure, high-speed, automated proxy provisioning.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
               <Button
@@ -584,7 +570,7 @@ export default async function HomePage() {
             <div className="col-span-2">
               <BrandLogo size="md" className="mb-4" />
               <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm leading-relaxed mb-4">
-                BAMBI PROXY is a premier digital marketplace providing enterprise residential and static ISP proxies with automated delivery and secure local payment integrations.
+                Bambi Proxy is a premier digital marketplace providing enterprise residential and static ISP proxies with automated delivery and secure local payment integrations.
               </p>
               <div className="text-[11px] text-slate-500 dark:text-slate-400">
                 Official Domain: <span className="text-slate-800 dark:text-slate-300 font-mono">bambiproxy.com</span>
@@ -626,13 +612,13 @@ export default async function HomePage() {
 
           <div className="border-t border-slate-200 dark:border-[#181D29] pt-8 mt-8 space-y-3">
             <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-              <strong>Independent Service Disclaimer:</strong> BAMBI PROXY is an independent infrastructure proxy provider and is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc., Facebook, Instagram, Google, or any third-party social media or automation platform. All trademarks and registered trademarks are the property of their respective owners.
+              <strong>Independent Service Disclaimer:</strong> Bambi Proxy is an independent infrastructure proxy provider and is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc., Facebook, Instagram, Google, or any third-party social media or automation platform. All trademarks and registered trademarks are the property of their respective owners.
             </p>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-              <strong>Compliance Notice:</strong> All services provided by BAMBI PROXY must be utilized in strict adherence to our Acceptable Use Policy and relevant international telecommunications and digital commerce laws. We strictly prohibit unauthorized scraping, credential stuffing, fraud, or network abuse.
+              <strong>Compliance Notice:</strong> All services provided by Bambi Proxy must be utilized in strict adherence to our Acceptable Use Policy and relevant international telecommunications and digital commerce laws. We strictly prohibit unauthorized scraping, credential stuffing, fraud, or network abuse.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-between pt-4 text-[11px] text-slate-500 dark:text-slate-400 gap-2">
-              <div>© {new Date().getFullYear()} BAMBI PROXY (bambiproxy.com). All rights reserved.</div>
+              <div>© {new Date().getFullYear()} Bambi Proxy (bambiproxy.com). All rights reserved.</div>
               <div className="flex items-center gap-4">
                 <a href="https://t.me/bambiproxy" target="_blank" rel="noopener noreferrer" className="hover:text-[#245BDB] dark:hover:text-[#3B82F6] flex items-center gap-1">
                   <Send className="h-3 w-3" />

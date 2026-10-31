@@ -8,7 +8,7 @@ import Link from "next/link"
 export const dynamic = "force-dynamic"
 
 export const metadata = {
-  title: "Pricing Plans & Packages | BAMBI PROXY",
+  title: "Pricing Plans & Packages | Bambi Proxy",
   description:
     "Transparent pricing for Premium Residential Proxies and Static ISP Proxies. Instant automated delivery via M-Pesa, Wallet Balance, and Litecoin.",
 }
@@ -111,12 +111,12 @@ export default async function PricingPage() {
 
         <div className="max-w-6xl mx-auto mt-8 pt-8 border-t border-slate-200 dark:border-[#181D29] text-center space-y-3">
           <p className="text-[11px] text-slate-500 max-w-4xl mx-auto leading-relaxed">
-            Disclaimer: BAMBI PROXY (bambiproxy.com) is an independent provider of network infrastructure and proxy services.
-            BAMBI PROXY is NOT affiliated with, endorsed by, or sponsored by Meta Platforms, Inc., Facebook, Instagram, or WhatsApp.
+            Disclaimer: Bambi Proxy (bambiproxy.com) is an independent provider of network infrastructure and proxy services.
+            Bambi Proxy is NOT affiliated with, endorsed by, or sponsored by Meta Platforms, Inc., Facebook, Instagram, or WhatsApp.
             All product names, logos, and brands are property of their respective owners.
           </p>
           <p className="text-xs text-slate-500">
-            &copy; {new Date().getFullYear()} BAMBI PROXY. All rights reserved.
+            &copy; {new Date().getFullYear()} Bambi Proxy. All rights reserved.
           </p>
         </div>
       </footer>

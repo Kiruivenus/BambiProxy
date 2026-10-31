@@ -22,7 +22,7 @@ export async function sendEmail({ to, subject, html }: SendEmailOptions) {
     const pass = smtpSettings?.smtpPass || process.env.GMAIL_APP_PASSWORD
     const port = smtpSettings?.smtpPort ? Number(smtpSettings.smtpPort) : 587
     const sender = smtpSettings?.smtpSender || user || "noreply@bambiproxy.com"
-    const companyName = smtpSettings?.companyName || "BAMBI PROXY"
+    const companyName = smtpSettings?.companyName || "Bambi Proxy"
 
     // 2. Fallback to debug log if no credentials are set
     if (!user || !pass) {
@@ -68,7 +68,7 @@ export function getStyledEmailTemplate(
     title: string,
     content: string,
     footerText: string,
-    companyName: string = "BAMBI PROXY",
+    companyName: string = "Bambi Proxy",
     companyLogoUrl: string = ""
 ) {
     return `
@@ -194,13 +194,13 @@ export function getStyledEmailTemplate(
 }
 
 export async function sendDepositPendingEmail(email: string, name: string, amount: number, reference: string): Promise<boolean> {
-    let companyName = "BAMBI PROXY"
+    let companyName = "Bambi Proxy"
     let companyLogoUrl = ""
     try {
         const db = await getDb()
         const settings = await db.collection("website_settings").findOne({})
         if (settings) {
-            companyName = settings.companyName || "BAMBI PROXY"
+            companyName = settings.companyName || "Bambi Proxy"
             companyLogoUrl = settings.companyLogoUrl || ""
         }
     } catch (e) {
@@ -240,13 +240,13 @@ export async function sendDepositPendingEmail(email: string, name: string, amoun
 }
 
 export async function sendDepositSuccessfulEmail(email: string, name: string, amount: number, reference: string, receiptNumber: string): Promise<boolean> {
-    let companyName = "BAMBI PROXY"
+    let companyName = "Bambi Proxy"
     let companyLogoUrl = ""
     try {
         const db = await getDb()
         const settings = await db.collection("website_settings").findOne({})
         if (settings) {
-            companyName = settings.companyName || "BAMBI PROXY"
+            companyName = settings.companyName || "Bambi Proxy"
             companyLogoUrl = settings.companyLogoUrl || ""
         }
     } catch (e) {
@@ -293,13 +293,13 @@ export async function sendDepositSuccessfulEmail(email: string, name: string, am
 }
 
 export async function sendDepositFailedEmail(email: string, name: string, amount: number, reference: string, reason: string): Promise<boolean> {
-    let companyName = "BAMBI PROXY"
+    let companyName = "Bambi Proxy"
     let companyLogoUrl = ""
     try {
         const db = await getDb()
         const settings = await db.collection("website_settings").findOne({})
         if (settings) {
-            companyName = settings.companyName || "BAMBI PROXY"
+            companyName = settings.companyName || "Bambi Proxy"
             companyLogoUrl = settings.companyLogoUrl || ""
         }
     } catch (e) {

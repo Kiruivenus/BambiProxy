@@ -128,7 +128,7 @@ export default function ForgotPasswordPage() {
 
         {/* Bottom Copyright */}
         <div className="relative z-10 text-xs text-white/60 font-medium">
-          &copy; {new Date().getFullYear()} BAMBI PROXY
+          &copy; {new Date().getFullYear()} Bambi Proxy
         </div>
       </div>
 

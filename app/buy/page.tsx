@@ -11,7 +11,7 @@ import { Globe, Layers, Server } from "lucide-react"
 export const dynamic = "force-dynamic"
 
 export const metadata = {
-  title: "Order Proxies | BAMBI PROXY Marketplace",
+  title: "Order Proxies | Bambi Proxy Marketplace",
   description: "Purchase premium residential proxies and dedicated static ISP proxies with instant automated delivery.",
 }
 
@@ -68,7 +68,7 @@ export default async function BuyPage(props: BuyPageProps) {
         <div className="flex flex-col items-center gap-2 mb-6 text-center">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 text-[#245BDB] dark:text-blue-400 border border-blue-500/20 text-xs font-semibold">
             <Globe className="h-3.5 w-3.5 text-[#245BDB]" />
-            <span>Official BAMBI PROXY Store</span>
+            <span>Official Bambi Proxy Store</span>
           </div>
           <h1 className="font-sans font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white tracking-tight">
             Order Proxy Endpoints

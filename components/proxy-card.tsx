@@ -169,7 +169,7 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
       } else {
         setRefundFeedback({
           type: "success",
-          text: data.message || "Refund credited to your BAMBI PROXY balance.",
+          text: data.message || "Refund credited to your Bambi Proxy balance.",
         })
         setTimeout(() => {
           onRefresh?.()

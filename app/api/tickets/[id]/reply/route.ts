@@ -42,7 +42,7 @@ export async function POST(
       _id: new ObjectId(),
       senderId: user._id,
       senderRole: user.role,
-      senderName: isAdmin ? `${user.name || "BAMBI Support"} (Staff)` : user.name || user.email,
+      senderName: isAdmin ? `${user.name || "Bambi Proxy Support"} (Staff)` : user.name || user.email,
       message: message.trim(),
       createdAt: new Date(),
     }
@@ -69,7 +69,7 @@ export async function POST(
       })
     } else {
       sendTelegramAlert(
-        `💬 <b>BAMBI PROXY — CUSTOMER TICKET REPLY</b>\n\n` +
+        `💬 <b>Bambi Proxy — CUSTOMER TICKET REPLY</b>\n\n` +
           `<b>Ticket:</b> ${ticket.ticketNumber}\n` +
           `<b>Customer:</b> ${user.email}\n` +
           `<b>Message:</b> ${message.trim().substring(0, 200)}`

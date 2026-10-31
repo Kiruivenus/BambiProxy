@@ -2,9 +2,9 @@ import Link from "next/link"
 import { PublicNavBar } from "@/components/public-navbar"
 
 export const metadata = {
-  title: "Terms & Conditions and Account Policy | BAMBI PROXY",
+  title: "Terms & Conditions and Account Policy | Bambi Proxy",
   description:
-    "Official BAMBI PROXY Terms and Conditions, Prohibited Activities, Account Ownership Notice, Account Policy, and SOCKS5 Authentication Policy.",
+    "Official Bambi Proxy Terms and Conditions, Prohibited Activities, Account Ownership Notice, Account Policy, and SOCKS5 Authentication Policy.",
 }
 
 export default function TermsPage() {
@@ -31,7 +31,7 @@ export default function TermsPage() {
             <section className="space-y-3">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">1. General Agreement</h2>
               <p>
-                By accessing, purchasing, or using any services provided by <strong>BAMBI PROXY</strong>, you
+                By accessing, purchasing, or using any services provided by <strong>Bambi Proxy</strong>, you
                 acknowledge that you have read, understood, and agreed to comply with our Terms and Conditions,{" "}
                 <Link href="/privacy" className="text-[#245BDB] dark:text-[#3B82F6] font-semibold hover:underline">
                   Privacy Policy
@@ -46,11 +46,11 @@ export default function TermsPage() {
                 , and Account Policy.
               </p>
               <p>
-                All customers must accept these rules before using BAMBI PROXY services and review and accept any
+                All customers must accept these rules before using Bambi Proxy services and review and accept any
                 updated terms whenever changes are made.
               </p>
               <p className="font-semibold text-slate-900 dark:text-white">
-                BAMBI PROXY reserves the right to suspend or terminate accounts that violate these policies.
+                Bambi Proxy reserves the right to suspend or terminate accounts that violate these policies.
               </p>
             </section>
 
@@ -61,7 +61,7 @@ export default function TermsPage() {
               </h2>
               <p>
                 When a customer purchases a proxy, the assigned port will remain open for <strong>24 hours</strong> (or
-                the selected Static ISP lease duration). However, BAMBI PROXY does not guarantee an uninterrupted
+                the selected Static ISP lease duration). However, Bambi Proxy does not guarantee an uninterrupted
                 connection throughout the entire 24-hour period.
               </p>
               <p>
@@ -80,14 +80,14 @@ export default function TermsPage() {
                 <li>Using software that grants unauthorized third parties access to purchased proxies.</li>
                 <li>
                   Using proxies for spam or activities that may result in Spamhaus blacklisting (SMTP ports are closed
-                  across all BAMBI PROXY servers).
+                  across all Bambi Proxy servers).
                 </li>
                 <li>
-                  Attempting to hack BAMBI PROXY systems or running unauthorized security scanners and
+                  Attempting to hack Bambi Proxy systems or running unauthorized security scanners and
                   penetration-testing software.
                 </li>
                 <li>
-                  Using proxy checkers, brute-force tools, port scanners, or similar software to attack BAMBI PROXY
+                  Using proxy checkers, brute-force tools, port scanners, or similar software to attack Bambi Proxy
                   servers.
                 </li>
               </ol>
@@ -100,7 +100,7 @@ export default function TermsPage() {
               </h2>
               <p>
                 Customers may share their accounts with individuals they trust. However, if multiple individuals claim
-                ownership of the same account, <strong>BAMBI PROXY</strong> will recognize the individual who made the{" "}
+                ownership of the same account, <strong>Bambi Proxy</strong> will recognize the individual who made the{" "}
                 <strong>earliest verified transaction</strong> on that account as the rightful owner, subject to
                 additional security verification.
               </p>
@@ -109,24 +109,24 @@ export default function TermsPage() {
             {/* 5. Account Policy */}
             <section className="space-y-3">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">5. Account Policy</h2>
-              <p>Customers are responsible for maintaining the security of their BAMBI PROXY accounts:</p>
+              <p>Customers are responsible for maintaining the security of their Bambi Proxy accounts:</p>
               <ol className="list-decimal pl-5 space-y-2">
                 <li>Users must keep their login credentials confidential and must not publish them publicly.</li>
                 <li>Customers should never disclose sensitive cryptocurrency wallet information or private keys.</li>
                 <li>
-                  To reset an account password with support assistance, customers must contact BAMBI PROXY support
+                  To reset an account password with support assistance, customers must contact Bambi Proxy support
                   through our official Telegram or WhatsApp support channels and provide the requested account
                   verification information (or use our encrypted email verification reset flow).
                 </li>
                 <li>
-                  BAMBI PROXY does not provide technical support for accounts that have been sold or transferred to
+                  Bambi Proxy does not provide technical support for accounts that have been sold or transferred to
                   unauthorized third parties.
                 </li>
                 <li>
                   Transferred or resold accounts may be suspended or permanently blocked without a refund, subject to
                   applicable law.
                 </li>
-                <li>Customers are strongly advised not to purchase BAMBI PROXY accounts from third parties.</li>
+                <li>Customers are strongly advised not to purchase Bambi Proxy accounts from third parties.</li>
                 <li>
                   Every customer should register and activate their account independently to ensure account ownership
                   and access to support services.
@@ -140,7 +140,7 @@ export default function TermsPage() {
                 6. SOCKS5 Login and Password Authentication Policy
               </h2>
               <p>
-                BAMBI PROXY allows customers to purchase and use proxies secured with SOCKS5 username and password
+                Bambi Proxy allows customers to purchase and use proxies secured with SOCKS5 username and password
                 authentication. Authenticated proxies use the following format:
               </p>
               <pre className="p-3 rounded-xl bg-slate-100 dark:bg-black border border-slate-200 dark:border-[#181D29] font-mono text-xs text-[#245BDB] dark:text-[#3B82F6]">
@@ -163,7 +163,7 @@ export default function TermsPage() {
               <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/25 text-xs text-red-700 dark:text-red-300 space-y-1.5 mt-3">
                 <p className="font-bold uppercase tracking-wider">Important Security Notice</p>
                 <p>
-                  Do <strong>not</strong> use your BAMBI PROXY account login credentials as your SOCKS5 proxy
+                  Do <strong>not</strong> use your Bambi Proxy account login credentials as your SOCKS5 proxy
                   authentication credentials. Once SOCKS5 authentication is activated, all applicable purchased proxies
                   will require the configured username and password, and connections without valid credentials will be
                   rejected.
@@ -174,21 +174,21 @@ export default function TermsPage() {
             {/* 7. Acceptance of Service Policies */}
             <section className="space-y-3">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                7. Acceptance of BAMBI PROXY Service Policies
+                7. Acceptance of Bambi Proxy Service Policies
               </h2>
               <p>
-                By registering an account, purchasing proxies, or accessing BAMBI PROXY services, customers confirm
+                By registering an account, purchasing proxies, or accessing Bambi Proxy services, customers confirm
                 their acceptance of the following:
               </p>
               <ul className="list-disc pl-5 space-y-1.5 font-medium text-slate-800 dark:text-slate-200">
-                <li>BAMBI PROXY Terms and Conditions</li>
-                <li>BAMBI PROXY Privacy Policy</li>
-                <li>BAMBI PROXY Account Policy</li>
-                <li>BAMBI PROXY Proxy Usage Rules</li>
-                <li>BAMBI PROXY SOCKS5 Authentication Policy</li>
+                <li>Bambi Proxy Terms and Conditions</li>
+                <li>Bambi Proxy Privacy Policy</li>
+                <li>Bambi Proxy Account Policy</li>
+                <li>Bambi Proxy Proxy Usage Rules</li>
+                <li>Bambi Proxy SOCKS5 Authentication Policy</li>
               </ul>
               <p>
-                BAMBI PROXY reserves the right to update or modify these policies when necessary. Customers will be
+                Bambi Proxy reserves the right to update or modify these policies when necessary. Customers will be
                 required to review and accept updated policies before continuing to use the services when material
                 changes are introduced.
               </p>
@@ -197,7 +197,7 @@ export default function TermsPage() {
             {/* Independent Disclaimer */}
             <section className="space-y-3">
               <p className="bg-white dark:bg-[#11151D] p-4 rounded-xl border border-slate-200 dark:border-[#181D29] text-xs text-slate-700 dark:text-slate-300">
-                <strong>Independent Service Notice:</strong> BAMBI PROXY (bambiproxy.com) is an independent provider of
+                <strong>Independent Service Notice:</strong> Bambi Proxy (bambiproxy.com) is an independent provider of
                 proxy network infrastructure and is not affiliated with, endorsed by, or sponsored by Meta Platforms,
                 Inc., Facebook, Instagram, WhatsApp, Google, or any third-party platform.
               </p>
@@ -207,7 +207,7 @@ export default function TermsPage() {
       </main>
 
       <footer className="bg-white dark:bg-black border-t border-slate-200 dark:border-[#181D29] py-12 px-4 sm:px-6 md:px-12 lg:px-20 text-center text-xs text-slate-500">
-        <p>&copy; {new Date().getFullYear()} BAMBI PROXY. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} Bambi Proxy. All rights reserved.</p>
       </footer>
     </div>
   )

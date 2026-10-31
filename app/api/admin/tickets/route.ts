@@ -79,7 +79,7 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
     }
 
-    // Handle Admin Manual Refund Approval -> Credits Customer BAMBI PROXY Balance (Section 5, 6, 9)
+    // Handle Admin Manual Refund Approval -> Credits Customer Bambi Proxy Balance (Section 5, 6, 9)
     if (approveRefund) {
       if (!ticket.purchaseId) {
         return NextResponse.json(
@@ -176,7 +176,7 @@ export async function PATCH(request: NextRequest) {
         _id: new ObjectId(),
         userId: ticket.userId,
         title: "Refund Ticket Approved",
-        message: `Your refund request (${ticket.ticketNumber}) for proxy ${purchase.proxy.ip}:${purchase.proxy.port} has been approved. KES ${refundAmount.toLocaleString()} has been credited to your BAMBI PROXY balance.`,
+        message: `Your refund request (${ticket.ticketNumber}) for proxy ${purchase.proxy.ip}:${purchase.proxy.port} has been approved. KES ${refundAmount.toLocaleString()} has been credited to your Bambi Proxy balance.`,
         type: "success",
         read: false,
         createdAt: now,
@@ -186,8 +186,8 @@ export async function PATCH(request: NextRequest) {
         _id: new ObjectId(),
         senderId: admin._id,
         senderRole: admin.role,
-        senderName: admin.name || "BAMBI PROXY Support",
-        message: `Refund approved: KES ${refundAmount.toLocaleString()} has been credited directly to your BAMBI PROXY account balance.`,
+        senderName: admin.name || "Bambi Proxy Support",
+        message: `Refund approved: KES ${refundAmount.toLocaleString()} has been credited directly to your Bambi Proxy account balance.`,
         createdAt: now,
       }
 

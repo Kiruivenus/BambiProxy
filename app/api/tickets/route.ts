@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Enforce Official BAMBI PROXY Refund Ticket Rules (Sections 5, 6, 8)
+    // Enforce Official Bambi Proxy Refund Ticket Rules (Sections 5, 6, 8)
     if (isRefundRequest) {
       if (!linkedPurchase) {
         return NextResponse.json(
@@ -181,7 +181,7 @@ export async function POST(request: NextRequest) {
     }
 
     sendTelegramAlert(
-      `🎫 <b>BAMBI PROXY — NEW SUPPORT TICKET</b>\n\n` +
+      `🎫 <b>Bambi Proxy — NEW SUPPORT TICKET</b>\n\n` +
         `<b>Ticket:</b> ${ticketNumber} (${safePriority.toUpperCase()})\n` +
         `<b>Customer:</b> ${user.email}\n` +
         `<b>Category:</b> ${safeCategory}\n` +

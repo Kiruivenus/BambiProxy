@@ -70,11 +70,11 @@ export default async function BlogPostPage({ params }: PageProps) {
     "datePublished": new Date(post.date).toISOString(),
     "author": {
       "@type": "Organization",
-      "name": "BAMBI PROXY"
+      "name": "Bambi Proxy"
     },
     "publisher": {
       "@type": "Organization",
-      "name": "BAMBI PROXY",
+      "name": "Bambi Proxy",
       "logo": {
         "@type": "ImageObject",
         "url": "https://bambiproxy.com/favicon.png"
@@ -179,7 +179,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                   Need Premium Proxies?
                 </h3>
                 <p className="text-xs text-muted-foreground font-medium max-w-md">
-                  BAMBI PROXY offers dynamic residential, mobile carrier and static ISP proxies with instant delivery and secure M-Pesa automated billing.
+                  Bambi Proxy offers dynamic residential, mobile carrier and static ISP proxies with instant delivery and secure M-Pesa automated billing.
                 </p>
               </div>
               <Button className="bg-primary hover:bg-primary/95 text-white font-bold h-10 px-6 rounded-xl text-xs flex-shrink-0 shadow-lg shadow-primary/20" asChild>
@@ -242,7 +242,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             </div>
           </div>
           <div className="pt-8 border-t border-border/40 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-semibold">
-            <p>&copy; {new Date().getFullYear()} BAMBI PROXY. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()} Bambi Proxy. All rights reserved.</p>
             <div className="flex items-center gap-2">
               <span className="flex h-2 w-2 rounded-full bg-emerald-500"></span>
               Systems Operational

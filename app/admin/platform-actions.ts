@@ -31,7 +31,7 @@ const DEFAULT_SETTINGS: PlatformSettings = {
   disableEmailPurchase: false,
   disableUserRegistration: false,
   maintenanceMode: false,
-  companyName: "BAMBI PROXY",
+  companyName: "Bambi Proxy",
   companyLogoUrl: "/logo-light.png",
   smtpHost: "",
   smtpPort: 587,
@@ -52,13 +52,23 @@ export async function getPlatformSettings(): Promise<PlatformSettings> {
     const db = await getDb()
     const doc = await db.collection("website_settings").findOne({})
     if (!doc) return DEFAULT_SETTINGS
+    const rawCompanyName = (doc.companyName || "").trim()
+    const normalizedCompanyName =
+      !rawCompanyName ||
+      rawCompanyName === "Market  Hub" ||
+      rawCompanyName === "Market Hub" ||
+      rawCompanyName.toUpperCase() === "BAMBI PROXY" ||
+      rawCompanyName.toUpperCase() === "BAMBIPROXY"
+        ? "Bambi Proxy"
+        : rawCompanyName
+
     return {
       disableProxyPurchase: doc.disableProxyPurchase ?? false,
       disableMpesaDeposits: doc.disableMpesaDeposits ?? false,
       disableEmailPurchase: doc.disableEmailPurchase ?? false,
       disableUserRegistration: doc.disableUserRegistration ?? false,
       maintenanceMode: doc.maintenanceMode ?? false,
-      companyName: doc.companyName || "BAMBI PROXY",
+      companyName: normalizedCompanyName,
       companyLogoUrl: "/logo-light.png",
       smtpHost: doc.smtpHost ?? "",
       smtpPort: doc.smtpPort ?? 587,

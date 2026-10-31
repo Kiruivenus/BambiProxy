@@ -7,9 +7,9 @@ import { DashboardLayoutClient } from "@/components/dashboard-layout-client"
 import { PublicNavBar } from "@/components/public-navbar"
 
 export const metadata = {
-  title: "Frequently Asked Questions (FAQ) | BAMBI PROXY",
+  title: "Frequently Asked Questions (FAQ) | Bambi Proxy",
   description:
-    "Official BAMBI PROXY FAQ covering SOCKS4/SOCKS5/HTTPS protocols, concurrent threads, SMTP ports, API access, SOCKS5 Login:Password authentication, proxy notes, and refund policies.",
+    "Official Bambi Proxy FAQ covering SOCKS4/SOCKS5/HTTPS protocols, concurrent threads, SMTP ports, API access, SOCKS5 Login:Password authentication, proxy notes, and refund policies.",
 }
 
 const faqCategories = [
@@ -17,8 +17,8 @@ const faqCategories = [
     category: "Official Proxy & Technical FAQ",
     questions: [
       {
-        q: "1. What types of proxy protocols does BAMBI PROXY support?",
-        a: "BAMBI PROXY supports SOCKS4, SOCKS5, and HTTPS proxy protocols.",
+        q: "1. What types of proxy protocols does Bambi Proxy support?",
+        a: "Bambi Proxy supports SOCKS4, SOCKS5, and HTTPS proxy protocols.",
       },
       {
         q: "2. How many threads can I use simultaneously?",
@@ -26,15 +26,15 @@ const faqCategories = [
       },
       {
         q: "3. Are SMTP ports open?",
-        a: "No. SMTP ports are closed on BAMBI PROXY servers to prevent spam-related activities and IP blacklisting.",
+        a: "No. SMTP ports are closed on Bambi Proxy servers to prevent spam-related activities and IP blacklisting.",
       },
       {
-        q: "4. Does BAMBI PROXY provide an API or Telegram bot for purchasing proxies?",
-        a: "API access is available. Customers interested in integration should contact BAMBI PROXY support for assistance.",
+        q: "4. Does Bambi Proxy provide an API or Telegram bot for purchasing proxies?",
+        a: "API access is available. Customers interested in integration should contact Bambi Proxy support for assistance.",
       },
       {
         q: "5. Should I configure a SOCKS5 username and password?",
-        a: "Yes. Configuring a unique SOCKS5 username and password in your Profile / Account Settings improves proxy security and helps prevent unauthorized access. Never use your BAMBI PROXY account login password as your SOCKS5 proxy password.",
+        a: "Yes. Configuring a unique SOCKS5 username and password in your Profile / Account Settings improves proxy security and helps prevent unauthorized access. Never use your Bambi Proxy account login password as your SOCKS5 proxy password.",
       },
       {
         q: "6. Can I add notes to purchased proxies?",
@@ -42,7 +42,7 @@ const faqCategories = [
       },
       {
         q: "7. Why does my proxy port sometimes change?",
-        a: "Proxy ports may change if: (a) SOCKS5 username and password authentication has not been configured, (b) third-party software or proxy-checking websites have exposed the proxy to unauthorized users, (c) certain proxy management tools compromise proxy credentials, or (d) in rare cases, BAMBI PROXY moves proxies between servers for load balancing and performance optimization. IMPORTANT: Avoid using untrusted third-party proxy-checking websites and applications.",
+        a: "Proxy ports may change if: (a) SOCKS5 username and password authentication has not been configured, (b) third-party software or proxy-checking websites have exposed the proxy to unauthorized users, (c) certain proxy management tools compromise proxy credentials, or (d) in rare cases, Bambi Proxy moves proxies between servers for load balancing and performance optimization. IMPORTANT: Avoid using untrusted third-party proxy-checking websites and applications.",
       },
       {
         q: "8. Does SOCKS5 support the UDP protocol?",
@@ -59,15 +59,15 @@ const faqCategories = [
       },
       {
         q: "How long does an assigned proxy port remain open?",
-        a: "When you purchase a daily proxy, the assigned port remains open for 24 hours (or the selected Static ISP lease duration). However, BAMBI PROXY does not guarantee an uninterrupted connection throughout the entire 24-hour period.",
+        a: "When you purchase a daily proxy, the assigned port remains open for 24 hours (or the selected Static ISP lease duration). However, Bambi Proxy does not guarantee an uninterrupted connection throughout the entire 24-hour period.",
       },
       {
         q: "How does the 2-hour Automatic Refund Policy work?",
-        a: "If a purchased proxy goes offline within two (2) hours after purchase, open your dashboard, select the affected proxy, and click the Refund button. Our system automatically verifies whether the proxy is offline and immediately credits the refund to your BAMBI PROXY account balance.",
+        a: "If a purchased proxy goes offline within two (2) hours after purchase, open your dashboard, select the affected proxy, and click the Refund button. Our system automatically verifies whether the proxy is offline and immediately credits the refund to your Bambi Proxy account balance.",
       },
       {
         q: "What if a proxy does not work and the Refund button is unavailable?",
-        a: "Within five (5) hours after purchase, click Claim Bad Proxy on the proxy card (or open Support Tickets, select the affected proxy, and mark the subject as Refund). Only one refund ticket is allowed per proxy, and approved refunds are credited exclusively to your BAMBI PROXY account balance.",
+        a: "Within five (5) hours after purchase, click Claim Bad Proxy on the proxy card (or open Support Tickets, select the affected proxy, and mark the subject as Refund). Only one refund ticket is allowed per proxy, and approved refunds are credited exclusively to your Bambi Proxy account balance.",
       },
       {
         q: "How do I avoid buying the same proxy twice?",
@@ -84,11 +84,11 @@ const faqCategories = [
       },
       {
         q: "How is account ownership verified in case of disputes?",
-        a: "If multiple individuals claim ownership of the same account, BAMBI PROXY recognizes the individual who made the earliest verified transaction on that account as the rightful owner, subject to additional security verification. Transferred or resold accounts are not supported and may be suspended.",
+        a: "If multiple individuals claim ownership of the same account, Bambi Proxy recognizes the individual who made the earliest verified transaction on that account as the rightful owner, subject to additional security verification. Transferred or resold accounts are not supported and may be suspended.",
       },
       {
         q: "Which payment methods are supported?",
-        a: "BAMBI PROXY supports instant Safaricom M-Pesa STK Push, BAMBI PROXY Account Wallet Balance, and Litecoin (LTC) cryptocurrency deposits.",
+        a: "Bambi Proxy supports instant Safaricom M-Pesa STK Push, Bambi Proxy Account Wallet Balance, and Litecoin (LTC) cryptocurrency deposits.",
       },
     ],
   },
@@ -168,7 +168,7 @@ export default async function FAQPage() {
               Frequently Asked Questions
             </h1>
             <p className="mt-2 text-lg text-slate-500 dark:text-zinc-400">
-              Official technical answers, SOCKS5 setup rules, and refund guidelines for BAMBI PROXY
+              Official technical answers, SOCKS5 setup rules, and refund guidelines for Bambi Proxy
             </p>
           </div>
           {mainContent}
@@ -186,7 +186,7 @@ export default async function FAQPage() {
             Frequently Asked Questions
           </h1>
           <p className="mt-2 text-lg text-slate-500 dark:text-zinc-400">
-            Official technical answers, SOCKS5 setup rules, and refund guidelines for BAMBI PROXY
+            Official technical answers, SOCKS5 setup rules, and refund guidelines for Bambi Proxy
           </p>
         </div>
         <div className="max-w-4xl mx-auto">{mainContent}</div>

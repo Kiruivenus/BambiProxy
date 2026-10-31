@@ -29,7 +29,7 @@ const LEFT_REVIEWS: ReviewCardItem[] = [
     avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=120&h=120&fit=crop&crop=faces&auto=format&q=80",
     fallbackColor: "from-pink-500 to-rose-600",
     quote:
-      "Pricing makes it super easy to grow. I began with a test run and now rely on BAMBI PROXY daily. Residential proxies are reliable, M-Pesa checkout is instant, and support feels personal.",
+      "Pricing makes it super easy to grow. I began with a test run and now rely on Bambi Proxy daily. Residential proxies are reliable, M-Pesa checkout is instant, and support feels personal.",
   },
   {
     id: "andre",
@@ -38,7 +38,7 @@ const LEFT_REVIEWS: ReviewCardItem[] = [
     avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120&h=120&fit=crop&crop=faces&auto=format&q=80",
     fallbackColor: "from-emerald-500 to-teal-600",
     quote:
-      "Working with BAMBI PROXY has been profitable from day one. Bulk rates let my agency run multi-region campaigns smoothly while keeping costs predictable. Support is always available when needed.",
+      "Working with Bambi Proxy has been profitable from day one. Bulk rates let my agency run multi-region campaigns smoothly while keeping costs predictable. Support is always available when needed.",
   },
   {
     id: "joelle",
@@ -107,7 +107,7 @@ const RIGHT_REVIEWS: ReviewCardItem[] = [
     avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=120&h=120&fit=crop&crop=faces&auto=format&q=80",
     fallbackColor: "from-rose-500 to-red-600",
     quote:
-      "With affordable pricing and professional support, BAMBI PROXY is a great choice for anyone needing privacy and efficient access to worldwide web resources.",
+      "With affordable pricing and professional support, Bambi Proxy is a great choice for anyone needing privacy and efficient access to worldwide web resources.",
   },
   {
     id: "ari",
@@ -255,7 +255,7 @@ interface ReviewsMarqueeSectionProps {
 }
 
 export function ReviewsMarqueeSection({
-  heading = "People love using BAMBI PROXY",
+  heading = "People love using Bambi Proxy",
   subheading,
   showBorderBottom = true,
 }: ReviewsMarqueeSectionProps) {

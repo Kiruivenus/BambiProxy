@@ -8,9 +8,9 @@ import { PartnersMarquee } from "@/components/partners-marquee"
 import { Button } from "@/components/ui/button"
 
 export const metadata: Metadata = {
-  title: "Customer Reviews | BAMBI PROXY",
+  title: "Customer Reviews | Bambi Proxy",
   description:
-    "Read real feedback from businesses, agencies, scraping teams, and resellers using BAMBI PROXY residential and static ISP proxies.",
+    "Read real feedback from businesses, agencies, scraping teams, and resellers using Bambi Proxy residential and static ISP proxies.",
   alternates: { canonical: "/reviews" },
 }
 
@@ -21,7 +21,7 @@ export default function ReviewsPage() {
 
       <main className="flex-1 pt-16">
         <ReviewsMarqueeSection
-          heading="People love using BAMBI PROXY"
+          heading="People love using Bambi Proxy"
           showBorderBottom
         />
 
@@ -83,7 +83,7 @@ export default function ReviewsPage() {
               <span>Telegram</span>
             </a>
           </div>
-          <div>&copy; {new Date().getFullYear()} BAMBI PROXY</div>
+          <div>&copy; {new Date().getFullYear()} Bambi Proxy</div>
         </div>
       </footer>
     </div>

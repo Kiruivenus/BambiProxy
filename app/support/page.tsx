@@ -5,7 +5,7 @@ import { DashboardLayoutClient } from "@/components/dashboard-layout-client"
 import { PublicNavBar } from "@/components/public-navbar"
 
 export const metadata: Metadata = {
-  title: "Support | BAMBI PROXY",
+  title: "Support | Bambi Proxy",
   description: "Get dedicated support from our team via Telegram and WhatsApp",
 }
 

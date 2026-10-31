@@ -7,7 +7,7 @@ import { getPlatformSettings } from "@/app/admin/platform-actions"
 import { Wallet } from "lucide-react"
 
 export const metadata = {
-  title: "Wallet Hub | BAMBI PROXY",
+  title: "Wallet Hub | Bambi Proxy",
   description: "Manage your funds, view transaction history, and top up balance",
 }
 

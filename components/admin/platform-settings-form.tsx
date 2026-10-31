@@ -29,7 +29,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
   const [settings, setSettings] = useState<PlatformSettings>(initialSettings)
   const [savingToggles, setSavingToggles] = useState<string | null>(null)
   const [savingBranding, setSavingBranding] = useState(false)
-  const [brandingName, setBrandingName] = useState(initialSettings.companyName || "BAMBI PROXY")
+  const [brandingName, setBrandingName] = useState(initialSettings.companyName || "Bambi Proxy")
 
   const [savingSmtp, setSavingSmtp] = useState(false)
   const [smtpHost, setSmtpHost] = useState(initialSettings.smtpHost || "")
@@ -308,7 +308,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
           <div className="border-b border-slate-100 dark:border-[#181D29] pb-4 mb-6">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">Branding & Identity</h2>
             <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
-              Customize how BAMBI PROXY presents itself across navigation and emails.
+              Customize how Bambi Proxy presents itself across navigation and emails.
             </p>
           </div>
 
@@ -322,7 +322,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
                 id="companyName"
                 value={brandingName}
                 onChange={(e) => setBrandingName(e.target.value)}
-                placeholder="BAMBI PROXY"
+                placeholder="Bambi Proxy"
                 className="h-11 bg-white dark:bg-[#0B0D12] border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
               />
             </div>
@@ -333,13 +333,13 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/logo-light.png"
-                  alt="BAMBI PROXY Logo"
+                  alt="Bambi Proxy Logo"
                   className="block dark:hidden h-9 w-auto object-contain"
                 />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/logo-dark.png"
-                  alt="BAMBI PROXY Logo"
+                  alt="Bambi Proxy Logo"
                   className="hidden dark:block h-9 w-auto object-contain"
                 />
               </div>

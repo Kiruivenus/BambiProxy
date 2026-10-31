@@ -11,7 +11,7 @@ interface BrandLogoProps {
 
 export function BrandLogo({ size = "sm", className = "", textColor }: BrandLogoProps) {
   const { companyName } = useBranding()
-  const displayName = companyName || "BAMBI PROXY"
+  const displayName = companyName || "Bambi Proxy"
   const forceDarkSurface = Boolean(textColor && textColor.includes("white"))
 
   const sizeClass = {

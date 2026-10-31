@@ -2,9 +2,9 @@ import Link from "next/link"
 import { PublicNavBar } from "@/components/public-navbar"
 
 export const metadata = {
-  title: "Refund Policy | BAMBI PROXY",
+  title: "Refund Policy | Bambi Proxy",
   description:
-    "Official BAMBI PROXY Refund Policy covering Facebook Marketplace 3-hour replacement, Section 2 & 3 residential and static ISP proxies, automatic 2-hour offline refunds, and manual 5-hour refund claims.",
+    "Official Bambi Proxy Refund Policy covering Facebook Marketplace 3-hour replacement, Section 2 & 3 residential and static ISP proxies, automatic 2-hour offline refunds, and manual 5-hour refund claims.",
 }
 
 export default function RefundPolicyPage() {
@@ -77,7 +77,7 @@ export default function RefundPolicyPage() {
               </h2>
               <p>
                 When a customer purchases a proxy, the assigned port will remain open for <strong>24 hours</strong> (or
-                the designated Static ISP lease term). However, BAMBI PROXY does not guarantee an uninterrupted
+                the designated Static ISP lease term). However, Bambi Proxy does not guarantee an uninterrupted
                 connection throughout the entire 24-hour period.
               </p>
             </section>
@@ -99,7 +99,7 @@ export default function RefundPolicyPage() {
                 </li>
                 <li>The system will automatically verify whether the proxy is offline.</li>
                 <li>
-                  If the proxy is confirmed offline, the refund will be credited immediately to your BAMBI PROXY account
+                  If the proxy is confirmed offline, the refund will be credited immediately to your Bambi Proxy account
                   balance.
                 </li>
               </ol>
@@ -158,7 +158,7 @@ export default function RefundPolicyPage() {
             {/* 8. Refund Rejection Conditions */}
             <section className="space-y-3">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">8. Refund Rejection Conditions</h2>
-              <p>BAMBI PROXY will decline refund requests if:</p>
+              <p>Bambi Proxy will decline refund requests if:</p>
               <ul className="list-disc pl-5 space-y-1.5">
                 <li>The support ticket is created more than five (5) hours after purchase.</li>
                 <li>No proxy is selected in the refund ticket.</li>
@@ -177,10 +177,10 @@ export default function RefundPolicyPage() {
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">9. Refund Processing</h2>
               <ul className="list-disc pl-5 space-y-1.5">
                 <li>
-                  All approved refunds will be credited exclusively to the customer&apos;s BAMBI PROXY account balance.
+                  All approved refunds will be credited exclusively to the customer&apos;s Bambi Proxy account balance.
                 </li>
                 <li>Refunds will not be sent directly to the original payment method.</li>
-                <li>BAMBI PROXY reserves the right to review customer refund activities.</li>
+                <li>Bambi Proxy reserves the right to review customer refund activities.</li>
                 <li>
                   Accounts suspected of dishonest or fraudulent refund claims may be restricted or suspended.
                 </li>
@@ -191,7 +191,7 @@ export default function RefundPolicyPage() {
       </main>
 
       <footer className="bg-white dark:bg-black border-t border-slate-200 dark:border-[#181D29] py-12 px-4 sm:px-6 md:px-12 lg:px-20 text-center text-xs text-slate-500">
-        <p>&copy; {new Date().getFullYear()} BAMBI PROXY. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} Bambi Proxy. All rights reserved.</p>
       </footer>
     </div>
   )

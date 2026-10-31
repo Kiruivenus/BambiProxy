@@ -343,7 +343,7 @@ export function CustomerTickets({
                 <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-slate-600 dark:text-slate-300">
                   <li>Must be submitted within <strong>five (5) hours</strong> after purchase.</li>
                   <li>Subject must begin with <strong>Refund</strong> and the affected proxy must be selected below.</li>
-                  <li>Only <strong>one refund ticket</strong> is allowed per proxy; approved refunds credit your BAMBI PROXY balance.</li>
+                  <li>Only <strong>one refund ticket</strong> is allowed per proxy; approved refunds credit your Bambi Proxy balance.</li>
                 </ul>
               </div>
             )}

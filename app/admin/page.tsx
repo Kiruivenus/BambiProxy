@@ -19,7 +19,7 @@ export default async function AdminPage() {
           <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <h1 className="font-sans font-extrabold text-3xl text-slate-900 dark:text-white tracking-tight">
-                BAMBI PROXY — Admin Console
+                Bambi Proxy — Admin Console
               </h1>
               <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
                 Manage Residential & Static ISP inventory, pricing, M-Pesa & Litecoin payments, tickets, and platform controls.

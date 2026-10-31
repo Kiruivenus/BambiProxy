@@ -137,7 +137,7 @@ export async function POST(request: NextRequest) {
         _id: new ObjectId(),
         userId: payment.userId,
         title: "LTC Deposit Approved",
-        message: `Your Litecoin payment was verified! KES ${finalKes.toLocaleString()} has been credited to your BAMBI PROXY wallet.`,
+        message: `Your Litecoin payment was verified! KES ${finalKes.toLocaleString()} has been credited to your Bambi Proxy wallet.`,
         type: "success",
         read: false,
         createdAt: new Date(),

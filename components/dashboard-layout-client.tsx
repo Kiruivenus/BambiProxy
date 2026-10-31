@@ -1,10 +1,10 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import { usePathname } from "next/navigation"
 import { Sidebar } from "@/components/Sidebar"
 import { Header } from "@/components/header"
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 
 interface DashboardLayoutClientProps {
   user: { email: string; name: string; role: string }
@@ -12,8 +12,33 @@ interface DashboardLayoutClientProps {
 }
 
 export function DashboardLayoutClient({ user, children }: DashboardLayoutClientProps) {
-  const [mobileOpen, setMobileOpen] = useState(false)
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const pathname = usePathname()
+
+  // Close toggled menu automatically when route changes
+  useEffect(() => {
+    setMenuOpen(false)
+  }, [pathname])
+
+  // Close on Escape key & lock body scroll while menu overlay is open
+  useEffect(() => {
+    if (!menuOpen) return
+
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false)
+      }
+    }
+    window.addEventListener("keydown", onKeyDown)
+
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener("keydown", onKeyDown)
+    }
+  }, [menuOpen])
 
   return (
     <div className="min-h-screen bg-white dark:bg-black transition-colors duration-300">
@@ -21,36 +46,38 @@ export function DashboardLayoutClient({ user, children }: DashboardLayoutClientP
       <Header
         user={user}
         withLayout
-        sidebarCollapsed={sidebarCollapsed}
-        onToggleDesktopSidebar={() => setSidebarCollapsed((prev) => !prev)}
-        onOpenMobile={() => setMobileOpen(true)}
+        menuOpen={menuOpen}
+        onToggleMenu={() => setMenuOpen((prev) => !prev)}
       />
 
       {/* Body below Fixed Top Header (pt-16) */}
       <div className="pt-16 flex min-h-screen">
-        {/* Persistent fixed desktop left sidebar below h-16 header */}
-        <aside
-          className={`hidden md:block fixed top-16 bottom-0 left-0 z-30 transition-all duration-200 ${
-            sidebarCollapsed ? "w-16" : "w-64"
-          }`}
-        >
-          <Sidebar user={user} collapsed={sidebarCollapsed} />
+        {/* Desktop Persistent Visible Icon Rail (64px wide) */}
+        <aside className="hidden md:block fixed top-16 bottom-0 left-0 w-16 z-30">
+          <Sidebar user={user} collapsed />
         </aside>
 
-        {/* Mobile menu drawer */}
-        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-          <SheetContent side="left" className="p-0 w-64 h-full border-r border-slate-200 dark:border-[#22252B]">
-            <SheetTitle className="sr-only">Navigation Sidebar</SheetTitle>
-            <Sidebar user={user} showTopLogo onCloseMobile={() => setMobileOpen(false)} />
-          </SheetContent>
-        </Sheet>
+        {/* Toggled Nav Menu Drawer: 100% width on smartphone, 300px slide-over on desktop */}
+        {menuOpen && (
+          <>
+            <div
+              className="fixed inset-0 z-50 bg-black/65 backdrop-blur-[1px] animate-in fade-in duration-150"
+              onClick={() => setMenuOpen(false)}
+              aria-hidden="true"
+            />
+            <aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="Navigation menu"
+              className="fixed inset-y-0 left-0 z-50 w-full md:w-[300px] h-[100dvh] animate-in slide-in-from-left duration-200"
+            >
+              <Sidebar user={user} onClose={() => setMenuOpen(false)} />
+            </aside>
+          </>
+        )}
 
-        {/* Main Content Viewport offset by desktop sidebar width */}
-        <div
-          className={`flex-1 flex flex-col min-w-0 transition-all duration-200 ${
-            sidebarCollapsed ? "md:pl-16" : "md:pl-64"
-          }`}
-        >
+        {/* Main Content Viewport offset by 64px desktop icon rail */}
+        <div className="flex-1 flex flex-col min-w-0 md:pl-16">
           <main className="flex-1 p-5 sm:p-6 md:p-8 max-w-6xl w-full mx-auto animate-fade-in">
             {children}
           </main>

@@ -254,7 +254,7 @@ export function SupportContent({ user, isEmbedded = false }: SupportContentProps
                         <code>SMTP_FROM=noreply@yourdomain.com</code>
                       </div>
                       <div className="mt-4 text-muted-foreground">
-                        <p># Custom SMTP (BAMBI PROXY)</p>
+                        <p># Custom SMTP (Bambi Proxy)</p>
                         <code>CUSTOM_SMTP_HOST=mail.bambiproxy.com</code>
                       </div>
                       <div>

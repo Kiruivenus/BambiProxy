@@ -79,7 +79,7 @@ export default function RegisterPage() {
     }
 
     if (!acceptedPolicies) {
-      setError("Please read and accept the BAMBI PROXY service policies to continue.")
+      setError("Please read and accept the Bambi Proxy service policies to continue.")
       setLoading(false)
       return
     }
@@ -145,13 +145,13 @@ export default function RegisterPage() {
             Stay reliable.
           </h1>
           <p className="text-[15px] text-white/80 leading-relaxed font-normal">
-            Join businesses and developers using BAMBI PROXY for premium residential and dedicated static ISP proxies with instant delivery.
+            Join businesses and developers using Bambi Proxy for premium residential and dedicated static ISP proxies with instant delivery.
           </p>
         </div>
 
         {/* Bottom Copyright */}
         <div className="relative z-10 text-xs text-white/60 font-medium">
-          &copy; {new Date().getFullYear()} BAMBI PROXY
+          &copy; {new Date().getFullYear()} Bambi Proxy
         </div>
       </div>
 
@@ -294,7 +294,7 @@ export default function RegisterPage() {
                 className="mt-0.5 h-4 w-4 rounded border-[#D1D5DB] dark:border-[#2A3244] accent-[#33A8FF] cursor-pointer"
               />
               <span className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                I have read, understood, and accept the BAMBI PROXY{" "}
+                I have read, understood, and accept the Bambi Proxy{" "}
                 <Link href="/terms" className="font-semibold text-[#2997FF] hover:underline">
                   Terms &amp; Account Policy
                 </Link>

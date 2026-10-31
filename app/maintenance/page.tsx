@@ -3,7 +3,7 @@ import { Wrench } from "lucide-react"
 import { BrandLogo } from "@/components/brand-logo"
 
 export const metadata = {
-  title: "Maintenance | BAMBI PROXY",
+  title: "Maintenance | Bambi Proxy",
   description: "We are currently performing scheduled maintenance. We'll be back shortly.",
 }
 

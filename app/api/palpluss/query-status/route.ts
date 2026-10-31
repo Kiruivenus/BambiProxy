@@ -202,7 +202,7 @@ export async function GET(request: NextRequest) {
                     console.error("Failed to send query success email:", e)
                   )
                   sendTelegramAlert(
-                    `💰 <b>BAMBI PROXY — M-PESA DEPOSIT</b>\n\n` +
+                    `💰 <b>Bambi Proxy — M-PESA DEPOSIT</b>\n\n` +
                       `<b>Customer:</b> ${userData.email}\n` +
                       `<b>Amount:</b> KES ${transaction.amount.toLocaleString()}\n` +
                       `<b>Receipt:</b> ${receiptNumber || transaction.reference}`

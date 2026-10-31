@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
         subscriptionDuration: "1month",
         subscriptionExpiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
         updatedAt: new Date(),
-        companyName: "BAMBI PROXY",
+        companyName: "Bambi Proxy",
       }
       await db.collection<WebsiteSettings>("website_settings").insertOne(defaultSettings)
       settings = defaultSettings

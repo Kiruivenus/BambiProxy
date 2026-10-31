@@ -2,9 +2,9 @@ import Link from "next/link"
 import { PublicNavBar } from "@/components/public-navbar"
 
 export const metadata = {
-  title: "Proxy Replacement Policy | BAMBI PROXY",
+  title: "Proxy Replacement Policy | Bambi Proxy",
   description:
-    "Replacement eligibility rules for BAMBI PROXY, including the 3-hour Facebook Marketplace residential proxy replacement policy, 2-hour automatic offline refunds, and 5-hour bad proxy claims.",
+    "Replacement eligibility rules for Bambi Proxy, including the 3-hour Facebook Marketplace residential proxy replacement policy, 2-hour automatic offline refunds, and 5-hour bad proxy claims.",
 }
 
 export default function ReplacementPolicyPage() {
@@ -57,7 +57,7 @@ export default function ReplacementPolicyPage() {
                 <li>
                   <strong>Within 2 Hours of Purchase (Automatic Offline Refund):</strong> Select the affected proxy in
                   your dashboard and click <strong>Refund</strong>. Our system automatically checks whether the proxy
-                  port is offline and credits your BAMBI PROXY wallet balance immediately upon confirmation.
+                  port is offline and credits your Bambi Proxy wallet balance immediately upon confirmation.
                 </li>
                 <li>
                   <strong>Within 5 Hours of Purchase (Manual Claim Bad Proxy):</strong> If a proxy does not work and the
@@ -112,7 +112,7 @@ export default function ReplacementPolicyPage() {
       </main>
 
       <footer className="bg-white dark:bg-black border-t border-slate-200 dark:border-[#181D29] py-12 px-4 sm:px-6 md:px-12 lg:px-20 text-center text-xs text-slate-500">
-        <p>&copy; {new Date().getFullYear()} BAMBI PROXY. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} Bambi Proxy. All rights reserved.</p>
       </footer>
     </div>
   )

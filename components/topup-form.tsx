@@ -387,8 +387,8 @@ export function TopUpForm({ currentBalance }: TopUpFormProps) {
 
           <div className="rounded-xl bg-slate-50 dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29] p-4 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-500">
-                Official BAMBI PROXY LTC Wallet
+              <span className="text-[11px] font-bold tracking-wider text-amber-500">
+                Official Bambi Proxy LTC Wallet
               </span>
               <span className="text-[10px] font-semibold text-slate-400">Rate: 1 USD = KES {kesToUsdRate}</span>
             </div>

@@ -16,7 +16,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPlatformSettings()
-  const name = settings.companyName || "BAMBI PROXY"
+  const name = settings.companyName || "Bambi Proxy"
   const ogImageUrl = `${process.env.NEXT_PUBLIC_APP_URL || "https://bambiproxy.com"}/og-image.png`
 
   const icons: Metadata["icons"] = {
@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${name}`,
     },
     description:
-      "BAMBI PROXY delivers enterprise-grade residential and static ISP proxies with flexible geographic targeting, instant automated delivery, 99.9% network reliability, and automated M-Pesa payments.",
+      "Bambi Proxy delivers enterprise-grade residential and static ISP proxies with flexible geographic targeting, instant automated delivery, 99.9% network reliability, and automated M-Pesa payments.",
     keywords: [
       "bambi proxy",
       "bambiproxy",
@@ -121,7 +121,7 @@ export default async function RootLayout({
 }>) {
   const settings = await getPlatformSettings()
   const branding = {
-    companyName: settings.companyName || "BAMBI PROXY",
+    companyName: settings.companyName || "Bambi Proxy",
     companyLogoUrl: "/logo-light.png",
   }
 

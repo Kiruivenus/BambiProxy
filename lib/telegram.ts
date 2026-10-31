@@ -56,7 +56,7 @@ export async function checkAndNotifyLowStock(country: string, category: string =
 
     if (remaining <= 5) {
       await sendTelegramAlert(
-        `⚠️ <b>BAMBI PROXY — LOW INVENTORY ALERT</b>\n\n` +
+        `⚠️ <b>Bambi Proxy — LOW INVENTORY ALERT</b>\n\n` +
           `<b>Category:</b> ${category === "static_isp" ? "Static ISP" : "Residential"}\n` +
           `<b>Country:</b> ${country}\n` +
           `<b>Remaining Stock:</b> ${remaining} proxy(s)\n\n` +

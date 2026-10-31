@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
 
     if (!acceptedPolicies) {
       return NextResponse.json(
-        { error: "You must accept the BAMBI PROXY Terms, Refund Policy, and Privacy Policy." },
+        { error: "You must accept the Bambi Proxy Terms, Refund Policy, and Privacy Policy." },
         { status: 400 }
       )
     }

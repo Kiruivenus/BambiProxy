@@ -2,8 +2,8 @@ import Link from "next/link"
 import { PublicNavBar } from "@/components/public-navbar"
 
 export const metadata = {
-  title: "Privacy Policy | BAMBI PROXY",
-  description: "Official BAMBI PROXY Privacy Policy covering traffic privacy, account data, and payment records.",
+  title: "Privacy Policy | Bambi Proxy",
+  description: "Official Bambi Proxy Privacy Policy covering traffic privacy, account data, and payment records.",
 }
 
 export default function PrivacyPage() {
@@ -27,7 +27,7 @@ export default function PrivacyPage() {
 
           <div className="max-w-none text-slate-600 dark:text-slate-300 text-sm space-y-6 leading-relaxed">
             <p className="text-base font-medium text-slate-800 dark:text-slate-200">
-              BAMBI PROXY respects customer privacy and is committed to protecting account information.
+              Bambi Proxy respects customer privacy and is committed to protecting account information.
             </p>
 
             <section className="space-y-4 p-6 rounded-2xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12]">
@@ -42,7 +42,7 @@ export default function PrivacyPage() {
                   payments, and provide customer support.
                 </li>
                 <li>
-                  BAMBI PROXY reserves the right to investigate and monitor suspicious connections when activities
+                  Bambi Proxy reserves the right to investigate and monitor suspicious connections when activities
                   prohibited by our service rules are detected, subject to applicable laws.
                 </li>
                 <li>
@@ -71,7 +71,7 @@ export default function PrivacyPage() {
             <section className="space-y-3">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">Policy Acceptance &amp; Updates</h2>
               <p>
-                By registering an account, purchasing proxies, or accessing BAMBI PROXY services, you confirm your
+                By registering an account, purchasing proxies, or accessing Bambi Proxy services, you confirm your
                 acceptance of our{" "}
                 <Link href="/terms" className="text-[#245BDB] dark:text-[#3B82F6] font-semibold hover:underline">
                   Terms and Conditions
@@ -83,7 +83,7 @@ export default function PrivacyPage() {
                 >
                   Proxy Usage Rules
                 </Link>
-                , and SOCKS5 Authentication Policy. BAMBI PROXY reserves the right to update these policies when
+                , and SOCKS5 Authentication Policy. Bambi Proxy reserves the right to update these policies when
                 necessary.
               </p>
             </section>
@@ -92,7 +92,7 @@ export default function PrivacyPage() {
       </main>
 
       <footer className="bg-white dark:bg-black border-t border-slate-200 dark:border-[#181D29] py-12 px-4 sm:px-6 md:px-12 lg:px-20 text-center text-xs text-slate-500">
-        <p>&copy; {new Date().getFullYear()} BAMBI PROXY. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} Bambi Proxy. All rights reserved.</p>
       </footer>
     </div>
   )

@@ -171,14 +171,14 @@ export async function POST(request: NextRequest) {
       _id: new ObjectId(),
       userId: user._id,
       title: "Automatic Offline Proxy Refund Credited",
-      message: `Proxy #${purchase.uniqueCode || ""} (${purchase.proxy.ip}:${purchase.proxy.port}) was confirmed offline within 2 hours of purchase. KES ${refundAmount.toLocaleString()} has been credited to your BAMBI PROXY balance.`,
+      message: `Proxy #${purchase.uniqueCode || ""} (${purchase.proxy.ip}:${purchase.proxy.port}) was confirmed offline within 2 hours of purchase. KES ${refundAmount.toLocaleString()} has been credited to your Bambi Proxy balance.`,
       type: "success",
       read: false,
       createdAt: now,
     })
 
     sendTelegramAlert(
-      `💸 <b>BAMBI PROXY — AUTO OFFLINE REFUND</b>\n\n` +
+      `💸 <b>Bambi Proxy — AUTO OFFLINE REFUND</b>\n\n` +
         `<b>Customer:</b> ${user.email}\n` +
         `<b>Proxy:</b> ${purchase.proxy.ip}:${purchase.proxy.port} (#${purchase.uniqueCode || "N/A"})\n` +
         `<b>Credited to Balance:</b> KES ${refundAmount.toLocaleString()}`

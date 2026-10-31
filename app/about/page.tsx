@@ -5,8 +5,8 @@ import { Globe, Shield, Zap } from "lucide-react"
 import Link from "next/link"
 
 export const metadata = {
-  title: "About Us | BAMBI PROXY",
-  description: "Learn more about BAMBI PROXY, our mission, global network infrastructure, and engineering standards.",
+  title: "About Us | Bambi Proxy",
+  description: "Learn more about Bambi Proxy, our mission, global network infrastructure, and engineering standards.",
 }
 
 export default function AboutPage() {
@@ -23,7 +23,7 @@ export default function AboutPage() {
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight font-sans text-slate-900 dark:text-white">
               About{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#245BDB] via-[#1677FF] to-[#3B82F6]">
-                BAMBI PROXY
+                Bambi Proxy
               </span>
             </h1>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -81,7 +81,7 @@ export default function AboutPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
               <p>
                 Founded to bridge the gap between expensive enterprise proxy vendors and unreliable public scrapers,
-                BAMBI PROXY delivers robust network infrastructure with flexible, honest daily pricing and localized payment integrations
+                Bambi Proxy delivers robust network infrastructure with flexible, honest daily pricing and localized payment integrations
                 such as Safaricom M-Pesa alongside global cryptocurrencies.
               </p>
               <p>
@@ -109,7 +109,7 @@ export default function AboutPage() {
       </main>
 
       <footer className="bg-white dark:bg-black border-t border-slate-200 dark:border-[#181D29] py-12 px-4 sm:px-6 md:px-12 lg:px-20 text-center text-xs text-slate-500">
-        <p>&copy; {new Date().getFullYear()} BAMBI PROXY. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} Bambi Proxy. All rights reserved.</p>
       </footer>
     </div>
   )

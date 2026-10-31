@@ -6,7 +6,7 @@ import { SettingsSocks5Form } from "@/components/settings-socks5-form"
 import { SettingsPasswordForm } from "@/components/settings-password-form"
 
 export const metadata = {
-  title: "Account Settings — BAMBI PROXY",
+  title: "Account Settings — Bambi Proxy",
   description: "Manage your personal information, SOCKS5 Login:Password, and security preferences.",
 }
 

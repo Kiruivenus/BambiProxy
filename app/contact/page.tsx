@@ -5,8 +5,8 @@ import { Mail, MessageCircle, Send, Clock, ArrowRight } from "lucide-react"
 import Link from "next/link"
 
 export const metadata = {
-  title: "Contact Support | BAMBI PROXY",
-  description: "Get in touch with the BAMBI PROXY technical and customer support teams.",
+  title: "Contact Support | Bambi Proxy",
+  description: "Get in touch with the Bambi Proxy technical and customer support teams.",
 }
 
 export default function ContactPage() {
@@ -23,7 +23,7 @@ export default function ContactPage() {
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight font-sans text-slate-900 dark:text-white">
               Contact{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#245BDB] via-[#1677FF] to-[#3B82F6]">
-                BAMBI PROXY
+                Bambi Proxy
               </span>
             </h1>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300">
@@ -118,7 +118,7 @@ export default function ContactPage() {
       </main>
 
       <footer className="bg-white dark:bg-black border-t border-slate-200 dark:border-[#181D29] py-12 px-4 sm:px-6 md:px-12 lg:px-20 text-center text-xs text-slate-500">
-        <p>&copy; {new Date().getFullYear()} BAMBI PROXY. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} Bambi Proxy. All rights reserved.</p>
       </footer>
     </div>
   )

@@ -7,8 +7,8 @@ import { redirect } from "next/navigation"
 import { Mail } from "lucide-react"
 
 export const metadata = {
-  title: "Buy Emails | BAMBI PROXY",
-  description: "Purchase premium email accounts from BAMBI PROXY",
+  title: "Buy Emails | Bambi Proxy",
+  description: "Purchase premium email accounts from Bambi Proxy",
 }
 
 export default async function BuyEmailsPage() {

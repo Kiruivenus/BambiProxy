@@ -27,6 +27,8 @@ import {
 
 interface HeaderProps {
   user?: { email: string; name: string | null; role: string } | null
+  menuOpen?: boolean
+  onToggleMenu?: () => void
   onOpenMobile?: () => void
   sidebarCollapsed?: boolean
   onToggleDesktopSidebar?: () => void
@@ -54,8 +56,9 @@ function formatHeaderEmail(email: string) {
 
 export function Header({
   user,
+  menuOpen = false,
+  onToggleMenu,
   onOpenMobile,
-  sidebarCollapsed = false,
   onToggleDesktopSidebar,
   withLayout = false,
 }: HeaderProps) {
@@ -119,6 +122,19 @@ export function Header({
     router.refresh()
   }
 
+  const handleMenuClick = () => {
+    if (onToggleMenu) {
+      onToggleMenu()
+      return
+    }
+    if (onOpenMobile) {
+      onOpenMobile()
+      return
+    }
+    onToggleDesktopSidebar?.()
+  }
+
+  const hasMenuTrigger = Boolean(onToggleMenu || onOpenMobile || onToggleDesktopSidebar)
   const isAdmin = user?.role === "admin" || user?.role === "superadmin"
 
   return (
@@ -126,14 +142,15 @@ export function Header({
       <header className="fixed top-0 left-0 right-0 h-16 z-40 bg-white dark:bg-[#141414] border-b border-slate-200 dark:border-[#22252B] flex items-center justify-between transition-colors">
         {/* LEFT SECTION */}
         <div className="flex items-center h-full min-w-0">
-          {/* Mobile (< md): Staggered Menu Trigger + Right Horizontal BAMBI PROXY Logo */}
+          {/* Smartphone (< md): Staggered 3-Line Menu Trigger + Horizontal Bambi Proxy Logo */}
           <div className="flex md:hidden items-center gap-3 pl-4 pr-2 h-full">
-            {onOpenMobile && (
+            {hasMenuTrigger && (
               <button
                 type="button"
-                onClick={onOpenMobile}
-                aria-label="Open navigation menu"
-                className="h-9 w-9 rounded-lg flex items-center justify-center text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                onClick={handleMenuClick}
+                aria-expanded={menuOpen}
+                aria-label="Toggle navigation menu"
+                className="h-9 w-9 rounded-lg flex items-center justify-center text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
               >
                 <StaggeredMenuIcon className="h-5 w-5" />
               </button>
@@ -144,46 +161,25 @@ export function Header({
           {/* Desktop (>= md) */}
           {withLayout ? (
             <div className="hidden md:flex items-center h-full">
-              {sidebarCollapsed ? (
-                <>
-                  <div className="w-16 h-full border-r border-slate-200 dark:border-[#22252B] flex items-center justify-center shrink-0">
-                    <button
-                      type="button"
-                      onClick={onToggleDesktopSidebar}
-                      aria-label="Expand sidebar"
-                      className="h-9 w-9 rounded-lg flex items-center justify-center text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
-                    >
-                      <StaggeredMenuIcon className="h-5 w-5" />
-                    </button>
-                  </div>
-                  <div className="flex items-center gap-3.5 pl-5">
-                    <BrandLogo size="xs" />
-                    <span className="h-4 w-px bg-slate-200 dark:bg-[#2A2E37]" />
-                    <span className="text-[15px] font-bold text-slate-900 dark:text-white tracking-tight truncate">
-                      {getPageTitle()}
-                    </span>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="w-64 h-full border-r border-slate-200 dark:border-[#22252B] px-4 flex items-center gap-3 shrink-0">
-                    <button
-                      type="button"
-                      onClick={onToggleDesktopSidebar}
-                      aria-label="Collapse sidebar"
-                      className="h-9 w-9 rounded-lg flex items-center justify-center text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
-                    >
-                      <StaggeredMenuIcon className="h-5 w-5" />
-                    </button>
-                    <BrandLogo size="xs" />
-                  </div>
-                  <div className="pl-6">
-                    <span className="text-[15px] font-bold text-slate-900 dark:text-white tracking-tight truncate">
-                      {getPageTitle()}
-                    </span>
-                  </div>
-                </>
-              )}
+              {/* Fixed 64px top-left cell aligned above the visible desktop icon rail */}
+              <div className="w-16 h-full border-r border-slate-200 dark:border-[#22252B] flex items-center justify-center shrink-0">
+                <button
+                  type="button"
+                  onClick={handleMenuClick}
+                  aria-expanded={menuOpen}
+                  aria-label="Toggle navigation menu"
+                  className="h-9 w-9 rounded-lg flex items-center justify-center text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                >
+                  <StaggeredMenuIcon className="h-5 w-5" />
+                </button>
+              </div>
+              <div className="flex items-center gap-3.5 pl-5">
+                <BrandLogo size="xs" />
+                <span className="h-4 w-px bg-slate-200 dark:bg-[#2A2E37]" />
+                <span className="text-[16px] font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                  {getPageTitle()}
+                </span>
+              </div>
             </div>
           ) : (
             <div className="hidden md:flex items-center gap-4 pl-6 h-full">

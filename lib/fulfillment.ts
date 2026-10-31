@@ -222,7 +222,7 @@ export async function fulfillPaidProxyOrder(
       _id: new ObjectId(),
       userId: order.userId,
       title: "Stock Out — Automatic Wallet Credit",
-      message: `Your payment of KES ${refundedAmount.toLocaleString()} was received, but ${order.country} proxies sold out. Full KES ${refundedAmount.toLocaleString()} has been credited to your BAMBI PROXY wallet.`,
+      message: `Your payment of KES ${refundedAmount.toLocaleString()} was received, but ${order.country} proxies sold out. Full KES ${refundedAmount.toLocaleString()} has been credited to your Bambi Proxy wallet.`,
       type: "warning",
       read: false,
       createdAt: new Date(),
@@ -231,7 +231,7 @@ export async function fulfillPaidProxyOrder(
 
   // Async Telegram alerts
   sendTelegramAlert(
-    `✅ <b>BAMBI PROXY — ORDER PAYMENT PROCESSED</b>\n\n` +
+    `✅ <b>Bambi Proxy — ORDER PAYMENT PROCESSED</b>\n\n` +
       `<b>Country:</b> ${order.country} (${category === "static_isp" ? "Static ISP" : "Residential"})\n` +
       `<b>Quantity:</b> ${allocatedCount}/${requestedQty}\n` +
       `<b>Amount:</b> KES ${order.price.toLocaleString()}\n` +

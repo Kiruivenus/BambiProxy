@@ -7,9 +7,9 @@ import { DashboardLayoutClient } from "@/components/dashboard-layout-client"
 import { PublicNavBar } from "@/components/public-navbar"
 
 export const metadata = {
-  title: "Documentation & SOCKS5 Authentication Guide | BAMBI PROXY",
+  title: "Documentation & SOCKS5 Authentication Guide | Bambi Proxy",
   description:
-    "Complete documentation, SOCKS5 Login:Password authentication setup, protocol support (SOCKS4, SOCKS5, HTTPS), and integration guides for BAMBI PROXY.",
+    "Complete documentation, SOCKS5 Login:Password authentication setup, protocol support (SOCKS4, SOCKS5, HTTPS), and integration guides for Bambi Proxy.",
 }
 
 export default async function DocsPage() {
@@ -84,12 +84,12 @@ export default async function DocsPage() {
             SOCKS5 Login and Password Authentication
           </CardTitle>
           <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
-            BAMBI PROXY supports SOCKS4, SOCKS5 (with UDP support except MOB-type proxies), and HTTPS protocols.
+            Bambi Proxy supports SOCKS4, SOCKS5 (with UDP support except MOB-type proxies), and HTTPS protocols.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
           <p>
-            BAMBI PROXY allows customers to purchase and use proxies secured with SOCKS5 username and password
+            Bambi Proxy allows customers to purchase and use proxies secured with SOCKS5 username and password
             authentication. Authenticated proxies use the following format:
           </p>
 
@@ -119,7 +119,7 @@ export default async function DocsPage() {
           <div className="space-y-2.5 pt-2">
             <p className="font-bold text-slate-900 dark:text-white">How to Configure SOCKS5 Authentication:</p>
             <ol className="list-decimal pl-5 space-y-1.5">
-              <li>Log in to your BAMBI PROXY customer dashboard.</li>
+              <li>Log in to your Bambi Proxy customer dashboard.</li>
               <li>
                 Navigate to{" "}
                 <Link
@@ -145,7 +145,7 @@ export default async function DocsPage() {
               <span>Important Security Notice</span>
             </div>
             <p>
-              Do <strong>not</strong> use your BAMBI PROXY account login credentials as your SOCKS5 proxy authentication
+              Do <strong>not</strong> use your Bambi Proxy account login credentials as your SOCKS5 proxy authentication
               credentials.
             </p>
             <p>
@@ -162,7 +162,7 @@ export default async function DocsPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg font-bold">
             <BookOpen className="h-5 w-5 text-[#245BDB] dark:text-blue-400" />
-            Getting Started with BAMBI PROXY
+            Getting Started with Bambi Proxy
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -171,7 +171,7 @@ export default async function DocsPage() {
               {
                 title: "1. Create Your Account & Accept Service Policies",
                 description:
-                  "Register your own independent BAMBI PROXY account and configure your custom SOCKS5 Login:Password in Settings.",
+                  "Register your own independent Bambi Proxy account and configure your custom SOCKS5 Login:Password in Settings.",
               },
               {
                 title: "2. Choose Category & Enable Exclude Used Proxies",
@@ -181,7 +181,7 @@ export default async function DocsPage() {
               {
                 title: "3. Complete Checkout via M-Pesa, Wallet, or Litecoin",
                 description:
-                  "Pay via Safaricom M-Pesa STK push, BAMBI PROXY Wallet balance, or Litecoin (LTC) with automated allocation.",
+                  "Pay via Safaricom M-Pesa STK push, Bambi Proxy Wallet balance, or Litecoin (LTC) with automated allocation.",
               },
               {
                 title: "4. Manage Proxies, Notes & Replacement Timers",
@@ -246,7 +246,7 @@ print(response.json())`}
         <CardHeader>
           <CardTitle className="text-base font-bold">Need API Access or Technical Support?</CardTitle>
           <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
-            API access is available — contact our official BAMBI PROXY support team on Telegram, WhatsApp, or via
+            API access is available — contact our official Bambi Proxy support team on Telegram, WhatsApp, or via
             Dashboard Tickets.
           </CardDescription>
         </CardHeader>
@@ -277,7 +277,7 @@ print(response.json())`}
         <div className="max-w-4xl mx-auto space-y-8">
           <div className="text-center">
             <h1 className="text-3xl font-extrabold font-sans tracking-tight text-slate-900 dark:text-white">
-              BAMBI PROXY Documentation
+              Bambi Proxy Documentation
             </h1>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
               SOCKS5 authentication, protocol specifications, refund rules, and integration guides
@@ -298,7 +298,7 @@ print(response.json())`}
             Developer &amp; User Docs
           </span>
           <h1 className="text-3xl sm:text-4xl font-extrabold font-sans tracking-tight text-slate-900 dark:text-white">
-            BAMBI PROXY Documentation
+            Bambi Proxy Documentation
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 max-w-xl mx-auto">
             Everything you need to know about SOCKS5 authentication, protocols, policies, and deploying your proxies
@@ -308,7 +308,7 @@ print(response.json())`}
       </main>
 
       <footer className="bg-white dark:bg-black border-t border-slate-200 dark:border-[#181D29] py-12 px-4 text-center text-xs text-slate-500">
-        <p>&copy; {new Date().getFullYear()} BAMBI PROXY. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} Bambi Proxy. All rights reserved.</p>
       </footer>
     </div>
   )

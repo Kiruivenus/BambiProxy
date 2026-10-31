@@ -116,7 +116,7 @@ export function SettingsSocks5Form() {
             <span>Important Security Notice</span>
           </div>
           <p>
-            Do <strong>not</strong> use your BAMBI PROXY account login email or password as your SOCKS5 proxy
+            Do <strong>not</strong> use your Bambi Proxy account login email or password as your SOCKS5 proxy
             authentication credentials. Once activated, applicable proxies use format{" "}
             <code className="font-mono font-bold">
               {previewUser}:{previewPass}@12.34.56.78:12345

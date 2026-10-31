@@ -4,7 +4,7 @@ import { PublicNavBar } from '@/components/public-navbar'
 import { SMTPSetupContent } from './smtp-setup-content'
 
 export const metadata = {
-  title: 'SMTP Setup Guide | BAMBI PROXY',
+  title: 'SMTP Setup Guide | Bambi Proxy',
   description: 'Configure email sending for your application',
 }
 

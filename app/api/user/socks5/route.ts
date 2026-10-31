@@ -47,10 +47,10 @@ export async function POST(request: NextRequest) {
         )
       }
 
-      // Section 17 Security Notice: Never allow BAMBI PROXY account login credentials as SOCKS5 credentials
+      // Section 17 Security Notice: Never allow Bambi Proxy account login credentials as SOCKS5 credentials
       if (username.toLowerCase() === user.email.toLowerCase()) {
         return NextResponse.json(
-          { error: "Security Notice: Do not use your BAMBI PROXY account email as your SOCKS5 username." },
+          { error: "Security Notice: Do not use your Bambi Proxy account email as your SOCKS5 username." },
           { status: 400 }
         )
       }
@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json(
           {
             error:
-              "Security Notice: Do not use your BAMBI PROXY account login password as your SOCKS5 proxy password.",
+              "Security Notice: Do not use your Bambi Proxy account login password as your SOCKS5 proxy password.",
           },
           { status: 400 }
         )
