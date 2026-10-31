@@ -97,14 +97,14 @@ export default async function HomePage() {
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-[#245BDB]/10 dark:from-[#245BDB]/15 via-transparent to-transparent pointer-events-none" />
 
           <div className="container relative z-10 mx-auto px-4 sm:px-6 max-w-5xl text-center">
-            <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[1.1] mb-6 text-slate-900 dark:text-white uppercase">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight leading-[1.1] mb-5 text-slate-900 dark:text-white uppercase">
               Premium Residential Proxies <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#245BDB] via-[#1677FF] to-[#3B82F6]">
                 For Online Business.
               </span>
             </h1>
 
-            <p className="mx-auto max-w-2xl text-base sm:text-lg text-slate-600 dark:text-slate-400 mb-10 leading-relaxed font-normal">
+            <p className="mx-auto max-w-2xl text-xs sm:text-sm md:text-base text-slate-600 dark:text-slate-400 mb-8 leading-relaxed font-normal">
               Reliable residential and static ISP proxy solutions with flexible geographic coverage, secure purchasing, and instant automated delivery.
             </p>
 

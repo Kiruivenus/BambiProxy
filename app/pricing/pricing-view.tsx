@@ -181,7 +181,7 @@ export function PricingView({ initialPricings, kesToUsdRate = 130 }: PricingView
                   <div className="mt-4 pt-4 border-t border-slate-200 dark:border-[#181D29]">
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 uppercase font-semibold">Starting Price</p>
                     <div className="flex items-baseline gap-1 mt-1">
-                      <span className="text-3xl font-extrabold text-slate-900 dark:text-white">
+                      <span className="text-2xl font-bold text-slate-900 dark:text-white">
                         {formatPrice(pkg.priceKES ?? pkg.daily)}
                       </span>
                       <span className="text-xs text-slate-500 dark:text-slate-400">

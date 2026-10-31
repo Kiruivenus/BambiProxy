@@ -203,7 +203,7 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
     >
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
         <div className="min-w-0 space-y-1">
-          <CardTitle className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
+          <CardTitle className="flex items-center gap-2 text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white">
             {isStatic ? (
               <Server className="h-4 w-4 text-amber-500 dark:text-amber-400 shrink-0" />
             ) : isFb ? (

@@ -20,10 +20,10 @@ export default async function OrdersPage() {
     <DashboardLayoutClient user={user}>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white font-sans">
+          <h1 className="text-lg md:text-xl font-bold tracking-tight text-slate-900 dark:text-white font-sans">
             Order History
           </h1>
-          <p className="mt-1.5 text-xs md:text-sm text-slate-500 dark:text-zinc-400 font-medium">
+          <p className="mt-1 text-xs md:text-[13px] text-slate-500 dark:text-zinc-400 font-medium">
             Manage and view all your past transactions and invoice details
           </p>
         </div>

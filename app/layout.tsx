@@ -1,6 +1,6 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Plus_Jakarta_Sans } from "next/font/google"
+import { Inter } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { Toaster } from "@/components/ui/toaster"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -9,9 +9,10 @@ import { BrandingProvider } from "@/lib/use-branding"
 import { JsonLd } from "@/components/json-ld"
 import "./globals.css"
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
+  display: "swap",
 })
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -166,7 +167,7 @@ export default async function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${plusJakartaSans.variable} font-sans antialiased bg-white dark:bg-black text-slate-900 dark:text-white selection:bg-[#245BDB]/30 selection:text-white`} suppressHydrationWarning>
+      <body className={`${inter.variable} font-sans antialiased bg-white dark:bg-black text-slate-900 dark:text-white selection:bg-[#245BDB]/30 selection:text-white`} suppressHydrationWarning>
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

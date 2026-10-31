@@ -148,7 +148,7 @@ export function Sidebar({
   // DESKTOP VISIBLE ICON RAIL (64px wide, always visible on desktop)
   if (collapsed) {
     return (
-      <div className="flex h-full w-16 flex-col items-center justify-between border-r border-slate-200 dark:border-[#22252B] bg-white dark:bg-[#111215] py-3 text-slate-900 dark:text-white select-none overflow-hidden">
+      <div className="no-scrollbar flex h-full w-16 flex-col items-center justify-between border-r border-slate-200 dark:border-[#22252B] bg-white dark:bg-[#111215] py-3 text-slate-900 dark:text-white select-none overflow-hidden">
         <div className="no-scrollbar flex flex-col items-center gap-1 w-full px-2 overflow-y-auto overflow-x-hidden">
           {/* Overview Icon */}
           <Link
@@ -291,20 +291,20 @@ export function Sidebar({
           <Link
             href="/dashboard"
             onClick={handleClose}
-            className={`flex items-center gap-3.5 px-4 py-3 rounded-xl text-[14px] font-semibold transition-all border ${
+            className={`flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-[13px] font-semibold transition-all border ${
               isOverviewActive
                 ? "bg-slate-100 border-slate-200/90 text-slate-900 dark:bg-[#22242A] dark:border-[#31343D] dark:text-white shadow-xs"
                 : "border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-[#1E2026] dark:hover:text-white"
             }`}
           >
-            <OverviewHouseIcon className="h-5 w-5 shrink-0" />
+            <OverviewHouseIcon className="h-4.5 w-4.5 shrink-0" />
             <span>Overview</span>
           </Link>
         </div>
 
         {/* PROXIES Section with Expandable Accordion & Colored Square Dots */}
-        <div className="space-y-1.5">
-          <h4 className="text-[11px] font-semibold tracking-wider text-slate-400 dark:text-[#7E8490] uppercase px-2.5">
+        <div className="space-y-1">
+          <h4 className="text-[10px] font-bold tracking-wider text-slate-400 dark:text-[#7E8490] uppercase px-2.5">
             PROXIES
           </h4>
 
@@ -312,34 +312,34 @@ export function Sidebar({
             <button
               type="button"
               onClick={() => setProxiesExpanded((prev) => !prev)}
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[14px] font-medium transition-colors cursor-pointer ${
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-colors cursor-pointer ${
                 isBuyActive
                   ? "text-slate-900 dark:text-white bg-slate-100/70 dark:bg-[#1E2026]"
                   : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-[#1E2026] dark:hover:text-white"
               }`}
             >
-              <span className="flex items-center gap-3.5">
-                <ProxyHouseWifiIcon className="h-5 w-5 shrink-0" />
+              <span className="flex items-center gap-3">
+                <ProxyHouseWifiIcon className="h-4.5 w-4.5 shrink-0" />
                 <span>Residential &amp; ISP</span>
               </span>
               <ChevronUp
-                className={`h-4 w-4 text-slate-400 dark:text-[#9CA3AF] transition-transform duration-200 ${
+                className={`h-3.5 w-3.5 text-slate-400 dark:text-[#9CA3AF] transition-transform duration-200 ${
                   proxiesExpanded ? "" : "rotate-180"
                 }`}
               />
             </button>
 
             {proxiesExpanded && (
-              <div className="ml-5 pl-5 border-l-2 border-slate-200 dark:border-[#2A2D35] space-y-1 mt-1.5">
+              <div className="ml-5 pl-4 border-l-2 border-slate-200 dark:border-[#2A2D35] space-y-0.5 mt-1">
                 {proxySubItems.map((sub) => (
                   <Link
                     key={sub.href}
                     href={sub.href}
                     onClick={handleClose}
-                    className="flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-[#9CA3AF] dark:hover:text-white dark:hover:bg-[#1E2026] transition-colors"
+                    className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-[#9CA3AF] dark:hover:text-white dark:hover:bg-[#1E2026] transition-colors"
                   >
                     <span>{sub.label}</span>
-                    <span className={`h-2 w-2 rounded-[2px] ${sub.dotColor} shrink-0`} />
+                    <span className={`h-1.5 w-1.5 rounded-[2px] ${sub.dotColor} shrink-0`} />
                   </Link>
                 ))}
               </div>
@@ -348,11 +348,11 @@ export function Sidebar({
         </div>
 
         {/* MANAGE Section */}
-        <div className="space-y-1.5">
-          <h4 className="text-[11px] font-semibold tracking-wider text-slate-400 dark:text-[#7E8490] uppercase px-2.5">
+        <div className="space-y-1">
+          <h4 className="text-[10px] font-bold tracking-wider text-slate-400 dark:text-[#7E8490] uppercase px-2.5">
             MANAGE
           </h4>
-          <nav className="space-y-1">
+          <nav className="space-y-0.5">
             {manageItems.map((item) => {
               const baseHref = item.href.split("?")[0]
               const isActive =
@@ -364,13 +364,13 @@ export function Sidebar({
                   key={item.href}
                   href={item.href}
                   onClick={handleClose}
-                  className={`flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-[14px] font-medium transition-all ${
+                  className={`flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium transition-all ${
                     isActive
                       ? "bg-slate-100 text-slate-900 font-semibold dark:bg-[#22242A] dark:text-white"
                       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-[#1E2026] dark:hover:text-white"
                   }`}
                 >
-                  <item.icon className="h-5 w-5 shrink-0 stroke-[1.75]" />
+                  <item.icon className="h-4.5 w-4.5 shrink-0 stroke-[1.75]" />
                   <span>{item.label}</span>
                 </Link>
               )
@@ -379,11 +379,11 @@ export function Sidebar({
         </div>
 
         {/* OTHER Section */}
-        <div className="space-y-1.5">
-          <h4 className="text-[11px] font-semibold tracking-wider text-slate-400 dark:text-[#7E8490] uppercase px-2.5">
+        <div className="space-y-1">
+          <h4 className="text-[10px] font-bold tracking-wider text-slate-400 dark:text-[#7E8490] uppercase px-2.5">
             OTHER
           </h4>
-          <nav className="space-y-1">
+          <nav className="space-y-0.5">
             {otherItems.map((item) => {
               const isActive = pathname === item.href || pathname?.startsWith(`${item.href}/`)
               return (
@@ -391,13 +391,13 @@ export function Sidebar({
                   key={item.href}
                   href={item.href}
                   onClick={handleClose}
-                  className={`flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-[14px] font-medium transition-all ${
+                  className={`flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium transition-all ${
                     isActive
                       ? "bg-slate-100 text-slate-900 font-semibold dark:bg-[#22242A] dark:text-white"
                       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-[#1E2026] dark:hover:text-white"
                   }`}
                 >
-                  <item.icon className="h-5 w-5 shrink-0 stroke-[1.75]" />
+                  <item.icon className="h-4.5 w-4.5 shrink-0 stroke-[1.75]" />
                   <span>{item.label}</span>
                 </Link>
               )

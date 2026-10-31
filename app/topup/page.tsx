@@ -44,10 +44,10 @@ export default async function TopUpPage() {
             <Wallet className="h-3.5 w-3.5" strokeWidth={2} />
             <span>My Personal Wallet</span>
           </div>
-          <h1 className="font-sans font-extrabold text-3xl md:text-4xl text-slate-900 dark:text-white tracking-tight text-center">
-            Wallet Hub & Payments
+          <h1 className="font-sans font-bold text-lg sm:text-xl text-slate-900 dark:text-white tracking-tight text-center">
+            Wallet Hub &amp; Payments
           </h1>
-          <p className="text-slate-500 dark:text-zinc-400 text-base max-w-lg text-center">
+          <p className="text-slate-500 dark:text-zinc-400 text-xs sm:text-[13px] max-w-md text-center">
             Add funds instantly via M-Pesa, view transaction details and manage balance.
           </p>
         </div>

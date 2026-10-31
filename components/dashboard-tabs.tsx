@@ -435,10 +435,10 @@ export function DashboardTabs() {
               )}
             </div>
             <div>
-              <h2 className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-tight line-clamp-1 sm:line-clamp-none">
+              <h2 className="text-xs sm:text-[12.5px] font-bold text-slate-900 dark:text-white leading-tight line-clamp-1 sm:line-clamp-none">
                 Facebook Marketplace Proxies
               </h2>
-              <p className="text-[10px] sm:text-xs font-medium text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
+              <p className="text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
                 {formatCardFromPrice(fbMinPrice)}
               </p>
             </div>
@@ -464,10 +464,10 @@ export function DashboardTabs() {
               )}
             </div>
             <div>
-              <h2 className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-tight line-clamp-1 sm:line-clamp-none">
+              <h2 className="text-xs sm:text-[12.5px] font-bold text-slate-900 dark:text-white leading-tight line-clamp-1 sm:line-clamp-none">
                 Premium Residential Proxies
               </h2>
-              <p className="text-[10px] sm:text-xs font-medium text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
+              <p className="text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
                 {formatCardFromPrice(resMinPrice)}
               </p>
             </div>
@@ -493,10 +493,10 @@ export function DashboardTabs() {
               )}
             </div>
             <div>
-              <h2 className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-tight line-clamp-1 sm:line-clamp-none">
+              <h2 className="text-xs sm:text-[12.5px] font-bold text-slate-900 dark:text-white leading-tight line-clamp-1 sm:line-clamp-none">
                 Static Residential / ISP Proxies
               </h2>
-              <p className="text-[10px] sm:text-xs font-medium text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
+              <p className="text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
                 {formatCardFromPrice(ispMinPrice)}
               </p>
             </div>
@@ -505,22 +505,22 @@ export function DashboardTabs() {
       </div>
 
       {/* 2. PRODUCT INFORMATION SECTION & 3 ACTION BUTTONS (NO PRICING BUTTON, NO CLUTTER) */}
-      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-5 transition-all">
-        <div className="flex flex-col gap-4">
+      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-4.5 transition-all">
+        <div className="flex flex-col gap-3.5">
           {/* Top Info: Icon, Descriptions, Eyebrows, Highlights */}
           <div className="flex flex-col sm:flex-row items-start gap-3.5 sm:gap-4">
             <CategoryIcon category={selectedCategory} size="lg" />
 
-            <div className="space-y-1 sm:space-y-1.5 min-w-0 flex-1">
+            <div className="space-y-1 min-w-0 flex-1">
               {selectedCategory === "fb_marketplace" && (
                 <>
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#2E90FA]/12 text-[#2E90FA] border border-[#2E90FA]/25">
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#2E90FA]/12 text-[#2E90FA] border border-[#2E90FA]/25">
                     Bambi Proxy
                   </span>
-                  <h3 className="text-sm sm:text-base md:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
+                  <h3 className="text-xs sm:text-sm md:text-[15px] font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
                     PREMIUM RESIDENTIAL PROXIES FOR FACEBOOK MARKETPLACE
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9CA3AF] leading-relaxed max-w-3xl">
+                  <p className="text-[11px] sm:text-xs text-slate-600 dark:text-[#9CA3AF] leading-relaxed max-w-2xl">
                     Reliable Residential Proxy Solutions for Facebook Marketplace Listing Activities.
                   </p>
                 </>
@@ -528,16 +528,16 @@ export function DashboardTabs() {
 
               {selectedCategory === "residential" && (
                 <>
-                  <h3 className="text-sm sm:text-base md:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
+                  <h3 className="text-xs sm:text-sm md:text-[15px] font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
                     PREMIUM RESIDENTIAL PROXIES
                   </h3>
-                  <p className="text-xs font-extrabold tracking-wide text-slate-700 dark:text-slate-200">
+                  <p className="text-[11px] sm:text-xs font-semibold tracking-wide text-slate-700 dark:text-slate-200">
                     IDEAL FOR REMOTE WORK &amp; ONLINE BUSINESS ACTIVITIES
                   </p>
-                  <p className="text-[11px] sm:text-xs font-extrabold tracking-wider text-emerald-600 dark:text-[#4ADE80]">
+                  <p className="text-[10px] sm:text-[11px] font-bold tracking-wider text-emerald-600 dark:text-[#4ADE80]">
                     HIGH-SPEED • STABLE • UNUSED • NON-BLACKLISTED
                   </p>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9CA3AF] leading-relaxed max-w-3xl">
+                  <p className="text-[11px] sm:text-xs text-slate-600 dark:text-[#9CA3AF] leading-relaxed max-w-2xl">
                     Get access to premium-quality residential proxies designed to deliver speed, stability, and reliable connectivity.
                   </p>
                 </>
@@ -545,13 +545,13 @@ export function DashboardTabs() {
 
               {selectedCategory === "static_isp" && (
                 <>
-                  <h3 className="text-sm sm:text-base md:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
+                  <h3 className="text-xs sm:text-sm md:text-[15px] font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
                     STATIC RESIDENTIAL / ISP PROXIES
                   </h3>
-                  <p className="text-xs font-extrabold tracking-wide text-amber-600 dark:text-[#FBBF24]">
+                  <p className="text-[11px] sm:text-xs font-semibold tracking-wide text-amber-600 dark:text-[#FBBF24]">
                     PREMIUM ISP PROXIES WITH UNLIMITED SESSIONS &amp; STATE/CITY TARGETING
                   </p>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9CA3AF] leading-relaxed max-w-3xl">
+                  <p className="text-[11px] sm:text-xs text-slate-600 dark:text-[#9CA3AF] leading-relaxed max-w-2xl">
                     Get fast, private, and reliable connections with a dedicated IP address that&apos;s yours alone. Enjoy premium ISP providers, unlimited sessions, precise state and city targeting, and reliable performance for secure automation and web scraping.
                   </p>
                 </>
@@ -560,10 +560,10 @@ export function DashboardTabs() {
           </div>
 
           {/* Dotted Divider + Starting Price + 3 Horizontally Arranged Action Buttons */}
-          <div className="pt-3.5 border-t border-dashed border-slate-200 dark:border-[#272A33] flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+          <div className="pt-3 border-t border-dashed border-slate-200 dark:border-[#272A33] flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-baseline sm:block gap-2">
-              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-[#8E95A2]">Starts from</p>
-              <p className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2]">Starts from</p>
+              <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
                 {formatDetailStartsPrice(currentMinPrice)}
               </p>
             </div>
@@ -575,7 +575,7 @@ export function DashboardTabs() {
                 type="button"
                 onClick={() => handleSelectAction("active")}
                 aria-pressed={secondaryView === "proxies" && categoryAction === "active"}
-                className={`h-9 sm:h-10 px-2 sm:px-4 rounded-xl text-xs font-bold transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer border select-none ${
+                className={`h-8 sm:h-9 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer border select-none ${
                   secondaryView === "proxies" && categoryAction === "active"
                     ? "bg-blue-500/15 border-blue-500/40 text-[#245BDB] dark:text-[#3B82F6] shadow-xs"
                     : "bg-slate-100/90 dark:bg-[#1E2129] border-slate-200 dark:border-[#2D313C] text-slate-700 dark:text-slate-300 hover:bg-slate-200/90 dark:hover:bg-[#272B35]"
@@ -595,7 +595,7 @@ export function DashboardTabs() {
                 type="button"
                 onClick={() => handleSelectAction("history")}
                 aria-pressed={secondaryView === "proxies" && categoryAction === "history"}
-                className={`h-9 sm:h-10 px-2 sm:px-4 rounded-xl text-xs font-bold transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer border select-none ${
+                className={`h-8 sm:h-9 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer border select-none ${
                   secondaryView === "proxies" && categoryAction === "history"
                     ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-slate-900 dark:border-white shadow-xs"
                     : "bg-slate-100/90 dark:bg-[#1E2129] border-slate-200 dark:border-[#2D313C] text-slate-700 dark:text-slate-300 hover:bg-slate-200/90 dark:hover:bg-[#272B35]"
@@ -613,7 +613,7 @@ export function DashboardTabs() {
               {/* Action 3: Buy Now */}
               <Link
                 href={`/buy?category=${selectedCategory}`}
-                className="h-9 sm:h-10 px-2 sm:px-4 rounded-xl bg-[#16A34A] hover:bg-[#15803D] active:scale-[0.98] text-white text-xs font-extrabold tracking-wide shadow-md shadow-emerald-600/20 border border-emerald-500/30 transition-all inline-flex items-center justify-center gap-1.5 select-none"
+                className="h-8 sm:h-9 px-2 sm:px-3 rounded-xl bg-[#16A34A] hover:bg-[#15803D] active:scale-[0.98] text-white text-[11px] sm:text-xs font-extrabold tracking-wide shadow-md shadow-emerald-600/20 border border-emerald-500/30 transition-all inline-flex items-center justify-center gap-1.5 select-none"
                 title={`Buy ${categoryName} proxies`}
               >
                 <ShoppingCart className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
@@ -631,19 +631,19 @@ export function DashboardTabs() {
           <div>
             {renderExportToolbar(currentActiveProxies, selectedCategory)}
             {currentActiveProxies.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 dark:border-[#272A34] bg-slate-50/50 dark:bg-[#181A20] p-8 sm:p-10 text-center space-y-3">
-                <p className="text-sm font-bold text-slate-900 dark:text-white">
+              <div className="rounded-xl border border-dashed border-slate-200 dark:border-[#272A34] bg-slate-50/50 dark:bg-[#181A20] p-7 sm:p-8 text-center space-y-2.5">
+                <p className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white">
                   No active {categoryName} proxies yet
                 </p>
-                <p className="text-xs text-slate-500 dark:text-[#8E95A2] max-w-md mx-auto">
+                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-[#8E95A2] max-w-md mx-auto">
                   Tap <strong>Buy Now</strong> to deploy instant {categoryName.toLowerCase()} proxies with automated M-Pesa, Wallet, or Litecoin delivery.
                 </p>
                 <div className="pt-1">
                   <Link
                     href={`/buy?category=${selectedCategory}`}
-                    className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-extrabold tracking-wide shadow-md shadow-emerald-600/20 transition-all"
+                    className="inline-flex items-center justify-center gap-2 h-8 sm:h-9 px-4 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-[11px] sm:text-xs font-extrabold tracking-wide shadow-md shadow-emerald-600/20 transition-all"
                   >
-                    <ShoppingCart className="h-4 w-4" />
+                    <ShoppingCart className="h-3.5 w-3.5" />
                     <span>Buy {categoryName} Now</span>
                   </Link>
                 </div>
@@ -667,12 +667,12 @@ export function DashboardTabs() {
         {secondaryView === "proxies" && categoryAction === "history" && (
           <div>
             {currentHistoryProxies.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 dark:border-[#272A34] bg-slate-50/50 dark:bg-[#181A20] p-10 text-center space-y-1.5">
-                <Clock className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+              <div className="rounded-xl border border-dashed border-slate-200 dark:border-[#272A34] bg-slate-50/50 dark:bg-[#181A20] p-8 text-center space-y-1.5">
+                <Clock className="h-7 w-7 text-slate-400 mx-auto mb-1.5" />
+                <h4 className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white">
                   No {categoryName} purchase history yet
                 </h4>
-                <p className="text-xs text-slate-500 dark:text-[#8E95A2] max-w-sm mx-auto">
+                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-[#8E95A2] max-w-sm mx-auto">
                   Expired and refunded {categoryName.toLowerCase()} proxy records will appear here for your review and audit.
                 </p>
               </div>

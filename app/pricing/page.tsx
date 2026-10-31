@@ -55,13 +55,13 @@ export default async function PricingPage() {
             <span className="text-xs font-bold uppercase tracking-widest text-[#245BDB] dark:text-[#1677FF] px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20">
               Transparent & Flexible
             </span>
-            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight font-sans text-slate-900 dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-sans text-slate-900 dark:text-white">
               Simple, Predictable{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#245BDB] via-[#1677FF] to-[#3B82F6]">
                 Proxy Pricing
               </span>
             </h1>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
               No hidden fees, no complicated bandwidth metering traps. Purchase daily access or dedicated monthly IP rentals.
             </p>
           </div>

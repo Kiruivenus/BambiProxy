@@ -70,10 +70,10 @@ export default async function BuyPage(props: BuyPageProps) {
             <Globe className="h-3.5 w-3.5 text-[#245BDB]" />
             <span>Official Bambi Proxy Store</span>
           </div>
-          <h1 className="font-sans font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white tracking-tight">
+          <h1 className="font-sans font-bold text-lg sm:text-xl text-slate-900 dark:text-white tracking-tight">
             Order Proxy Endpoints
           </h1>
-          <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm max-w-md">
+          <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-[13px] max-w-md">
             Choose your proxy category, select an available region, and receive instant credentials upon payment.
           </p>
         </div>

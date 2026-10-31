@@ -27,10 +27,10 @@ export default async function SettingsPage() {
     <DashboardLayoutClient user={user}>
       <div className="max-w-4xl mx-auto w-full">
         <div className="mb-8">
-          <h1 className="font-sans font-extrabold text-3xl md:text-4xl text-slate-900 dark:text-white tracking-tight">
+          <h1 className="font-sans font-bold text-lg sm:text-xl text-slate-900 dark:text-white tracking-tight">
             Profile &amp; Account Settings
           </h1>
-          <p className="text-slate-500 dark:text-zinc-400 text-base mt-2">
+          <p className="text-slate-500 dark:text-zinc-400 text-xs sm:text-[13px] mt-1.5">
             Manage your profile details, SOCKS5 Login:Password authentication, and account security.
           </p>
         </div>

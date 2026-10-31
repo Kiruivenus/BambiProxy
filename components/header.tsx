@@ -176,7 +176,7 @@ export function Header({
               <div className="flex items-center gap-3.5 pl-5">
                 <BrandLogo size="xs" />
                 <span className="h-4 w-px bg-slate-200 dark:bg-[#2A2E37]" />
-                <span className="text-[16px] font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                <span className="text-sm font-semibold text-slate-900 dark:text-white tracking-tight truncate">
                   {getPageTitle()}
                 </span>
               </div>
@@ -185,7 +185,7 @@ export function Header({
             <div className="hidden md:flex items-center gap-4 pl-6 h-full">
               <BrandLogo size="sm" />
               <span className="h-5 w-px bg-slate-200 dark:bg-[#2A2E37]" />
-              <span className="text-[15px] font-bold text-slate-900 dark:text-white tracking-tight truncate">
+              <span className="text-sm font-semibold text-slate-900 dark:text-white tracking-tight truncate">
                 {getPageTitle()}
               </span>
             </div>
@@ -245,7 +245,7 @@ export function Header({
                   <span className="h-9 w-9 rounded-full bg-[#0A84FF] text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-xs">
                     {getSingleInitial()}
                   </span>
-                  <span className="hidden md:inline-flex items-center gap-1.5 text-[13.5px] font-medium text-slate-800 dark:text-[#F3F4F6]">
+                  <span className="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-slate-800 dark:text-[#F3F4F6]">
                     <span>{formatHeaderEmail(user.email)}</span>
                     <ChevronDown className="h-4 w-4 text-slate-400 dark:text-[#9CA3AF]" />
                   </span>
