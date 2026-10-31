@@ -17,9 +17,10 @@ import {
   Check,
   Ticket,
   KeyRound,
-  ShoppingCart,
   RefreshCw,
   Layers,
+  CheckCircle2,
+  ShoppingCart,
 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -42,60 +43,81 @@ interface LivePricingRecord {
   durationDays?: number
 }
 
-function ProxyBadgeIcon({
-  variant,
-  label,
+// Category Icons for the Horizontal Category Selector & Product Info Header
+function CategoryIcon({
+  category,
   size = "sm",
 }: {
-  variant: "blue" | "green" | "amber"
-  label: string
+  category: ProxyCategory
   size?: "sm" | "lg"
 }) {
-  const gradientClass =
-    variant === "blue"
-      ? "from-[#4EA3FF] via-[#2E88FA] to-[#1568E6] shadow-blue-500/20"
-      : variant === "green"
-        ? "from-[#82EB7E] via-[#5BD865] to-[#38B848] shadow-emerald-500/20"
-        : "from-[#FFD03B] via-[#FFB81C] to-[#F59E0B] shadow-amber-500/20"
+  const containerSize = size === "lg" ? "h-12 w-12 sm:h-14 sm:w-14 rounded-2xl" : "h-8 w-8 sm:h-9 sm:w-9 rounded-xl"
+  const iconSize = size === "lg" ? "h-6 w-6 sm:h-7 sm:w-7" : "h-4 w-4 sm:h-4.5 sm:w-4.5"
 
-  const textColor =
-    variant === "blue"
-      ? "text-[#1A73E8]"
-      : variant === "green"
-        ? "text-[#2EA440]"
-        : "text-[#D97706]"
-
-  const containerSize =
-    size === "lg" ? "h-14 w-14 sm:h-16 sm:w-16 rounded-2xl" : "h-10 w-10 rounded-xl"
-  const svgSize = size === "lg" ? "h-9 w-9 sm:h-10 sm:w-10" : "h-6 w-6"
-
-  return (
-    <div
-      className={`${containerSize} bg-gradient-to-br ${gradientClass} shadow-md flex items-center justify-center shrink-0 select-none`}
-    >
-      <div className="relative flex items-center justify-center">
-        <svg viewBox="0 0 36 36" fill="none" className={svgSize} aria-hidden="true">
+  if (category === "fb_marketplace") {
+    return (
+      <div
+        className={`${containerSize} bg-gradient-to-br from-[#2E90FA] via-[#1D74F2] to-[#155EEF] text-white flex items-center justify-center shrink-0 shadow-sm shadow-blue-500/25 select-none`}
+      >
+        <svg viewBox="0 0 24 24" fill="none" className={iconSize} aria-hidden="true">
           <path
-            d="M6.5 16.2C6.5 15.1 7.02 14.07 7.9 13.42L15.9 7.5C17.14 6.58 18.86 6.58 20.1 7.5L28.1 13.42C28.98 14.07 29.5 15.1 29.5 16.2V26.5C29.5 28.43 27.93 30 26 30H10C8.07 30 6.5 28.43 6.5 26.5V16.2Z"
-            fill="white"
-            fillOpacity="0.96"
+            d="M3 9L5 3H19L21 9V20C21 20.55 20.55 21 20 21H4C3.45 21 3 20.55 3 20V9Z"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
-          <circle cx="25.5" cy="11.5" r="5.2" fill="white" />
-          <circle
-            cx="25.5"
-            cy="11.5"
-            r="2.2"
-            fill={variant === "blue" ? "#1E7BF6" : variant === "green" ? "#3CC14C" : "#F59E0B"}
+          <path d="M3 9H21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M9 21V12H15V21"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
-        <span
-          className={`absolute bottom-[3px] font-sans font-black tracking-tight leading-none ${textColor} ${
-            size === "lg" ? "text-[9px] sm:text-[10px]" : "text-[7px]"
-          }`}
-        >
-          {label}
-        </span>
       </div>
+    )
+  }
+
+  if (category === "residential") {
+    return (
+      <div
+        className={`${containerSize} bg-gradient-to-br from-[#4ADE80] via-[#22C55E] to-[#16A34A] text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-500/25 select-none`}
+      >
+        <svg viewBox="0 0 24 24" fill="none" className={iconSize} aria-hidden="true">
+          <path
+            d="M3 10.5L12 3L21 10.5V20C21 20.55 20.55 21 20 21H4C3.45 21 3 20.55 3 20V10.5Z"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M8.5 16.5C9.5 15.5 10.7 15 12 15C13.3 15 14.5 15.5 15.5 16.5"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <circle cx="12" cy="18.5" r="0.9" fill="currentColor" />
+        </svg>
+      </div>
+    )
+  }
+
+  // Static Residential / ISP
+  return (
+    <div
+      className={`${containerSize} bg-gradient-to-br from-[#FBBF24] via-[#F59E0B] to-[#D97706] text-white flex items-center justify-center shrink-0 shadow-sm shadow-amber-500/25 select-none`}
+    >
+      <svg viewBox="0 0 24 24" fill="none" className={iconSize} aria-hidden="true">
+        <rect x="3" y="4" width="18" height="6" rx="2" stroke="currentColor" strokeWidth="2" />
+        <rect x="3" y="14" width="18" height="6" rx="2" stroke="currentColor" strokeWidth="2" />
+        <circle cx="7" cy="7" r="1.25" fill="currentColor" />
+        <circle cx="7" cy="17" r="1.25" fill="currentColor" />
+        <path d="M14 7H17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <path d="M14 17H17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
     </div>
   )
 }
@@ -112,10 +134,12 @@ export function DashboardTabs() {
   const [copiedItem, setCopiedItem] = useState<string | null>(null)
   const [copiedAll, setCopiedAll] = useState(false)
 
-  // Selected interactive top section (1: fb_marketplace, 2: residential, 3: static_isp)
-  const [selectedSection, setSelectedSection] = useState<ProxyCategory>("fb_marketplace")
-  // Lower workspace view ("section" shows active proxies for tapped card, or "all" | "expired" | "emails" | "tickets")
-  const [workspaceView, setWorkspaceView] = useState<"section" | "all" | "expired" | "emails" | "tickets">("section")
+  // Selected Category: "fb_marketplace" | "residential" | "static_isp"
+  const [selectedCategory, setSelectedCategory] = useState<ProxyCategory>("fb_marketplace")
+  // Category Action View: "active" (Active Proxies) | "history" (Purchase History)
+  const [categoryAction, setCategoryAction] = useState<"active" | "history">("active")
+  // Secondary workspace view for extra services: "proxies" | "all" | "tickets" | "emails"
+  const [secondaryView, setSecondaryView] = useState<"proxies" | "all" | "tickets" | "emails">("proxies")
   const [initialClaim, setInitialClaim] = useState<InitialProxyClaim | null>(null)
 
   useEffect(() => {
@@ -125,21 +149,20 @@ export function DashboardTabs() {
       const tabParam = params.get("tab")
 
       if (sectionParam === "fb_marketplace" || sectionParam === "residential" || sectionParam === "static_isp") {
-        setSelectedSection(sectionParam)
-        setWorkspaceView("section")
-      } else if (tabParam === "static_isp") {
-        setSelectedSection("static_isp")
-        setWorkspaceView("section")
-      } else if (tabParam === "residential") {
-        setSelectedSection("residential")
-        setWorkspaceView("section")
-      } else if (tabParam === "fb_marketplace") {
-        setSelectedSection("fb_marketplace")
-        setWorkspaceView("section")
-      } else if (tabParam === "expired" || tabParam === "emails" || tabParam === "tickets") {
-        setWorkspaceView(tabParam)
+        setSelectedCategory(sectionParam)
+        setSecondaryView("proxies")
+        setCategoryAction("active")
+      } else if (tabParam === "static_isp" || tabParam === "residential" || tabParam === "fb_marketplace") {
+        setSelectedCategory(tabParam)
+        setSecondaryView("proxies")
+        setCategoryAction("active")
+      } else if (tabParam === "expired") {
+        setSecondaryView("proxies")
+        setCategoryAction("history")
       } else if (tabParam === "active") {
-        setWorkspaceView("all")
+        setSecondaryView("all")
+      } else if (tabParam === "tickets" || tabParam === "emails") {
+        setSecondaryView(tabParam)
       }
     }
   }, [])
@@ -179,9 +202,9 @@ export function DashboardTabs() {
             const hasFb = fetchedActive.some((p) => p.category === "fb_marketplace")
             const hasRes = fetchedActive.some((p) => !p.category || p.category === "residential")
             const hasStatic = fetchedActive.some((p) => p.category === "static_isp")
-            if (hasFb) setSelectedSection("fb_marketplace")
-            else if (hasRes) setSelectedSection("residential")
-            else if (hasStatic) setSelectedSection("static_isp")
+            if (hasFb) setSelectedCategory("fb_marketplace")
+            else if (hasRes) setSelectedCategory("residential")
+            else if (hasStatic) setSelectedCategory("static_isp")
           }
         }
         return false
@@ -200,11 +223,14 @@ export function DashboardTabs() {
     return () => clearInterval(interval)
   }, [fetchData])
 
-  const handleSelectSection = (section: ProxyCategory) => {
-    setSelectedSection(section)
-    if (workspaceView !== "section") {
-      setWorkspaceView("section")
-    }
+  const handleSelectCategory = (category: ProxyCategory) => {
+    setSelectedCategory(category)
+    setSecondaryView("proxies")
+  }
+
+  const handleSelectAction = (action: "active" | "history") => {
+    setCategoryAction(action)
+    setSecondaryView("proxies")
   }
 
   const handleClaimProxy = useCallback(
@@ -215,7 +241,7 @@ export function DashboardTabs() {
         proxyLabel,
         mode,
       })
-      setWorkspaceView("tickets")
+      setSecondaryView("tickets")
     },
     []
   )
@@ -224,12 +250,32 @@ export function DashboardTabs() {
     setInitialClaim(null)
   }, [])
 
-  // Separate active proxy pools per category
-  const fbProxies = activeProxies.filter((p) => p.category === "fb_marketplace")
-  const residentialProxies = activeProxies.filter((p) => !p.category || p.category === "residential")
-  const staticIspProxies = activeProxies.filter((p) => p.category === "static_isp")
+  // Independent Data: Category Active Pools
+  const fbActiveProxies = activeProxies.filter((p) => p.category === "fb_marketplace")
+  const resActiveProxies = activeProxies.filter((p) => !p.category || p.category === "residential")
+  const ispActiveProxies = activeProxies.filter((p) => p.category === "static_isp")
 
-  // Separate live dynamic pricing per category (controlled from Admin Console without code edits)
+  // Independent Data: Category History Pools (expired or refunded purchases)
+  const fbHistoryProxies = expiredProxies.filter((p) => p.category === "fb_marketplace")
+  const resHistoryProxies = expiredProxies.filter((p) => !p.category || p.category === "residential")
+  const ispHistoryProxies = expiredProxies.filter((p) => p.category === "static_isp")
+
+  // Current Active & History Proxies for the Selected Category
+  const currentActiveProxies =
+    selectedCategory === "fb_marketplace"
+      ? fbActiveProxies
+      : selectedCategory === "residential"
+        ? resActiveProxies
+        : ispActiveProxies
+
+  const currentHistoryProxies =
+    selectedCategory === "fb_marketplace"
+      ? fbHistoryProxies
+      : selectedCategory === "residential"
+        ? resHistoryProxies
+        : ispHistoryProxies
+
+  // Live dynamic category pricing from MongoDB (Admin controlled)
   const getCategoryMinPrice = (cat: ProxyCategory): number | null => {
     const matches = pricings.filter((p) => {
       if (cat === "static_isp") return p.category === "static_isp"
@@ -245,33 +291,27 @@ export function DashboardTabs() {
   const resMinPrice = getCategoryMinPrice("residential")
   const ispMinPrice = getCategoryMinPrice("static_isp")
 
+  const currentMinPrice =
+    selectedCategory === "fb_marketplace"
+      ? fbMinPrice
+      : selectedCategory === "residential"
+        ? resMinPrice
+        : ispMinPrice
+
   const formatCardFromPrice = (minPrice: number | null, unitSuffix = "/IP") => {
     if (minPrice === null) return "Check Live Pricing"
     return `From KES ${minPrice.toLocaleString()}${unitSuffix}`
   }
 
   const formatDetailStartsPrice = (minPrice: number | null, unitSuffix = "/IP") => {
-    if (minPrice === null) return "View Pricing"
+    if (minPrice === null) return "Check Live Pricing"
     return `KES ${minPrice.toLocaleString()}${unitSuffix}`
   }
 
-  const currentSectionProxies =
-    selectedSection === "fb_marketplace"
-      ? fbProxies
-      : selectedSection === "residential"
-        ? residentialProxies
-        : staticIspProxies
-
-  const currentMinPrice =
-    selectedSection === "fb_marketplace"
-      ? fbMinPrice
-      : selectedSection === "residential"
-        ? resMinPrice
-        : ispMinPrice
-
+  // Expiry date calculation for the selected category's active proxies
   const latestExpiryText = (() => {
-    if (currentSectionProxies.length === 0) return "--"
-    const timestamps = currentSectionProxies
+    if (currentActiveProxies.length === 0) return "--"
+    const timestamps = currentActiveProxies
       .map((p) => new Date(p.expiresAt).getTime())
       .filter((t) => !Number.isNaN(t))
     if (timestamps.length === 0) return "--"
@@ -283,6 +323,28 @@ export function DashboardTabs() {
     })
   })()
 
+  const categoryName =
+    selectedCategory === "fb_marketplace"
+      ? "Facebook Marketplace"
+      : selectedCategory === "residential"
+        ? "Premium Residential"
+        : "Static Residential / ISP"
+
+  const sectionAccentColor =
+    selectedCategory === "fb_marketplace"
+      ? "text-[#2E90FA]"
+      : selectedCategory === "residential"
+        ? "text-[#22C55E]"
+        : "text-[#F59E0B]"
+
+  const sectionAccentPill =
+    selectedCategory === "fb_marketplace"
+      ? "bg-[#2E90FA]"
+      : selectedCategory === "residential"
+        ? "bg-[#22C55E]"
+        : "bg-[#F59E0B]"
+
+  // Export handlers
   const formatProxyLine = (p: DashboardProxyItem) =>
     p.username && p.password ? `${p.ip}:${p.port}:${p.username}:${p.password}` : `${p.ip}:${p.port}`
 
@@ -332,16 +394,16 @@ export function DashboardTabs() {
   const renderExportToolbar = (list: DashboardProxyItem[], slug: string) => {
     if (list.length === 0) return null
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 p-3 rounded-xl bg-slate-50 dark:bg-[#191B22] border border-slate-200 dark:border-[#262934]">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3 p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-[#181A20] border border-slate-200 dark:border-[#262934]">
         <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-          Showing <strong>{list.length}</strong> active endpoint(s)
+          Showing <strong>{list.length}</strong> endpoint(s)
         </span>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={() => handleCopyAll(list)}
-            className="h-8 text-xs font-bold bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934]"
+            className="h-8 text-xs font-bold bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] hover:bg-slate-100 dark:hover:bg-[#1F222B]"
           >
             {copiedAll ? <Check className="h-3.5 w-3.5 mr-1.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5 mr-1.5" />}
             {copiedAll ? "Copied All" : "Copy All"}
@@ -350,7 +412,7 @@ export function DashboardTabs() {
             variant="outline"
             size="sm"
             onClick={() => handleDownloadTxt(list, slug)}
-            className="h-8 text-xs font-bold bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934]"
+            className="h-8 text-xs font-bold bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] hover:bg-slate-100 dark:hover:bg-[#1F222B]"
           >
             <Download className="h-3.5 w-3.5 mr-1.5 text-[#3B82F6]" />
             Export .TXT
@@ -359,7 +421,7 @@ export function DashboardTabs() {
             variant="outline"
             size="sm"
             onClick={() => handleDownloadCsv(list, slug)}
-            className="h-8 text-xs font-bold bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934]"
+            className="h-8 text-xs font-bold bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] hover:bg-slate-100 dark:hover:bg-[#1F222B]"
           >
             <FileSpreadsheet className="h-3.5 w-3.5 mr-1.5 text-emerald-500 dark:text-emerald-400" />
             Export .CSV
@@ -377,114 +439,93 @@ export function DashboardTabs() {
     )
   }
 
-  const sectionAccentPill =
-    selectedSection === "fb_marketplace"
-      ? "bg-[#2E90FA]"
-      : selectedSection === "residential"
-        ? "bg-[#5BD865]"
-        : "bg-[#FFC82C]"
-
-  const sectionMetricText =
-    selectedSection === "fb_marketplace"
-      ? "text-[#2E90FA]"
-      : selectedSection === "residential"
-        ? "text-[#63E26C]"
-        : "text-[#FFC82C]"
-
-  const sectionLogTitle =
-    selectedSection === "fb_marketplace"
-      ? "Facebook Marketplace Proxies"
-      : selectedSection === "residential"
-        ? "Premium Residential Proxies"
-        : "Static Residential / ISP Proxies"
-
   return (
-    <div className="space-y-2">
-      {/* 1. TOP 3-CARD INTERACTIVE PRODUCT SELECTOR STRIP */}
-      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-slate-50/90 dark:bg-[#141519] p-2">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          {/* Card 1: Section 1 — Facebook Marketplace */}
+    <div className="space-y-2.5 sm:space-y-3">
+      {/* 1. PROXY CATEGORY SELECTOR (Display all three categories in one horizontal row) */}
+      <div className="w-full overflow-x-auto no-scrollbar">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 min-w-[340px] sm:min-w-0 w-full">
+          {/* Category 1: Facebook Marketplace Proxies */}
           <button
             type="button"
-            onClick={() => handleSelectSection("fb_marketplace")}
-            aria-pressed={selectedSection === "fb_marketplace"}
-            className={`group text-left rounded-xl p-4 sm:p-5 border transition-all cursor-pointer flex flex-col justify-between gap-3.5 ${
-              selectedSection === "fb_marketplace"
-                ? "bg-white dark:bg-[#202229] border-slate-300 dark:border-[#343844] shadow-md"
-                : "bg-white/40 dark:bg-[#141519] border-slate-200/80 dark:border-[#23262F] hover:bg-white dark:hover:bg-[#1B1D24]"
+            onClick={() => handleSelectCategory("fb_marketplace")}
+            aria-pressed={selectedCategory === "fb_marketplace"}
+            className={`group text-left p-2.5 sm:p-3.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between gap-2 select-none ${
+              selectedCategory === "fb_marketplace"
+                ? "bg-white dark:bg-[#1E2129] border-[#2E90FA] ring-1 ring-[#2E90FA]/40 shadow-sm"
+                : "bg-white/70 dark:bg-[#141519] border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-[#2E323D] opacity-80 hover:opacity-100"
             }`}
           >
-            <div className="flex items-center justify-between gap-2">
-              <ProxyBadgeIcon variant="blue" label="FB" size="sm" />
-              {fbProxies.length > 0 && (
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#2E90FA]/15 text-[#2E90FA]">
-                  {fbProxies.length} Active
+            <div className="flex items-center justify-between gap-1.5">
+              <CategoryIcon category="fb_marketplace" size="sm" />
+              {fbActiveProxies.length > 0 && (
+                <span className="text-[10px] sm:text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-[#2E90FA]/15 text-[#2E90FA] shrink-0">
+                  {fbActiveProxies.length} Active
                 </span>
               )}
             </div>
             <div>
-              <h2 className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white leading-snug">
+              <h2 className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-tight line-clamp-1 sm:line-clamp-none">
                 Facebook Marketplace Proxies
               </h2>
-              <p className="text-xs font-medium text-slate-500 dark:text-[#8E95A2] mt-1">
+              <p className="text-[10px] sm:text-xs font-medium text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
                 {formatCardFromPrice(fbMinPrice)}
               </p>
             </div>
           </button>
 
-          {/* Card 2: Section 2 — Premium Residential Proxies */}
+          {/* Category 2: Premium Residential Proxies */}
           <button
             type="button"
-            onClick={() => handleSelectSection("residential")}
-            aria-pressed={selectedSection === "residential"}
-            className={`group text-left rounded-xl p-4 sm:p-5 border transition-all cursor-pointer flex flex-col justify-between gap-3.5 ${
-              selectedSection === "residential"
-                ? "bg-white dark:bg-[#202229] border-slate-300 dark:border-[#343844] shadow-md"
-                : "bg-white/40 dark:bg-[#141519] border-slate-200/80 dark:border-[#23262F] hover:bg-white dark:hover:bg-[#1B1D24]"
+            onClick={() => handleSelectCategory("residential")}
+            aria-pressed={selectedCategory === "residential"}
+            className={`group text-left p-2.5 sm:p-3.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between gap-2 select-none ${
+              selectedCategory === "residential"
+                ? "bg-white dark:bg-[#1E2129] border-[#16A34A] ring-1 ring-[#16A34A]/40 shadow-sm"
+                : "bg-white/70 dark:bg-[#141519] border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-[#2E323D] opacity-80 hover:opacity-100"
             }`}
           >
-            <div className="flex items-center justify-between gap-2">
-              <ProxyBadgeIcon variant="green" label="IP" size="sm" />
-              {residentialProxies.length > 0 && (
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 dark:text-[#63E26C]">
-                  {residentialProxies.length} Active
+            <div className="flex items-center justify-between gap-1.5">
+              <CategoryIcon category="residential" size="sm" />
+              {resActiveProxies.length > 0 && (
+                <span className="text-[10px] sm:text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-[#4ADE80] shrink-0">
+                  {resActiveProxies.length} Active
                 </span>
               )}
             </div>
             <div>
-              <h2 className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white leading-snug">
+              <h2 className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-tight line-clamp-1 sm:line-clamp-none">
                 Premium Residential Proxies
               </h2>
-              <p className="text-xs font-medium text-slate-500 dark:text-[#8E95A2] mt-1">
+              <p className="text-[10px] sm:text-xs font-medium text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
                 {formatCardFromPrice(resMinPrice)}
               </p>
             </div>
           </button>
 
-          {/* Card 3: Section 3 — Static Residential / ISP Proxies */}
+          {/* Category 3: Static Residential / ISP Proxies */}
           <button
             type="button"
-            onClick={() => handleSelectSection("static_isp")}
-            aria-pressed={selectedSection === "static_isp"}
-            className={`group text-left rounded-xl p-4 sm:p-5 border transition-all cursor-pointer flex flex-col justify-between gap-3.5 ${
-              selectedSection === "static_isp"
-                ? "bg-white dark:bg-[#202229] border-slate-300 dark:border-[#343844] shadow-md"
-                : "bg-white/40 dark:bg-[#141519] border-slate-200/80 dark:border-[#23262F] hover:bg-white dark:hover:bg-[#1B1D24]"
+            onClick={() => handleSelectCategory("static_isp")}
+            aria-pressed={selectedCategory === "static_isp"}
+            className={`group text-left p-2.5 sm:p-3.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between gap-2 select-none ${
+              selectedCategory === "static_isp"
+                ? "bg-white dark:bg-[#1E2129] border-[#D97706] ring-1 ring-[#D97706]/40 shadow-sm"
+                : "bg-white/70 dark:bg-[#141519] border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-[#2E323D] opacity-80 hover:opacity-100"
             }`}
           >
-            <div className="flex items-center justify-between gap-2">
-              <ProxyBadgeIcon variant="amber" label="ISP" size="sm" />
-              {staticIspProxies.length > 0 && (
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-500 dark:text-[#FFC82C]">
-                  {staticIspProxies.length} Active
+            <div className="flex items-center justify-between gap-1.5">
+              <CategoryIcon category="static_isp" size="sm" />
+              {ispActiveProxies.length > 0 && (
+                <span className="text-[10px] sm:text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-[#FBBF24] shrink-0">
+                  {ispActiveProxies.length} Active
                 </span>
               )}
             </div>
             <div>
-              <h2 className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white leading-snug">
+              <h2 className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-tight line-clamp-1 sm:line-clamp-none">
                 Static Residential / ISP Proxies
               </h2>
-              <p className="text-xs font-medium text-slate-500 dark:text-[#8E95A2] mt-1">
+              <p className="text-[10px] sm:text-xs font-medium text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
                 {formatCardFromPrice(ispMinPrice)}
               </p>
             </div>
@@ -492,107 +533,137 @@ export function DashboardTabs() {
         </div>
       </div>
 
-      {/* 2. DYNAMIC SECTION DETAIL CARD BELOW (Updates when Card 1, 2, or 3 is tapped) */}
-      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-5 sm:p-6 transition-all">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          {/* Left Banner Content + Dotted Price/Action Bar */}
+      {/* 2. PRODUCT INFORMATION SECTION & 3 ACTION BUTTONS (NO PRICING BUTTON) */}
+      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-6 transition-all">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6">
+          {/* Left Info: Descriptions, Eyebrows, Highlights */}
           <div className="flex-1 min-w-0 flex flex-col justify-between">
-            <div className="flex flex-col sm:flex-row items-start gap-4">
-              {selectedSection === "fb_marketplace" && (
-                <>
-                  <ProxyBadgeIcon variant="blue" label="FB" size="lg" />
-                  <div className="space-y-1.5 min-w-0">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#2E90FA]/12 text-[#2E90FA] border border-[#2E90FA]/25">
+            <div className="flex flex-col sm:flex-row items-start gap-3.5 sm:gap-4">
+              <CategoryIcon category={selectedCategory} size="lg" />
+
+              <div className="space-y-1 sm:space-y-1.5 min-w-0">
+                {selectedCategory === "fb_marketplace" && (
+                  <>
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#2E90FA]/12 text-[#2E90FA] border border-[#2E90FA]/25">
                       Bambi Proxy
                     </span>
-                    <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
+                    <h3 className="text-sm sm:text-base md:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
                       PREMIUM RESIDENTIAL PROXIES FOR FACEBOOK MARKETPLACE
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9CA3AF] leading-relaxed max-w-2xl">
                       Reliable Residential Proxy Solutions for Facebook Marketplace Listing Activities.
                     </p>
-                  </div>
-                </>
-              )}
+                  </>
+                )}
 
-              {selectedSection === "residential" && (
-                <>
-                  <ProxyBadgeIcon variant="green" label="IP" size="lg" />
-                  <div className="space-y-1.5 min-w-0">
-                    <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
+                {selectedCategory === "residential" && (
+                  <>
+                    <h3 className="text-sm sm:text-base md:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
                       PREMIUM RESIDENTIAL PROXIES
                     </h3>
                     <p className="text-xs font-extrabold tracking-wide text-slate-700 dark:text-slate-200">
                       IDEAL FOR REMOTE WORK &amp; ONLINE BUSINESS ACTIVITIES
                     </p>
-                    <p className="text-[11px] sm:text-xs font-extrabold tracking-wider text-emerald-600 dark:text-[#63E26C]">
+                    <p className="text-[11px] sm:text-xs font-extrabold tracking-wider text-emerald-600 dark:text-[#4ADE80]">
                       HIGH-SPEED • STABLE • UNUSED • NON-BLACKLISTED
                     </p>
                     <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9CA3AF] leading-relaxed max-w-2xl">
                       Get access to premium-quality residential proxies designed to deliver speed, stability, and reliable connectivity.
                     </p>
-                  </div>
-                </>
-              )}
+                  </>
+                )}
 
-              {selectedSection === "static_isp" && (
-                <>
-                  <ProxyBadgeIcon variant="amber" label="ISP" size="lg" />
-                  <div className="space-y-1.5 min-w-0">
-                    <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
+                {selectedCategory === "static_isp" && (
+                  <>
+                    <h3 className="text-sm sm:text-base md:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
                       STATIC RESIDENTIAL / ISP PROXIES
                     </h3>
-                    <p className="text-xs font-extrabold tracking-wide text-amber-600 dark:text-[#FFC82C]">
+                    <p className="text-xs font-extrabold tracking-wide text-amber-600 dark:text-[#FBBF24]">
                       PREMIUM ISP PROXIES WITH UNLIMITED SESSIONS &amp; STATE/CITY TARGETING
                     </p>
                     <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9CA3AF] leading-relaxed max-w-2xl">
                       Get fast, private, and reliable connections with a dedicated IP address that&apos;s yours alone. Enjoy premium ISP providers, unlimited sessions, precise state and city targeting, and reliable performance for secure automation and web scraping.
                     </p>
-                  </div>
-                </>
-              )}
+                  </>
+                )}
+              </div>
             </div>
 
-            {/* Dotted Separator + Live Price & [ BUY NOW ] + [ Go to Pricing ] */}
-            <div className="mt-5 pt-4 border-t border-dashed border-slate-200 dark:border-[#272A33] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <p className="text-xs text-slate-500 dark:text-[#8E95A2]">Starts from</p>
-                <p className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white mt-0.5">
+            {/* Dotted Divider + Starting Price + 3 Horizontally Arranged Action Buttons */}
+            <div className="mt-4 pt-3.5 border-t border-dashed border-slate-200 dark:border-[#272A33] flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+              <div className="flex items-baseline sm:block gap-2">
+                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-[#8E95A2]">Starts from</p>
+                <p className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
                   {formatDetailStartsPrice(currentMinPrice)}
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
-                <Link
-                  href={`/buy?category=${selectedSection}`}
-                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 h-10 px-5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-extrabold tracking-wide shadow-md shadow-emerald-600/20 transition-all"
+              {/* 3 Horizontal Actions: Active Proxies | Purchase History | Buy Now */}
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5 w-full sm:w-auto">
+                {/* Action 1: Active Proxies */}
+                <button
+                  type="button"
+                  onClick={() => handleSelectAction("active")}
+                  aria-pressed={secondaryView === "proxies" && categoryAction === "active"}
+                  className={`h-9 sm:h-10 px-2 sm:px-3.5 rounded-xl text-xs font-bold transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer border select-none ${
+                    secondaryView === "proxies" && categoryAction === "active"
+                      ? "bg-blue-500/15 border-blue-500/40 text-[#245BDB] dark:text-[#3B82F6] shadow-xs"
+                      : "bg-slate-100/90 dark:bg-[#1E2129] border-slate-200 dark:border-[#2D313C] text-slate-700 dark:text-slate-300 hover:bg-slate-200/90 dark:hover:bg-[#272B35]"
+                  }`}
+                  title={`View active ${categoryName} proxies`}
                 >
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#4ADE80] ring-2 ring-white/30 shrink-0" />
-                  <span>BUY NOW</span>
-                </Link>
+                  <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[#245BDB] dark:text-[#3B82F6]" />
+                  <span className="truncate">
+                    <span className="hidden sm:inline">Active Proxies</span>
+                    <span className="sm:hidden">Active</span>
+                    {currentActiveProxies.length > 0 && ` (${currentActiveProxies.length})`}
+                  </span>
+                </button>
 
-                <Link
-                  href="/pricing"
-                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl border border-slate-200 dark:border-[#2D313C] bg-slate-50 dark:bg-[#202229] hover:bg-slate-100 dark:hover:bg-[#282B34] text-slate-800 dark:text-white text-xs font-semibold transition-all"
+                {/* Action 2: Purchase History */}
+                <button
+                  type="button"
+                  onClick={() => handleSelectAction("history")}
+                  aria-pressed={secondaryView === "proxies" && categoryAction === "history"}
+                  className={`h-9 sm:h-10 px-2 sm:px-3.5 rounded-xl text-xs font-bold transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer border select-none ${
+                    secondaryView === "proxies" && categoryAction === "history"
+                      ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-slate-900 dark:border-white shadow-xs"
+                      : "bg-slate-100/90 dark:bg-[#1E2129] border-slate-200 dark:border-[#2D313C] text-slate-700 dark:text-slate-300 hover:bg-slate-200/90 dark:hover:bg-[#272B35]"
+                  }`}
+                  title={`View previously purchased ${categoryName} proxies`}
                 >
-                  <span>Go to Pricing</span>
-                  <ShoppingCart className="h-3.5 w-3.5 shrink-0" />
+                  <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                  <span className="truncate">
+                    <span className="hidden sm:inline">Purchase History</span>
+                    <span className="sm:hidden">History</span>
+                    {currentHistoryProxies.length > 0 && ` (${currentHistoryProxies.length})`}
+                  </span>
+                </button>
+
+                {/* Action 3: Buy Now */}
+                <Link
+                  href={`/buy?category=${selectedCategory}`}
+                  className="h-9 sm:h-10 px-2 sm:px-4 rounded-xl bg-[#16A34A] hover:bg-[#15803D] active:scale-[0.98] text-white text-xs font-extrabold tracking-wide shadow-md shadow-emerald-600/20 border border-emerald-500/30 transition-all inline-flex items-center justify-center gap-1.5 select-none"
+                  title={`Buy ${categoryName} proxies`}
+                >
+                  <ShoppingCart className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                  <span className="truncate">Buy Now</span>
                 </Link>
               </div>
             </div>
           </div>
 
-          {/* Right Status & Top-Up Box (Matches Reference Screenshots) */}
-          <div className="w-full lg:w-[290px] shrink-0 rounded-2xl border border-slate-200 dark:border-[#262932] overflow-hidden">
-            <div className="bg-slate-50 dark:bg-[#202229] px-5 py-4">
+          {/* Right Stats Box: Remaining IPs & Expiry Date & Top Up */}
+          <div className="w-full lg:w-[270px] shrink-0 rounded-2xl border border-slate-200 dark:border-[#262932] overflow-hidden">
+            <div className="bg-slate-50 dark:bg-[#1F2229] px-4 py-3.5 sm:px-5 sm:py-4">
               <p className="text-xs font-medium text-slate-500 dark:text-[#9CA3AF]">
-                {selectedSection === "static_isp" ? "Dedicated ISP IPs" : "Remaining IPs"}
+                {selectedCategory === "static_isp" ? "Dedicated ISP IPs" : "Remaining IPs"}
               </p>
-              <p className={`text-2xl sm:text-[28px] font-extrabold mt-1 leading-tight ${sectionMetricText}`}>
-                {currentSectionProxies.length} IPs
+              <p className={`text-2xl sm:text-[28px] font-extrabold mt-0.5 leading-tight ${sectionAccentColor}`}>
+                {currentActiveProxies.length} IPs
               </p>
             </div>
-            <div className="bg-white dark:bg-[#181A20] px-5 py-3.5 border-t border-slate-200 dark:border-[#262932] flex items-center justify-between gap-3">
+            <div className="bg-white dark:bg-[#17191F] px-4 py-3 sm:px-5 sm:py-3.5 border-t border-slate-200 dark:border-[#262932] flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[11px] font-medium text-slate-500 dark:text-[#8E95A2]">Expiry Date</p>
                 <p className="text-xs font-bold text-slate-900 dark:text-white mt-0.5 truncate">
@@ -601,7 +672,7 @@ export function DashboardTabs() {
               </div>
               <Link
                 href="/topup"
-                className="h-9 px-4 rounded-xl bg-[#1668DC] hover:bg-[#1D74F2] text-white text-xs font-bold inline-flex items-center justify-center shrink-0 transition-colors shadow-sm"
+                className="h-8 sm:h-8.5 px-3.5 rounded-lg bg-[#1668DC] hover:bg-[#1D74F2] text-white text-xs font-bold inline-flex items-center justify-center shrink-0 transition-colors shadow-xs"
               >
                 Top Up
               </Link>
@@ -610,23 +681,23 @@ export function DashboardTabs() {
         </div>
       </div>
 
-      {/* 3. CONNECTED PROXIES & WORKSPACE PANEL */}
-      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-6 space-y-5">
-        {/* Header Bar with Colored Pill + Workspace Switcher + Refresh */}
+      {/* 3. DYNAMIC DATA WORKSPACE: Shows only the selected category's data */}
+      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-5 space-y-4">
+        {/* Workspace Sub-Header & Controls */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-[#22252C]">
           <div className="flex items-center justify-between md:justify-start gap-2.5">
             <div className="flex items-center gap-2.5">
               <span className={`h-4 w-1.5 rounded-full ${sectionAccentPill}`} />
               <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                {workspaceView === "section"
-                  ? `${sectionLogTitle} (${currentSectionProxies.length})`
-                  : workspaceView === "all"
-                    ? `All Active Proxies (${activeProxies.length})`
-                    : workspaceView === "expired"
-                      ? `Purchase History (${expiredProxies.length})`
-                      : workspaceView === "emails"
-                        ? `Purchased Emails (${purchasedEmails.length})`
-                        : "Support Tickets"}
+                {secondaryView === "proxies"
+                  ? categoryAction === "active"
+                    ? `${categoryName} — Active Proxies (${currentActiveProxies.length})`
+                    : `${categoryName} — Purchase History (${currentHistoryProxies.length})`
+                  : secondaryView === "all"
+                    ? `All Active Endpoints (${activeProxies.length})`
+                    : secondaryView === "emails"
+                      ? `Purchased Emails (${purchasedEmails.length})`
+                      : "Support Tickets"}
               </h3>
             </div>
 
@@ -640,24 +711,25 @@ export function DashboardTabs() {
             </button>
           </div>
 
+          {/* Secondary Controls (Support Tickets, Emails, SOCKS5 Auth, Refresh) */}
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setWorkspaceView("section")}
+              onClick={() => setSecondaryView("proxies")}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                workspaceView === "section"
+                secondaryView === "proxies"
                   ? "bg-[#245BDB] text-white"
                   : "bg-slate-100 dark:bg-[#1D1F26] text-slate-600 dark:text-[#9CA3AF] hover:text-slate-900 dark:hover:text-white"
               }`}
             >
-              Selected Category ({currentSectionProxies.length})
+              Selected Category
             </button>
 
             <button
               type="button"
-              onClick={() => setWorkspaceView("all")}
+              onClick={() => setSecondaryView("all")}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
-                workspaceView === "all"
+                secondaryView === "all"
                   ? "bg-[#245BDB] text-white"
                   : "bg-slate-100 dark:bg-[#1D1F26] text-slate-600 dark:text-[#9CA3AF] hover:text-slate-900 dark:hover:text-white"
               }`}
@@ -668,23 +740,23 @@ export function DashboardTabs() {
 
             <button
               type="button"
-              onClick={() => setWorkspaceView("expired")}
+              onClick={() => setSecondaryView("tickets")}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
-                workspaceView === "expired"
+                secondaryView === "tickets"
                   ? "bg-[#245BDB] text-white"
                   : "bg-slate-100 dark:bg-[#1D1F26] text-slate-600 dark:text-[#9CA3AF] hover:text-slate-900 dark:hover:text-white"
               }`}
             >
-              <Clock className="h-3.5 w-3.5" />
-              <span>History ({expiredProxies.length})</span>
+              <Ticket className="h-3.5 w-3.5" />
+              <span>Tickets</span>
             </button>
 
             {purchasedEmails.length > 0 && (
               <button
                 type="button"
-                onClick={() => setWorkspaceView("emails")}
+                onClick={() => setSecondaryView("emails")}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
-                  workspaceView === "emails"
+                  secondaryView === "emails"
                     ? "bg-[#245BDB] text-white"
                     : "bg-slate-100 dark:bg-[#1D1F26] text-slate-600 dark:text-[#9CA3AF] hover:text-slate-900 dark:hover:text-white"
                 }`}
@@ -693,19 +765,6 @@ export function DashboardTabs() {
                 <span>Emails ({purchasedEmails.length})</span>
               </button>
             )}
-
-            <button
-              type="button"
-              onClick={() => setWorkspaceView("tickets")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
-                workspaceView === "tickets"
-                  ? "bg-[#245BDB] text-white"
-                  : "bg-slate-100 dark:bg-[#1D1F26] text-slate-600 dark:text-[#9CA3AF] hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              <Ticket className="h-3.5 w-3.5" />
-              <span>Tickets</span>
-            </button>
 
             <Link
               href="/dashboard/settings"
@@ -726,31 +785,31 @@ export function DashboardTabs() {
           </div>
         </div>
 
-        {/* Workspace View Body */}
-        {workspaceView === "section" && (
+        {/* Selected Category: Active Proxies View */}
+        {secondaryView === "proxies" && categoryAction === "active" && (
           <div>
-            {renderExportToolbar(currentSectionProxies, selectedSection)}
-            {currentSectionProxies.length === 0 ? (
+            {renderExportToolbar(currentActiveProxies, selectedCategory)}
+            {currentActiveProxies.length === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-200 dark:border-[#272A34] bg-slate-50/50 dark:bg-[#181A20] p-8 sm:p-10 text-center space-y-3">
                 <p className="text-sm font-bold text-slate-900 dark:text-white">
-                  No active {sectionLogTitle} yet
+                  No active {categoryName} proxies yet
                 </p>
                 <p className="text-xs text-slate-500 dark:text-[#8E95A2] max-w-md mx-auto">
-                  Tap <strong>BUY NOW</strong> to deploy instant {sectionLogTitle.toLowerCase()} with automated M-Pesa, Wallet, or Litecoin delivery.
+                  Tap <strong>Buy Now</strong> to deploy instant {categoryName.toLowerCase()} proxies with automated M-Pesa, Wallet, or Litecoin delivery.
                 </p>
                 <div className="pt-1">
                   <Link
-                    href={`/buy?category=${selectedSection}`}
+                    href={`/buy?category=${selectedCategory}`}
                     className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-extrabold tracking-wide shadow-md shadow-emerald-600/20 transition-all"
                   >
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#4ADE80] ring-2 ring-white/30" />
-                    <span>BUY NOW</span>
+                    <ShoppingCart className="h-4 w-4" />
+                    <span>Buy {categoryName} Now</span>
                   </Link>
                 </div>
               </div>
             ) : (
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {currentSectionProxies.map((proxy) => (
+              <div className="grid gap-3.5 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {currentActiveProxies.map((proxy) => (
                   <ProxyCard
                     key={proxy.id}
                     proxy={proxy}
@@ -763,44 +822,22 @@ export function DashboardTabs() {
           </div>
         )}
 
-        {workspaceView === "all" && (
+        {/* Selected Category: Purchase History View */}
+        {secondaryView === "proxies" && categoryAction === "history" && (
           <div>
-            {renderExportToolbar(activeProxies, "all-active")}
-            {activeProxies.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 dark:border-[#272A34] bg-slate-50/50 dark:bg-[#181A20] p-8 sm:p-10 text-center space-y-3">
-                <p className="text-sm font-bold text-slate-900 dark:text-white">No Active Proxies</p>
-                <p className="text-xs text-slate-500 dark:text-[#8E95A2] max-w-md mx-auto">
-                  Select any category above and tap <strong>BUY NOW</strong> to get started.
+            {currentHistoryProxies.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-200 dark:border-[#272A34] bg-slate-50/50 dark:bg-[#181A20] p-10 text-center space-y-1.5">
+                <Clock className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+                <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                  No {categoryName} purchase history yet
+                </h4>
+                <p className="text-xs text-slate-500 dark:text-[#8E95A2] max-w-sm mx-auto">
+                  Expired and refunded {categoryName.toLowerCase()} proxy records will appear here for your review and audit.
                 </p>
               </div>
             ) : (
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {activeProxies.map((proxy) => (
-                  <ProxyCard
-                    key={proxy.id}
-                    proxy={proxy}
-                    onRefresh={() => fetchData(false)}
-                    onClaimProxy={handleClaimProxy}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {workspaceView === "expired" && (
-          <div>
-            {expiredProxies.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 dark:border-[#272A34] bg-slate-50/50 dark:bg-[#181A20] p-10 text-center">
-                <Clock className="h-9 w-9 text-slate-400 mx-auto mb-2.5" />
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-1">No Purchase History Yet</h4>
-                <p className="text-xs text-slate-500 dark:text-[#8E95A2]">
-                  Expired and refunded proxy records appear here so you can review notes and history.
-                </p>
-              </div>
-            ) : (
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {expiredProxies.map((proxy) => (
+              <div className="grid gap-3.5 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {currentHistoryProxies.map((proxy) => (
                   <ProxyCard
                     key={proxy.id}
                     proxy={proxy}
@@ -814,8 +851,35 @@ export function DashboardTabs() {
           </div>
         )}
 
-        {workspaceView === "emails" && (
-          <div className="space-y-4">
+        {/* All Active Endpoints View */}
+        {secondaryView === "all" && (
+          <div>
+            {renderExportToolbar(activeProxies, "all-active")}
+            {activeProxies.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-200 dark:border-[#272A34] bg-slate-50/50 dark:bg-[#181A20] p-8 sm:p-10 text-center space-y-3">
+                <p className="text-sm font-bold text-slate-900 dark:text-white">No Active Proxies</p>
+                <p className="text-xs text-slate-500 dark:text-[#8E95A2] max-w-md mx-auto">
+                  Select any category above and tap <strong>Buy Now</strong> to get started.
+                </p>
+              </div>
+            ) : (
+              <div className="grid gap-3.5 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {activeProxies.map((proxy) => (
+                  <ProxyCard
+                    key={proxy.id}
+                    proxy={proxy}
+                    onRefresh={() => fetchData(false)}
+                    onClaimProxy={handleClaimProxy}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Purchased Emails View */}
+        {secondaryView === "emails" && (
+          <div className="space-y-3">
             {purchasedEmails.map((email) => {
               const passwordVisible = visiblePasswords.has(email.id)
               const handleCopy = (text: string, type: string) => {
@@ -870,7 +934,8 @@ export function DashboardTabs() {
           </div>
         )}
 
-        {workspaceView === "tickets" && (
+        {/* Support Tickets View */}
+        {secondaryView === "tickets" && (
           <CustomerTickets
             initialClaim={initialClaim}
             onClearInitialClaim={handleClearInitialClaim}
