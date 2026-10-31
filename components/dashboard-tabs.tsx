@@ -308,41 +308,12 @@ export function DashboardTabs() {
     return `KES ${minPrice.toLocaleString()}${unitSuffix}`
   }
 
-  // Expiry date calculation for the selected category's active proxies
-  const latestExpiryText = (() => {
-    if (currentActiveProxies.length === 0) return "--"
-    const timestamps = currentActiveProxies
-      .map((p) => new Date(p.expiresAt).getTime())
-      .filter((t) => !Number.isNaN(t))
-    if (timestamps.length === 0) return "--"
-    const maxTs = Math.max(...timestamps)
-    return new Date(maxTs).toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    })
-  })()
-
   const categoryName =
     selectedCategory === "fb_marketplace"
       ? "Facebook Marketplace"
       : selectedCategory === "residential"
         ? "Premium Residential"
         : "Static Residential / ISP"
-
-  const sectionAccentColor =
-    selectedCategory === "fb_marketplace"
-      ? "text-[#2E90FA]"
-      : selectedCategory === "residential"
-        ? "text-[#22C55E]"
-        : "text-[#F59E0B]"
-
-  const sectionAccentPill =
-    selectedCategory === "fb_marketplace"
-      ? "bg-[#2E90FA]"
-      : selectedCategory === "residential"
-        ? "bg-[#22C55E]"
-        : "bg-[#F59E0B]"
 
   // Export handlers
   const formatProxyLine = (p: DashboardProxyItem) =>
@@ -533,148 +504,120 @@ export function DashboardTabs() {
         </div>
       </div>
 
-      {/* 2. PRODUCT INFORMATION SECTION & 3 ACTION BUTTONS (NO PRICING BUTTON) */}
-      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-6 transition-all">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6">
-          {/* Left Info: Descriptions, Eyebrows, Highlights */}
-          <div className="flex-1 min-w-0 flex flex-col justify-between">
-            <div className="flex flex-col sm:flex-row items-start gap-3.5 sm:gap-4">
-              <CategoryIcon category={selectedCategory} size="lg" />
+      {/* 2. PRODUCT INFORMATION SECTION & 3 ACTION BUTTONS (NO PRICING BUTTON, NO CLUTTER) */}
+      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-5 transition-all">
+        <div className="flex flex-col gap-4">
+          {/* Top Info: Icon, Descriptions, Eyebrows, Highlights */}
+          <div className="flex flex-col sm:flex-row items-start gap-3.5 sm:gap-4">
+            <CategoryIcon category={selectedCategory} size="lg" />
 
-              <div className="space-y-1 sm:space-y-1.5 min-w-0">
-                {selectedCategory === "fb_marketplace" && (
-                  <>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#2E90FA]/12 text-[#2E90FA] border border-[#2E90FA]/25">
-                      Bambi Proxy
-                    </span>
-                    <h3 className="text-sm sm:text-base md:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
-                      PREMIUM RESIDENTIAL PROXIES FOR FACEBOOK MARKETPLACE
-                    </h3>
-                    <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9CA3AF] leading-relaxed max-w-2xl">
-                      Reliable Residential Proxy Solutions for Facebook Marketplace Listing Activities.
-                    </p>
-                  </>
-                )}
-
-                {selectedCategory === "residential" && (
-                  <>
-                    <h3 className="text-sm sm:text-base md:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
-                      PREMIUM RESIDENTIAL PROXIES
-                    </h3>
-                    <p className="text-xs font-extrabold tracking-wide text-slate-700 dark:text-slate-200">
-                      IDEAL FOR REMOTE WORK &amp; ONLINE BUSINESS ACTIVITIES
-                    </p>
-                    <p className="text-[11px] sm:text-xs font-extrabold tracking-wider text-emerald-600 dark:text-[#4ADE80]">
-                      HIGH-SPEED • STABLE • UNUSED • NON-BLACKLISTED
-                    </p>
-                    <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9CA3AF] leading-relaxed max-w-2xl">
-                      Get access to premium-quality residential proxies designed to deliver speed, stability, and reliable connectivity.
-                    </p>
-                  </>
-                )}
-
-                {selectedCategory === "static_isp" && (
-                  <>
-                    <h3 className="text-sm sm:text-base md:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
-                      STATIC RESIDENTIAL / ISP PROXIES
-                    </h3>
-                    <p className="text-xs font-extrabold tracking-wide text-amber-600 dark:text-[#FBBF24]">
-                      PREMIUM ISP PROXIES WITH UNLIMITED SESSIONS &amp; STATE/CITY TARGETING
-                    </p>
-                    <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9CA3AF] leading-relaxed max-w-2xl">
-                      Get fast, private, and reliable connections with a dedicated IP address that&apos;s yours alone. Enjoy premium ISP providers, unlimited sessions, precise state and city targeting, and reliable performance for secure automation and web scraping.
-                    </p>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {/* Dotted Divider + Starting Price + 3 Horizontally Arranged Action Buttons */}
-            <div className="mt-4 pt-3.5 border-t border-dashed border-slate-200 dark:border-[#272A33] flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-              <div className="flex items-baseline sm:block gap-2">
-                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-[#8E95A2]">Starts from</p>
-                <p className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
-                  {formatDetailStartsPrice(currentMinPrice)}
-                </p>
-              </div>
-
-              {/* 3 Horizontal Actions: Active Proxies | Purchase History | Buy Now */}
-              <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5 w-full sm:w-auto">
-                {/* Action 1: Active Proxies */}
-                <button
-                  type="button"
-                  onClick={() => handleSelectAction("active")}
-                  aria-pressed={secondaryView === "proxies" && categoryAction === "active"}
-                  className={`h-9 sm:h-10 px-2 sm:px-3.5 rounded-xl text-xs font-bold transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer border select-none ${
-                    secondaryView === "proxies" && categoryAction === "active"
-                      ? "bg-blue-500/15 border-blue-500/40 text-[#245BDB] dark:text-[#3B82F6] shadow-xs"
-                      : "bg-slate-100/90 dark:bg-[#1E2129] border-slate-200 dark:border-[#2D313C] text-slate-700 dark:text-slate-300 hover:bg-slate-200/90 dark:hover:bg-[#272B35]"
-                  }`}
-                  title={`View active ${categoryName} proxies`}
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[#245BDB] dark:text-[#3B82F6]" />
-                  <span className="truncate">
-                    <span className="hidden sm:inline">Active Proxies</span>
-                    <span className="sm:hidden">Active</span>
-                    {currentActiveProxies.length > 0 && ` (${currentActiveProxies.length})`}
+            <div className="space-y-1 sm:space-y-1.5 min-w-0 flex-1">
+              {selectedCategory === "fb_marketplace" && (
+                <>
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#2E90FA]/12 text-[#2E90FA] border border-[#2E90FA]/25">
+                    Bambi Proxy
                   </span>
-                </button>
+                  <h3 className="text-sm sm:text-base md:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
+                    PREMIUM RESIDENTIAL PROXIES FOR FACEBOOK MARKETPLACE
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9CA3AF] leading-relaxed max-w-3xl">
+                    Reliable Residential Proxy Solutions for Facebook Marketplace Listing Activities.
+                  </p>
+                </>
+              )}
 
-                {/* Action 2: Purchase History */}
-                <button
-                  type="button"
-                  onClick={() => handleSelectAction("history")}
-                  aria-pressed={secondaryView === "proxies" && categoryAction === "history"}
-                  className={`h-9 sm:h-10 px-2 sm:px-3.5 rounded-xl text-xs font-bold transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer border select-none ${
-                    secondaryView === "proxies" && categoryAction === "history"
-                      ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-slate-900 dark:border-white shadow-xs"
-                      : "bg-slate-100/90 dark:bg-[#1E2129] border-slate-200 dark:border-[#2D313C] text-slate-700 dark:text-slate-300 hover:bg-slate-200/90 dark:hover:bg-[#272B35]"
-                  }`}
-                  title={`View previously purchased ${categoryName} proxies`}
-                >
-                  <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
-                  <span className="truncate">
-                    <span className="hidden sm:inline">Purchase History</span>
-                    <span className="sm:hidden">History</span>
-                    {currentHistoryProxies.length > 0 && ` (${currentHistoryProxies.length})`}
-                  </span>
-                </button>
+              {selectedCategory === "residential" && (
+                <>
+                  <h3 className="text-sm sm:text-base md:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
+                    PREMIUM RESIDENTIAL PROXIES
+                  </h3>
+                  <p className="text-xs font-extrabold tracking-wide text-slate-700 dark:text-slate-200">
+                    IDEAL FOR REMOTE WORK &amp; ONLINE BUSINESS ACTIVITIES
+                  </p>
+                  <p className="text-[11px] sm:text-xs font-extrabold tracking-wider text-emerald-600 dark:text-[#4ADE80]">
+                    HIGH-SPEED • STABLE • UNUSED • NON-BLACKLISTED
+                  </p>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9CA3AF] leading-relaxed max-w-3xl">
+                    Get access to premium-quality residential proxies designed to deliver speed, stability, and reliable connectivity.
+                  </p>
+                </>
+              )}
 
-                {/* Action 3: Buy Now */}
-                <Link
-                  href={`/buy?category=${selectedCategory}`}
-                  className="h-9 sm:h-10 px-2 sm:px-4 rounded-xl bg-[#16A34A] hover:bg-[#15803D] active:scale-[0.98] text-white text-xs font-extrabold tracking-wide shadow-md shadow-emerald-600/20 border border-emerald-500/30 transition-all inline-flex items-center justify-center gap-1.5 select-none"
-                  title={`Buy ${categoryName} proxies`}
-                >
-                  <ShoppingCart className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
-                  <span className="truncate">Buy Now</span>
-                </Link>
-              </div>
+              {selectedCategory === "static_isp" && (
+                <>
+                  <h3 className="text-sm sm:text-base md:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
+                    STATIC RESIDENTIAL / ISP PROXIES
+                  </h3>
+                  <p className="text-xs font-extrabold tracking-wide text-amber-600 dark:text-[#FBBF24]">
+                    PREMIUM ISP PROXIES WITH UNLIMITED SESSIONS &amp; STATE/CITY TARGETING
+                  </p>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9CA3AF] leading-relaxed max-w-3xl">
+                    Get fast, private, and reliable connections with a dedicated IP address that&apos;s yours alone. Enjoy premium ISP providers, unlimited sessions, precise state and city targeting, and reliable performance for secure automation and web scraping.
+                  </p>
+                </>
+              )}
             </div>
           </div>
 
-          {/* Right Stats Box: Remaining IPs & Expiry Date & Top Up */}
-          <div className="w-full lg:w-[270px] shrink-0 rounded-2xl border border-slate-200 dark:border-[#262932] overflow-hidden">
-            <div className="bg-slate-50 dark:bg-[#1F2229] px-4 py-3.5 sm:px-5 sm:py-4">
-              <p className="text-xs font-medium text-slate-500 dark:text-[#9CA3AF]">
-                {selectedCategory === "static_isp" ? "Dedicated ISP IPs" : "Remaining IPs"}
-              </p>
-              <p className={`text-2xl sm:text-[28px] font-extrabold mt-0.5 leading-tight ${sectionAccentColor}`}>
-                {currentActiveProxies.length} IPs
+          {/* Dotted Divider + Starting Price + 3 Horizontally Arranged Action Buttons */}
+          <div className="pt-3.5 border-t border-dashed border-slate-200 dark:border-[#272A33] flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+            <div className="flex items-baseline sm:block gap-2">
+              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-[#8E95A2]">Starts from</p>
+              <p className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+                {formatDetailStartsPrice(currentMinPrice)}
               </p>
             </div>
-            <div className="bg-white dark:bg-[#17191F] px-4 py-3 sm:px-5 sm:py-3.5 border-t border-slate-200 dark:border-[#262932] flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-[11px] font-medium text-slate-500 dark:text-[#8E95A2]">Expiry Date</p>
-                <p className="text-xs font-bold text-slate-900 dark:text-white mt-0.5 truncate">
-                  {latestExpiryText}
-                </p>
-              </div>
-              <Link
-                href="/topup"
-                className="h-8 sm:h-8.5 px-3.5 rounded-lg bg-[#1668DC] hover:bg-[#1D74F2] text-white text-xs font-bold inline-flex items-center justify-center shrink-0 transition-colors shadow-xs"
+
+            {/* 3 Horizontal Actions: Active Proxies | Purchase History | Buy Now */}
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5 w-full sm:w-auto">
+              {/* Action 1: Active Proxies */}
+              <button
+                type="button"
+                onClick={() => handleSelectAction("active")}
+                aria-pressed={secondaryView === "proxies" && categoryAction === "active"}
+                className={`h-9 sm:h-10 px-2 sm:px-4 rounded-xl text-xs font-bold transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer border select-none ${
+                  secondaryView === "proxies" && categoryAction === "active"
+                    ? "bg-blue-500/15 border-blue-500/40 text-[#245BDB] dark:text-[#3B82F6] shadow-xs"
+                    : "bg-slate-100/90 dark:bg-[#1E2129] border-slate-200 dark:border-[#2D313C] text-slate-700 dark:text-slate-300 hover:bg-slate-200/90 dark:hover:bg-[#272B35]"
+                }`}
+                title={`View active ${categoryName} proxies`}
               >
-                Top Up
+                <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[#245BDB] dark:text-[#3B82F6]" />
+                <span className="truncate">
+                  <span className="hidden sm:inline">Active Proxies</span>
+                  <span className="sm:hidden">Active</span>
+                  {currentActiveProxies.length > 0 && ` (${currentActiveProxies.length})`}
+                </span>
+              </button>
+
+              {/* Action 2: Purchase History */}
+              <button
+                type="button"
+                onClick={() => handleSelectAction("history")}
+                aria-pressed={secondaryView === "proxies" && categoryAction === "history"}
+                className={`h-9 sm:h-10 px-2 sm:px-4 rounded-xl text-xs font-bold transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer border select-none ${
+                  secondaryView === "proxies" && categoryAction === "history"
+                    ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-slate-900 dark:border-white shadow-xs"
+                    : "bg-slate-100/90 dark:bg-[#1E2129] border-slate-200 dark:border-[#2D313C] text-slate-700 dark:text-slate-300 hover:bg-slate-200/90 dark:hover:bg-[#272B35]"
+                }`}
+                title={`View previously purchased ${categoryName} proxies`}
+              >
+                <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="truncate">
+                  <span className="hidden sm:inline">Purchase History</span>
+                  <span className="sm:hidden">History</span>
+                  {currentHistoryProxies.length > 0 && ` (${currentHistoryProxies.length})`}
+                </span>
+              </button>
+
+              {/* Action 3: Buy Now */}
+              <Link
+                href={`/buy?category=${selectedCategory}`}
+                className="h-9 sm:h-10 px-2 sm:px-4 rounded-xl bg-[#16A34A] hover:bg-[#15803D] active:scale-[0.98] text-white text-xs font-extrabold tracking-wide shadow-md shadow-emerald-600/20 border border-emerald-500/30 transition-all inline-flex items-center justify-center gap-1.5 select-none"
+                title={`Buy ${categoryName} proxies`}
+              >
+                <ShoppingCart className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="truncate">Buy Now</span>
               </Link>
             </div>
           </div>
@@ -682,109 +625,7 @@ export function DashboardTabs() {
       </div>
 
       {/* 3. DYNAMIC DATA WORKSPACE: Shows only the selected category's data */}
-      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-5 space-y-4">
-        {/* Workspace Sub-Header & Controls */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-[#22252C]">
-          <div className="flex items-center justify-between md:justify-start gap-2.5">
-            <div className="flex items-center gap-2.5">
-              <span className={`h-4 w-1.5 rounded-full ${sectionAccentPill}`} />
-              <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                {secondaryView === "proxies"
-                  ? categoryAction === "active"
-                    ? `${categoryName} — Active Proxies (${currentActiveProxies.length})`
-                    : `${categoryName} — Purchase History (${currentHistoryProxies.length})`
-                  : secondaryView === "all"
-                    ? `All Active Endpoints (${activeProxies.length})`
-                    : secondaryView === "emails"
-                      ? `Purchased Emails (${purchasedEmails.length})`
-                      : "Support Tickets"}
-              </h3>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => fetchData(true)}
-              title="Refresh endpoints"
-              className="md:hidden h-8 w-8 rounded-lg border border-slate-200 dark:border-[#282B34] bg-slate-50 dark:bg-[#1B1D24] flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
-            </button>
-          </div>
-
-          {/* Secondary Controls (Support Tickets, Emails, SOCKS5 Auth, Refresh) */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setSecondaryView("proxies")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                secondaryView === "proxies"
-                  ? "bg-[#245BDB] text-white"
-                  : "bg-slate-100 dark:bg-[#1D1F26] text-slate-600 dark:text-[#9CA3AF] hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              Selected Category
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSecondaryView("all")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
-                secondaryView === "all"
-                  ? "bg-[#245BDB] text-white"
-                  : "bg-slate-100 dark:bg-[#1D1F26] text-slate-600 dark:text-[#9CA3AF] hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              <Layers className="h-3.5 w-3.5" />
-              <span>All Active ({activeProxies.length})</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSecondaryView("tickets")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
-                secondaryView === "tickets"
-                  ? "bg-[#245BDB] text-white"
-                  : "bg-slate-100 dark:bg-[#1D1F26] text-slate-600 dark:text-[#9CA3AF] hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              <Ticket className="h-3.5 w-3.5" />
-              <span>Tickets</span>
-            </button>
-
-            {purchasedEmails.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setSecondaryView("emails")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
-                  secondaryView === "emails"
-                    ? "bg-[#245BDB] text-white"
-                    : "bg-slate-100 dark:bg-[#1D1F26] text-slate-600 dark:text-[#9CA3AF] hover:text-slate-900 dark:hover:text-white"
-                }`}
-              >
-                <Mail className="h-3.5 w-3.5" />
-                <span>Emails ({purchasedEmails.length})</span>
-              </button>
-            )}
-
-            <Link
-              href="/dashboard/settings"
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-[#1D1F26] text-slate-600 dark:text-[#9CA3AF] hover:text-slate-900 dark:hover:text-white inline-flex items-center gap-1.5 transition-colors"
-            >
-              <KeyRound className="h-3.5 w-3.5 text-[#2E90FA]" />
-              <span className="hidden sm:inline">SOCKS5 Auth</span>
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => fetchData(true)}
-              title="Refresh endpoints"
-              className="hidden md:flex h-8 w-8 rounded-lg border border-slate-200 dark:border-[#282B34] bg-slate-50 dark:bg-[#1D1F26] items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
-            </button>
-          </div>
-        </div>
-
+      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-5">
         {/* Selected Category: Active Proxies View */}
         {secondaryView === "proxies" && categoryAction === "active" && (
           <div>
@@ -851,96 +692,25 @@ export function DashboardTabs() {
           </div>
         )}
 
-        {/* All Active Endpoints View */}
-        {secondaryView === "all" && (
-          <div>
-            {renderExportToolbar(activeProxies, "all-active")}
-            {activeProxies.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 dark:border-[#272A34] bg-slate-50/50 dark:bg-[#181A20] p-8 sm:p-10 text-center space-y-3">
-                <p className="text-sm font-bold text-slate-900 dark:text-white">No Active Proxies</p>
-                <p className="text-xs text-slate-500 dark:text-[#8E95A2] max-w-md mx-auto">
-                  Select any category above and tap <strong>Buy Now</strong> to get started.
-                </p>
-              </div>
-            ) : (
-              <div className="grid gap-3.5 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {activeProxies.map((proxy) => (
-                  <ProxyCard
-                    key={proxy.id}
-                    proxy={proxy}
-                    onRefresh={() => fetchData(false)}
-                    onClaimProxy={handleClaimProxy}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Purchased Emails View */}
-        {secondaryView === "emails" && (
-          <div className="space-y-3">
-            {purchasedEmails.map((email) => {
-              const passwordVisible = visiblePasswords.has(email.id)
-              const handleCopy = (text: string, type: string) => {
-                navigator.clipboard.writeText(text)
-                setCopiedItem(`${email.id}-${type}`)
-                setTimeout(() => setCopiedItem(null), 2000)
-              }
-              const togglePasswordVisibility = () => {
-                setVisiblePasswords((prev) => {
-                  const newSet = new Set(prev)
-                  if (newSet.has(email.id)) newSet.delete(email.id)
-                  else newSet.add(email.id)
-                  return newSet
-                })
-              }
-
-              return (
-                <Card
-                  key={email.id}
-                  className="bg-slate-50 dark:bg-[#181A20] border border-slate-200 dark:border-[#262932] rounded-xl"
-                >
-                  <CardContent className="p-4 sm:p-5 space-y-3">
-                    <div className="flex items-center justify-between gap-3 rounded-lg bg-white dark:bg-[#121419] border border-slate-200 dark:border-[#262932] p-3">
-                      <div className="min-w-0">
-                        <p className="text-[10px] font-bold uppercase text-slate-400">Email Address</p>
-                        <p className="font-semibold text-sm break-all">{email.emailAddress}</p>
-                      </div>
-                      <Button variant="ghost" size="sm" onClick={() => handleCopy(email.emailAddress, "email")}>
-                        <Copy className={`h-4 w-4 ${copiedItem === `${email.id}-email` ? "text-[#3B82F6]" : "text-slate-400"}`} />
-                      </Button>
-                    </div>
-                    <div className="flex items-center justify-between gap-3 rounded-lg bg-white dark:bg-[#121419] border border-slate-200 dark:border-[#262932] p-3">
-                      <div className="min-w-0">
-                        <p className="text-[10px] font-bold uppercase text-slate-400">Password</p>
-                        <p className="font-mono text-sm font-semibold">
-                          {passwordVisible ? email.password : "••••••••••••"}
-                        </p>
-                      </div>
-                      <div className="flex gap-1">
-                        <Button variant="ghost" size="sm" onClick={togglePasswordVisibility}>
-                          {passwordVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                        </Button>
-                        <Button variant="ghost" size="sm" onClick={() => handleCopy(email.password, "password")}>
-                          <Copy className={`h-4 w-4 ${copiedItem === `${email.id}-password` ? "text-[#3B82F6]" : "text-slate-400"}`} />
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              )
-            })}
-          </div>
-        )}
-
-        {/* Support Tickets View */}
+        {/* Support Tickets View (When claiming a proxy) */}
         {secondaryView === "tickets" && (
-          <CustomerTickets
-            initialClaim={initialClaim}
-            onClearInitialClaim={handleClearInitialClaim}
-            onTicketCreated={() => fetchData(false)}
-          />
+          <div className="space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#22252C]">
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Support Tickets</h3>
+              <button
+                type="button"
+                onClick={() => setSecondaryView("proxies")}
+                className="text-xs font-bold text-[#245BDB] dark:text-[#3B82F6] hover:underline cursor-pointer"
+              >
+                &larr; Back to {categoryName} Proxies
+              </button>
+            </div>
+            <CustomerTickets
+              initialClaim={initialClaim}
+              onClearInitialClaim={handleClearInitialClaim}
+              onTicketCreated={() => fetchData(false)}
+            />
+          </div>
         )}
       </div>
     </div>
