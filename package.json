@@ -1,9 +1,9 @@
 {
-  "name": "my-v0-project",
+  "name": "bambi-proxy",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "build": "next build",
     "start": "next start",
     "lint": "eslint ."
