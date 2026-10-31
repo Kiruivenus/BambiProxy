@@ -64,63 +64,73 @@ export function SettingsPasswordForm() {
   }
 
   return (
-    <div className="bg-white dark:bg-card rounded-2xl shadow-xs border border-slate-200 dark:border-border p-6 md:p-8">
-      <h2 className="text-lg font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-border pb-4 mb-6">Security & Password</h2>
+    <div className="bg-white dark:bg-[#141519] rounded-2xl border border-slate-200 dark:border-[#22252C] p-4 sm:p-5">
+      <h2 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-[#22252C] pb-3 mb-4">
+        Security &amp; Password
+      </h2>
       
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5 max-w-xl">
-        <div className="space-y-2">
-          <Label htmlFor="currentPassword" className="text-slate-700 dark:text-zinc-300 font-semibold text-sm">Current Password</Label>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3.5 max-w-xl">
+        <div className="space-y-1.5">
+          <Label htmlFor="currentPassword" className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+            Current Password
+          </Label>
           <Input
             id="currentPassword"
             type="password"
             {...form.register("currentPassword")}
-            className="w-full h-12 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl px-4 text-slate-900 dark:text-white focus:border-blue-600 dark:focus:border-blue-600 focus:ring-1 focus:ring-blue-650 transition-all outline-none"
+            className="w-full h-9 sm:h-10 bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#262934] rounded-xl px-3.5 text-xs text-slate-900 dark:text-white font-medium focus:ring-1 focus:ring-blue-500"
           />
           {form.formState.errors.currentPassword && (
-            <p className="text-sm text-destructive font-medium">{form.formState.errors.currentPassword.message}</p>
+            <p className="text-xs text-destructive font-medium">{form.formState.errors.currentPassword.message}</p>
           )}
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="newPassword" className="text-slate-700 dark:text-zinc-300 font-semibold text-sm">New Password</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="newPassword" className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+            New Password
+          </Label>
           <Input
             id="newPassword"
             type="password"
             {...form.register("newPassword")}
-            className="w-full h-12 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl px-4 text-slate-900 dark:text-white focus:border-blue-600 dark:focus:border-blue-600 focus:ring-1 focus:ring-blue-650 transition-all outline-none"
+            className="w-full h-9 sm:h-10 bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#262934] rounded-xl px-3.5 text-xs text-slate-900 dark:text-white font-medium focus:ring-1 focus:ring-blue-500"
           />
           {form.formState.errors.newPassword && (
-            <p className="text-sm text-destructive font-medium">{form.formState.errors.newPassword.message}</p>
+            <p className="text-xs text-destructive font-medium">{form.formState.errors.newPassword.message}</p>
           )}
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="confirmPassword" className="text-slate-700 dark:text-zinc-300 font-semibold text-sm">Confirm New Password</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="confirmPassword" className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+            Confirm New Password
+          </Label>
           <Input
             id="confirmPassword"
             type="password"
             {...form.register("confirmPassword")}
-            className="w-full h-12 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl px-4 text-slate-900 dark:text-white focus:border-blue-600 dark:focus:border-blue-600 focus:ring-1 focus:ring-blue-650 transition-all outline-none"
+            className="w-full h-9 sm:h-10 bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#262934] rounded-xl px-3.5 text-xs text-slate-900 dark:text-white font-medium focus:ring-1 focus:ring-blue-500"
           />
           {form.formState.errors.confirmPassword && (
-            <p className="text-sm text-destructive font-medium">{form.formState.errors.confirmPassword.message}</p>
+            <p className="text-xs text-destructive font-medium">{form.formState.errors.confirmPassword.message}</p>
           )}
         </div>
 
-        <Button 
-          type="submit" 
-          disabled={isPending}
-          className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 h-11 rounded-xl transition-colors w-fit mt-4 cursor-pointer"
-        >
-          {isPending ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Updating...
-            </>
-          ) : (
-            "Update Password"
-          )}
-        </Button>
+        <div className="pt-1">
+          <Button 
+            type="submit" 
+            disabled={isPending}
+            className="bg-[#245BDB] hover:bg-[#1677FF] text-white font-bold text-xs px-4 h-8 sm:h-9 rounded-xl transition-all cursor-pointer"
+          >
+            {isPending ? (
+              <>
+                <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+                Updating...
+              </>
+            ) : (
+              "Update Password"
+            )}
+          </Button>
+        </div>
       </form>
     </div>
   )

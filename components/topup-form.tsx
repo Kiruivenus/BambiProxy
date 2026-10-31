@@ -216,21 +216,21 @@ export function TopUpForm({ currentBalance }: TopUpFormProps) {
   const usdEquivalent = amount && !isNaN(Number(amount)) ? (Number(amount) / kesToUsdRate).toFixed(2) : "0.00"
 
   return (
-    <div className="w-full max-w-xl mx-auto bg-white dark:bg-[#0B0D12] rounded-2xl shadow-lg border border-slate-200 dark:border-[#181D29] overflow-hidden">
+    <div className="w-full max-w-xl mx-auto bg-white dark:bg-[#141519] rounded-2xl border border-slate-200 dark:border-[#22252C] overflow-hidden">
       {/* Current Balance Header */}
-      <div className="bg-slate-50 dark:bg-[#11151D] p-5 border-b border-slate-200 dark:border-[#181D29] flex justify-between items-center">
-        <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+      <div className="bg-slate-50/60 dark:bg-[#181A20] p-4 border-b border-slate-200 dark:border-[#22252C] flex justify-between items-center">
+        <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-[#8E95A2] uppercase tracking-wider">
           CURRENT WALLET BALANCE
         </span>
-        <div className="bg-[#245BDB]/10 text-[#245BDB] dark:text-[#3B82F6] border border-[#245BDB]/20 px-3 py-1 rounded-full font-bold text-sm flex items-center gap-2">
-          <Wallet className="h-4 w-4" />
+        <div className="bg-[#2E90FA]/10 text-[#2E90FA] dark:text-[#3B82F6] border border-[#2E90FA]/20 px-2.5 py-0.5 rounded-full font-bold text-xs flex items-center gap-1.5">
+          <Wallet className="h-3.5 w-3.5" />
           <span>KES {currentBalance.toLocaleString()}</span>
         </div>
       </div>
 
       {/* Method Switcher */}
-      <div className="px-6 pt-6">
-        <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29]">
+      <div className="px-4 sm:px-5 pt-4">
+        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-[#181A20] border border-slate-200 dark:border-[#262934]">
           <button
             type="button"
             onClick={() => {
@@ -267,7 +267,7 @@ export function TopUpForm({ currentBalance }: TopUpFormProps) {
       </div>
 
       {method === "mpesa" ? (
-        <form onSubmit={handleMpesaSubmit} className="p-6 flex flex-col gap-5">
+        <form onSubmit={handleMpesaSubmit} className="p-4 sm:p-5 flex flex-col gap-4">
           {error && (
             <div className="rounded-xl bg-red-500/10 p-3 text-xs font-semibold text-red-500 flex items-center gap-2 border border-red-500/20">
               <AlertCircle className="h-4 w-4 shrink-0" />
@@ -277,24 +277,24 @@ export function TopUpForm({ currentBalance }: TopUpFormProps) {
 
           {paymentStatus === "pending" && (
             <div className="rounded-xl bg-blue-500/10 p-5 text-center border border-blue-500/20 space-y-2">
-              <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#245BDB]" />
-              <p className="font-bold text-sm text-slate-900 dark:text-white">Check your phone for M-Pesa prompt</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Enter your secure PIN to complete deposit</p>
+              <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#2E90FA]" />
+              <p className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white">Check your phone for M-Pesa prompt</p>
+              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Enter your secure PIN to complete deposit</p>
             </div>
           )}
 
           {paymentStatus === "success" && (
             <div className="rounded-xl bg-emerald-500/10 p-5 text-center border border-emerald-500/20 space-y-2">
-              <CheckCircle className="mx-auto h-8 w-8 text-emerald-500" />
-              <p className="font-bold text-sm text-emerald-600 dark:text-emerald-400">Deposit Successful!</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Refreshing your wallet balance...</p>
+              <CheckCircle className="mx-auto h-7 w-7 text-emerald-500" />
+              <p className="font-bold text-xs sm:text-sm text-emerald-600 dark:text-emerald-400">Deposit Successful!</p>
+              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Refreshing your wallet balance...</p>
             </div>
           )}
 
           {paymentStatus !== "success" && (
             <>
-              <div className="space-y-2">
-                <Label htmlFor="amount" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+              <div className="space-y-1.5">
+                <Label htmlFor="amount" className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                   DEPOSIT AMOUNT (KES)
                 </Label>
                 <Input
@@ -305,18 +305,18 @@ export function TopUpForm({ currentBalance }: TopUpFormProps) {
                   onChange={(e) => setAmount(e.target.value)}
                   min={1}
                   required
-                  className="h-12 bg-white dark:bg-[#11151D] border-slate-200 dark:border-[#181D29] rounded-xl font-semibold"
+                  className="h-9 sm:h-10 bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] rounded-xl text-xs font-semibold"
                 />
-                <div className="flex flex-wrap gap-2 pt-1">
+                <div className="flex flex-wrap gap-1.5 pt-1">
                   {quickAmounts.map((amt) => (
                     <button
                       key={amt}
                       type="button"
                       onClick={() => handleQuickAmount(amt)}
-                      className={`px-3.5 py-1.5 border rounded-lg text-xs font-bold transition-colors ${
+                      className={`px-2.5 py-1 border rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                         amount === amt.toString()
                           ? "bg-[#245BDB] text-white border-[#245BDB]"
-                          : "bg-slate-50 dark:bg-[#11151D] border-slate-200 dark:border-[#181D29] text-slate-600 dark:text-slate-300 hover:border-[#245BDB]"
+                          : "bg-slate-50 dark:bg-[#111318] border-slate-200 dark:border-[#262934] text-slate-600 dark:text-slate-300 hover:border-[#245BDB]"
                       }`}
                     >
                       KES {amt}
@@ -325,8 +325,8 @@ export function TopUpForm({ currentBalance }: TopUpFormProps) {
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="phone" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+              <div className="space-y-1.5">
+                <Label htmlFor="phone" className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                   M-PESA PHONE NUMBER
                 </Label>
                 <Input
@@ -336,13 +336,13 @@ export function TopUpForm({ currentBalance }: TopUpFormProps) {
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
                   required
-                  className="h-12 bg-white dark:bg-[#11151D] border-slate-200 dark:border-[#181D29] rounded-xl font-semibold"
+                  className="h-9 sm:h-10 bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] rounded-xl text-xs font-semibold"
                 />
               </div>
 
               <Button
                 type="submit"
-                className="w-full h-12 bg-[#00A859] hover:bg-[#008f4c] text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all"
+                className="w-full h-9 sm:h-10 bg-[#16A34A] hover:bg-[#15803D] active:scale-[0.98] text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition-all cursor-pointer"
                 disabled={loading || !amount || !phoneNumber}
               >
                 {loading ? (

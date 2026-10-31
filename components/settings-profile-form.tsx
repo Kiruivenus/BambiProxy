@@ -51,7 +51,7 @@ export function SettingsProfileForm({ user }: SettingsProfileFormProps) {
           description: result.error,
         })
       }
-    } catch (error) {
+    } catch {
       toast({
         variant: "destructive",
         title: "Error",
@@ -63,47 +63,55 @@ export function SettingsProfileForm({ user }: SettingsProfileFormProps) {
   }
 
   return (
-    <div className="bg-white dark:bg-card rounded-2xl shadow-xs border border-slate-200 dark:border-border p-6 md:p-8 mb-6">
-      <h2 className="text-lg font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-border pb-4 mb-6">Personal Information</h2>
+    <div className="bg-white dark:bg-[#141519] rounded-2xl border border-slate-200 dark:border-[#22252C] p-4 sm:p-5">
+      <h2 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-[#22252C] pb-3 mb-4">
+        Personal Information
+      </h2>
       
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5 max-w-xl">
-        <div className="space-y-2">
-          <Label htmlFor="email" className="text-slate-700 dark:text-zinc-300 font-semibold text-sm">Email Address</Label>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3.5 max-w-xl">
+        <div className="space-y-1.5">
+          <Label htmlFor="email" className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+            Email Address
+          </Label>
           <Input
             id="email"
             type="email"
             value={user.email}
             disabled
-            className="bg-slate-50 dark:bg-slate-900/50 text-slate-500 dark:text-zinc-500 cursor-not-allowed w-full h-12 rounded-xl border border-slate-200 dark:border-border px-4"
+            className="bg-slate-50 dark:bg-[#181A20] text-slate-500 dark:text-zinc-400 cursor-not-allowed w-full h-9 sm:h-10 rounded-xl border border-slate-200 dark:border-[#262934] px-3.5 text-xs font-medium"
           />
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="name" className="text-slate-700 dark:text-zinc-300 font-semibold text-sm">Full Name</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="name" className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+            Full Name
+          </Label>
           <Input
             id="name"
             {...form.register("name")}
-            className="w-full h-12 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl px-4 text-slate-900 dark:text-white focus:border-blue-600 dark:focus:border-blue-600 focus:ring-1 focus:ring-blue-650 transition-all outline-none"
+            className="w-full h-9 sm:h-10 bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#262934] rounded-xl px-3.5 text-xs text-slate-900 dark:text-white font-medium focus:ring-1 focus:ring-blue-500"
           />
           {form.formState.errors.name && (
-            <p className="text-sm text-destructive font-medium">{form.formState.errors.name.message}</p>
+            <p className="text-xs text-destructive font-medium">{form.formState.errors.name.message}</p>
           )}
         </div>
 
-        <Button 
-          type="submit" 
-          disabled={isPending}
-          className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 h-11 rounded-xl transition-colors w-fit mt-4 cursor-pointer"
-        >
-          {isPending ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Saving...
-            </>
-          ) : (
-            "Save Changes"
-          )}
-        </Button>
+        <div className="pt-1">
+          <Button 
+            type="submit" 
+            disabled={isPending}
+            className="bg-[#245BDB] hover:bg-[#1677FF] text-white font-bold text-xs px-4 h-8 sm:h-9 rounded-xl transition-all cursor-pointer"
+          >
+            {isPending ? (
+              <>
+                <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+                Saving...
+              </>
+            ) : (
+              "Save Changes"
+            )}
+          </Button>
+        </div>
       </form>
     </div>
   )

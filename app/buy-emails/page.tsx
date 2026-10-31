@@ -37,18 +37,27 @@ export default async function BuyEmailsPage() {
 
   return (
     <DashboardLayoutClient user={user}>
-      <div className="space-y-6 max-w-2xl mx-auto">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50/80 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400 text-xs font-bold border border-blue-100/50 dark:border-blue-900/30 shadow-2xs mb-4">
-            <Mail className="h-3.5 w-3.5" strokeWidth={2} />
-            <span>Premium Email Accounts</span>
+      <div className="space-y-4 sm:space-y-5 max-w-2xl mx-auto">
+        {/* Dashboard-Style Header Card */}
+        <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-4.5 transition-all">
+          <div className="flex items-center gap-3 sm:gap-3.5">
+            <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Mail className="h-5 w-5 sm:h-6 sm:w-6" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 shrink-0">
+                  Bambi Proxy
+                </span>
+                <h1 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight leading-snug">
+                  Buy Email Accounts
+                </h1>
+              </div>
+              <p className="text-[11px] sm:text-xs text-slate-600 dark:text-[#9CA3AF] mt-0.5 leading-relaxed truncate sm:whitespace-normal">
+                Select your preferred email domain and purchase premium, high-trust accounts for your business operations.
+              </p>
+            </div>
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-2 font-sans tracking-tight">
-            Buy Email Accounts
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-zinc-400 font-medium leading-relaxed">
-            Select your preferred email domain and purchase premium, high-trust accounts for your business operations.
-          </p>
         </div>
 
         <div>

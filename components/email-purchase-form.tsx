@@ -263,17 +263,17 @@ export function EmailPurchaseForm() {
 
   if (loading) {
     return (
-      <div className="max-w-xl mx-auto bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl shadow-md p-12 flex justify-center animate-in fade-in duration-500">
-        <Loader2 className="h-8 w-8 animate-spin text-indigo-600 dark:text-indigo-400" />
+      <div className="max-w-xl mx-auto bg-white dark:bg-[#141519] border border-slate-200 dark:border-[#22252C] rounded-2xl shadow-sm p-10 flex justify-center animate-in fade-in duration-500">
+        <Loader2 className="h-7 w-7 animate-spin text-[#245BDB]" />
       </div>
     )
   }
 
   if (domains.length === 0) {
     return (
-      <div className="max-w-xl mx-auto bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl shadow-md p-12 text-center animate-in fade-in duration-500">
-        <AlertCircle className="mx-auto h-12 w-12 text-slate-400 dark:text-zinc-550 mb-3" />
-        <p className="text-sm font-semibold text-slate-650 dark:text-zinc-400">
+      <div className="max-w-xl mx-auto bg-white dark:bg-[#141519] border border-slate-200 dark:border-[#22252C] rounded-2xl shadow-sm p-10 text-center animate-in fade-in duration-500">
+        <AlertCircle className="mx-auto h-10 w-10 text-slate-400 dark:text-slate-500 mb-2.5 opacity-70" />
+        <p className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
           No email domains available at the moment. Please check back later.
         </p>
       </div>
@@ -281,75 +281,75 @@ export function EmailPurchaseForm() {
   }
 
   return (
-    <div className="max-w-xl mx-auto bg-white dark:bg-zinc-900 rounded-2xl shadow-md border border-slate-200 dark:border-zinc-800/80 overflow-hidden animate-in fade-in duration-500">
+    <div className="max-w-xl mx-auto bg-white dark:bg-[#141519] rounded-2xl shadow-sm border border-slate-200 dark:border-[#22252C] overflow-hidden animate-in fade-in duration-500">
       {/* Wallet Row (Header of the card) */}
-      <div className="bg-slate-50 dark:bg-zinc-900/60 p-6 rounded-t-2xl border-b border-slate-100 dark:border-zinc-800/85 flex justify-between items-center">
+      <div className="bg-white dark:bg-[#111318] p-4 sm:p-5 rounded-t-2xl border-b border-slate-200 dark:border-[#22252C] flex justify-between items-center">
         <div>
-          <p className="text-xs font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">
+          <p className="text-[10px] font-bold text-slate-500 dark:text-[#8E95A2] uppercase tracking-wider">
             WALLET BALANCE
           </p>
-          <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
+          <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-0.5">
             {balanceLoading ? (
-              <span className="inline-block h-6 w-20 bg-slate-200 dark:bg-zinc-850 animate-pulse rounded-md mt-1" />
+              <span className="inline-block h-6 w-20 bg-slate-200 dark:bg-slate-800 animate-pulse rounded-md" />
             ) : (
               `KES ${balance.toLocaleString()}`
             )}
           </p>
         </div>
         <Button 
-          variant="ghost" 
+          variant="outline" 
           size="sm" 
           type="button" 
           onClick={() => router.push("/topup")}
-          className="text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/20 dark:text-emerald-450 dark:hover:bg-emerald-900/10 px-4 py-2 rounded-full text-sm font-semibold transition-colors border-0 h-auto"
+          className="text-xs font-bold border-slate-200 dark:border-[#262934] bg-white dark:bg-[#141519] text-[#245BDB] dark:text-blue-400 hover:bg-slate-50 dark:hover:text-white dark:hover:bg-[#181A20] px-3.5 h-8 sm:h-9 rounded-xl cursor-pointer"
         >
-          Top Up
+          Top Up Funds
         </Button>
       </div>
 
-      <form onSubmit={handlePurchase} className="p-6 md:p-8 flex flex-col gap-6 bg-white dark:bg-zinc-900 rounded-b-2xl">
+      <form onSubmit={handlePurchase} className="p-4 sm:p-6 flex flex-col gap-5 bg-white dark:bg-[#141519] rounded-b-2xl">
         {error && (
-          <div className="rounded-xl bg-destructive/10 p-3 text-xs font-semibold text-destructive flex items-center gap-2 border border-destructive/20 animate-in fade-in">
-            <AlertCircle className="h-4 w-4 flex-shrink-0" />
+          <div className="rounded-xl bg-red-500/10 p-3 text-xs font-semibold text-red-600 dark:text-red-300 flex items-center gap-2 border border-red-500/30 animate-in fade-in">
+            <AlertCircle className="h-4 w-4 shrink-0 text-red-500 dark:text-red-400" />
             <span>{error}</span>
           </div>
         )}
 
         {paymentStatus === "pending" && (
-          <div className="rounded-xl bg-indigo-50/50 dark:bg-zinc-800/40 p-5 text-center border border-indigo-100/40 dark:border-zinc-800 space-y-2 animate-in fade-in">
-            <Loader2 className="mx-auto h-8 w-8 animate-spin text-indigo-600 dark:text-indigo-400" />
-            <p className="font-bold text-sm text-slate-800 dark:text-zinc-200">Check your phone for M-Pesa prompt</p>
-            <p className="text-xs text-slate-500 dark:text-zinc-400">Enter your secure PIN to complete this payment</p>
+          <div className="rounded-xl bg-blue-500/10 p-4 text-center border border-blue-500/30 space-y-1.5 animate-in fade-in">
+            <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#245BDB] dark:text-[#1677FF]" />
+            <p className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white">Check your phone for M-Pesa prompt</p>
+            <p className="text-[11px] text-slate-600 dark:text-[#9CA3AF]">Enter your secure PIN to complete this payment</p>
           </div>
         )}
 
         {paymentStatus === "success" && (
-          <div className="rounded-xl bg-emerald-50/65 dark:bg-emerald-950/20 p-5 text-center border border-emerald-100/40 dark:border-emerald-900/30 space-y-2 animate-in fade-in">
-            <CheckCircle className="mx-auto h-8 w-8 text-emerald-600 dark:text-emerald-450 animate-bounce" />
-            <p className="font-bold text-sm text-emerald-700 dark:text-emerald-400">Payment Successful!</p>
-            <p className="text-xs text-slate-500 dark:text-zinc-400">Redirecting secure session to your dashboard...</p>
+          <div className="rounded-xl bg-emerald-500/10 p-4 text-center border border-emerald-500/30 space-y-1.5 animate-in fade-in">
+            <CheckCircle className="mx-auto h-7 w-7 text-emerald-500 dark:text-emerald-400 animate-bounce" />
+            <p className="font-bold text-xs sm:text-sm text-emerald-600 dark:text-emerald-400">Payment Successful!</p>
+            <p className="text-[11px] text-slate-600 dark:text-[#9CA3AF]">Redirecting secure session to your dashboard...</p>
           </div>
         )}
 
         {paymentStatus !== "success" && (
           <>
             {/* Domain Selector */}
-            <div>
-              <Label className="text-xs font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider mb-2 block">
+            <div className="space-y-1.5">
+              <Label className="text-[11px] font-bold text-slate-500 dark:text-[#8E95A2] uppercase tracking-wider block">
                 SELECT DOMAIN
               </Label>
               <Select value={selectedDomain} onValueChange={setSelectedDomain}>
-                <SelectTrigger className="w-full h-14 bg-white dark:bg-zinc-900 border border-slate-350 dark:border-zinc-800 rounded-xl px-4 flex items-center justify-between text-slate-700 dark:text-zinc-300 hover:border-slate-400 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none cursor-pointer text-sm font-semibold shadow-2xs">
+                <SelectTrigger className="w-full h-9 sm:h-10 bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#262934] rounded-xl px-3.5 flex items-center justify-between text-slate-900 dark:text-white text-xs font-semibold focus:ring-2 focus:ring-blue-500/20 cursor-pointer">
                   <SelectValue placeholder="Choose an email domain..." />
                 </SelectTrigger>
-                <SelectContent className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-md">
+                <SelectContent className="bg-white dark:bg-[#141519] border border-slate-200 dark:border-[#22252C] rounded-xl shadow-md">
                   {domains.map((domain) => {
                     const available = availableEmails.get(domain._id) || 0
                     return (
                       <SelectItem 
                         key={domain._id} 
                         value={domain._id}
-                        className="text-xs font-semibold py-2.5 focus:bg-indigo-50 dark:focus:bg-zinc-800/80 focus:text-indigo-600 dark:focus:text-indigo-400 rounded-lg cursor-pointer"
+                        className="text-xs font-semibold py-2 focus:bg-slate-100 dark:focus:bg-[#181A20] focus:text-slate-900 dark:focus:text-white cursor-pointer"
                       >
                         {domain.domain} ({domain.type === "gmail" ? "Gmail" : "Bambi Proxy SMTP"}) — {available} available
                       </SelectItem>
@@ -361,52 +361,52 @@ export function EmailPurchaseForm() {
 
             {selectedPricing && (
               <>
-                <div className="rounded-xl border border-slate-100 dark:border-zinc-850 bg-slate-50/50 dark:bg-zinc-900/40 p-4 space-y-3 animate-in fade-in">
+                <div className="rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#111318] p-3.5 space-y-2.5 animate-in fade-in">
                   <div className="flex items-center justify-between">
-                    <Label className="text-xs font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">
+                    <Label className="text-[11px] font-bold text-slate-500 dark:text-[#8E95A2] uppercase tracking-wider">
                       QUANTITY
                     </Label>
-                    <span className="text-xs font-bold text-slate-400 dark:text-zinc-550">
-                      Available: <span className="text-indigo-600 dark:text-indigo-400">{availableCount}</span>
+                    <span className="text-[11px] font-bold text-slate-500 dark:text-[#8E95A2]">
+                      Available: <span className="text-[#245BDB] dark:text-[#3B82F6]">{availableCount}</span>
                     </span>
                   </div>
                   
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2.5">
                     <Input
                       type="number"
                       min="1"
                       max={availableCount}
                       value={quantity}
                       onChange={(e) => handleQuantityChange(e.target.value)}
-                      placeholder="Enter quantity"
-                      className="h-12 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 focus-visible:ring-2 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500 hover:border-slate-300 dark:hover:border-zinc-705 text-sm font-semibold rounded-xl transition-all shadow-xs w-full max-w-[120px]"
+                      placeholder="Qty"
+                      className="h-9 sm:h-10 bg-white dark:bg-[#141519] border border-slate-200 dark:border-[#262934] text-xs font-semibold rounded-xl text-slate-900 dark:text-white w-full max-w-[100px]"
                     />
-                    <div className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
+                    <div className="text-[11px] font-semibold text-slate-500 dark:text-[#8E95A2]">
                       × KES {selectedPricing.pricePerEmail}/email
                     </div>
                   </div>
                   
                   {availabilityError && (
-                    <p className="flex items-center gap-1.5 text-[11px] font-bold text-rose-600 dark:text-rose-450">
+                    <p className="flex items-center gap-1.5 text-[11px] font-bold text-red-600 dark:text-red-400">
                       <AlertCircle className="h-3 w-3" /> {availabilityError}
                     </p>
                   )}
 
-                  <div className="border-t border-slate-100 dark:border-zinc-800/80 pt-3 flex justify-between items-center text-xs font-bold uppercase text-slate-550 dark:text-zinc-400">
+                  <div className="border-t border-slate-200 dark:border-[#22252C] pt-2 flex justify-between items-center text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
                     <span>Total Price</span>
-                    <span className="text-sm font-black text-slate-800 dark:text-white">KES {totalPrice.toLocaleString()}</span>
+                    <span className="text-sm font-black text-[#245BDB] dark:text-blue-400">KES {totalPrice.toLocaleString()}</span>
                   </div>
                 </div>
 
                 {/* Payment Method Selection */}
-                <div className="space-y-3">
-                  <Label className="text-xs font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">
+                <div className="space-y-2">
+                  <Label className="text-[11px] font-bold text-slate-500 dark:text-[#8E95A2] uppercase tracking-wider block">
                     Payment Method
                   </Label>
                   <RadioGroup
                     value={paymentMethod}
                     onValueChange={(v) => setPaymentMethod(v as "mpesa" | "balance")}
-                    className="grid grid-cols-2 gap-4"
+                    className="grid grid-cols-2 gap-2"
                   >
                     <div>
                       <RadioGroupItem
@@ -417,14 +417,14 @@ export function EmailPurchaseForm() {
                       />
                       <Label
                         htmlFor="balance"
-                        className={`flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-4 hover:bg-slate-50/50 dark:hover:bg-zinc-800/40 peer-data-[state=checked]:border-indigo-650 peer-data-[state=checked]:bg-indigo-50/10 peer-data-[state=checked]:text-indigo-600 dark:peer-data-[state=checked]:border-indigo-500 dark:peer-data-[state=checked]:bg-indigo-950/20 dark:peer-data-[state=checked]:text-indigo-400 transition-all duration-200 shadow-2xs ${
-                          !hasEnoughBalance && totalPrice > 0 ? "cursor-not-allowed opacity-50 bg-slate-50 dark:bg-zinc-900/20" : ""
+                        className={`flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#111318] p-2.5 hover:bg-slate-50 dark:hover:bg-[#181A20] peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-slate-900 dark:peer-data-[state=checked]:text-white text-slate-600 dark:text-slate-300 transition-all text-center h-full ${
+                          !hasEnoughBalance && totalPrice > 0 ? "cursor-not-allowed opacity-50" : ""
                         }`}
                       >
-                        <Wallet className="mb-2 h-5 w-5 stroke-[1.5]" />
-                        <span className="text-xs font-bold">Wallet Balance</span>
+                        <Wallet className="mb-1 h-4 w-4 text-emerald-500 dark:text-emerald-400" />
+                        <span className="text-[11px] font-bold">Wallet Balance</span>
                         {!hasEnoughBalance && totalPrice > 0 && (
-                          <span className="mt-1.5 text-[9px] font-bold text-rose-650 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 px-2 py-0.5 rounded-full">
+                          <span className="text-[9px] font-bold text-red-500 dark:text-red-400 mt-0.5">
                             Insufficient
                           </span>
                         )}
@@ -434,18 +434,18 @@ export function EmailPurchaseForm() {
                       <RadioGroupItem value="mpesa" id="mpesa" className="peer sr-only" />
                       <Label
                         htmlFor="mpesa"
-                        className="flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-4 hover:bg-slate-50/50 dark:hover:bg-zinc-800/40 peer-data-[state=checked]:border-indigo-650 peer-data-[state=checked]:bg-indigo-50/10 peer-data-[state=checked]:text-indigo-600 dark:peer-data-[state=checked]:border-indigo-500 dark:peer-data-[state=checked]:bg-indigo-950/20 dark:peer-data-[state=checked]:text-indigo-400 transition-all duration-200 shadow-2xs"
+                        className="flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#111318] p-2.5 hover:bg-slate-50 dark:hover:bg-[#181A20] peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-slate-900 dark:peer-data-[state=checked]:text-white text-slate-600 dark:text-slate-300 transition-all text-center h-full"
                       >
-                        <Smartphone className="mb-2 h-5 w-5 stroke-[1.5]" />
-                        <span className="text-xs font-bold">M-Pesa</span>
+                        <Smartphone className="mb-1 h-4 w-4 text-[#245BDB]" />
+                        <span className="text-[11px] font-bold">M-Pesa</span>
                       </Label>
                     </div>
                   </RadioGroup>
                 </div>
 
                 {paymentMethod === "mpesa" && (
-                  <div className="space-y-2 animate-in fade-in">
-                    <Label htmlFor="phone" className="text-xs font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">
+                  <div className="space-y-1.5 animate-in fade-in">
+                    <Label htmlFor="phone" className="text-[11px] font-bold text-slate-500 dark:text-[#8E95A2] uppercase tracking-wider block">
                       M-Pesa Phone Number
                     </Label>
                     <Input
@@ -455,9 +455,9 @@ export function EmailPurchaseForm() {
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       required
-                      className="h-12 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 focus-visible:ring-2 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500 hover:border-slate-300 dark:hover:border-zinc-705 text-sm font-semibold rounded-xl transition-all shadow-xs"
+                      className="h-9 sm:h-10 bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#262934] text-xs font-semibold rounded-xl text-slate-900 dark:text-white"
                     />
-                    <p className="text-[10px] font-medium text-slate-400 dark:text-zinc-500">
+                    <p className="text-[10px] text-slate-500 dark:text-[#8E95A2]">
                       You will receive an STK push prompt on your mobile phone
                     </p>
                   </div>
@@ -470,7 +470,7 @@ export function EmailPurchaseForm() {
         {paymentStatus !== "success" && (
           <Button
             type="submit"
-            className="w-full h-14 mt-4 bg-[#00A859] hover:bg-[#008f4c] text-white font-bold text-lg rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all focus:ring-2 focus:ring-[#00A859] focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none"
+            className="w-full h-9 sm:h-10 bg-[#00A859] hover:bg-[#008f4c] text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-50 cursor-pointer"
             disabled={
               submitting ||
               !selectedDomain ||
@@ -482,12 +482,12 @@ export function EmailPurchaseForm() {
           >
             {submitting ? (
               <>
-                <Loader2 className="mr-2 h-5 w-5 animate-spin text-white" />
+                <Loader2 className="mr-2 h-4 w-4 animate-spin text-white" />
                 Processing...
               </>
             ) : paymentMethod === "balance" ? (
               <>
-                <Wallet className="h-5 w-5 stroke-[2.5]" />
+                <Wallet className="h-4 w-4" />
                 <span>Pay KES {totalPrice.toLocaleString()} from Balance</span>
               </>
             ) : (

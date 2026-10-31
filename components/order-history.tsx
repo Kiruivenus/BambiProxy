@@ -41,19 +41,19 @@ export function OrderHistory() {
       case "completed":
       case "active":
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/50 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900/30">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-[#4ADE80] border border-emerald-500/25">
             Completed
           </span>
         )
       case "pending":
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/50 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900/30">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-[#FBBF24] border border-amber-500/25">
             Pending
           </span>
         )
       case "failed":
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200/50 dark:bg-rose-950/30 dark:text-rose-400 dark:border-rose-900/30">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25">
             Failed
           </span>
         )
@@ -61,7 +61,7 @@ export function OrderHistory() {
       case "expired":
       default:
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-50 text-slate-600 border border-slate-200/50 dark:bg-zinc-800 dark:text-zinc-400 dark:border-zinc-700/60 capitalize">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 dark:bg-[#1E2129] dark:text-[#9CA3AF] dark:border-[#2D313C] capitalize">
             {status}
           </span>
         )
@@ -70,20 +70,18 @@ export function OrderHistory() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-24 bg-white dark:bg-card border border-slate-100 dark:border-border rounded-2xl shadow-xs">
-        <Loader2 className="h-6 w-6 animate-spin text-indigo-600 dark:text-indigo-400" />
+      <div className="flex items-center justify-center py-20 rounded-xl bg-slate-50/50 dark:bg-[#181A20] border border-slate-200 dark:border-[#22252C]">
+        <Loader2 className="h-6 w-6 animate-spin text-[#2E90FA]" />
       </div>
     )
   }
 
   if (orders.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-slate-200 dark:border-border py-16 text-center bg-white dark:bg-card p-6 shadow-xs">
-        <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-slate-50 dark:bg-zinc-800 text-slate-400 dark:text-zinc-500 mb-4">
-          <Receipt className="h-6 w-6" strokeWidth={1.5} />
-        </div>
-        <h3 className="text-base font-bold text-slate-800 dark:text-zinc-200">No orders yet</h3>
-        <p className="mt-1 text-xs text-slate-400 dark:text-zinc-500 max-w-xs mx-auto">
+      <div className="rounded-xl border border-dashed border-slate-200 dark:border-[#272A34] py-14 text-center bg-slate-50/50 dark:bg-[#181A20] p-6 space-y-2">
+        <Receipt className="h-8 w-8 text-slate-400 mx-auto mb-1.5" />
+        <h3 className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white">No orders yet</h3>
+        <p className="text-[11px] sm:text-xs text-slate-500 dark:text-[#8E95A2] max-w-xs mx-auto">
           Your complete transaction and payment history will appear here once you place your first order.
         </p>
       </div>
@@ -91,26 +89,26 @@ export function OrderHistory() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Desktop view - Pristine Table Container */}
-      <div className="hidden md:block bg-white dark:bg-card shadow-xs border border-slate-100 dark:border-border rounded-2xl overflow-hidden">
+      <div className="hidden md:block rounded-xl border border-slate-200 dark:border-[#262934] overflow-hidden bg-white dark:bg-[#111318]">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow className="border-b border-slate-100 dark:border-border hover:bg-transparent">
-                <TableHead className="text-[10px] font-bold tracking-wider text-slate-400 dark:text-zinc-500 uppercase py-4 pl-6">
+              <TableRow className="border-b border-slate-200 dark:border-[#262934] bg-slate-50/60 dark:bg-[#181A20] hover:bg-transparent">
+                <TableHead className="text-[10px] font-bold tracking-wider text-slate-500 dark:text-[#8E95A2] uppercase py-3.5 pl-5">
                   DATE
                 </TableHead>
-                <TableHead className="text-[10px] font-bold tracking-wider text-slate-400 dark:text-zinc-500 uppercase py-4">
+                <TableHead className="text-[10px] font-bold tracking-wider text-slate-500 dark:text-[#8E95A2] uppercase py-3.5">
                   COUNTRY
                 </TableHead>
-                <TableHead className="text-[10px] font-bold tracking-wider text-slate-400 dark:text-zinc-500 uppercase py-4">
+                <TableHead className="text-[10px] font-bold tracking-wider text-slate-500 dark:text-[#8E95A2] uppercase py-3.5">
                   DURATION
                 </TableHead>
-                <TableHead className="text-[10px] font-bold tracking-wider text-slate-400 dark:text-zinc-500 uppercase py-4">
+                <TableHead className="text-[10px] font-bold tracking-wider text-slate-500 dark:text-[#8E95A2] uppercase py-3.5">
                   PRICE
                 </TableHead>
-                <TableHead className="text-[10px] font-bold tracking-wider text-slate-400 dark:text-zinc-500 uppercase py-4 pr-6">
+                <TableHead className="text-[10px] font-bold tracking-wider text-slate-500 dark:text-[#8E95A2] uppercase py-3.5 pr-5">
                   STATUS
                 </TableHead>
               </TableRow>
@@ -128,21 +126,21 @@ export function OrderHistory() {
                 return (
                   <TableRow 
                     key={order.id}
-                    className="hover:bg-slate-50/45 dark:hover:bg-slate-900/40 transition-colors border-b border-slate-100 dark:border-border last:border-b-0"
+                    className="hover:bg-slate-50 dark:hover:bg-[#181A20] transition-colors border-b border-slate-200 dark:border-[#22252C] last:border-b-0"
                   >
-                    <TableCell className="py-4 pl-6 text-xs font-medium text-slate-600 dark:text-zinc-400">
+                    <TableCell className="py-3 pl-5 text-xs font-medium text-slate-600 dark:text-[#9CA3AF]">
                       {`${month}/${day}/${year}`}
                     </TableCell>
-                    <TableCell className="py-4 text-xs font-semibold text-slate-800 dark:text-zinc-200">
-                      {displayCountry || <span className="text-slate-300 dark:text-zinc-650 font-bold">—</span>}
+                    <TableCell className="py-3 text-xs font-semibold text-slate-900 dark:text-white">
+                      {displayCountry || <span className="text-slate-400 font-bold">—</span>}
                     </TableCell>
-                    <TableCell className="py-4 text-xs text-slate-600 dark:text-zinc-400 capitalize">
-                      {displayDuration || <span className="text-slate-300 dark:text-zinc-650 font-bold">—</span>}
+                    <TableCell className="py-3 text-xs text-slate-600 dark:text-[#9CA3AF] capitalize">
+                      {displayDuration || <span className="text-slate-400 font-bold">—</span>}
                     </TableCell>
-                    <TableCell className="py-4 text-xs font-extrabold text-slate-900 dark:text-white">
+                    <TableCell className="py-3 text-xs font-extrabold text-slate-900 dark:text-white">
                       KES {order.price.toLocaleString()}
                     </TableCell>
-                    <TableCell className="py-4 pr-6">
+                    <TableCell className="py-3 pr-5">
                       {getStatusBadge(order.status)}
                     </TableCell>
                   </TableRow>
@@ -154,7 +152,7 @@ export function OrderHistory() {
       </div>
 
       {/* Mobile view - Card-Based List View */}
-      <div className="block md:hidden space-y-3">
+      <div className="block md:hidden space-y-2.5">
         {orders.map((order) => {
           const date = new Date(order.createdAt)
           const year = date.getUTCFullYear()
@@ -166,27 +164,27 @@ export function OrderHistory() {
           return (
             <div 
               key={order.id} 
-              className="bg-white dark:bg-card border border-slate-150 dark:border-border p-4 rounded-xl shadow-xs space-y-3"
+              className="bg-slate-50/60 dark:bg-[#181A20] border border-slate-200 dark:border-[#262934] p-3.5 rounded-xl space-y-2.5"
             >
               {/* Top line: Date and Price */}
               <div className="flex justify-between items-center">
-                <span className="text-[11px] font-medium text-slate-550 dark:text-zinc-400">
+                <span className="text-[11px] font-medium text-slate-500 dark:text-[#8E95A2]">
                   {`${month}/${day}/${year}`}
                 </span>
-                <span className="text-sm font-extrabold text-slate-900 dark:text-white">
+                <span className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
                   KES {order.price.toLocaleString()}
                 </span>
               </div>
               
               {/* Bottom line: Status Pill and Location / Duration */}
               <div className="flex justify-between items-center">
-                <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-zinc-400">
-                  <span className="font-semibold text-slate-800 dark:text-zinc-200">
-                    {displayCountry || <span className="text-slate-300 dark:text-zinc-600 font-bold">—</span>}
+                <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-[#9CA3AF]">
+                  <span className="font-semibold text-slate-900 dark:text-white">
+                    {displayCountry || <span className="text-slate-400 font-bold">—</span>}
                   </span>
                   {displayDuration && (
                     <>
-                      <span className="text-slate-300 dark:text-zinc-700">•</span>
+                      <span className="text-slate-400">•</span>
                       <span className="capitalize">{displayDuration}</span>
                     </>
                   )}

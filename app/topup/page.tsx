@@ -37,19 +37,28 @@ export default async function TopUpPage() {
 
   return (
     <DashboardLayoutClient user={user}>
-      <div className="space-y-6">
-        {/* Page Header */}
-        <div className="flex flex-col items-center gap-3 mb-8">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-medium border border-blue-100/50 dark:bg-blue-950/30 dark:text-blue-400 dark:border-blue-900/30 shadow-2xs">
-            <Wallet className="h-3.5 w-3.5" strokeWidth={2} />
-            <span>My Personal Wallet</span>
+      <div className="space-y-3 sm:space-y-4">
+        {/* Dashboard-Style Header Card */}
+        <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-4.5 transition-all">
+          <div className="flex items-start gap-3 sm:gap-3.5">
+            <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-gradient-to-br from-[#2E90FA] via-[#1D74F2] to-[#155EEF] text-white flex items-center justify-center shrink-0 shadow-sm shadow-blue-500/25 select-none">
+              <Wallet className="h-5.5 w-5.5 sm:h-6 sm:w-6" />
+            </div>
+
+            <div className="space-y-1 min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold bg-[#2E90FA]/12 text-[#2E90FA] border border-[#2E90FA]/25 shrink-0">
+                  Bambi Proxy
+                </span>
+                <h1 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white tracking-tight leading-snug uppercase">
+                  Proxy Wallet &amp; Instant Top Up
+                </h1>
+              </div>
+              <p className="text-[11px] sm:text-xs text-slate-600 dark:text-[#9CA3AF] leading-relaxed max-w-2xl">
+                Add funds instantly via automated M-Pesa STK push or Litecoin, monitor your balance, and view all audit transactions.
+              </p>
+            </div>
           </div>
-          <h1 className="font-sans font-bold text-lg sm:text-xl text-slate-900 dark:text-white tracking-tight text-center">
-            Wallet Hub &amp; Payments
-          </h1>
-          <p className="text-slate-500 dark:text-zinc-400 text-xs sm:text-[13px] max-w-md text-center">
-            Add funds instantly via M-Pesa, view transaction details and manage balance.
-          </p>
         </div>
 
         <div>

@@ -63,19 +63,27 @@ export default async function BuyPage(props: BuyPageProps) {
 
   return (
     <DashboardLayoutClient user={user}>
-      <div className="space-y-6 max-w-2xl mx-auto">
-        {/* Page Header */}
-        <div className="flex flex-col items-center gap-2 mb-6 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 text-[#245BDB] dark:text-blue-400 border border-blue-500/20 text-xs font-semibold">
-            <Globe className="h-3.5 w-3.5 text-[#245BDB]" />
-            <span>Official Bambi Proxy Store</span>
+      <div className="space-y-4 sm:space-y-5 max-w-3xl mx-auto">
+        {/* Dashboard-Style Header Card */}
+        <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-4.5 transition-all">
+          <div className="flex items-center gap-3 sm:gap-3.5">
+            <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Globe className="h-5 w-5 sm:h-6 sm:w-6" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                  Bambi Proxy
+                </span>
+                <h1 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight leading-snug">
+                  Order Proxy Endpoints
+                </h1>
+              </div>
+              <p className="text-[11px] sm:text-xs text-slate-600 dark:text-[#9CA3AF] mt-0.5 leading-relaxed truncate sm:whitespace-normal">
+                Choose your proxy category, select an available region, and receive instant credentials upon payment.
+              </p>
+            </div>
           </div>
-          <h1 className="font-sans font-bold text-lg sm:text-xl text-slate-900 dark:text-white tracking-tight">
-            Order Proxy Endpoints
-          </h1>
-          <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-[13px] max-w-md">
-            Choose your proxy category, select an available region, and receive instant credentials upon payment.
-          </p>
         </div>
 
         <div>

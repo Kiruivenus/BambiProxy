@@ -97,45 +97,45 @@ export function GettingStartedContent({ user, isEmbedded = false }: GettingStart
   ]
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-8">
       {/* Quick Start Steps */}
-      <div>
-        <h2 className="text-2xl font-bold mb-8 font-sans tracking-tight text-slate-900 dark:text-white">Quick Start Guide</h2>
-        <div className="grid gap-6">
+      <div className="space-y-4">
+        <h2 className="text-xs sm:text-sm font-bold uppercase tracking-tight text-slate-900 dark:text-white">Quick Start Guide</h2>
+        <div className="grid gap-3">
           {steps.map((step, index) => {
             const Icon = step.icon
             return (
-              <Card key={index} className={step.completed ? 'border-green-200 bg-green-50/50 dark:border-green-950/30 dark:bg-green-950/10' : ''}>
-                <CardContent className="p-6">
-                  <div className="flex gap-6">
+              <Card key={index} className={`rounded-2xl border transition-all ${step.completed ? 'border-emerald-500/30 bg-emerald-500/5 dark:bg-[#141519]' : 'border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519]'}`}>
+                <CardContent className="p-4 sm:p-5">
+                  <div className="flex gap-4 items-center">
                     <div className="flex-shrink-0">
-                      <div className={`flex h-14 w-14 items-center justify-center rounded-lg ${step.bg}`}>
+                      <div className={`flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl ${step.bg}`}>
                         {step.completed ? (
-                          <CheckCircle className="h-7 w-7 text-green-500" />
+                          <CheckCircle className="h-5 w-5 sm:h-6 sm:w-6 text-emerald-500" />
                         ) : (
-                          <div className="flex h-7 w-7 items-center justify-center">
-                            <span className="text-lg font-bold text-accent">{step.number}</span>
-                          </div>
+                          <span className="text-sm font-bold text-[#245BDB] dark:text-[#3B82F6]">{step.number}</span>
                         )}
                       </div>
                     </div>
-                    <div className="flex-1">
-                      <h3 className="text-lg font-semibold">{step.title}</h3>
-                      <p className="mt-1 text-muted-foreground">{step.description}</p>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">{step.title}</h3>
+                        {step.completed && (
+                          <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                            Completed
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-[11px] sm:text-xs text-slate-600 dark:text-[#9CA3AF] leading-relaxed">{step.description}</p>
                       {step.action && (
-                        <Button asChild className="mt-4" variant={step.completed ? 'default' : 'outline'}>
-                          <Link href={step.action.href} className="inline-flex items-center gap-2">
+                        <Button asChild className="mt-2.5 h-8 px-3 rounded-lg text-xs font-bold" variant={step.completed ? 'default' : 'outline'}>
+                          <Link href={step.action.href} className="inline-flex items-center gap-1.5">
                             {step.action.text}
-                            <ArrowRight className="h-4 w-4" />
+                            <ArrowRight className="h-3.5 w-3.5" />
                           </Link>
                         </Button>
                       )}
                     </div>
-                    {step.completed && (
-                      <div className="flex items-center">
-                        <span className="text-sm font-medium text-green-600">Completed</span>
-                      </div>
-                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -145,9 +145,9 @@ export function GettingStartedContent({ user, isEmbedded = false }: GettingStart
       </div>
 
       {/* Key Features */}
-      <div>
-        <h2 className="text-2xl font-bold mb-8 font-sans tracking-tight text-slate-900 dark:text-white">Why Choose Bambi Proxy?</h2>
-        <div className="grid gap-6 md:grid-cols-3">
+      <div className="space-y-4">
+        <h2 className="text-xs sm:text-sm font-bold uppercase tracking-tight text-slate-900 dark:text-white">Why Choose Bambi Proxy?</h2>
+        <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
           {[
             {
               title: 'Affordable Pricing',
@@ -182,17 +182,17 @@ export function GettingStartedContent({ user, isEmbedded = false }: GettingStart
           ].map((feature, index) => {
             const Icon = feature.icon
             return (
-              <Card key={index}>
-                <CardHeader>
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent/10">
-                      <Icon className="h-5 w-5 text-accent" />
+              <Card key={index} className="bg-white dark:bg-[#141519] border-slate-200 dark:border-[#22252C] rounded-2xl shadow-sm">
+                <CardHeader className="p-4 pb-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-[#245BDB] dark:text-blue-400">
+                      <Icon className="h-4 w-4" />
                     </div>
-                    <CardTitle className="text-lg">{feature.title}</CardTitle>
+                    <CardTitle className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">{feature.title}</CardTitle>
                   </div>
                 </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-muted-foreground">{feature.description}</p>
+                <CardContent className="p-4 pt-0">
+                  <p className="text-[11px] sm:text-xs text-slate-600 dark:text-[#9CA3AF] leading-relaxed">{feature.description}</p>
                 </CardContent>
               </Card>
             )
@@ -201,33 +201,33 @@ export function GettingStartedContent({ user, isEmbedded = false }: GettingStart
       </div>
 
       {/* How It Works */}
-      <div className="rounded-lg border border-border bg-accent/5 p-8">
-        <h2 className="text-2xl font-bold mb-6 font-sans tracking-tight text-slate-900 dark:text-white">How It Works</h2>
-        <div className="grid gap-8 md:grid-cols-3">
-          <div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-white text-lg font-bold">
+      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-5 sm:p-6 shadow-sm space-y-4">
+        <h2 className="text-xs sm:text-sm font-bold uppercase tracking-tight text-slate-900 dark:text-white">How It Works</h2>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#111318] border border-slate-200 dark:border-[#22252C]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#245BDB] text-white text-xs font-bold">
               1
             </div>
-            <h3 className="mt-4 font-semibold">Sign Up</h3>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <h3 className="mt-2.5 font-bold text-xs sm:text-sm text-slate-900 dark:text-white">Sign Up</h3>
+            <p className="mt-1 text-[11px] sm:text-xs text-slate-600 dark:text-[#9CA3AF] leading-relaxed">
               Create your free account in minutes with just an email and password.
             </p>
           </div>
-          <div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-white text-lg font-bold">
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#111318] border border-slate-200 dark:border-[#22252C]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#245BDB] text-white text-xs font-bold">
               2
             </div>
-            <h3 className="mt-4 font-semibold">Add Funds</h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Top up your balance using M-Pesa for quick and secure payments.
+            <h3 className="mt-2.5 font-bold text-xs sm:text-sm text-slate-900 dark:text-white">Add Funds</h3>
+            <p className="mt-1 text-[11px] sm:text-xs text-slate-600 dark:text-[#9CA3AF] leading-relaxed">
+              Top up your balance using M-Pesa or Litecoin for quick and secure payments.
             </p>
           </div>
-          <div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-white text-lg font-bold">
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#111318] border border-slate-200 dark:border-[#22252C]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#245BDB] text-white text-xs font-bold">
               3
             </div>
-            <h3 className="mt-4 font-semibold">Purchase & Use</h3>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <h3 className="mt-2.5 font-bold text-xs sm:text-sm text-slate-900 dark:text-white">Purchase & Use</h3>
+            <p className="mt-1 text-[11px] sm:text-xs text-slate-600 dark:text-[#9CA3AF] leading-relaxed">
               Browse our catalog and start using proxies and emails instantly.
             </p>
           </div>
@@ -235,16 +235,16 @@ export function GettingStartedContent({ user, isEmbedded = false }: GettingStart
       </div>
 
       {/* FAQ Section */}
-      <div>
-        <h2 className="text-2xl font-bold mb-8 font-sans tracking-tight text-slate-900 dark:text-white">Frequently Asked Questions</h2>
-        <div className="grid gap-4">
+      <div className="space-y-4">
+        <h2 className="text-xs sm:text-sm font-bold uppercase tracking-tight text-slate-900 dark:text-white">Frequently Asked Questions</h2>
+        <div className="grid gap-2.5">
           {faqs.map((faq, index) => (
-            <Card key={index}>
-              <CardHeader>
-                <CardTitle className="text-base font-semibold">{faq.q}</CardTitle>
+            <Card key={index} className="bg-white dark:bg-[#141519] border-slate-200 dark:border-[#22252C] rounded-2xl shadow-sm">
+              <CardHeader className="p-4 pb-1">
+                <CardTitle className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">{faq.q}</CardTitle>
               </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground">{faq.a}</p>
+              <CardContent className="p-4 pt-0">
+                <p className="text-[11px] sm:text-xs text-slate-600 dark:text-[#9CA3AF] leading-relaxed">{faq.a}</p>
               </CardContent>
             </Card>
           ))}
@@ -252,15 +252,15 @@ export function GettingStartedContent({ user, isEmbedded = false }: GettingStart
       </div>
 
       {/* CTA */}
-      <div className="rounded-lg border border-border bg-accent/10 p-8 text-center">
-        <h2 className="text-2xl font-bold">Ready to Get Started?</h2>
-        <p className="mt-2 text-muted-foreground">Join thousands of businesses and engineers using Bambi Proxy</p>
+      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-6 text-center space-y-2 shadow-sm">
+        <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white uppercase tracking-tight">Ready to Get Started?</h2>
+        <p className="text-xs text-slate-600 dark:text-[#9CA3AF]">Join thousands of businesses and engineers using Bambi Proxy</p>
         {user ? (
-          <Button asChild size="lg" className="mt-6">
+          <Button asChild size="sm" className="mt-3 h-8 sm:h-9 px-4 rounded-xl text-xs font-bold bg-[#245BDB] hover:bg-[#1677FF] text-white cursor-pointer shadow-sm">
             <Link href="/buy">Start Shopping</Link>
           </Button>
         ) : (
-          <Button asChild size="lg" className="mt-6">
+          <Button asChild size="sm" className="mt-3 h-8 sm:h-9 px-4 rounded-xl text-xs font-bold bg-[#245BDB] hover:bg-[#1677FF] text-white cursor-pointer shadow-sm">
             <Link href="/register">Create Free Account</Link>
           </Button>
         )}

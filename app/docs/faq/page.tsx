@@ -1,7 +1,7 @@
 import { getSession } from "@/lib/auth"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ExternalLink, Send } from "lucide-react"
+import { ExternalLink, Send, HelpCircle } from "lucide-react"
 import Link from "next/link"
 import { DashboardLayoutClient } from "@/components/dashboard-layout-client"
 import { PublicNavBar } from "@/components/public-navbar"
@@ -101,25 +101,25 @@ export default async function FAQPage() {
     : null
 
   const mainContent = (
-    <div className="space-y-12">
+    <div className="space-y-6">
       {faqCategories.map((category, categoryIndex) => (
-        <div key={categoryIndex}>
-          <h2 className="mb-6 text-2xl font-bold font-sans tracking-tight text-slate-900 dark:text-white">
+        <div key={categoryIndex} className="space-y-3">
+          <h2 className="text-xs sm:text-sm font-bold uppercase tracking-tight text-slate-900 dark:text-white px-1">
             {category.category}
           </h2>
-          <div className="space-y-4">
+          <div className="space-y-2.5">
             {category.questions.map((item, questionIndex) => (
               <Card
                 key={`${categoryIndex}-${questionIndex}`}
-                className="bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29]"
+                className="bg-white dark:bg-[#141519] border-slate-200 dark:border-[#22252C] rounded-2xl shadow-sm"
               >
-                <CardHeader>
-                  <CardTitle className="text-base font-bold text-slate-900 dark:text-white">
+                <CardHeader className="p-4 sm:p-5 pb-2">
+                  <CardTitle className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                     {item.q}
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{item.a}</p>
+                <CardContent className="p-4 sm:p-5 pt-0">
+                  <p className="text-[11px] sm:text-xs text-slate-600 dark:text-[#9CA3AF] leading-relaxed">{item.a}</p>
                 </CardContent>
               </Card>
             ))}
@@ -128,30 +128,30 @@ export default async function FAQPage() {
       ))}
 
       {/* Still Have Questions */}
-      <Card className="border-[#245BDB]/40 bg-blue-500/5">
-        <CardHeader>
-          <CardTitle className="text-slate-900 dark:text-white">Didn&apos;t find your answer?</CardTitle>
-          <CardDescription className="text-slate-600 dark:text-slate-400">
+      <Card className="border-[#245BDB]/40 bg-blue-500/5 rounded-2xl shadow-sm">
+        <CardHeader className="p-4 sm:p-5">
+          <CardTitle className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight">Didn&apos;t find your answer?</CardTitle>
+          <CardDescription className="text-[11px] sm:text-xs text-slate-600 dark:text-[#9CA3AF]">
             Review our official policies or reach out to our support team 24/7 via Ticket, Telegram, or WhatsApp.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-wrap gap-3">
-          <Button asChild className="bg-[#245BDB] hover:bg-[#1677FF] text-white">
-            <Link href="/support" className="inline-flex items-center gap-2">
-              <Send className="h-4 w-4" />
+        <CardContent className="p-4 sm:p-5 pt-0 flex flex-wrap gap-2.5">
+          <Button asChild className="h-8 sm:h-9 px-3.5 sm:px-4 text-xs font-bold bg-[#245BDB] hover:bg-[#1677FF] text-white rounded-xl cursor-pointer shadow-sm">
+            <Link href="/support" className="inline-flex items-center gap-1.5">
+              <Send className="h-3.5 w-3.5" />
               Contact Support
             </Link>
           </Button>
-          <Button asChild variant="outline" className="bg-white dark:bg-[#11151D] border-slate-200 dark:border-[#181D29]">
-            <Link href="/refund-policy" className="inline-flex items-center gap-2">
+          <Button asChild variant="outline" className="h-8 sm:h-9 px-3.5 sm:px-4 text-xs font-semibold bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] text-slate-900 dark:text-white rounded-xl hover:bg-slate-50 dark:hover:bg-[#181A20] cursor-pointer">
+            <Link href="/refund-policy" className="inline-flex items-center gap-1.5">
               Refund Policy
-              <ExternalLink className="h-4 w-4" />
+              <ExternalLink className="h-3.5 w-3.5" />
             </Link>
           </Button>
-          <Button asChild variant="outline" className="bg-white dark:bg-[#11151D] border-slate-200 dark:border-[#181D29]">
-            <Link href="/docs" className="inline-flex items-center gap-2">
+          <Button asChild variant="outline" className="h-8 sm:h-9 px-3.5 sm:px-4 text-xs font-semibold bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] text-slate-900 dark:text-white rounded-xl hover:bg-slate-50 dark:hover:bg-[#181A20] cursor-pointer">
+            <Link href="/docs" className="inline-flex items-center gap-1.5">
               SOCKS5 &amp; Setup Docs
-              <ExternalLink className="h-4 w-4" />
+              <ExternalLink className="h-3.5 w-3.5" />
             </Link>
           </Button>
         </CardContent>
@@ -162,15 +162,29 @@ export default async function FAQPage() {
   if (user) {
     return (
       <DashboardLayoutClient user={user}>
-        <div className="max-w-4xl mx-auto space-y-8">
-          <div className="text-center">
-            <h1 className="text-4xl font-bold font-sans tracking-tight text-slate-900 dark:text-white">
-              Frequently Asked Questions
-            </h1>
-            <p className="mt-2 text-lg text-slate-500 dark:text-zinc-400">
-              Official technical answers, SOCKS5 setup rules, and refund guidelines for Bambi Proxy
-            </p>
+        <div className="space-y-4 sm:space-y-5 max-w-4xl mx-auto">
+          {/* Dashboard-Style Header Card */}
+          <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-4.5 transition-all">
+            <div className="flex items-center gap-3 sm:gap-3.5">
+              <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <HelpCircle className="h-5 w-5 sm:h-6 sm:w-6" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">
+                    Bambi Proxy
+                  </span>
+                  <h1 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight leading-snug">
+                    Frequently Asked Questions
+                  </h1>
+                </div>
+                <p className="text-[11px] sm:text-xs text-slate-600 dark:text-[#9CA3AF] mt-0.5 leading-relaxed truncate sm:whitespace-normal">
+                  Official technical answers, SOCKS5 setup rules, and refund guidelines for Bambi Proxy.
+                </p>
+              </div>
+            </div>
           </div>
+
           {mainContent}
         </div>
       </DashboardLayoutClient>
