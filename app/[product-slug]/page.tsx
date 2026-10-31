@@ -111,13 +111,13 @@ export default async function LandingPage({ params }: PageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-background font-sans selection:bg-primary/20 text-foreground transition-colors duration-300">
+    <div className="min-h-screen bg-white dark:bg-black font-sans selection:bg-primary/20 text-slate-900 dark:text-white transition-colors duration-300">
       <JsonLd data={[breadcrumbSchema, productSchema, faqSchema]} />
       <PublicNavBar mode="landing" />
 
       <main className="pt-16">
         {/* BREADCRUMB */}
-        <div className="bg-slate-50 dark:bg-zinc-950/60 border-b border-border/40 py-3.5">
+        <div className="bg-white dark:bg-black border-b border-slate-200 dark:border-[#181D29] py-3.5">
           <div className="container mx-auto px-4 max-w-6xl">
             <nav className="flex items-center gap-2 text-xs font-semibold text-muted-foreground/80">
               <Link href="/" className="hover:text-primary transition-colors">Home</Link>
@@ -193,14 +193,14 @@ export default async function LandingPage({ params }: PageProps) {
         </section>
 
         {/* DETAILED CONTENT SECTION */}
-        <section className="py-20 bg-slate-50/50 dark:bg-zinc-900/10">
+        <section className="py-20 bg-white dark:bg-black">
           <div className="container mx-auto px-4 max-w-6xl">
             <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-12 text-center">
               Why Choose Our {data.h1}?
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {data.benefits.map((benefit, i) => (
-                <Card key={i} className="border border-border/40 bg-white dark:bg-zinc-950 p-6 rounded-2xl hover:shadow-md transition-shadow">
+                <Card key={i} className="border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] p-6 rounded-2xl hover:shadow-md transition-shadow">
                   <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-6">
                     {i === 0 ? <Globe className="h-5.5 w-5.5" /> : i === 1 ? <Shield className="h-5.5 w-5.5" /> : <Zap className="h-5.5 w-5.5" />}
                   </div>
@@ -213,14 +213,14 @@ export default async function LandingPage({ params }: PageProps) {
         </section>
 
         {/* FAQS SECTION */}
-        <section className="py-20 border-t border-border/40">
+        <section className="py-20 border-t border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
           <div className="container mx-auto px-4 max-w-3xl">
             <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-2 text-center">Frequently Asked Questions</h2>
             <p className="text-sm text-muted-foreground text-center font-medium mb-12">Learn more about our {data.h1} plans and M-Pesa integration.</p>
 
             <Accordion type="single" collapsible className="w-full space-y-4">
               {data.faqs.map((faq, i) => (
-                <AccordionItem key={i} value={`faq-${i}`} className="border border-border/40 rounded-xl px-2.5 bg-white dark:bg-zinc-950">
+                <AccordionItem key={i} value={`faq-${i}`} className="border border-slate-200 dark:border-[#181D29] rounded-xl px-2.5 bg-white dark:bg-[#0B0D12]">
                   <AccordionTrigger className="text-sm font-bold text-slate-950 dark:text-white hover:no-underline py-4">
                     {faq.question}
                   </AccordionTrigger>
@@ -234,7 +234,7 @@ export default async function LandingPage({ params }: PageProps) {
         </section>
 
         {/* FINAL CTA SECTION */}
-        <section className="py-20 border-t border-border/40 bg-slate-50/50 dark:bg-zinc-950/20">
+        <section className="py-20 border-t border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
           <div className="container mx-auto px-4 text-center max-w-2xl">
             <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4">Start Scraping with High-Speed IPs</h2>
             <p className="text-base text-muted-foreground font-medium mb-8">
@@ -251,7 +251,7 @@ export default async function LandingPage({ params }: PageProps) {
       </main>
 
       {/* FOOTER */}
-      <footer className="border-t border-border/40 bg-slate-100 dark:bg-zinc-950 py-16 text-muted-foreground">
+      <footer className="border-t border-slate-200 dark:border-[#181D29] bg-white dark:bg-black py-16 text-muted-foreground">
         <div className="container mx-auto px-4 max-w-6xl">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
             <div className="col-span-1 md:col-span-2">

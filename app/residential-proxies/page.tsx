@@ -5,21 +5,14 @@ import { Button } from "@/components/ui/button"
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card"
 import {
   Globe,
-  Shield,
-  Zap,
-  Clock,
-  Server,
   ArrowRight,
   CheckCircle2,
-  Lock,
   Cpu,
   Layers,
-  Send,
   HelpCircle,
-  ChevronRight,
   Network,
   Activity,
-  Check
+  Check,
 } from "lucide-react"
 import Link from "next/link"
 import type { Pricing } from "@/lib/types"
@@ -45,8 +38,8 @@ export default async function ResidentialProxiesPage() {
         $or: [
           { category: "residential" },
           { category: { $exists: false } },
-          { category: null as any }
-        ]
+          { category: null as any },
+        ],
       })
       .sort({ priceKES: 1 })
       .toArray()
@@ -75,8 +68,8 @@ export default async function ResidentialProxiesPage() {
       $or: [
         { category: "residential" },
         { category: { $exists: false } },
-        { category: null as any }
-      ]
+        { category: null as any },
+      ],
     })
 
     const countries = await db.collection("proxies").distinct("country", {
@@ -85,8 +78,8 @@ export default async function ResidentialProxiesPage() {
       $or: [
         { category: "residential" },
         { category: { $exists: false } },
-        { category: null as any }
-      ]
+        { category: null as any },
+      ],
     })
     distinctCountries = countries.filter(Boolean)
   } catch (err) {
@@ -155,28 +148,28 @@ export default async function ResidentialProxiesPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-[#000000] text-white flex flex-col selection:bg-[#245BDB] selection:text-white">
+    <div className="min-h-screen bg-white dark:bg-black text-slate-900 dark:text-white flex flex-col selection:bg-[#245BDB] selection:text-white">
       <PublicNavBar mode="landing" />
 
       <main className="flex-1 pt-20">
         {/* Hero Section */}
-        <section className="relative px-4 sm:px-6 md:px-12 lg:px-20 py-16 md:py-24 border-b border-[#181D29] overflow-hidden bg-gradient-to-b from-[#0B0D12] via-[#000000] to-[#000000]">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(36,91,219,0.18),rgba(255,255,255,0))] pointer-events-none" />
+        <section className="relative px-4 sm:px-6 md:px-12 lg:px-20 py-16 md:py-24 border-b border-slate-200 dark:border-[#181D29] overflow-hidden bg-white dark:bg-black">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(36,91,219,0.12),rgba(255,255,255,0))] pointer-events-none" />
 
           <div className="relative max-w-6xl mx-auto text-center space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-blue-500/25 bg-blue-500/10 text-xs font-semibold text-blue-400">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-blue-500/25 bg-blue-500/10 text-xs font-semibold text-[#245BDB] dark:text-blue-400">
               <Globe className="h-3.5 w-3.5 text-[#245BDB]" />
               <span>GENUINE RESIDENTIAL PEER NETWORK</span>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight font-sans">
+            <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight font-sans text-slate-900 dark:text-white">
               Premium Residential Proxies for{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#1677FF] via-[#3B82F6] to-[#60A5FA]">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#245BDB] via-[#1677FF] to-[#3B82F6]">
                 High-Volume Operations
               </span>
             </h1>
 
-            <p className="max-w-3xl mx-auto text-slate-300 text-sm sm:text-base md:text-lg leading-relaxed">
+            <p className="max-w-3xl mx-auto text-slate-600 dark:text-slate-300 text-sm sm:text-base md:text-lg leading-relaxed">
               Unblock geographic restrictions with authentic residential IPs. Built for seamless anti-detect browsing,
               large-scale web scraping, e-commerce verification, and high-concurrency tasks.
             </p>
@@ -191,51 +184,50 @@ export default async function ResidentialProxiesPage() {
               <Link href="/pricing">
                 <Button
                   variant="outline"
-                  className="h-12 px-7 text-sm font-semibold rounded-xl border-[#181D29] bg-[#0B0D12] text-slate-200 hover:text-white hover:bg-[#11151D] hover:border-slate-700 transition-all"
+                  className="h-12 px-7 text-sm font-semibold rounded-xl border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#11151D] transition-all"
                 >
                   VIEW FULL PRICING
                 </Button>
               </Link>
             </div>
 
-            {/* Live Metrics Ribbon */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-8 max-w-4xl mx-auto">
-              <div className="p-4 rounded-xl bg-[#0B0D12] border border-[#181D29] text-center">
-                <p className="text-xs uppercase tracking-wider text-slate-400 font-medium">In-Stock Proxies</p>
-                <p className="text-2xl font-extrabold text-blue-400 mt-1">{availableStock.toLocaleString()}+</p>
-                <p className="text-[11px] text-emerald-400 mt-0.5 flex items-center justify-center gap-1">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <div className="p-4 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] text-center">
+                <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-medium">In-Stock Proxies</p>
+                <p className="text-2xl font-extrabold text-[#245BDB] dark:text-blue-400 mt-1">{availableStock.toLocaleString()}+</p>
+                <p className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-0.5 flex items-center justify-center gap-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   Live Available
                 </p>
               </div>
-              <div className="p-4 rounded-xl bg-[#0B0D12] border border-[#181D29] text-center">
-                <p className="text-xs uppercase tracking-wider text-slate-400 font-medium">Active Regions</p>
-                <p className="text-2xl font-extrabold text-white mt-1">{distinctCountries.length || 15}+</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">Global Coverage</p>
+              <div className="p-4 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] text-center">
+                <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-medium">Active Regions</p>
+                <p className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">{distinctCountries.length || 15}+</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Global Coverage</p>
               </div>
-              <div className="p-4 rounded-xl bg-[#0B0D12] border border-[#181D29] text-center">
-                <p className="text-xs uppercase tracking-wider text-slate-400 font-medium">Protocol Support</p>
-                <p className="text-2xl font-extrabold text-white mt-1">HTTP / SOCKS5</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">Dual Mode</p>
+              <div className="p-4 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] text-center">
+                <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-medium">Protocol Support</p>
+                <p className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">HTTP / SOCKS5</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Dual Mode</p>
               </div>
-              <div className="p-4 rounded-xl bg-[#0B0D12] border border-[#181D29] text-center">
-                <p className="text-xs uppercase tracking-wider text-slate-400 font-medium">Delivery Speed</p>
-                <p className="text-2xl font-extrabold text-emerald-400 mt-1">Instant</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">Automated Allocation</p>
+              <div className="p-4 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] text-center">
+                <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-medium">Delivery Speed</p>
+                <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">Instant</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Automated Allocation</p>
               </div>
             </div>
           </div>
         </section>
 
         {/* Technical Architecture */}
-        <section className="px-4 sm:px-6 md:px-12 lg:px-20 py-16 border-b border-[#181D29] bg-[#000000]">
+        <section className="px-4 sm:px-6 md:px-12 lg:px-20 py-16 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
           <div className="max-w-6xl mx-auto space-y-12">
             <div className="text-center space-y-3">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#1677FF]">Engineered for Reliability</h2>
-              <h3 className="text-2xl sm:text-4xl font-extrabold font-sans">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#245BDB] dark:text-[#1677FF]">Engineered for Reliability</h2>
+              <h3 className="text-2xl sm:text-4xl font-extrabold font-sans text-slate-900 dark:text-white">
                 Enterprise Residential Infrastructure
               </h3>
-              <p className="text-slate-400 max-w-2xl mx-auto text-sm sm:text-base">
+              <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto text-sm sm:text-base">
                 Every IP is checked against real-time spam databases and latency thresholds before allocation.
               </p>
             </div>
@@ -244,15 +236,15 @@ export default async function ResidentialProxiesPage() {
               {technicalSpecs.map((spec) => {
                 const Icon = spec.icon
                 return (
-                  <Card key={spec.title} className="bg-[#0B0D12] border-[#181D29] text-white hover:border-[#245BDB]/50 transition-all">
+                  <Card key={spec.title} className="bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white hover:border-[#245BDB]/50 transition-all">
                     <CardHeader className="pb-3">
-                      <div className="h-10 w-10 rounded-lg bg-[#11151D] border border-[#181D29] flex items-center justify-center text-[#3B82F6] mb-3">
+                      <div className="h-10 w-10 rounded-lg bg-blue-500/10 dark:bg-[#11151D] border border-blue-500/20 dark:border-[#181D29] flex items-center justify-center text-[#245BDB] dark:text-[#3B82F6] mb-3">
                         <Icon className="h-5 w-5" />
                       </div>
                       <CardTitle className="text-base font-bold">{spec.title}</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <p className="text-xs text-slate-400 leading-relaxed">{spec.desc}</p>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{spec.desc}</p>
                     </CardContent>
                   </Card>
                 )
@@ -262,25 +254,25 @@ export default async function ResidentialProxiesPage() {
         </section>
 
         {/* Database Pricing Section */}
-        <section className="px-4 sm:px-6 md:px-12 lg:px-20 py-16 border-b border-[#181D29] bg-[#0B0D12]">
+        <section className="px-4 sm:px-6 md:px-12 lg:px-20 py-16 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
           <div className="max-w-6xl mx-auto space-y-10">
             <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-[#1677FF]">Transparent Pricing</p>
-                <h3 className="text-2xl sm:text-3xl font-extrabold font-sans mt-1">Available Residential Packages</h3>
-                <p className="text-slate-400 text-sm mt-1">
+                <p className="text-xs font-bold uppercase tracking-widest text-[#245BDB] dark:text-[#1677FF]">Transparent Pricing</p>
+                <h3 className="text-2xl sm:text-3xl font-extrabold font-sans mt-1 text-slate-900 dark:text-white">Available Residential Packages</h3>
+                <p className="text-slate-600 dark:text-slate-400 text-sm mt-1">
                   Pricing directly synchronized from our live catalog. Instant delivery upon payment.
                 </p>
               </div>
               <Link href="/buy?category=residential">
-                <Button className="bg-[#245BDB] hover:bg-[#1677FF] text-xs font-bold px-5 h-10 rounded-lg">
+                <Button className="bg-[#245BDB] hover:bg-[#1677FF] text-white text-xs font-bold px-5 h-10 rounded-lg">
                   Order Custom Quantity
                 </Button>
               </Link>
             </div>
 
             {residentialPricings.length === 0 ? (
-              <div className="p-8 rounded-xl bg-[#11151D] border border-[#181D29] text-center text-slate-400">
+              <div className="p-8 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] text-center text-slate-500 dark:text-slate-400">
                 <p>No residential proxy packages currently published. Please check back shortly or contact support.</p>
               </div>
             ) : (
@@ -288,8 +280,8 @@ export default async function ResidentialProxiesPage() {
                 {residentialPricings.map((pkg) => (
                   <Card
                     key={String(pkg._id)}
-                    className={`bg-[#11151D] border text-white relative flex flex-col justify-between transition-all ${
-                      pkg.isPopular ? "border-[#245BDB] shadow-lg shadow-blue-600/10" : "border-[#181D29] hover:border-slate-700"
+                    className={`bg-white dark:bg-[#0B0D12] border text-slate-900 dark:text-white relative flex flex-col justify-between transition-all ${
+                      pkg.isPopular ? "border-[#245BDB] shadow-lg shadow-blue-600/10" : "border-slate-200 dark:border-[#181D29] hover:border-slate-300 dark:hover:border-slate-700"
                     }`}
                   >
                     {pkg.isPopular && (
@@ -300,42 +292,42 @@ export default async function ResidentialProxiesPage() {
                     <CardHeader className="pt-6">
                       <div className="flex items-center justify-between">
                         <CardTitle className="text-lg font-bold">{pkg.country}</CardTitle>
-                        <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                        <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-blue-500/10 text-[#245BDB] dark:text-blue-400 border border-blue-500/20">
                           {pkg.durationDays || 1} Day Access
                         </span>
                       </div>
-                      <CardDescription className="text-xs text-slate-400 mt-1">
+                      <CardDescription className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                         {pkg.description || "Authentic residential proxy IP with instant automated allocation."}
                       </CardDescription>
-                      <div className="mt-4 pt-4 border-t border-[#181D29]">
-                        <p className="text-xs text-slate-400 font-medium">Price per Proxy</p>
+                      <div className="mt-4 pt-4 border-t border-slate-200 dark:border-[#181D29]">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Price per Proxy</p>
                         <div className="flex items-baseline gap-1 mt-1">
-                          <span className="text-2xl font-extrabold text-white">KES {(pkg.priceKES ?? pkg.daily).toLocaleString()}</span>
-                          <span className="text-xs text-slate-400">/ day</span>
+                          <span className="text-2xl font-extrabold text-slate-900 dark:text-white">KES {(pkg.priceKES ?? pkg.daily).toLocaleString()}</span>
+                          <span className="text-xs text-slate-500 dark:text-slate-400">/ day</span>
                         </div>
                       </div>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                      <div className="space-y-2 text-xs text-slate-300">
+                      <div className="space-y-2 text-xs text-slate-700 dark:text-slate-300">
                         {pkg.features && pkg.features.length > 0 ? (
                           pkg.features.map((feat: string, idx: number) => (
                             <div key={idx} className="flex items-center gap-2">
-                              <Check className="h-3.5 w-3.5 text-blue-400 shrink-0" />
+                              <Check className="h-3.5 w-3.5 text-[#245BDB] dark:text-blue-400 shrink-0" />
                               <span>{feat}</span>
                             </div>
                           ))
                         ) : (
                           <>
                             <div className="flex items-center gap-2">
-                              <Check className="h-3.5 w-3.5 text-blue-400 shrink-0" />
+                              <Check className="h-3.5 w-3.5 text-[#245BDB] dark:text-blue-400 shrink-0" />
                               <span>Clean Residential ASN IP</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <Check className="h-3.5 w-3.5 text-blue-400 shrink-0" />
+                              <Check className="h-3.5 w-3.5 text-[#245BDB] dark:text-blue-400 shrink-0" />
                               <span>HTTP & SOCKS5 Protocol</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <Check className="h-3.5 w-3.5 text-blue-400 shrink-0" />
+                              <Check className="h-3.5 w-3.5 text-[#245BDB] dark:text-blue-400 shrink-0" />
                               <span>Instant Automated Delivery</span>
                             </div>
                           </>
@@ -356,21 +348,21 @@ export default async function ResidentialProxiesPage() {
         </section>
 
         {/* Use Cases */}
-        <section className="px-4 sm:px-6 md:px-12 lg:px-20 py-16 border-b border-[#181D29] bg-[#000000]">
+        <section className="px-4 sm:px-6 md:px-12 lg:px-20 py-16 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
           <div className="max-w-6xl mx-auto space-y-10">
             <div className="text-center space-y-3">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#1677FF]">Versatile Applications</h2>
-              <h3 className="text-2xl sm:text-4xl font-extrabold font-sans">Tested Use Cases</h3>
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#245BDB] dark:text-[#1677FF]">Versatile Applications</h2>
+              <h3 className="text-2xl sm:text-4xl font-extrabold font-sans text-slate-900 dark:text-white">Tested Use Cases</h3>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {useCases.map((useCase) => (
-                <div key={useCase.name} className="p-6 rounded-xl bg-[#0B0D12] border border-[#181D29] space-y-2">
-                  <div className="flex items-center gap-2 text-blue-400 font-bold text-sm">
+                <div key={useCase.name} className="p-6 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] space-y-2">
+                  <div className="flex items-center gap-2 text-[#245BDB] dark:text-blue-400 font-bold text-sm">
                     <CheckCircle2 className="h-4 w-4" />
                     <h4>{useCase.name}</h4>
                   </div>
-                  <p className="text-xs text-slate-400 leading-relaxed">{useCase.desc}</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{useCase.desc}</p>
                 </div>
               ))}
             </div>
@@ -378,21 +370,21 @@ export default async function ResidentialProxiesPage() {
         </section>
 
         {/* FAQ Section */}
-        <section className="px-4 sm:px-6 md:px-12 lg:px-20 py-16 border-b border-[#181D29] bg-[#0B0D12]">
+        <section className="px-4 sm:px-6 md:px-12 lg:px-20 py-16 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
           <div className="max-w-4xl mx-auto space-y-10">
             <div className="text-center space-y-3">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#1677FF]">Got Questions?</h2>
-              <h3 className="text-2xl sm:text-3xl font-extrabold font-sans">Frequently Asked Questions</h3>
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#245BDB] dark:text-[#1677FF]">Got Questions?</h2>
+              <h3 className="text-2xl sm:text-3xl font-extrabold font-sans text-slate-900 dark:text-white">Frequently Asked Questions</h3>
             </div>
 
             <div className="space-y-4">
               {faqs.map((faq, idx) => (
-                <div key={idx} className="p-5 rounded-xl bg-[#11151D] border border-[#181D29] space-y-2">
-                  <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                    <HelpCircle className="h-4 w-4 text-blue-400 shrink-0" />
+                <div key={idx} className="p-5 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] space-y-2">
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <HelpCircle className="h-4 w-4 text-[#245BDB] dark:text-blue-400 shrink-0" />
                     <span>{faq.q}</span>
                   </h4>
-                  <p className="text-xs text-slate-400 leading-relaxed pl-6">{faq.a}</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed pl-6">{faq.a}</p>
                 </div>
               ))}
             </div>
@@ -400,12 +392,12 @@ export default async function ResidentialProxiesPage() {
         </section>
 
         {/* CTA Bar */}
-        <section className="px-4 sm:px-6 md:px-12 lg:px-20 py-16 bg-[#000000] text-center">
+        <section className="px-4 sm:px-6 md:px-12 lg:px-20 py-16 bg-white dark:bg-black text-center">
           <div className="max-w-3xl mx-auto space-y-6">
-            <h3 className="text-2xl sm:text-4xl font-extrabold font-sans">
+            <h3 className="text-2xl sm:text-4xl font-extrabold font-sans text-slate-900 dark:text-white">
               Ready to Upgrade Your Proxy Infrastructure?
             </h3>
-            <p className="text-slate-400 text-sm">
+            <p className="text-slate-600 dark:text-slate-400 text-sm">
               Instant automated delivery via M-Pesa or Wallet Balance. Test with zero risk today.
             </p>
             <div className="flex justify-center gap-4">
@@ -420,45 +412,45 @@ export default async function ResidentialProxiesPage() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-[#0B0D12] border-t border-[#181D29] py-12 px-4 sm:px-6 md:px-12 lg:px-20">
+      <footer className="bg-white dark:bg-black border-t border-slate-200 dark:border-[#181D29] py-12 px-4 sm:px-6 md:px-12 lg:px-20">
         <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="space-y-3">
             <BrandLogo size="sm" />
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               Premium residential and static ISP proxies with instant automated delivery.
             </p>
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-white mb-3">Products</p>
-            <ul className="space-y-2 text-xs text-slate-400">
-              <li><Link href="/residential-proxies" className="hover:text-white">Residential Proxies</Link></li>
-              <li><Link href="/static-isp-proxies" className="hover:text-white">Static ISP Proxies</Link></li>
-              <li><Link href="/pricing" className="hover:text-white">Pricing Plans</Link></li>
-              <li><Link href="/buy" className="hover:text-white">Buy Proxies</Link></li>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-3">Products</p>
+            <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
+              <li><Link href="/residential-proxies" className="hover:text-slate-900 dark:hover:text-white">Residential Proxies</Link></li>
+              <li><Link href="/static-isp-proxies" className="hover:text-slate-900 dark:hover:text-white">Static ISP Proxies</Link></li>
+              <li><Link href="/pricing" className="hover:text-slate-900 dark:hover:text-white">Pricing Plans</Link></li>
+              <li><Link href="/buy" className="hover:text-slate-900 dark:hover:text-white">Buy Proxies</Link></li>
             </ul>
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-white mb-3">Support & Docs</p>
-            <ul className="space-y-2 text-xs text-slate-400">
-              <li><Link href="/docs" className="hover:text-white">Documentation</Link></li>
-              <li><Link href="/support" className="hover:text-white">Customer Support</Link></li>
-              <li><a href="https://t.me/bambiproxy" target="_blank" rel="noopener noreferrer" className="hover:text-white">Telegram Channel</a></li>
-              <li><Link href="/contact" className="hover:text-white">Contact Us</Link></li>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-3">Support & Docs</p>
+            <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
+              <li><Link href="/docs" className="hover:text-slate-900 dark:hover:text-white">Documentation</Link></li>
+              <li><Link href="/support" className="hover:text-slate-900 dark:hover:text-white">Customer Support</Link></li>
+              <li><a href="https://t.me/bambiproxy" target="_blank" rel="noopener noreferrer" className="hover:text-slate-900 dark:hover:text-white">Telegram Channel</a></li>
+              <li><Link href="/contact" className="hover:text-slate-900 dark:hover:text-white">Contact Us</Link></li>
             </ul>
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-white mb-3">Legal</p>
-            <ul className="space-y-2 text-xs text-slate-400">
-              <li><Link href="/terms" className="hover:text-white">Terms of Service</Link></li>
-              <li><Link href="/privacy" className="hover:text-white">Privacy Policy</Link></li>
-              <li><Link href="/refund-policy" className="hover:text-white">Refund Policy</Link></li>
-              <li><Link href="/replacement-policy" className="hover:text-white">Replacement Policy</Link></li>
-              <li><Link href="/acceptable-use" className="hover:text-white">Acceptable Use</Link></li>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-3">Legal</p>
+            <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
+              <li><Link href="/terms" className="hover:text-slate-900 dark:hover:text-white">Terms of Service</Link></li>
+              <li><Link href="/privacy" className="hover:text-slate-900 dark:hover:text-white">Privacy Policy</Link></li>
+              <li><Link href="/refund-policy" className="hover:text-slate-900 dark:hover:text-white">Refund Policy</Link></li>
+              <li><Link href="/replacement-policy" className="hover:text-slate-900 dark:hover:text-white">Replacement Policy</Link></li>
+              <li><Link href="/acceptable-use" className="hover:text-slate-900 dark:hover:text-white">Acceptable Use</Link></li>
             </ul>
           </div>
         </div>
 
-        <div className="max-w-6xl mx-auto mt-8 pt-8 border-t border-[#181D29] text-center space-y-3">
+        <div className="max-w-6xl mx-auto mt-8 pt-8 border-t border-slate-200 dark:border-[#181D29] text-center space-y-3">
           <p className="text-[11px] text-slate-500 max-w-4xl mx-auto leading-relaxed">
             Disclaimer: BAMBI PROXY (bambiproxy.com) is an independent provider of network infrastructure and proxy services.
             BAMBI PROXY is NOT affiliated with, endorsed by, or sponsored by Meta Platforms, Inc., Facebook, Instagram, or WhatsApp.

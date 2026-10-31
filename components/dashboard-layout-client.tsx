@@ -14,7 +14,7 @@ export function DashboardLayoutClient({ user, children }: DashboardLayoutClientP
   const [mobileOpen, setMobileOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-background flex transition-colors duration-300">
+    <div className="min-h-screen bg-white dark:bg-black flex transition-colors duration-300">
       {/* Persistent desktop left sidebar */}
       <aside className="hidden md:block w-64 h-screen sticky top-0 flex-shrink-0 z-40">
         <Sidebar user={user} />

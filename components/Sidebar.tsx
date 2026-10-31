@@ -101,7 +101,7 @@ export function Sidebar({ user, onCloseMobile }: SidebarProps) {
   })
 
   return (
-    <div className="flex h-full w-64 flex-col border-r border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] text-slate-900 dark:text-white z-40">
+    <div className="flex h-full w-64 flex-col border-r border-slate-200 dark:border-[#181D29] bg-white dark:bg-black text-slate-900 dark:text-white z-40">
       {/* Brand/Logo Section */}
       <div className="p-5 pb-3 border-b border-slate-100 dark:border-[#181D29]/60">
         <BrandLogo size="sm" />

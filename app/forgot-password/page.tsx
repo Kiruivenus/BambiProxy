@@ -6,7 +6,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Globe, Loader2, Mail, Lock, ArrowRight, ArrowLeft, ShieldCheck, KeyRound, CheckCircle2 } from "lucide-react"
+import { Loader2, Mail, Lock, ArrowRight, ArrowLeft, ShieldCheck, KeyRound, CheckCircle2 } from "lucide-react"
 import { PublicNavBar } from "@/components/public-navbar"
 import { BrandLogo } from "@/components/brand-logo"
 
@@ -104,15 +104,14 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-background font-sans">
+    <div className="flex min-h-screen bg-white dark:bg-black text-slate-900 dark:text-white font-sans transition-colors">
       <PublicNavBar mode="login" />
+
       {/* Left Visual Section */}
-      <div className="hidden lg:flex lg:w-1/2 flex-col justify-between pt-28 pb-12 px-12 relative overflow-hidden bg-zinc-950 border-r border-border/40">
-        {/* Abstract Background Elements */}
-        <div className="absolute inset-0 bg-gradient-to-br from-accent/10 via-background to-background" />
-        <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-accent/20 blur-[120px]" />
-        <div className="absolute bottom-[-10%] right-[-20%] w-[60%] h-[60%] rounded-full bg-accent/10 blur-[120px]" />
-        
+      <div className="hidden lg:flex lg:w-1/2 flex-col justify-between pt-28 pb-12 px-12 relative overflow-hidden bg-white dark:bg-black border-r border-slate-200 dark:border-[#181D29]">
+        <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-[#245BDB]/10 blur-[120px] pointer-events-none" />
+        <div className="absolute bottom-[-10%] right-[-20%] w-[60%] h-[60%] rounded-full bg-[#1677FF]/10 blur-[120px] pointer-events-none" />
+
         {/* Branding */}
         <div className="relative z-10">
           <BrandLogo size="lg" className="transition-transform hover:scale-105 duration-300" />
@@ -120,57 +119,51 @@ export default function ForgotPasswordPage() {
 
         {/* Hero Message */}
         <div className="relative z-10 flex-1 flex flex-col justify-center">
-          <h1 className="text-5xl font-bold tracking-tight mb-6 leading-[1.1]">
+          <h1 className="text-5xl font-bold tracking-tight mb-6 leading-[1.1] text-slate-900 dark:text-white">
             Secure Account <br />
-            <span className="text-accent">Recovery</span>
+            <span className="text-[#245BDB] dark:text-[#3B82F6]">Recovery</span>
           </h1>
-          <p className="text-muted-foreground text-lg max-w-md leading-relaxed">
+          <p className="text-slate-600 dark:text-slate-400 text-lg max-w-md leading-relaxed">
             Follow the steps to securely verify your identity and regain access to your BAMBI PROXY account.
           </p>
-          
+
           <div className="mt-10 space-y-4">
-            <div className="flex items-center gap-3 text-foreground/90">
-              <ShieldCheck className="h-5 w-5 text-accent" />
+            <div className="flex items-center gap-3 text-slate-800 dark:text-slate-200">
+              <ShieldCheck className="h-5 w-5 text-[#245BDB] dark:text-[#3B82F6]" />
               <span>Encrypted verification process</span>
             </div>
           </div>
         </div>
-        
+
         {/* Trust Indicators */}
-        <div className="relative z-10 flex items-center gap-6 text-sm font-medium text-muted-foreground/80">
+        <div className="relative z-10 flex items-center gap-6 text-sm font-medium text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-2">
-            <div className="h-2 w-2 rounded-full bg-accent animate-pulse shadow-[0_0_8px_rgba(var(--color-accent),0.8)]" />
+            <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
             <span>Secure process</span>
           </div>
-          <div className="h-1 w-1 rounded-full bg-border" />
-          <span>SOC2 Certified</span>
+          <div className="h-1 w-1 rounded-full bg-slate-300 dark:bg-[#181D29]" />
+          <span>24/7 Account Protection</span>
         </div>
       </div>
 
       {/* Right Auth Form Section */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 relative overflow-y-auto">
-        {/* Mobile Background Elements */}
-        <div className="absolute inset-0 bg-background lg:hidden z-0">
-          <div className="absolute top-0 left-0 w-full h-[50vh] bg-gradient-to-b from-accent/5 to-transparent" />
-          <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-accent/10 blur-[80px]" />
-        </div>
-        
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 pt-24 lg:pt-12 relative overflow-y-auto bg-white dark:bg-black">
         <div className="w-full max-w-[420px] relative z-10 animate-in fade-in slide-in-from-bottom-8 duration-700 ease-out py-8">
           <div className="lg:hidden flex items-center justify-center mb-10">
             <BrandLogo size="lg" />
           </div>
 
           <div className="mb-8">
-            <Link href="/login" className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-foreground transition-colors mb-6 group">
+            <Link href="/login" className="inline-flex items-center text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors mb-6 group">
               <ArrowLeft className="mr-2 h-4 w-4 transition-transform group-hover:-translate-x-1" />
               Back to Login
             </Link>
-            <h2 className="text-3xl font-semibold tracking-tight mb-2 text-foreground">
+            <h2 className="text-3xl font-bold tracking-tight mb-2 text-slate-900 dark:text-white">
               {step === "request" && "Recover access"}
               {step === "reset" && "Reset password"}
               {step === "success" && "Success!"}
             </h2>
-            <p className="text-muted-foreground">
+            <p className="text-slate-600 dark:text-slate-400">
               {step === "request" && "Enter your email to receive a reset code."}
               {step === "reset" && "Check your email for the reset code and enter your new password."}
               {step === "success" && "Your password has been successfully reset."}
@@ -181,17 +174,17 @@ export default function ForgotPasswordPage() {
           {step === "request" && (
             <form onSubmit={handleSendCode} className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-500">
               {error && (
-                <div className="rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive animate-in fade-in slide-in-from-top-2">
+                <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-600 dark:text-red-400 animate-in fade-in slide-in-from-top-2">
                   {error}
                 </div>
               )}
-              
+
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-sm font-medium text-foreground/90">
+                <Label htmlFor="email" className="text-sm font-medium text-slate-800 dark:text-slate-200">
                   Email Address
                 </Label>
                 <div className="relative group">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-accent transition-colors duration-300" />
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-[#245BDB] transition-colors duration-300" />
                   <Input
                     id="email"
                     type="email"
@@ -199,14 +192,14 @@ export default function ForgotPasswordPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="pl-10 h-12 bg-zinc-950/40 backdrop-blur-md border-border/50 focus-visible:ring-1 focus-visible:ring-accent focus-visible:border-accent transition-all duration-300"
+                    className="pl-10 h-12 bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white focus-visible:ring-1 focus-visible:ring-[#245BDB] focus-visible:border-[#245BDB] transition-all duration-300"
                   />
                 </div>
               </div>
 
-              <Button 
-                type="submit" 
-                className="group w-full h-12 mt-4 bg-accent hover:bg-accent/90 text-background font-semibold text-base transition-all duration-300 shadow-[0_0_15px_rgba(var(--color-accent),0.3)] hover:shadow-[0_0_25px_rgba(var(--color-accent),0.5)]" 
+              <Button
+                type="submit"
+                className="group w-full h-12 mt-4 bg-[#245BDB] hover:bg-[#1677FF] text-white font-semibold text-base transition-all duration-300 shadow-md shadow-blue-600/20"
                 disabled={loading}
               >
                 {loading ? (
@@ -214,7 +207,7 @@ export default function ForgotPasswordPage() {
                 ) : (
                   <>
                     Send Reset Code
-                    <ArrowRight className="ml-2 h-5 w-5 opacity-70 group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight className="ml-2 h-5 w-5 opacity-80 group-hover:translate-x-1 transition-transform" />
                   </>
                 )}
               </Button>
@@ -225,26 +218,26 @@ export default function ForgotPasswordPage() {
           {step === "reset" && (
             <form onSubmit={handleResetPassword} className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-500">
               {error && (
-                <div className="rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive animate-in fade-in slide-in-from-top-2">
+                <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-600 dark:text-red-400 animate-in fade-in slide-in-from-top-2">
                   {error}
                 </div>
               )}
 
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <Label htmlFor="code" className="text-sm font-medium text-foreground/90">
+                  <Label htmlFor="code" className="text-sm font-medium text-slate-800 dark:text-slate-200">
                     Reset Code
                   </Label>
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     onClick={() => setStep("request")}
-                    className="text-xs text-accent hover:text-accent/80 transition-colors"
+                    className="text-xs font-semibold text-[#245BDB] dark:text-[#3B82F6] hover:underline transition-colors"
                   >
                     Resend code
                   </button>
                 </div>
                 <div className="relative group">
-                  <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-accent transition-colors duration-300" />
+                  <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-[#245BDB] transition-colors duration-300" />
                   <Input
                     id="code"
                     type="text"
@@ -252,17 +245,17 @@ export default function ForgotPasswordPage() {
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
                     required
-                    className="pl-10 h-12 bg-zinc-950/40 backdrop-blur-md border-border/50 focus-visible:ring-1 focus-visible:ring-accent focus-visible:border-accent transition-all duration-300"
+                    className="pl-10 h-12 bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white focus-visible:ring-1 focus-visible:ring-[#245BDB] focus-visible:border-[#245BDB] transition-all duration-300"
                   />
                 </div>
               </div>
-              
+
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-sm font-medium text-foreground/90">
+                <Label htmlFor="password" className="text-sm font-medium text-slate-800 dark:text-slate-200">
                   New Password
                 </Label>
                 <div className="relative group">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-accent transition-colors duration-300" />
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-[#245BDB] transition-colors duration-300" />
                   <Input
                     id="password"
                     type="password"
@@ -270,7 +263,7 @@ export default function ForgotPasswordPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    className="pl-10 h-12 bg-zinc-950/40 backdrop-blur-md border-border/50 focus-visible:ring-1 focus-visible:ring-accent focus-visible:border-accent transition-all duration-300"
+                    className="pl-10 h-12 bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white focus-visible:ring-1 focus-visible:ring-[#245BDB] focus-visible:border-[#245BDB] transition-all duration-300"
                   />
                 </div>
                 {password.length > 0 && (
@@ -280,14 +273,16 @@ export default function ForgotPasswordPage() {
                         <div
                           key={i}
                           className={`flex-1 transition-all duration-500 ${
-                            strength >= i 
-                              ? strength <= 2 ? "bg-amber-500" : "bg-accent" 
-                              : "bg-muted"
+                            strength >= i
+                              ? strength <= 2
+                                ? "bg-amber-500"
+                                : "bg-[#245BDB]"
+                              : "bg-slate-200 dark:bg-[#181D29]"
                           }`}
                         />
                       ))}
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1.5 text-right">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 text-right">
                       {strength <= 1 && "Weak"}
                       {strength === 2 && "Fair"}
                       {strength === 3 && "Good"}
@@ -298,11 +293,11 @@ export default function ForgotPasswordPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="confirmPassword" className="text-sm font-medium text-foreground/90">
+                <Label htmlFor="confirmPassword" className="text-sm font-medium text-slate-800 dark:text-slate-200">
                   Confirm Password
                 </Label>
                 <div className="relative group">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-accent transition-colors duration-300" />
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-[#245BDB] transition-colors duration-300" />
                   <Input
                     id="confirmPassword"
                     type="password"
@@ -310,14 +305,14 @@ export default function ForgotPasswordPage() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     required
-                    className="pl-10 h-12 bg-zinc-950/40 backdrop-blur-md border-border/50 focus-visible:ring-1 focus-visible:ring-accent focus-visible:border-accent transition-all duration-300"
+                    className="pl-10 h-12 bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white focus-visible:ring-1 focus-visible:ring-[#245BDB] focus-visible:border-[#245BDB] transition-all duration-300"
                   />
                 </div>
               </div>
 
-              <Button 
-                type="submit" 
-                className="group w-full h-12 mt-4 bg-accent hover:bg-accent/90 text-background font-semibold text-base transition-all duration-300 shadow-[0_0_15px_rgba(var(--color-accent),0.3)] hover:shadow-[0_0_25px_rgba(var(--color-accent),0.5)]" 
+              <Button
+                type="submit"
+                className="group w-full h-12 mt-4 bg-[#245BDB] hover:bg-[#1677FF] text-white font-semibold text-base transition-all duration-300 shadow-md shadow-blue-600/20"
                 disabled={loading}
               >
                 {loading ? (
@@ -325,7 +320,7 @@ export default function ForgotPasswordPage() {
                 ) : (
                   <>
                     Reset Password
-                    <ArrowRight className="ml-2 h-5 w-5 opacity-70 group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight className="ml-2 h-5 w-5 opacity-80 group-hover:translate-x-1 transition-transform" />
                   </>
                 )}
               </Button>
@@ -335,17 +330,17 @@ export default function ForgotPasswordPage() {
           {/* Success Step */}
           {step === "success" && (
             <div className="flex flex-col items-center justify-center space-y-6 py-6 animate-in fade-in zoom-in-95 duration-500">
-              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-accent/10 border border-accent/20">
-                <CheckCircle2 className="h-10 w-10 text-accent" />
+              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500/10 border border-emerald-500/20">
+                <CheckCircle2 className="h-10 w-10 text-emerald-500" />
               </div>
               <div className="text-center">
-                <p className="text-muted-foreground mb-8">
+                <p className="text-slate-600 dark:text-slate-400 mb-8">
                   Your password has been successfully reset. You can now use your new password to sign in.
                 </p>
-                <Button asChild className="group w-full h-12 bg-accent hover:bg-accent/90 text-background font-semibold text-base transition-all duration-300 shadow-[0_0_15px_rgba(var(--color-accent),0.3)] hover:shadow-[0_0_25px_rgba(var(--color-accent),0.5)]">
+                <Button asChild className="group w-full h-12 bg-[#245BDB] hover:bg-[#1677FF] text-white font-semibold text-base transition-all duration-300 shadow-md shadow-blue-600/20">
                   <Link href="/login">
                     Back to Login
-                    <ArrowRight className="ml-2 h-5 w-5 opacity-70 group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight className="ml-2 h-5 w-5 opacity-80 group-hover:translate-x-1 transition-transform" />
                   </Link>
                 </Button>
               </div>

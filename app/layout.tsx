@@ -113,7 +113,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
   width: "device-width",
   initialScale: 1,
 }
@@ -170,7 +173,7 @@ export default async function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${plusJakartaSans.variable} font-sans antialiased bg-[#000000] text-white selection:bg-[#245BDB]/30 selection:text-white`} suppressHydrationWarning>
+      <body className={`${plusJakartaSans.variable} font-sans antialiased bg-white dark:bg-black text-slate-900 dark:text-white selection:bg-[#245BDB]/30 selection:text-white`} suppressHydrationWarning>
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

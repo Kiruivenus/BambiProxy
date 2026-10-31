@@ -68,7 +68,7 @@ export function Header({ user, onOpenMobile }: HeaderProps) {
   }
 
   return (
-    <header className="h-16 bg-background/40 backdrop-blur border-b border-border sticky top-0 z-30 flex items-center justify-between px-6 md:px-8">
+    <header className="h-16 bg-white/95 dark:bg-black/95 backdrop-blur border-b border-slate-200 dark:border-[#181D29] sticky top-0 z-30 flex items-center justify-between px-6 md:px-8">
       {/* Left Side: Breadcrumb & Mobile menu trigger */}
       <div className="flex items-center gap-3">
         {onOpenMobile && (

@@ -4,26 +4,19 @@ import { redirect } from "next/navigation"
 import { PublicNavBar } from "@/components/public-navbar"
 import { BrandLogo } from "@/components/brand-logo"
 import { Button } from "@/components/ui/button"
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card"
 import {
   Globe,
   Shield,
   Zap,
-  Clock,
   CreditCard,
   Server,
-  Star,
   ArrowRight,
   CheckCircle2,
-  Lock,
   Cpu,
-  Layers,
   Send,
   HelpCircle,
-  ExternalLink,
   ChevronRight,
-  Database,
-  Smartphone
+  Smartphone,
 } from "lucide-react"
 import Link from "next/link"
 import type { Pricing } from "@/lib/types"
@@ -33,12 +26,10 @@ export const dynamic = "force-dynamic"
 export default async function HomePage() {
   const session = await getSession()
 
-  // Auto-redirect logged-in users straight to their dashboard
   if (session?.user) {
     redirect("/dashboard")
   }
 
-  // Fetch real, database-backed business statistics
   let stats = {
     locationsCount: 0,
     inventoryCount: 0,
@@ -74,39 +65,37 @@ export default async function HomePage() {
   const faqs = [
     {
       q: "What types of proxies does BAMBI PROXY provide?",
-      a: "BAMBI PROXY offers two dedicated classes of proxies: Premium Residential Proxies (dynamic, ethically sourced consumer IPs with unmetered requests) and Static Residential / ISP Proxies (dedicated, long-term stable IPs provided directly by Tier-1 ISPs)."
+      a: "BAMBI PROXY offers two dedicated classes of proxies: Premium Residential Proxies (dynamic, ethically sourced consumer IPs with unmetered requests) and Static Residential / ISP Proxies (dedicated, long-term stable IPs provided directly by Tier-1 ISPs).",
     },
     {
       q: "How does automated instant delivery work?",
-      a: "Upon verified payment via M-Pesa STK Push, Litecoin, or your pre-topped up wallet balance, our allocation engine automatically assigns available proxies from your selected country and provisions credentials directly to your customer dashboard vault within seconds."
+      a: "Upon verified payment via M-Pesa STK Push, Litecoin, or your pre-topped up wallet balance, our allocation engine automatically assigns available proxies from your selected country and provisions credentials directly to your customer dashboard vault within seconds.",
     },
     {
       q: "Which connection protocols are supported?",
-      a: "Both HTTP and SOCKS5 protocols are supported with full IP authentication and standard username/password credentials, compatible with all major scraping tools, bots, and anti-detect browsers."
+      a: "Both HTTP and SOCKS5 protocols are supported with full IP authentication and standard username/password credentials, compatible with all major scraping tools, bots, and anti-detect browsers.",
     },
     {
       q: "Can I pay with M-Pesa in Kenya?",
-      a: "Yes. BAMBI PROXY has native M-Pesa STK Push integration. You enter your Safaricom phone number, receive an instant PIN prompt on your phone, and your order or wallet top-up fulfills immediately upon confirmation."
+      a: "Yes. BAMBI PROXY has native M-Pesa STK Push integration. You enter your Safaricom phone number, receive an instant PIN prompt on your phone, and your order or wallet top-up fulfills immediately upon confirmation.",
     },
     {
       q: "What is your proxy replacement policy?",
-      a: "If an allocated proxy is inaccessible or unresponsive upon initial provisioning, you can open a replacement request or support ticket directly in your dashboard for immediate administrative triage."
-    }
+      a: "If an allocated proxy is inaccessible or unresponsive upon initial provisioning, you can open a replacement request or support ticket directly in your dashboard for immediate administrative triage.",
+    },
   ]
 
   return (
-    <div className="min-h-screen bg-[#000000] text-white selection:bg-[#245BDB]/40 selection:text-white font-sans antialiased">
+    <div className="min-h-screen bg-white dark:bg-black text-slate-900 dark:text-white selection:bg-[#245BDB]/40 selection:text-white font-sans antialiased">
       <PublicNavBar mode="landing" />
 
       <main className="overflow-hidden">
         {/* HERO SECTION */}
-        <section className="relative pt-32 pb-20 md:pt-44 md:pb-32 border-b border-[#181D29] bg-gradient-to-b from-[#0B0D12] via-[#000000] to-[#000000]">
-          {/* Subtle radial tech ambient grid glow */}
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-[#245BDB]/15 via-transparent to-transparent pointer-events-none" />
+        <section className="relative pt-32 pb-20 md:pt-44 md:pb-32 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-[#245BDB]/10 dark:from-[#245BDB]/15 via-transparent to-transparent pointer-events-none" />
 
           <div className="container relative z-10 mx-auto px-4 sm:px-6 max-w-5xl text-center">
-            {/* Live Operational Status Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#11151D] border border-[#181D29] text-xs font-semibold tracking-wide text-slate-300 mb-8 shadow-sm">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29] text-xs font-semibold tracking-wide text-slate-700 dark:text-slate-300 mb-8 shadow-xs">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22C55E] opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[#22C55E]"></span>
@@ -114,20 +103,17 @@ export default async function HomePage() {
               <span>BAMBI PROXY Network • Automated M-Pesa Delivery</span>
             </div>
 
-            {/* Headline */}
-            <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[1.1] mb-6 text-white uppercase">
+            <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[1.1] mb-6 text-slate-900 dark:text-white uppercase">
               Premium Residential Proxies <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#245BDB] via-[#1677FF] to-[#3B82F6]">
                 For Online Business.
               </span>
             </h1>
 
-            {/* Supporting Copy */}
-            <p className="mx-auto max-w-2xl text-base sm:text-lg text-slate-400 mb-10 leading-relaxed font-normal">
+            <p className="mx-auto max-w-2xl text-base sm:text-lg text-slate-600 dark:text-slate-400 mb-10 leading-relaxed font-normal">
               Reliable residential and static ISP proxy solutions with flexible geographic coverage, secure purchasing, and instant automated delivery.
             </p>
 
-            {/* CTAs */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 max-w-md mx-auto">
               <Button
                 size="lg"
@@ -142,82 +128,79 @@ export default async function HomePage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="w-full sm:w-auto h-12 px-7 text-xs font-bold uppercase tracking-wider border-[#181D29] bg-[#11151D] hover:bg-[#181D29] text-white rounded-lg transition-all"
+                className="w-full sm:w-auto h-12 px-7 text-xs font-bold uppercase tracking-wider border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#11151D] hover:bg-slate-50 dark:hover:bg-[#181D29] text-slate-900 dark:text-white rounded-lg transition-all"
                 asChild
               >
-                <Link href="#products">
-                  Explore Our Services
-                </Link>
+                <Link href="#products">Explore Our Services</Link>
               </Button>
             </div>
 
-            {/* Interactive Abstract Network Visualization Visual */}
-            <div className="mt-16 pt-8 max-w-4xl mx-auto rounded-xl border border-[#181D29] bg-[#0B0D12] p-4 sm:p-6 shadow-2xl relative overflow-hidden">
-              <div className="flex items-center justify-between pb-4 border-b border-[#181D29] text-xs text-slate-400 font-mono">
+            <div className="mt-16 pt-8 max-w-4xl mx-auto rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] p-4 sm:p-6 shadow-xl relative overflow-hidden">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-[#181D29] text-xs text-slate-500 dark:text-slate-400 font-mono">
                 <div className="flex items-center gap-2">
                   <div className="h-2.5 w-2.5 rounded-full bg-red-500/80" />
                   <div className="h-2.5 w-2.5 rounded-full bg-amber-500/80" />
                   <div className="h-2.5 w-2.5 rounded-full bg-emerald-500/80" />
-                  <span className="ml-2 text-slate-300 font-semibold">bambi-network-mesh-v2.pool</span>
+                  <span className="ml-2 text-slate-700 dark:text-slate-300 font-semibold">bambi-network-mesh-v2.pool</span>
                 </div>
-                <span className="text-emerald-400 font-semibold">99.9% Uptime SLA</span>
+                <span className="text-emerald-600 dark:text-emerald-400 font-semibold">99.9% Uptime SLA</span>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 text-left">
-                <div className="p-3.5 rounded-lg bg-[#11151D] border border-[#181D29]">
-                  <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Protocols</div>
-                  <div className="text-sm font-bold text-white mt-1">HTTP / SOCKS5</div>
+                <div className="p-3.5 rounded-lg bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29]">
+                  <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Protocols</div>
+                  <div className="text-sm font-bold text-slate-900 dark:text-white mt-1">HTTP / SOCKS5</div>
                 </div>
-                <div className="p-3.5 rounded-lg bg-[#11151D] border border-[#181D29]">
-                  <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">IP Rotation</div>
-                  <div className="text-sm font-bold text-white mt-1">Sticky & Dynamic</div>
+                <div className="p-3.5 rounded-lg bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29]">
+                  <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">IP Rotation</div>
+                  <div className="text-sm font-bold text-slate-900 dark:text-white mt-1">Sticky & Dynamic</div>
                 </div>
-                <div className="p-3.5 rounded-lg bg-[#11151D] border border-[#181D29]">
-                  <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Targeting</div>
-                  <div className="text-sm font-bold text-white mt-1">Country / State / City</div>
+                <div className="p-3.5 rounded-lg bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29]">
+                  <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Targeting</div>
+                  <div className="text-sm font-bold text-slate-900 dark:text-white mt-1">Country / State / City</div>
                 </div>
-                <div className="p-3.5 rounded-lg bg-[#11151D] border border-[#181D29]">
-                  <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Fulfillment</div>
-                  <div className="text-sm font-bold text-emerald-400 mt-1">Instant Automated</div>
+                <div className="p-3.5 rounded-lg bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29]">
+                  <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Fulfillment</div>
+                  <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-1">Instant Automated</div>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* TRUST INDICATORS — DATABASE-BACKED REAL METRICS */}
-        <section className="py-12 border-b border-[#181D29] bg-[#07090D]">
+        {/* TRUST INDICATORS */}
+        <section className="py-12 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
           <div className="container mx-auto px-4 max-w-6xl">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 text-center">
               <div className="p-4">
-                <div className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+                <div className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                   {stats.locationsCount > 0 ? `${stats.locationsCount}+` : "Global"}
                 </div>
-                <div className="text-xs uppercase tracking-wider font-semibold text-slate-400 mt-1.5">
+                <div className="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 mt-1.5">
                   Available Locations
                 </div>
               </div>
               <div className="p-4">
-                <div className="text-2xl sm:text-4xl font-extrabold text-[#3B82F6] tracking-tight">
+                <div className="text-2xl sm:text-4xl font-extrabold text-[#245BDB] dark:text-[#3B82F6] tracking-tight">
                   {stats.inventoryCount > 0 ? `${stats.inventoryCount}+` : "Available"}
                 </div>
-                <div className="text-xs uppercase tracking-wider font-semibold text-slate-400 mt-1.5">
+                <div className="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 mt-1.5">
                   Available Proxy Stock
                 </div>
               </div>
               <div className="p-4">
-                <div className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+                <div className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                   {stats.successfulOrders > 0 ? `${stats.successfulOrders}+` : "Verified"}
                 </div>
-                <div className="text-xs uppercase tracking-wider font-semibold text-slate-400 mt-1.5">
+                <div className="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 mt-1.5">
                   Successful Orders
                 </div>
               </div>
               <div className="p-4">
-                <div className="text-2xl sm:text-4xl font-extrabold text-emerald-400 tracking-tight">
+                <div className="text-2xl sm:text-4xl font-extrabold text-emerald-600 dark:text-emerald-400 tracking-tight">
                   {stats.customersCount > 0 ? `${stats.customersCount}+` : "Active"}
                 </div>
-                <div className="text-xs uppercase tracking-wider font-semibold text-slate-400 mt-1.5">
+                <div className="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 mt-1.5">
                   Registered Customers
                 </div>
               </div>
@@ -226,59 +209,58 @@ export default async function HomePage() {
         </section>
 
         {/* PRODUCT CATEGORIES */}
-        <section id="products" className="py-20 md:py-28 border-b border-[#181D29] bg-[#000000]">
+        <section id="products" className="py-20 md:py-28 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
           <div className="container mx-auto px-4 max-w-6xl">
             <div className="text-center max-w-2xl mx-auto mb-16">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#11151D] border border-[#181D29] text-xs font-semibold text-[#3B82F6] uppercase tracking-wider mb-3">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29] text-xs font-semibold text-[#245BDB] dark:text-[#3B82F6] uppercase tracking-wider mb-3">
                 Core Products
               </div>
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+              <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 Two Purpose-Built Proxy Solutions
               </h2>
-              <p className="text-sm text-slate-400 mt-3 leading-relaxed">
+              <p className="text-sm text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
                 Separate inventory, dedicated pricing rules, and automatic provisioning for both residential and dedicated ISP workloads.
               </p>
             </div>
 
             <div className="grid md:grid-cols-2 gap-8">
-              {/* Product A: Premium Residential Proxies */}
-              <div className="rounded-xl border border-[#181D29] bg-[#0B0D12] p-8 flex flex-col justify-between hover:border-[#245BDB]/50 transition-all duration-300">
+              <div className="rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] p-8 flex flex-col justify-between hover:border-[#245BDB]/50 transition-all duration-300">
                 <div>
                   <div className="flex items-center justify-between mb-6">
-                    <div className="h-12 w-12 rounded-xl bg-[#245BDB]/15 border border-[#245BDB]/30 flex items-center justify-center text-[#3B82F6]">
+                    <div className="h-12 w-12 rounded-xl bg-[#245BDB]/10 dark:bg-[#245BDB]/15 border border-[#245BDB]/25 flex items-center justify-center text-[#245BDB] dark:text-[#3B82F6]">
                       <Globe className="h-6 w-6" />
                     </div>
-                    <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-[#11151D] border border-[#181D29] text-emerald-400">
+                    <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 dark:bg-[#11151D] border border-emerald-500/25 dark:border-[#181D29] text-emerald-600 dark:text-emerald-400">
                       High Anonymity
                     </span>
                   </div>
 
-                  <h3 className="text-xl sm:text-2xl font-bold text-white mb-3">
+                  <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-3">
                     Premium Residential Proxies
                   </h3>
-                  <p className="text-sm text-slate-400 leading-relaxed mb-6">
+                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
                     High-quality residential proxy solutions with flexible geographic coverage, reliable connectivity, and automated delivery.
                   </p>
 
-                  <ul className="space-y-3 mb-8 text-xs text-slate-300">
+                  <ul className="space-y-3 mb-8 text-xs text-slate-700 dark:text-slate-300">
                     <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="h-4 w-4 text-[#3B82F6] flex-shrink-0" />
+                      <CheckCircle2 className="h-4 w-4 text-[#245BDB] dark:text-[#3B82F6] flex-shrink-0" />
                       <span>Multiple country and regional targeting options</span>
                     </li>
                     <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="h-4 w-4 text-[#3B82F6] flex-shrink-0" />
+                      <CheckCircle2 className="h-4 w-4 text-[#245BDB] dark:text-[#3B82F6] flex-shrink-0" />
                       <span>HTTP and SOCKS5 dual protocol compatibility</span>
                     </li>
                     <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="h-4 w-4 text-[#3B82F6] flex-shrink-0" />
+                      <CheckCircle2 className="h-4 w-4 text-[#245BDB] dark:text-[#3B82F6] flex-shrink-0" />
                       <span>Daily pricing structure with flexible duration</span>
                     </li>
                     <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="h-4 w-4 text-[#3B82F6] flex-shrink-0" />
+                      <CheckCircle2 className="h-4 w-4 text-[#245BDB] dark:text-[#3B82F6] flex-shrink-0" />
                       <span>Live stock availability check prior to order</span>
                     </li>
                     <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="h-4 w-4 text-[#3B82F6] flex-shrink-0" />
+                      <CheckCircle2 className="h-4 w-4 text-[#245BDB] dark:text-[#3B82F6] flex-shrink-0" />
                       <span>Secure credentials with instant dashboard delivery</span>
                     </li>
                   </ul>
@@ -295,51 +277,51 @@ export default async function HomePage() {
                 </Button>
               </div>
 
-              {/* Product B: Static Residential / ISP Proxies */}
-              <div className="rounded-xl border border-[#181D29] bg-[#0B0D12] p-8 flex flex-col justify-between hover:border-[#1677FF]/50 transition-all duration-300">
+              <div className="rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] p-8 flex flex-col justify-between hover:border-[#1677FF]/50 transition-all duration-300">
                 <div>
                   <div className="flex items-center justify-between mb-6">
-                    <div className="h-12 w-12 rounded-xl bg-[#1677FF]/15 border border-[#1677FF]/30 flex items-center justify-center text-[#1677FF]">
+                    <div className="h-12 w-12 rounded-xl bg-[#1677FF]/10 dark:bg-[#1677FF]/15 border border-[#1677FF]/25 flex items-center justify-center text-[#1677FF]">
                       <Server className="h-6 w-6" />
                     </div>
-                    <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-[#11151D] border border-[#181D29] text-[#3B82F6]">
+                    <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-blue-500/10 dark:bg-[#11151D] border border-blue-500/25 dark:border-[#181D29] text-[#245BDB] dark:text-[#3B82F6]">
                       Dedicated IPs
                     </span>
                   </div>
 
-                  <h3 className="text-xl sm:text-2xl font-bold text-white mb-3">
+                  <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-3">
                     Static Residential / ISP Proxies
                   </h3>
-                  <p className="text-sm text-slate-400 leading-relaxed mb-6">
+                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
                     Dedicated ISP proxy solutions designed for customers who need stable IP addresses, consistent connectivity, and longer-term usage.
                   </p>
 
-                  <ul className="space-y-3 mb-8 text-xs text-slate-300">
+                  <ul className="space-y-3 mb-8 text-xs text-slate-700 dark:text-slate-300">
                     <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-400 flex-shrink-0" />
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                       <span>Dedicated, non-shared IP allocation per user</span>
                     </li>
                     <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-400 flex-shrink-0" />
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                       <span>Consistent connectivity without mid-session drops</span>
                     </li>
                     <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-400 flex-shrink-0" />
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                       <span>State and city targeting where supported by inventory</span>
                     </li>
                     <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-400 flex-shrink-0" />
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                       <span>Active expiration monitoring and renewal support</span>
                     </li>
                     <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-400 flex-shrink-0" />
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                       <span>Ideal for account management and high-trust platforms</span>
                     </li>
                   </ul>
                 </div>
 
                 <Button
-                  className="w-full h-11 text-xs font-bold uppercase tracking-wider border border-[#181D29] bg-[#11151D] hover:bg-[#181D29] text-white rounded-lg transition-all"
+                  variant="outline"
+                  className="w-full h-11 text-xs font-bold uppercase tracking-wider border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#11151D] hover:bg-slate-50 dark:hover:bg-[#181D29] text-slate-900 dark:text-white rounded-lg transition-all"
                   asChild
                 >
                   <Link href="/buy?category=static_isp">
@@ -353,120 +335,107 @@ export default async function HomePage() {
         </section>
 
         {/* WHY CHOOSE BAMBI PROXY */}
-        <section className="py-20 border-b border-[#181D29] bg-[#07090D]">
+        <section className="py-20 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
           <div className="container mx-auto px-4 max-w-6xl">
             <div className="text-center max-w-2xl mx-auto mb-16">
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+              <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 Engineered for Enterprise Stability
               </h2>
-              <p className="text-sm text-slate-400 mt-3 leading-relaxed">
+              <p className="text-sm text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
                 Why developers, data teams, and automation engineers trust the BAMBI PROXY infrastructure.
               </p>
             </div>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              <div className="p-6 rounded-xl border border-[#181D29] bg-[#0B0D12]">
-                <div className="h-10 w-10 rounded-lg bg-[#245BDB]/15 border border-[#245BDB]/30 flex items-center justify-center text-[#3B82F6] mb-4">
-                  <Smartphone className="h-5 w-5" />
-                </div>
-                <h4 className="text-base font-bold text-white mb-2">Automated M-Pesa STK Push</h4>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  No credit card barriers. Initiate payments directly from your phone in Kenya and receive automatic fulfillment within seconds.
-                </p>
-              </div>
-
-              <div className="p-6 rounded-xl border border-[#181D29] bg-[#0B0D12]">
-                <div className="h-10 w-10 rounded-lg bg-[#245BDB]/15 border border-[#245BDB]/30 flex items-center justify-center text-[#3B82F6] mb-4">
-                  <Zap className="h-5 w-5" />
-                </div>
-                <h4 className="text-base font-bold text-white mb-2">Instant Automated Delivery</h4>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Zero manual waiting. Once your payment clears via webhook, our allocation engine provisions credentials immediately into your vault.
-                </p>
-              </div>
-
-              <div className="p-6 rounded-xl border border-[#181D29] bg-[#0B0D12]">
-                <div className="h-10 w-10 rounded-lg bg-[#245BDB]/15 border border-[#245BDB]/30 flex items-center justify-center text-[#3B82F6] mb-4">
-                  <Shield className="h-5 w-5" />
-                </div>
-                <h4 className="text-base font-bold text-white mb-2">Double-Allocation Prevention</h4>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Atomic database counters and unique 4-digit verification tracking ensure you never receive saturated or duplicate proxies.
-                </p>
-              </div>
-
-              <div className="p-6 rounded-xl border border-[#181D29] bg-[#0B0D12]">
-                <div className="h-10 w-10 rounded-lg bg-[#245BDB]/15 border border-[#245BDB]/30 flex items-center justify-center text-[#3B82F6] mb-4">
-                  <Cpu className="h-5 w-5" />
-                </div>
-                <h4 className="text-base font-bold text-white mb-2">High Concurrency Support</h4>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Connect multiple threads simultaneously with HTTP and SOCKS5 support optimized for high-throughput automation.
-                </p>
-              </div>
-
-              <div className="p-6 rounded-xl border border-[#181D29] bg-[#0B0D12]">
-                <div className="h-10 w-10 rounded-lg bg-[#245BDB]/15 border border-[#245BDB]/30 flex items-center justify-center text-[#3B82F6] mb-4">
-                  <CreditCard className="h-5 w-5" />
-                </div>
-                <h4 className="text-base font-bold text-white mb-2">Flexible Prepaid Wallet</h4>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Pre-fund your virtual wallet balance and purchase proxies on demand with one click without repeating payment prompts.
-                </p>
-              </div>
-
-              <div className="p-6 rounded-xl border border-[#181D29] bg-[#0B0D12]">
-                <div className="h-10 w-10 rounded-lg bg-[#245BDB]/15 border border-[#245BDB]/30 flex items-center justify-center text-[#3B82F6] mb-4">
-                  <Send className="h-5 w-5" />
-                </div>
-                <h4 className="text-base font-bold text-white mb-2">Direct Telegram Support</h4>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Reach our engineering support team directly on Telegram or submit an authenticated ticket through your customer portal.
-                </p>
-              </div>
+              {[
+                {
+                  icon: Smartphone,
+                  title: "Automated M-Pesa STK Push",
+                  desc: "No credit card barriers. Initiate payments directly from your phone in Kenya and receive automatic fulfillment within seconds.",
+                },
+                {
+                  icon: Zap,
+                  title: "Instant Automated Delivery",
+                  desc: "Zero manual waiting. Once your payment clears via webhook, our allocation engine provisions credentials immediately into your vault.",
+                },
+                {
+                  icon: Shield,
+                  title: "Double-Allocation Prevention",
+                  desc: "Atomic database counters and unique 4-digit verification tracking ensure you never receive saturated or duplicate proxies.",
+                },
+                {
+                  icon: Cpu,
+                  title: "High Concurrency Support",
+                  desc: "Connect multiple threads simultaneously with HTTP and SOCKS5 support optimized for high-throughput automation.",
+                },
+                {
+                  icon: CreditCard,
+                  title: "Flexible Prepaid Wallet",
+                  desc: "Pre-fund your virtual wallet balance and purchase proxies on demand with one click without repeating payment prompts.",
+                },
+                {
+                  icon: Send,
+                  title: "Direct Telegram Support",
+                  desc: "Reach our engineering support team directly on Telegram or submit an authenticated ticket through your customer portal.",
+                },
+              ].map((item) => {
+                const Icon = item.icon
+                return (
+                  <div
+                    key={item.title}
+                    className="p-6 rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12]"
+                  >
+                    <div className="h-10 w-10 rounded-lg bg-[#245BDB]/10 dark:bg-[#245BDB]/15 border border-[#245BDB]/25 flex items-center justify-center text-[#245BDB] dark:text-[#3B82F6] mb-4">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <h4 className="text-base font-bold text-slate-900 dark:text-white mb-2">{item.title}</h4>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{item.desc}</p>
+                  </div>
+                )
+              })}
             </div>
           </div>
         </section>
 
         {/* HOW IT WORKS */}
-        <section className="py-20 border-b border-[#181D29] bg-[#000000]">
+        <section className="py-20 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
           <div className="container mx-auto px-4 max-w-5xl">
             <div className="text-center max-w-2xl mx-auto mb-16">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#11151D] border border-[#181D29] text-xs font-semibold text-[#3B82F6] uppercase tracking-wider mb-3">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29] text-xs font-semibold text-[#245BDB] dark:text-[#3B82F6] uppercase tracking-wider mb-3">
                 Simple Workflow
               </div>
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+              <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 How to Get Started in 3 Steps
               </h2>
             </div>
 
             <div className="grid md:grid-cols-3 gap-8">
-              <div className="p-6 rounded-xl border border-[#181D29] bg-[#0B0D12] text-center">
+              <div className="p-6 rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] text-center">
                 <div className="h-12 w-12 rounded-full bg-[#245BDB] text-white font-black text-lg flex items-center justify-center mx-auto mb-5 shadow-lg shadow-blue-600/30">
                   1
                 </div>
-                <h4 className="text-base font-bold text-white mb-2">Select Proxy Type & Country</h4>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <h4 className="text-base font-bold text-slate-900 dark:text-white mb-2">Select Proxy Type & Country</h4>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                   Choose between Residential or Static ISP proxies, select your target geography, and review real-time stock availability.
                 </p>
               </div>
 
-              <div className="p-6 rounded-xl border border-[#181D29] bg-[#0B0D12] text-center">
+              <div className="p-6 rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] text-center">
                 <div className="h-12 w-12 rounded-full bg-[#1677FF] text-white font-black text-lg flex items-center justify-center mx-auto mb-5 shadow-lg shadow-blue-500/30">
                   2
                 </div>
-                <h4 className="text-base font-bold text-white mb-2">Pay via M-Pesa or Balance</h4>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <h4 className="text-base font-bold text-slate-900 dark:text-white mb-2">Pay via M-Pesa or Balance</h4>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                   Complete payment via automated M-Pesa STK Push, Litecoin verification, or deduct immediately from your wallet balance.
                 </p>
               </div>
 
-              <div className="p-6 rounded-xl border border-[#181D29] bg-[#0B0D12] text-center">
+              <div className="p-6 rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] text-center">
                 <div className="h-12 w-12 rounded-full bg-[#3B82F6] text-white font-black text-lg flex items-center justify-center mx-auto mb-5 shadow-lg shadow-blue-400/30">
                   3
                 </div>
-                <h4 className="text-base font-bold text-white mb-2">Access Credentials Instantly</h4>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <h4 className="text-base font-bold text-slate-900 dark:text-white mb-2">Access Credentials Instantly</h4>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                   Your proxy string is immediately visible in your dashboard vault with one-click clipboard copying and tracking code.
                 </p>
               </div>
@@ -474,23 +443,23 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* SUPPORTED LOCATIONS / DATABASE PRICING CATALOG */}
+        {/* SUPPORTED LOCATIONS */}
         {pricingPackages.length > 0 && (
-          <section className="py-20 border-b border-[#181D29] bg-[#07090D]">
+          <section className="py-20 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
             <div className="container mx-auto px-4 max-w-6xl">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-12">
                 <div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                     Supported Geographic Locations
                   </h2>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                     Live rates dynamically queried from the BAMBI PROXY pricing engine.
                   </p>
                 </div>
                 <Button
                   variant="outline"
                   size="sm"
-                  className="w-fit text-xs font-semibold border-[#181D29] bg-[#11151D] hover:bg-[#181D29] text-slate-200"
+                  className="w-fit text-xs font-semibold border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#11151D] hover:bg-slate-50 dark:hover:bg-[#181D29] text-slate-800 dark:text-slate-200"
                   asChild
                 >
                   <Link href="/pricing">
@@ -504,26 +473,26 @@ export default async function HomePage() {
                 {pricingPackages.map((pkg) => (
                   <div
                     key={pkg._id.toString()}
-                    className="p-5 rounded-xl border border-[#181D29] bg-[#0B0D12] hover:border-[#245BDB]/50 transition-all flex items-center justify-between"
+                    className="p-5 rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] hover:border-[#245BDB]/50 transition-all flex items-center justify-between"
                   >
                     <div>
-                      <div className="text-sm font-bold text-white flex items-center gap-2">
+                      <div className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                         <span>{pkg.country}</span>
-                        <span className="text-[10px] px-2 py-0.5 rounded bg-[#11151D] border border-[#181D29] text-slate-400 font-mono">
+                        <span className="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29] text-slate-600 dark:text-slate-400 font-mono">
                           {pkg.countryCode}
                         </span>
                       </div>
-                      <div className="text-xs text-slate-400 mt-1">
+                      <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                         Daily Duration • HTTP/SOCKS5
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-base font-extrabold text-[#3B82F6]">
+                      <div className="text-base font-extrabold text-[#245BDB] dark:text-[#3B82F6]">
                         KES {pkg.daily.toLocaleString()}
                       </div>
                       <Link
                         href={`/buy?country=${encodeURIComponent(pkg.country)}`}
-                        className="text-[11px] font-semibold text-slate-300 hover:text-white flex items-center justify-end gap-1 mt-1"
+                        className="text-[11px] font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white flex items-center justify-end gap-1 mt-1"
                       >
                         <span>Select</span>
                         <ArrowRight className="h-3 w-3" />
@@ -537,13 +506,13 @@ export default async function HomePage() {
         )}
 
         {/* FREQUENTLY ASKED QUESTIONS */}
-        <section className="py-20 border-b border-[#181D29] bg-[#000000]">
+        <section className="py-20 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
           <div className="container mx-auto px-4 max-w-4xl">
             <div className="text-center max-w-xl mx-auto mb-14">
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+              <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 Frequently Asked Questions
               </h2>
-              <p className="text-xs sm:text-sm text-slate-400 mt-2">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2">
                 Need more information? Check our answers to common questions or consult our docs.
               </p>
             </div>
@@ -552,13 +521,13 @@ export default async function HomePage() {
               {faqs.map((faq, idx) => (
                 <div
                   key={idx}
-                  className="rounded-xl border border-[#181D29] bg-[#0B0D12] p-5 sm:p-6"
+                  className="rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] p-5 sm:p-6"
                 >
-                  <h4 className="text-sm sm:text-base font-bold text-white mb-2 flex items-center gap-2">
-                    <HelpCircle className="h-4 w-4 text-[#3B82F6] flex-shrink-0" />
+                  <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+                    <HelpCircle className="h-4 w-4 text-[#245BDB] dark:text-[#3B82F6] flex-shrink-0" />
                     <span>{faq.q}</span>
                   </h4>
-                  <p className="text-xs sm:text-sm text-slate-400 leading-relaxed pl-6">
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed pl-6">
                     {faq.a}
                   </p>
                 </div>
@@ -568,12 +537,12 @@ export default async function HomePage() {
         </section>
 
         {/* FINAL PURCHASE CTA */}
-        <section className="py-20 bg-gradient-to-t from-[#0B0D12] to-[#000000] border-b border-[#181D29]">
+        <section className="py-20 bg-white dark:bg-black border-b border-slate-200 dark:border-[#181D29]">
           <div className="container mx-auto px-4 max-w-4xl text-center">
-            <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight uppercase mb-4">
+            <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight uppercase mb-4">
               Ready to Upgrade Your Proxy Infrastructure?
             </h2>
-            <p className="text-sm sm:text-base text-slate-400 max-w-xl mx-auto mb-8">
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-xl mx-auto mb-8">
               Join businesses, scraping teams, and developers using BAMBI PROXY for secure, high-speed, automated proxy provisioning.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
@@ -590,12 +559,10 @@ export default async function HomePage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="w-full sm:w-auto h-12 px-8 text-xs font-bold uppercase tracking-wider border-[#181D29] bg-[#11151D] hover:bg-[#181D29] text-white rounded-lg"
+                className="w-full sm:w-auto h-12 px-8 text-xs font-bold uppercase tracking-wider border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#11151D] hover:bg-slate-50 dark:hover:bg-[#181D29] text-slate-900 dark:text-white rounded-lg"
                 asChild
               >
-                <Link href="/support">
-                  Contact Support
-                </Link>
+                <Link href="/support">Contact Support</Link>
               </Button>
             </div>
           </div>
@@ -603,65 +570,62 @@ export default async function HomePage() {
       </main>
 
       {/* PROFESSIONAL ENTERPRISE FOOTER */}
-      <footer className="bg-[#05070A] border-t border-[#181D29] py-14 text-slate-400 text-xs">
+      <footer className="bg-white dark:bg-black border-t border-slate-200 dark:border-[#181D29] py-14 text-slate-600 dark:text-slate-400 text-xs">
         <div className="container mx-auto px-4 max-w-6xl">
           <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
             <div className="col-span-2">
               <BrandLogo size="md" className="mb-4" />
-              <p className="text-xs text-slate-400 max-w-sm leading-relaxed mb-4">
+              <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm leading-relaxed mb-4">
                 BAMBI PROXY is a premier digital marketplace providing enterprise residential and static ISP proxies with automated delivery and secure local payment integrations.
               </p>
-              <div className="text-[11px] text-slate-400">
-                Official Domain: <span className="text-slate-300 font-mono">bambiproxy.com</span>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                Official Domain: <span className="text-slate-800 dark:text-slate-300 font-mono">bambiproxy.com</span>
               </div>
             </div>
 
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-white mb-3">Products</div>
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-3">Products</div>
               <ul className="space-y-2">
-                <li><Link href="/residential-proxies" className="hover:text-white transition-colors">Residential Proxies</Link></li>
-                <li><Link href="/static-isp-proxies" className="hover:text-white transition-colors">Static ISP Proxies</Link></li>
-                <li><Link href="/pricing" className="hover:text-white transition-colors">Pricing Catalog</Link></li>
-                <li><Link href="/buy" className="hover:text-white transition-colors">Buy Proxies</Link></li>
+                <li><Link href="/residential-proxies" className="hover:text-slate-900 dark:hover:text-white transition-colors">Residential Proxies</Link></li>
+                <li><Link href="/static-isp-proxies" className="hover:text-slate-900 dark:hover:text-white transition-colors">Static ISP Proxies</Link></li>
+                <li><Link href="/pricing" className="hover:text-slate-900 dark:hover:text-white transition-colors">Pricing Catalog</Link></li>
+                <li><Link href="/buy" className="hover:text-slate-900 dark:hover:text-white transition-colors">Buy Proxies</Link></li>
               </ul>
             </div>
 
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-white mb-3">Resources</div>
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-3">Resources</div>
               <ul className="space-y-2">
-                <li><Link href="/docs" className="hover:text-white transition-colors">Documentation</Link></li>
-                <li><Link href="/docs/faq" className="hover:text-white transition-colors">FAQ</Link></li>
-                <li><Link href="/guides/getting-started" className="hover:text-white transition-colors">Getting Started</Link></li>
-                <li><Link href="/support" className="hover:text-white transition-colors">Customer Support</Link></li>
+                <li><Link href="/docs" className="hover:text-slate-900 dark:hover:text-white transition-colors">Documentation</Link></li>
+                <li><Link href="/docs/faq" className="hover:text-slate-900 dark:hover:text-white transition-colors">FAQ</Link></li>
+                <li><Link href="/guides/getting-started" className="hover:text-slate-900 dark:hover:text-white transition-colors">Getting Started</Link></li>
+                <li><Link href="/support" className="hover:text-slate-900 dark:hover:text-white transition-colors">Customer Support</Link></li>
               </ul>
             </div>
 
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-white mb-3">Legal & Compliance</div>
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-3">Legal & Compliance</div>
               <ul className="space-y-2">
-                <li><Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link></li>
-                <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
-                <li><Link href="/refund-policy" className="hover:text-white transition-colors">Refund Policy</Link></li>
-                <li><Link href="/replacement-policy" className="hover:text-white transition-colors">Replacement Policy</Link></li>
-                <li><Link href="/acceptable-use" className="hover:text-white transition-colors">Acceptable Use</Link></li>
+                <li><Link href="/terms" className="hover:text-slate-900 dark:hover:text-white transition-colors">Terms of Service</Link></li>
+                <li><Link href="/privacy" className="hover:text-slate-900 dark:hover:text-white transition-colors">Privacy Policy</Link></li>
+                <li><Link href="/refund-policy" className="hover:text-slate-900 dark:hover:text-white transition-colors">Refund Policy</Link></li>
+                <li><Link href="/replacement-policy" className="hover:text-slate-900 dark:hover:text-white transition-colors">Replacement Policy</Link></li>
+                <li><Link href="/acceptable-use" className="hover:text-slate-900 dark:hover:text-white transition-colors">Acceptable Use</Link></li>
               </ul>
             </div>
           </div>
 
-          {/* Legal Compliance & Independent Disclaimer */}
-          <div className="border-t border-[#181D29] pt-8 mt-8 space-y-3">
-            <p className="text-[11px] text-slate-400 leading-relaxed">
+          <div className="border-t border-slate-200 dark:border-[#181D29] pt-8 mt-8 space-y-3">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
               <strong>Independent Service Disclaimer:</strong> BAMBI PROXY is an independent infrastructure proxy provider and is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc., Facebook, Instagram, Google, or any third-party social media or automation platform. All trademarks and registered trademarks are the property of their respective owners.
             </p>
-            <p className="text-[11px] text-slate-400 leading-relaxed">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
               <strong>Compliance Notice:</strong> All services provided by BAMBI PROXY must be utilized in strict adherence to our Acceptable Use Policy and relevant international telecommunications and digital commerce laws. We strictly prohibit unauthorized scraping, credential stuffing, fraud, or network abuse.
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-between pt-4 text-[11px] text-slate-400 gap-2">
-              <div>
-                © {new Date().getFullYear()} BAMBI PROXY (bambiproxy.com). All rights reserved.
-              </div>
+            <div className="flex flex-col sm:flex-row items-center justify-between pt-4 text-[11px] text-slate-500 dark:text-slate-400 gap-2">
+              <div>© {new Date().getFullYear()} BAMBI PROXY (bambiproxy.com). All rights reserved.</div>
               <div className="flex items-center gap-4">
-                <a href="https://t.me/bambiproxy" target="_blank" rel="noopener noreferrer" className="hover:text-[#3B82F6] flex items-center gap-1">
+                <a href="https://t.me/bambiproxy" target="_blank" rel="noopener noreferrer" className="hover:text-[#245BDB] dark:hover:text-[#3B82F6] flex items-center gap-1">
                   <Send className="h-3 w-3" />
                   <span>Telegram Community</span>
                 </a>

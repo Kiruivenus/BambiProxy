@@ -106,13 +106,13 @@ export default async function BlogPostPage({ params }: PageProps) {
     .slice(0, 2)
 
   return (
-    <div className="min-h-screen bg-background font-sans selection:bg-primary/20 text-foreground transition-colors duration-300">
+    <div className="min-h-screen bg-white dark:bg-black font-sans selection:bg-primary/20 text-slate-900 dark:text-white transition-colors duration-300">
       <JsonLd data={faqSchema ? [blogPostingSchema, faqSchema] : blogPostingSchema} />
       <PublicNavBar mode="landing" />
 
       <main className="pt-16">
         {/* BREADCRUMB */}
-        <div className="bg-slate-50 dark:bg-zinc-950/60 border-b border-border/40 py-3.5">
+        <div className="bg-white dark:bg-black border-b border-slate-200 dark:border-[#181D29] py-3.5">
           <div className="container mx-auto px-4 max-w-4xl">
             <nav className="flex items-center gap-2 text-xs font-semibold text-muted-foreground/80">
               <Link href="/" className="hover:text-primary transition-colors">Home</Link>
@@ -162,7 +162,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                 </h3>
                 <div className="space-y-4">
                   {post.faqs.map((faq, i) => (
-                    <div key={i} className="bg-slate-50 dark:bg-zinc-950 border border-border/40 rounded-xl p-5">
+                    <div key={i} className="bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] rounded-xl p-5">
                       <h4 className="text-sm font-bold text-slate-950 dark:text-white mb-2">{faq.question}</h4>
                       <p className="text-sm text-muted-foreground font-medium leading-relaxed">{faq.answer}</p>
                     </div>
@@ -195,7 +195,7 @@ export default async function BlogPostPage({ params }: PageProps) {
               <h3 className="text-xl font-extrabold text-slate-900 dark:text-white mb-8">Related Articles</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {otherPosts.map((other) => (
-                  <Card key={other.slug} className="border border-border/40 bg-white dark:bg-zinc-950 p-5 rounded-2xl hover:shadow-sm transition-shadow">
+                  <Card key={other.slug} className="border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] p-5 rounded-2xl hover:shadow-sm transition-shadow">
                     <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-2">{other.date}</span>
                     <h4 className="text-sm font-bold text-slate-950 dark:text-white hover:text-primary transition-colors mb-3">
                       <Link href={`/blog/${other.slug}`}>{other.h1}</Link>
@@ -214,7 +214,7 @@ export default async function BlogPostPage({ params }: PageProps) {
       </main>
 
       {/* FOOTER */}
-      <footer className="border-t border-border/40 bg-slate-100 dark:bg-zinc-950 py-16 text-muted-foreground">
+      <footer className="border-t border-slate-200 dark:border-[#181D29] bg-white dark:bg-black py-16 text-muted-foreground">
         <div className="container mx-auto px-4 max-w-6xl">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
             <div className="col-span-1 md:col-span-2">

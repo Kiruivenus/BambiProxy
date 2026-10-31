@@ -1,11 +1,10 @@
 import { getSession } from "@/lib/auth"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { BookOpen, Shield, Zap, HelpCircle, ExternalLink, Globe, Server, Terminal, Lock } from "lucide-react"
+import { BookOpen, Shield, Zap, ExternalLink, Server, Terminal } from "lucide-react"
 import Link from "next/link"
 import { DashboardLayoutClient } from "@/components/dashboard-layout-client"
 import { PublicNavBar } from "@/components/public-navbar"
-import { BrandLogo } from "@/components/brand-logo"
 
 export const metadata = {
   title: "Documentation & Guides | BAMBI PROXY",
@@ -45,22 +44,25 @@ export default async function DocsPage() {
 
   const mainContent = (
     <div className="space-y-8">
-      {/* Guides Grid */}
       <div className="grid gap-6 md:grid-cols-3">
         {guides.map((guide) => {
           const Icon = guide.icon
           return (
             <Link key={guide.title} href={guide.href}>
-              <Card className="h-full bg-[#0B0D12] border-[#181D29] text-white hover:border-[#245BDB]/60 transition-all">
+              <Card className="h-full bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white hover:border-[#245BDB]/60 transition-all">
                 <CardHeader>
                   <div className={`flex h-12 w-12 items-center justify-center rounded-lg ${guide.bg}`}>
                     <Icon className={`h-6 w-6 ${guide.color}`} />
                   </div>
                   <CardTitle className="mt-4 text-base font-bold">{guide.title}</CardTitle>
-                  <CardDescription className="text-xs text-slate-400">{guide.description}</CardDescription>
+                  <CardDescription className="text-xs text-slate-600 dark:text-slate-400">{guide.description}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <Button variant="outline" size="sm" className="w-full bg-[#11151D] border-[#181D29] text-xs font-semibold hover:bg-[#181D29]">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full bg-white dark:bg-[#11151D] border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white text-xs font-semibold hover:bg-slate-50 dark:hover:bg-[#181D29]"
+                  >
                     Read Guide
                     <ExternalLink className="ml-2 h-3.5 w-3.5" />
                   </Button>
@@ -71,11 +73,10 @@ export default async function DocsPage() {
         })}
       </div>
 
-      {/* Getting Started Section */}
-      <Card className="bg-[#0B0D12] border-[#181D29] text-white">
+      <Card className="bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg font-bold">
-            <BookOpen className="h-5 w-5 text-blue-400" />
+            <BookOpen className="h-5 w-5 text-[#245BDB] dark:text-blue-400" />
             Getting Started with BAMBI PROXY
           </CardTitle>
         </CardHeader>
@@ -84,8 +85,7 @@ export default async function DocsPage() {
             {[
               {
                 title: "1. Create Your Account",
-                description:
-                  "Sign up for a free BAMBI PROXY customer account with your email and secure password.",
+                description: "Sign up for a free BAMBI PROXY customer account with your email and secure password.",
               },
               {
                 title: "2. Choose Your Proxy Category",
@@ -104,13 +104,13 @@ export default async function DocsPage() {
                 description: "Plug the credentials directly into your anti-detect browser, curl commands, Python scraper, or bot software.",
               },
             ].map((item, index) => (
-              <div key={index} className="flex gap-4 p-3 rounded-lg bg-[#11151D] border border-[#181D29]">
+              <div key={index} className="flex gap-4 p-3 rounded-lg bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29]">
                 <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[#245BDB] text-white text-xs font-bold">
                   {index + 1}
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-white">{item.title}</p>
-                  <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">{item.description}</p>
+                  <p className="text-xs font-bold text-slate-900 dark:text-white">{item.title}</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">{item.description}</p>
                 </div>
               </div>
             ))}
@@ -118,27 +118,26 @@ export default async function DocsPage() {
         </CardContent>
       </Card>
 
-      {/* Code Snippets Section */}
-      <Card className="bg-[#0B0D12] border-[#181D29] text-white">
+      <Card className="bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg font-bold">
-            <Terminal className="h-5 w-5 text-blue-400" />
+            <Terminal className="h-5 w-5 text-[#245BDB] dark:text-blue-400" />
             Integration Code Snippets
           </CardTitle>
-          <CardDescription className="text-xs text-slate-400">
+          <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
             Use standard HTTP or SOCKS5 proxy strings with your favorite tools.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-slate-300">cURL Example:</p>
-            <pre className="p-3 rounded-lg bg-[#000000] border border-[#181D29] text-[11px] font-mono text-emerald-400 overflow-x-auto">
+            <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">cURL Example:</p>
+            <pre className="p-3 rounded-lg bg-slate-950 dark:bg-black border border-slate-200 dark:border-[#181D29] text-[11px] font-mono text-emerald-400 overflow-x-auto">
               curl -x http://username:password@ip:port https://ipinfo.io/json
             </pre>
           </div>
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-slate-300">Python Requests Example:</p>
-            <pre className="p-3 rounded-lg bg-[#000000] border border-[#181D29] text-[11px] font-mono text-emerald-400 overflow-x-auto">
+            <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">Python Requests Example:</p>
+            <pre className="p-3 rounded-lg bg-slate-950 dark:bg-black border border-slate-200 dark:border-[#181D29] text-[11px] font-mono text-emerald-400 overflow-x-auto">
 {`import requests
 
 proxies = {
@@ -153,11 +152,10 @@ print(response.json())`}
         </CardContent>
       </Card>
 
-      {/* Support CTA */}
-      <Card className="border-[#245BDB]/50 bg-[#245BDB]/5 text-white">
+      <Card className="border-[#245BDB]/40 bg-blue-500/5 text-slate-900 dark:text-white">
         <CardHeader>
           <CardTitle className="text-base font-bold">Need Technical Assistance?</CardTitle>
-          <CardDescription className="text-xs text-slate-400">
+          <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
             Our network engineers are on standby 24/7 on Telegram and WhatsApp.
           </CardDescription>
         </CardHeader>
@@ -169,7 +167,10 @@ print(response.json())`}
               </Button>
             </Link>
             <a href="https://t.me/bambiproxy" target="_blank" rel="noopener noreferrer">
-              <Button variant="outline" className="h-9 px-4 text-xs font-semibold rounded-lg border-[#181D29] bg-[#11151D] text-white hover:bg-[#181D29]">
+              <Button
+                variant="outline"
+                className="h-9 px-4 text-xs font-semibold rounded-lg border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#11151D] text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-[#181D29]"
+              >
                 Telegram Channel
               </Button>
             </a>
@@ -184,8 +185,10 @@ print(response.json())`}
       <DashboardLayoutClient user={user}>
         <div className="max-w-4xl mx-auto space-y-8">
           <div className="text-center">
-            <h1 className="text-3xl font-extrabold font-sans tracking-tight text-white">BAMBI PROXY Documentation</h1>
-            <p className="mt-2 text-sm text-slate-400">
+            <h1 className="text-3xl font-extrabold font-sans tracking-tight text-slate-900 dark:text-white">
+              BAMBI PROXY Documentation
+            </h1>
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
               Technical specifications, setup guides, and proxy integration resources
             </p>
           </div>
@@ -196,23 +199,24 @@ print(response.json())`}
   }
 
   return (
-    <div className="min-h-screen bg-[#000000] text-white flex flex-col">
+    <div className="min-h-screen bg-white dark:bg-black text-slate-900 dark:text-white flex flex-col">
       <PublicNavBar mode="landing" />
       <main className="flex-1 max-w-5xl mx-auto px-4 pt-28 pb-16 w-full">
         <div className="mb-10 text-center space-y-2">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#1677FF]">Developer & User Docs</span>
-          <h1 className="text-3xl sm:text-4xl font-extrabold font-sans tracking-tight text-white">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#245BDB] dark:text-[#1677FF]">
+            Developer & User Docs
+          </span>
+          <h1 className="text-3xl sm:text-4xl font-extrabold font-sans tracking-tight text-slate-900 dark:text-white">
             BAMBI PROXY Documentation
           </h1>
-          <p className="text-sm text-slate-400 max-w-xl mx-auto">
+          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-xl mx-auto">
             Everything you need to know about purchasing, configuring, and deploying your proxies
           </p>
         </div>
         {mainContent}
       </main>
 
-      {/* Footer */}
-      <footer className="bg-[#0B0D12] border-t border-[#181D29] py-12 px-4 text-center text-xs text-slate-500">
+      <footer className="bg-white dark:bg-black border-t border-slate-200 dark:border-[#181D29] py-12 px-4 text-center text-xs text-slate-500">
         <p>&copy; {new Date().getFullYear()} BAMBI PROXY. All rights reserved.</p>
       </footer>
     </div>

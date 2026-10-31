@@ -22,7 +22,7 @@ export default async function SupportPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-white dark:bg-black flex flex-col">
       <PublicNavBar mode="landing" />
       <div className="flex-1 pt-24 pb-16">
         <SupportContent user={user} isEmbedded={false} />

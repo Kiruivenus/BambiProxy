@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useTheme } from "next-themes"
 import { useState, useEffect } from "react"
-import { Sun, Moon, Menu, X, Send, ArrowRight, ShieldCheck, Globe, Cpu } from "lucide-react"
+import { Sun, Moon, Menu, X, Send, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { BrandLogo } from "@/components/brand-logo"
 
@@ -29,7 +29,7 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-50 h-16 bg-[#000000]/85 dark:bg-[#000000]/90 backdrop-blur-md border-b border-[#181D29] flex items-center justify-between px-4 sm:px-6 md:px-10 transition-colors">
+      <header className="fixed top-0 left-0 right-0 z-50 h-16 bg-white/95 dark:bg-black/95 backdrop-blur-md border-b border-slate-200 dark:border-[#181D29] flex items-center justify-between px-4 sm:px-6 md:px-10 transition-colors">
         {/* Brand Logo */}
         <div className="flex items-center">
           <BrandLogo size="sm" />
@@ -42,7 +42,7 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className="text-xs font-semibold text-slate-300 hover:text-white transition-colors duration-150 tracking-wide"
+                className="text-xs font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors duration-150 tracking-wide"
               >
                 {item.label}
               </Link>
@@ -57,7 +57,7 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
             href="https://t.me/bambiproxy"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#11151D] border border-[#181D29] text-[#3B82F6] hover:bg-[#181D29] transition-colors"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29] text-[#245BDB] dark:text-[#3B82F6] hover:bg-slate-50 dark:hover:bg-[#181D29] transition-colors"
             title="Telegram Support"
           >
             <Send className="h-3 w-3 text-[#245BDB]" />
@@ -69,13 +69,13 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 rounded-lg border border-[#181D29] hover:bg-[#11151D] text-slate-400 hover:text-white"
+              className="h-8 w-8 rounded-lg border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black hover:bg-slate-100 dark:hover:bg-[#11151D] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             >
               {theme === "dark" ? (
                 <Sun className="h-3.5 w-3.5 text-amber-400" />
               ) : (
-                <Moon className="h-3.5 w-3.5 text-blue-400" />
+                <Moon className="h-3.5 w-3.5 text-[#245BDB]" />
               )}
               <span className="sr-only">Toggle theme</span>
             </Button>
@@ -87,7 +87,7 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
               <>
                 <Link
                   href="/login"
-                  className="text-xs font-semibold text-slate-300 hover:text-white transition-colors px-3 py-1.5"
+                  className="text-xs font-semibold text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors px-3 py-1.5"
                 >
                   Login
                 </Link>
@@ -104,7 +104,7 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
             {mode === "login" && (
               <Link
                 href="/register"
-                className="inline-flex items-center gap-1.5 text-xs font-bold border border-[#181D29] hover:bg-[#11151D] text-white px-3.5 py-1.5 rounded-lg transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-bold border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black hover:bg-slate-50 dark:hover:bg-[#11151D] text-slate-900 dark:text-white px-3.5 py-1.5 rounded-lg transition-colors"
               >
                 Create Account
               </Link>
@@ -113,7 +113,7 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
             {mode === "register" && (
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 text-xs font-bold border border-[#181D29] hover:bg-[#11151D] text-white px-3.5 py-1.5 rounded-lg transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-bold border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black hover:bg-slate-50 dark:hover:bg-[#11151D] text-slate-900 dark:text-white px-3.5 py-1.5 rounded-lg transition-colors"
               >
                 Sign In
               </Link>
@@ -124,7 +124,7 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 lg:hidden rounded-lg border border-[#181D29] hover:bg-[#11151D] text-slate-300"
+            className="h-8 w-8 lg:hidden rounded-lg border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black hover:bg-slate-100 dark:hover:bg-[#11151D] text-slate-700 dark:text-slate-300"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
             {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -134,26 +134,26 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="absolute top-16 left-0 right-0 bg-[#0B0D12] border-b border-[#181D29] shadow-2xl lg:hidden flex flex-col p-5 gap-3.5 z-50 animate-in fade-in slide-in-from-top-4 duration-200">
+          <div className="absolute top-16 left-0 right-0 bg-white dark:bg-black border-b border-slate-200 dark:border-[#181D29] shadow-2xl lg:hidden flex flex-col p-5 gap-3.5 z-50 animate-in fade-in slide-in-from-top-4 duration-200">
             {mode === "landing" && (
               <>
                 {navLinks.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className="text-xs font-semibold text-slate-300 hover:text-white py-2 border-b border-[#181D29]/60 flex items-center justify-between"
+                    className="text-xs font-semibold text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white py-2 border-b border-slate-100 dark:border-[#181D29]/60 flex items-center justify-between"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     <span>{item.label}</span>
                     <ArrowRight className="h-3 w-3 opacity-40" />
                   </Link>
                 ))}
-                
+
                 <a
                   href="https://t.me/bambiproxy"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-semibold text-[#3B82F6] hover:text-[#1677FF] py-2 border-b border-[#181D29]/60 flex items-center gap-2"
+                  className="text-xs font-semibold text-[#245BDB] dark:text-[#3B82F6] hover:text-[#1677FF] py-2 border-b border-slate-100 dark:border-[#181D29]/60 flex items-center gap-2"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   <Send className="h-3 w-3" />
@@ -163,7 +163,7 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
                 <div className="pt-2 flex flex-col gap-2">
                   <Link
                     href="/login"
-                    className="text-center text-xs font-semibold text-slate-300 py-2.5 rounded-lg border border-[#181D29] hover:bg-[#11151D]"
+                    className="text-center text-xs font-semibold text-slate-700 dark:text-slate-300 py-2.5 rounded-lg border border-slate-200 dark:border-[#181D29] hover:bg-slate-50 dark:hover:bg-[#11151D]"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     Login to Account
@@ -192,7 +192,7 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
             {mode === "register" && (
               <Link
                 href="/login"
-                className="text-center text-xs font-bold border border-[#181D29] text-white py-2.5 rounded-lg"
+                className="text-center text-xs font-bold border border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white py-2.5 rounded-lg"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Login
@@ -208,14 +208,14 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
           href="https://t.me/bambiproxy"
           target="_blank"
           rel="noopener noreferrer"
-          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#11151D] border border-[#245BDB]/40 text-white shadow-xl shadow-blue-900/30 hover:border-[#1677FF] hover:bg-[#181D29] hover:scale-105 transition-all text-xs font-semibold group"
+          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white dark:bg-black border border-slate-200 dark:border-[#245BDB]/40 text-slate-900 dark:text-white shadow-xl hover:border-[#1677FF] hover:scale-105 transition-all text-xs font-semibold group"
           title="Direct Telegram Support"
         >
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-[#22C55E]"></span>
           </span>
-          <Send className="h-3.5 w-3.5 text-[#3B82F6] group-hover:rotate-12 transition-transform" />
+          <Send className="h-3.5 w-3.5 text-[#245BDB] dark:text-[#3B82F6] group-hover:rotate-12 transition-transform" />
           <span className="hidden sm:inline">Telegram Support</span>
         </a>
       </aside>

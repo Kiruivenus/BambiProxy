@@ -66,14 +66,14 @@ export default async function BuyPage(props: BuyPageProps) {
       <div className="space-y-6 max-w-2xl mx-auto">
         {/* Page Header */}
         <div className="flex flex-col items-center gap-2 mb-6 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 text-xs font-semibold">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 text-[#245BDB] dark:text-blue-400 border border-blue-500/20 text-xs font-semibold">
             <Globe className="h-3.5 w-3.5 text-[#245BDB]" />
             <span>Official BAMBI PROXY Store</span>
           </div>
-          <h1 className="font-sans font-extrabold text-2xl sm:text-3xl text-white tracking-tight">
+          <h1 className="font-sans font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white tracking-tight">
             Order Proxy Endpoints
           </h1>
-          <p className="text-slate-400 text-xs sm:text-sm max-w-md">
+          <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm max-w-md">
             Choose your proxy category, select an available region, and receive instant credentials upon payment.
           </p>
         </div>

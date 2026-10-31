@@ -29,7 +29,7 @@ export default async function SMTPSetupGuidePage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-white dark:bg-black flex flex-col">
       <PublicNavBar mode="landing" />
       <main className="flex-1 container mx-auto px-4 pt-28 pb-16">
         <div className="mb-12 text-center">

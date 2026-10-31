@@ -12,7 +12,7 @@ export default async function AdminPage() {
     const platformSettings = await getPlatformSettings()
 
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-black">
+      <div className="min-h-screen bg-white dark:bg-black">
         <Header user={{ email: user.email, name: user.name, role: user.role }} />
 
         <main className="container mx-auto px-4 py-8">
