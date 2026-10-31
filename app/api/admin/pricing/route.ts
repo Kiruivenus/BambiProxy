@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/mongodb"
 import { requireAdmin } from "@/lib/auth"
 import type { Pricing, ProxyCategory } from "@/lib/types"
+import { normalizeProxyCategory } from "@/lib/types"
 import { ObjectId } from "mongodb"
 
 export async function GET() {
@@ -16,7 +17,7 @@ export async function GET() {
         id: p._id.toString(),
         country: p.country,
         countryCode: p.countryCode || "",
-        category: p.category || "residential",
+        category: normalizeProxyCategory(p.category),
         daily: p.daily || p.priceKES || 0,
         durationDays: p.durationDays || (p.category === "static_isp" ? 30 : 1),
         description: p.description || "",
@@ -58,7 +59,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
     }
 
-    const safeCategory: ProxyCategory = category === "static_isp" ? "static_isp" : "residential"
+    const safeCategory: ProxyCategory = normalizeProxyCategory(category)
     const numericPrice = Number(daily)
     const numericDays = Number(durationDays) || (safeCategory === "static_isp" ? 30 : 1)
 
@@ -67,6 +68,8 @@ export async function POST(request: NextRequest) {
     const categoryMatch =
       safeCategory === "static_isp"
         ? { category: "static_isp" }
+        : safeCategory === "fb_marketplace"
+        ? { category: "fb_marketplace" }
         : { $or: [{ category: "residential" }, { category: { $exists: false } }, { category: null }] }
 
     const existing = await db.collection<Pricing>("pricing").findOne({

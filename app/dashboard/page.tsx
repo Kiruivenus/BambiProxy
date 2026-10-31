@@ -25,25 +25,12 @@ export default async function DashboardPage() {
 
   return (
     <DashboardLayoutClient user={{ email: session.user.email, name: session.user.name, role: session.user.role }}>
-      <div className="space-y-6">
+      <div>
         <WhatsappModal 
           show={platformSettings.showWhatsappModal} 
           whatsappUrl={platformSettings.whatsappGroupUrl} 
         />
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-slate-900 dark:text-white font-sans tracking-tight">
-              My Dashboard
-            </h1>
-            <p className="text-slate-500 dark:text-zinc-400 mt-2 text-sm font-medium">
-              View and manage your active proxies and premium email accounts.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-2">
-          <DashboardTabs />
-        </div>
+        <DashboardTabs />
       </div>
     </DashboardLayoutClient>
   )

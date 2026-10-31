@@ -7,6 +7,9 @@ export function buildCategoryFilter(category: ProxyCategory = "residential"): an
   if (category === "static_isp") {
     return { category: "static_isp" }
   }
+  if (category === "fb_marketplace") {
+    return { category: "fb_marketplace" }
+  }
   return {
     $or: [{ category: "residential" }, { category: { $exists: false } }, { category: null }],
   }
@@ -196,13 +199,20 @@ export async function fulfillPaidProxyOrder(
     }
   )
 
+  const categoryLabel =
+    category === "static_isp"
+      ? "Static ISP"
+      : category === "fb_marketplace"
+        ? "FB Marketplace"
+        : "Premium Residential"
+
   // Create customer notification
   if (allocatedCount === requestedQty) {
     await db.collection("notifications").insertOne({
       _id: new ObjectId(),
       userId: order.userId,
       title: "Proxy Order Fulfilled",
-      message: `${allocatedCount} ${category === "static_isp" ? "Static ISP" : "Residential"} proxy(s) for ${order.country} activated and ready in your dashboard.`,
+      message: `${allocatedCount} ${categoryLabel} proxy(s) for ${order.country} activated and ready in your dashboard.`,
       type: "success",
       read: false,
       createdAt: new Date(),
@@ -232,7 +242,7 @@ export async function fulfillPaidProxyOrder(
   // Async Telegram alerts
   sendTelegramAlert(
     `✅ <b>Bambi Proxy — ORDER PAYMENT PROCESSED</b>\n\n` +
-      `<b>Country:</b> ${order.country} (${category === "static_isp" ? "Static ISP" : "Residential"})\n` +
+      `<b>Country:</b> ${order.country} (${categoryLabel})\n` +
       `<b>Quantity:</b> ${allocatedCount}/${requestedQty}\n` +
       `<b>Amount:</b> KES ${order.price.toLocaleString()}\n` +
       `<b>Receipt:</b> ${receiptNumber || "Wallet/Auto"}\n` +

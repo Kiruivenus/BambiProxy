@@ -82,9 +82,11 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
     }
   }, [open])
 
-  const filteredPricing = pricing.filter((p) =>
-    form.category === "static_isp" ? p.category === "static_isp" : !p.category || p.category === "residential"
-  )
+  const filteredPricing = pricing.filter((p) => {
+    if (form.category === "static_isp") return p.category === "static_isp"
+    if (form.category === "fb_marketplace") return p.category === "fb_marketplace"
+    return !p.category || p.category === "residential"
+  })
   const displayPricing = filteredPricing.length > 0 ? filteredPricing : pricing
 
   const handleCategoryChange = (cat: string) => {
@@ -166,8 +168,9 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="residential">Residential Proxy</SelectItem>
-                  <SelectItem value="static_isp">Static ISP Proxy</SelectItem>
+                  <SelectItem value="fb_marketplace">Section 1: FB Marketplace Residential</SelectItem>
+                  <SelectItem value="residential">Section 2: Premium Residential</SelectItem>
+                  <SelectItem value="static_isp">Section 3: Static Residential / ISP</SelectItem>
                 </SelectContent>
               </Select>
             </div>

@@ -16,6 +16,7 @@ import {
   Smartphone,
   Globe,
   Server,
+  ShoppingBag,
   Copy,
   Check,
   Coins
@@ -80,9 +81,10 @@ export function ProxyPurchaseForm({
   const [copiedLtc, setCopiedLtc] = useState(false)
   const [excludeUsed, setExcludeUsed] = useState(true)
 
-  // Filter pricing options for the active category
+  // Filter pricing options strictly by the active category (separate pricing & inventory)
   const filteredPricing = pricing.filter((p) => {
     if (category === "static_isp") return p.category === "static_isp"
+    if (category === "fb_marketplace") return p.category === "fb_marketplace"
     return !p.category || p.category === "residential"
   })
 
@@ -225,7 +227,7 @@ export function ProxyPurchaseForm({
       if (orderData.paid) {
         setPaymentStatus("success")
         setTimeout(() => {
-          window.location.href = "/dashboard?tab=active"
+          window.location.href = `/dashboard?section=${category}`
         }, 1500)
         return
       }
@@ -273,7 +275,7 @@ export function ProxyPurchaseForm({
             clearInterval(pollInterval)
             setPaymentStatus("success")
             setTimeout(() => {
-              window.location.href = "/dashboard?tab=active"
+              window.location.href = `/dashboard?section=${category}`
             }, 2000)
           } else if (statusData.status === "failed") {
             clearInterval(pollInterval)
@@ -361,25 +363,37 @@ export function ProxyPurchaseForm({
               <Label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                 1. Select Proxy Product
               </Label>
-              <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 rounded-xl bg-slate-50 dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29]">
                 <button
                   type="button"
-                  onClick={() => setCategory("residential")}
-                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-bold transition-all ${
-                    category === "residential"
+                  onClick={() => setCategory("fb_marketplace")}
+                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    category === "fb_marketplace"
                       ? "bg-[#245BDB] text-white shadow-md shadow-blue-600/30"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
+                  <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
+                  <span>FB Marketplace</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCategory("residential")}
+                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    category === "residential"
+                      ? "bg-[#16A34A] text-white shadow-md shadow-emerald-600/30"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  }`}
+                >
                   <Globe className="h-3.5 w-3.5 shrink-0" />
-                  <span>Residential</span>
+                  <span>Premium Residential</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setCategory("static_isp")}
-                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-bold transition-all ${
+                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     category === "static_isp"
-                      ? "bg-[#245BDB] text-white shadow-md shadow-blue-600/30"
+                      ? "bg-[#D97706] text-white shadow-md shadow-amber-600/30"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
@@ -409,22 +423,28 @@ export function ProxyPurchaseForm({
                 )}
               </div>
 
-              <Select value={country} onValueChange={setCountry}>
-                <SelectTrigger className="w-full h-12 bg-white dark:bg-[#11151D] border-slate-200 dark:border-[#181D29] rounded-xl px-4 text-slate-900 dark:text-white text-xs font-semibold focus:ring-2 focus:ring-blue-500/20">
-                  <SelectValue placeholder="Choose a country..." />
-                </SelectTrigger>
-                <SelectContent className="bg-white dark:bg-[#11151D] border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white rounded-xl">
-                  {filteredPricing.map((p) => (
-                    <SelectItem
-                      key={p.countryCode || p.country}
-                      value={p.country}
-                      className="text-xs font-semibold py-2.5 focus:bg-slate-100 dark:focus:bg-[#181D29] focus:text-slate-900 dark:focus:text-white cursor-pointer"
-                    >
-                      {p.country} — KES {p.daily} ({category === "static_isp" ? `${p.durationDays || 30} days` : "1 day"})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {filteredPricing.length === 0 ? (
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs font-medium text-amber-700 dark:text-amber-300">
+                  No countries or pricing configured for this category yet. Choose another category above or check back once stock is added.
+                </div>
+              ) : (
+                <Select value={country} onValueChange={setCountry}>
+                  <SelectTrigger className="w-full h-12 bg-white dark:bg-[#11151D] border-slate-200 dark:border-[#181D29] rounded-xl px-4 text-slate-900 dark:text-white text-xs font-semibold focus:ring-2 focus:ring-blue-500/20">
+                    <SelectValue placeholder="Choose a country..." />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white dark:bg-[#11151D] border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white rounded-xl">
+                    {filteredPricing.map((p) => (
+                      <SelectItem
+                        key={`${p.category || "residential"}-${p.countryCode || p.country}`}
+                        value={p.country}
+                        className="text-xs font-semibold py-2.5 focus:bg-slate-100 dark:focus:bg-[#181D29] focus:text-slate-900 dark:focus:text-white cursor-pointer"
+                      >
+                        {p.country} — KES {p.daily.toLocaleString()} ({category === "static_isp" ? `${p.durationDays || 30} days` : `${p.durationDays || 1} day${(p.durationDays || 1) > 1 ? "s" : ""}`})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             </div>
 
             {/* Quantity Selector */}

@@ -4,9 +4,9 @@ import { DashboardLayoutClient } from "@/components/dashboard-layout-client"
 import { ProxyPurchaseForm } from "@/components/proxy-purchase-form"
 import { ServicePaused } from "@/components/service-paused"
 import { getPlatformSettings } from "@/app/admin/platform-actions"
-import type { Pricing, ProxyCategory } from "@/lib/types"
+import { normalizeProxyCategory, type Pricing, type ProxyCategory } from "@/lib/types"
 import { redirect } from "next/navigation"
-import { Globe, Layers, Server } from "lucide-react"
+import { Globe } from "lucide-react"
 
 export const dynamic = "force-dynamic"
 
@@ -42,7 +42,7 @@ export default async function BuyPage(props: BuyPageProps) {
 
   // Handle promise searchParams in Next.js 15+ safely
   const resolvedParams = props.searchParams instanceof Promise ? await props.searchParams : props.searchParams || {}
-  const initialCategory: ProxyCategory = resolvedParams.category === "static_isp" ? "static_isp" : "residential"
+  const initialCategory: ProxyCategory = normalizeProxyCategory(resolvedParams.category)
   const initialCountry = resolvedParams.country || ""
 
   const pricingDocs = await db.collection<Pricing>("pricing").find({ isEnabled: { $ne: false } }).toArray()
@@ -51,7 +51,7 @@ export default async function BuyPage(props: BuyPageProps) {
     country: p.country,
     countryCode: p.countryCode || "",
     daily: p.daily || p.priceKES || 0,
-    category: (p.category || "residential") as ProxyCategory,
+    category: normalizeProxyCategory(p.category),
     durationDays: p.durationDays || (p.category === "static_isp" ? 30 : 1),
   }))
 

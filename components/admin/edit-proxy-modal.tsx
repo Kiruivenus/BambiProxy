@@ -23,7 +23,7 @@ interface Proxy {
   password?: string
   country: string
   countryCode: string
-  category?: "residential" | "static_isp"
+  category?: "fb_marketplace" | "residential" | "static_isp"
   protocol?: "http" | "socks5" | "both"
   city?: string
   state?: string
@@ -48,7 +48,7 @@ export function EditProxyModal({ proxy, open, onOpenChange, onSave }: EditProxyM
     port: "",
     username: "",
     password: "",
-    category: "residential" as "residential" | "static_isp",
+    category: "residential" as "fb_marketplace" | "residential" | "static_isp",
     protocol: "both" as "http" | "socks5" | "both",
     city: "",
     state: "",
@@ -63,7 +63,12 @@ export function EditProxyModal({ proxy, open, onOpenChange, onSave }: EditProxyM
         port: proxy.port ? proxy.port.toString() : "",
         username: proxy.username || "",
         password: proxy.password || "",
-        category: proxy.category === "static_isp" ? "static_isp" : "residential",
+        category:
+          proxy.category === "static_isp"
+            ? "static_isp"
+            : proxy.category === "fb_marketplace"
+            ? "fb_marketplace"
+            : "residential",
         protocol: proxy.protocol || "both",
         city: proxy.city || "",
         state: proxy.state || "",
@@ -107,14 +112,17 @@ export function EditProxyModal({ proxy, open, onOpenChange, onSave }: EditProxyM
               <Label>Category</Label>
               <Select
                 value={form.category}
-                onValueChange={(v) => setForm((prev) => ({ ...prev, category: v as "residential" | "static_isp" }))}
+                onValueChange={(v) =>
+                  setForm((prev) => ({ ...prev, category: v as "fb_marketplace" | "residential" | "static_isp" }))
+                }
               >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="residential">Residential</SelectItem>
-                  <SelectItem value="static_isp">Static ISP</SelectItem>
+                  <SelectItem value="fb_marketplace">Section 1: FB Marketplace</SelectItem>
+                  <SelectItem value="residential">Section 2: Premium Residential</SelectItem>
+                  <SelectItem value="static_isp">Section 3: Static ISP</SelectItem>
                 </SelectContent>
               </Select>
             </div>

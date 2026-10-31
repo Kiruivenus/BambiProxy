@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/mongodb"
 import { requireAdmin } from "@/lib/auth"
 import type { Proxy, ProxyCategory } from "@/lib/types"
+import { normalizeProxyCategory } from "@/lib/types"
 import { ObjectId } from "mongodb"
 
 export async function POST(request: NextRequest) {
@@ -49,7 +50,7 @@ export async function POST(request: NextRequest) {
 
       const expiresAt = new Date(p.expiresAt)
       const status: "available" | "expired" | "dead" = p.status || (expiresAt <= now ? "expired" : "available")
-      const safeCategory: ProxyCategory = p.category === "static_isp" ? "static_isp" : "residential"
+      const safeCategory: ProxyCategory = normalizeProxyCategory(p.category)
 
       proxyDocs.push({
         _id: new ObjectId(),

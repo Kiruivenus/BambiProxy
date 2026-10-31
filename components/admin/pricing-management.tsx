@@ -33,7 +33,7 @@ interface PricingItem {
   id: string
   country: string
   countryCode: string
-  category?: "residential" | "static_isp"
+  category?: "fb_marketplace" | "residential" | "static_isp"
   daily: number
   durationDays?: number
   description?: string
@@ -79,7 +79,7 @@ export function PricingManagement() {
   const [newPricing, setNewPricing] = useState({
     country: "",
     countryCode: "",
-    category: "residential" as "residential" | "static_isp",
+    category: "residential" as "fb_marketplace" | "residential" | "static_isp",
     daily: "",
     durationDays: "1",
     description: "",
@@ -202,7 +202,12 @@ export function PricingManagement() {
 
   const handleEditProxyPricing = (item: PricingItem) => {
     setEditingProxyPricing(item)
-    const cat = item.category === "static_isp" ? "static_isp" : "residential"
+    const cat =
+      item.category === "static_isp"
+        ? "static_isp"
+        : item.category === "fb_marketplace"
+        ? "fb_marketplace"
+        : "residential"
     setNewPricing({
       country: item.country,
       countryCode: item.countryCode,
@@ -488,7 +493,7 @@ export function PricingManagement() {
                       onValueChange={(v) =>
                         setNewPricing({
                           ...newPricing,
-                          category: v as "residential" | "static_isp",
+                          category: v as "fb_marketplace" | "residential" | "static_isp",
                           durationDays: v === "static_isp" ? "30" : "1",
                         })
                       }
@@ -497,8 +502,9 @@ export function PricingManagement() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="residential">Residential Proxy</SelectItem>
-                        <SelectItem value="static_isp">Static ISP Proxy</SelectItem>
+                        <SelectItem value="fb_marketplace">Section 1: FB Marketplace Residential</SelectItem>
+                        <SelectItem value="residential">Section 2: Premium Residential</SelectItem>
+                        <SelectItem value="static_isp">Section 3: Static Residential / ISP</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -607,12 +613,16 @@ export function PricingManagement() {
                             </TableCell>
                             <TableCell>
                               {isStatic ? (
-                                <Badge className="bg-purple-500/15 text-purple-400 border border-purple-500/30">
-                                  Static ISP
+                                <Badge className="bg-amber-500/15 text-amber-500 border border-amber-500/30">
+                                  Section 3: Static ISP
+                                </Badge>
+                              ) : item.category === "fb_marketplace" ? (
+                                <Badge className="bg-blue-500/15 text-blue-400 border border-blue-500/30">
+                                  Section 1: FB Marketplace
                                 </Badge>
                               ) : (
-                                <Badge className="bg-blue-500/15 text-blue-400 border border-blue-500/30">
-                                  Residential
+                                <Badge className="bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                                  Section 2: Residential
                                 </Badge>
                               )}
                             </TableCell>
@@ -758,15 +768,19 @@ export function PricingManagement() {
                 <Select
                   value={newPricing.category}
                   onValueChange={(v) =>
-                    setNewPricing({ ...newPricing, category: v as "residential" | "static_isp" })
+                    setNewPricing({
+                      ...newPricing,
+                      category: v as "fb_marketplace" | "residential" | "static_isp",
+                    })
                   }
                 >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="residential">Residential Proxy</SelectItem>
-                    <SelectItem value="static_isp">Static ISP Proxy</SelectItem>
+                    <SelectItem value="fb_marketplace">Section 1: FB Marketplace Residential</SelectItem>
+                    <SelectItem value="residential">Section 2: Premium Residential</SelectItem>
+                    <SelectItem value="static_isp">Section 3: Static Residential / ISP</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

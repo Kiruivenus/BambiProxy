@@ -1,6 +1,12 @@
 import type { ObjectId } from "mongodb"
 
-export type ProxyCategory = "residential" | "static_isp"
+export type ProxyCategory = "fb_marketplace" | "residential" | "static_isp"
+
+export function normalizeProxyCategory(category?: string | null): ProxyCategory {
+  if (category === "static_isp") return "static_isp"
+  if (category === "fb_marketplace") return "fb_marketplace"
+  return "residential"
+}
 
 export interface Proxy {
   _id: ObjectId

@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/mongodb"
 import { requireAdmin } from "@/lib/auth"
+import { normalizeProxyCategory } from "@/lib/types"
 import { ObjectId } from "mongodb"
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -14,7 +15,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (updates.country !== undefined) safeUpdates.country = updates.country
     if (updates.countryCode !== undefined) safeUpdates.countryCode = updates.countryCode
     if (updates.category !== undefined) {
-      safeUpdates.category = updates.category === "static_isp" ? "static_isp" : "residential"
+      safeUpdates.category = normalizeProxyCategory(updates.category)
     }
     if (updates.daily !== undefined) {
       const numericPrice = Number(updates.daily)

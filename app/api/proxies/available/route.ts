@@ -19,15 +19,18 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Country is required" }, { status: 400 })
     }
 
-    const categoryCondition: any = categoryParam === "static_isp"
-      ? { category: "static_isp" }
-      : {
-          $or: [
-            { category: "residential" },
-            { category: { $exists: false } },
-            { category: null }
-          ]
-        }
+    const categoryCondition: any =
+      categoryParam === "static_isp"
+        ? { category: "static_isp" }
+        : categoryParam === "fb_marketplace"
+        ? { category: "fb_marketplace" }
+        : {
+            $or: [
+              { category: "residential" },
+              { category: { $exists: false } },
+              { category: null },
+            ],
+          }
 
     // If userId is provided, get the actual proxy that would be selected for this user
     let selectedProxy = null

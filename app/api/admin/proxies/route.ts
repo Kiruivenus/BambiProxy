@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/mongodb"
 import { requireAdmin } from "@/lib/auth"
 import type { Proxy, ProxyCategory } from "@/lib/types"
+import { normalizeProxyCategory } from "@/lib/types"
 import { ObjectId } from "mongodb"
 
 export async function GET(request: NextRequest) {
@@ -32,6 +33,8 @@ export async function GET(request: NextRequest) {
 
     if (category === "static_isp") {
       andConditions.push({ category: "static_isp" })
+    } else if (category === "fb_marketplace") {
+      andConditions.push({ category: "fb_marketplace" })
     } else if (category === "residential") {
       andConditions.push({
         $or: [{ category: "residential" }, { category: { $exists: false } }, { category: null }],
@@ -66,7 +69,7 @@ export async function GET(request: NextRequest) {
         password: p.password,
         country: p.country,
         countryCode: p.countryCode,
-        category: p.category || "residential",
+        category: normalizeProxyCategory(p.category),
         city: p.city,
         state: p.state,
         protocol: p.protocol || "http",
@@ -143,7 +146,7 @@ export async function POST(request: NextRequest) {
     const expiryDate = new Date(expiresAt)
     const now = new Date()
     const status: "available" | "expired" = expiryDate <= now ? "expired" : "available"
-    const safeCategory: ProxyCategory = category === "static_isp" ? "static_isp" : "residential"
+    const safeCategory: ProxyCategory = normalizeProxyCategory(category)
 
     const proxy: Proxy = {
       _id: new ObjectId(),

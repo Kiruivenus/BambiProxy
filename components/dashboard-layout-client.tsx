@@ -78,7 +78,11 @@ export function DashboardLayoutClient({ user, children }: DashboardLayoutClientP
 
         {/* Main Content Viewport offset by 64px desktop icon rail */}
         <div className="flex-1 flex flex-col min-w-0 md:pl-16">
-          <main className="flex-1 p-5 sm:p-6 md:p-8 max-w-6xl w-full mx-auto animate-fade-in">
+          <main
+            className={`flex-1 w-full animate-fade-in ${
+              pathname === "/dashboard" ? "p-2 sm:p-2.5" : "p-4 sm:p-6"
+            }`}
+          >
             {children}
           </main>
         </div>

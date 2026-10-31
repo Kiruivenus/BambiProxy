@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { getDb, generateUnique4DigitCode } from "@/lib/mongodb"
 import { requireAuth, type User } from "@/lib/auth"
 import type { Order, Pricing, Proxy, ProxyPurchase, ProxyCategory, WalletLedger } from "@/lib/types"
+import { normalizeProxyCategory } from "@/lib/types"
 import { ObjectId } from "mongodb"
 import { findAvailableProxies, buildCategoryFilter } from "@/lib/fulfillment"
 import { sendTelegramAlert, checkAndNotifyLowStock } from "@/lib/telegram"
@@ -35,7 +36,7 @@ export async function POST(request: NextRequest) {
     }
 
     const db = await getDb()
-    const safeCategory: ProxyCategory = category === "static_isp" ? "static_isp" : "residential"
+    const safeCategory: ProxyCategory = normalizeProxyCategory(category)
     const categoryFilter = buildCategoryFilter(safeCategory)
 
     // Server-side pricing lookup
@@ -71,7 +72,13 @@ export async function POST(request: NextRequest) {
         {
           error:
             availableProxies.length === 0
-              ? `No unused ${safeCategory === "static_isp" ? "Static ISP" : "Residential"} proxies available for ${country}.`
+              ? `No unused ${
+                  safeCategory === "static_isp"
+                    ? "Static ISP"
+                    : safeCategory === "fb_marketplace"
+                    ? "Facebook Marketplace Residential"
+                    : "Premium Residential"
+                } proxies available for ${country}.`
               : `Only ${availableProxies.length} proxy(s) currently available in stock for ${country}. Please reduce quantity.`,
         },
         { status: 400 }

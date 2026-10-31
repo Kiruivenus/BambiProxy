@@ -4,7 +4,7 @@ import { useState } from "react"
 import Link from "next/link"
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Check, ArrowRight, Globe, Server } from "lucide-react"
+import { Check, ArrowRight, Globe, Server, ShoppingBag } from "lucide-react"
 import type { Pricing } from "@/lib/types"
 
 interface PricingViewProps {
@@ -13,11 +13,12 @@ interface PricingViewProps {
 }
 
 export function PricingView({ initialPricings, kesToUsdRate = 130 }: PricingViewProps) {
-  const [selectedCategory, setSelectedCategory] = useState<"all" | "residential" | "static_isp">("all")
+  const [selectedCategory, setSelectedCategory] = useState<"all" | "fb_marketplace" | "residential" | "static_isp">("all")
   const [currency, setCurrency] = useState<"KES" | "USD">("KES")
 
   const filteredPricings = initialPricings.filter((p) => {
     if (selectedCategory === "all") return true
+    if (selectedCategory === "fb_marketplace") return p.category === "fb_marketplace"
     if (selectedCategory === "residential") return !p.category || p.category === "residential"
     if (selectedCategory === "static_isp") return p.category === "static_isp"
     return true
@@ -45,11 +46,11 @@ export function PricingView({ initialPricings, kesToUsdRate = 130 }: PricingView
   return (
     <div className="space-y-16">
       {/* Category & Currency Controls */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-3 rounded-2xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] max-w-2xl mx-auto">
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29] w-full sm:w-auto">
+      <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-3 rounded-2xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] max-w-3xl mx-auto">
+        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29] w-full md:w-auto">
           <button
             onClick={() => setSelectedCategory("all")}
-            className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+            className={`flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               selectedCategory === "all"
                 ? "bg-[#245BDB] text-white shadow-md shadow-blue-600/30"
                 : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -58,20 +59,30 @@ export function PricingView({ initialPricings, kesToUsdRate = 130 }: PricingView
             All Products
           </button>
           <button
-            onClick={() => setSelectedCategory("residential")}
-            className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-              selectedCategory === "residential"
+            onClick={() => setSelectedCategory("fb_marketplace")}
+            className={`flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              selectedCategory === "fb_marketplace"
                 ? "bg-[#245BDB] text-white shadow-md shadow-blue-600/30"
                 : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             }`}
           >
-            Residential
+            FB Marketplace
+          </button>
+          <button
+            onClick={() => setSelectedCategory("residential")}
+            className={`flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              selectedCategory === "residential"
+                ? "bg-[#16A34A] text-white shadow-md shadow-emerald-600/30"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+            }`}
+          >
+            Premium Residential
           </button>
           <button
             onClick={() => setSelectedCategory("static_isp")}
-            className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+            className={`flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               selectedCategory === "static_isp"
-                ? "bg-[#245BDB] text-white shadow-md shadow-blue-600/30"
+                ? "bg-[#D97706] text-white shadow-md shadow-amber-600/30"
                 : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             }`}
           >
@@ -115,6 +126,8 @@ export function PricingView({ initialPricings, kesToUsdRate = 130 }: PricingView
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
           {filteredPricings.map((pkg) => {
             const isStatic = pkg.category === "static_isp"
+            const isFb = pkg.category === "fb_marketplace"
+            const catParam = isStatic ? "static_isp" : isFb ? "fb_marketplace" : "residential"
             return (
               <Card
                 key={String(pkg._id)}
@@ -130,20 +143,39 @@ export function PricingView({ initialPricings, kesToUsdRate = 130 }: PricingView
                   </div>
                 )}
                 <CardHeader className="pt-6">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="h-8 w-8 rounded-lg bg-blue-500/10 dark:bg-[#11151D] border border-blue-500/20 dark:border-[#181D29] flex items-center justify-center text-[#245BDB] dark:text-[#3B82F6]">
-                        {isStatic ? <Server className="h-4 w-4" /> : <Globe className="h-4 w-4" />}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="h-8 w-8 rounded-lg bg-blue-500/10 dark:bg-[#11151D] border border-blue-500/20 dark:border-[#181D29] flex items-center justify-center text-[#245BDB] dark:text-[#3B82F6] shrink-0">
+                        {isStatic ? (
+                          <Server className="h-4 w-4 text-amber-500" />
+                        ) : isFb ? (
+                          <ShoppingBag className="h-4 w-4 text-[#2E90FA]" />
+                        ) : (
+                          <Globe className="h-4 w-4 text-emerald-500" />
+                        )}
                       </div>
-                      <CardTitle className="text-base font-bold">{pkg.country}</CardTitle>
+                      <CardTitle className="text-base font-bold truncate">{pkg.country}</CardTitle>
                     </div>
-                    <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-blue-500/10 text-[#245BDB] dark:text-blue-400 border border-blue-500/20">
-                      {isStatic ? "Static ISP" : "Residential"}
+                    <span
+                      className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded shrink-0 border ${
+                        isStatic
+                          ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
+                          : isFb
+                            ? "bg-blue-500/10 text-[#245BDB] dark:text-blue-400 border-blue-500/20"
+                            : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                      }`}
+                    >
+                      {isStatic ? "Static ISP" : isFb ? "FB Marketplace" : "Residential"}
                     </span>
                   </div>
 
                   <CardDescription className="text-xs text-slate-600 dark:text-slate-400 mt-2 line-clamp-2">
-                    {pkg.description || (isStatic ? "Dedicated static ISP IP address." : "Authentic residential proxy IP.")}
+                    {pkg.description ||
+                      (isStatic
+                        ? "Dedicated static ISP IP address with state & city targeting."
+                        : isFb
+                          ? "Reliable residential proxy solution for Facebook Marketplace listing activities."
+                          : "Premium high-speed residential proxy IP for remote work & business.")}
                   </CardDescription>
 
                   <div className="mt-4 pt-4 border-t border-slate-200 dark:border-[#181D29]">
@@ -172,7 +204,13 @@ export function PricingView({ initialPricings, kesToUsdRate = 130 }: PricingView
                       <>
                         <div className="flex items-center gap-2">
                           <Check className="h-3.5 w-3.5 text-[#245BDB] dark:text-blue-400 shrink-0" />
-                          <span>{isStatic ? "Fixed Dedicated IP (No sharing)" : "Clean Residential ASN subnet"}</span>
+                          <span>
+                            {isStatic
+                              ? "Fixed Dedicated IP (Unlimited sessions)"
+                              : isFb
+                                ? "Clean Unused IP for Marketplace Listings"
+                                : "High-Speed Non-Blacklisted Residential ASN"}
+                          </span>
                         </div>
                         <div className="flex items-center gap-2">
                           <Check className="h-3.5 w-3.5 text-[#245BDB] dark:text-blue-400 shrink-0" />
@@ -187,13 +225,11 @@ export function PricingView({ initialPricings, kesToUsdRate = 130 }: PricingView
                   </div>
 
                   <Link
-                    href={`/buy?category=${isStatic ? "static_isp" : "residential"}&country=${encodeURIComponent(
-                      pkg.country
-                    )}`}
+                    href={`/buy?category=${catParam}&country=${encodeURIComponent(pkg.country)}`}
                     className="block"
                   >
-                    <Button className="w-full h-11 text-xs font-bold bg-[#245BDB] hover:bg-[#1677FF] text-white rounded-xl shadow-md shadow-blue-600/20">
-                      <span>ORDER NOW</span>
+                    <Button className="w-full h-11 text-xs font-bold bg-[#16A34A] hover:bg-[#15803D] text-white rounded-xl shadow-md shadow-emerald-600/20">
+                      <span>BUY NOW</span>
                       <ArrowRight className="h-3.5 w-3.5 ml-1" />
                     </Button>
                   </Link>

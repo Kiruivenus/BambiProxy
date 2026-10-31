@@ -24,7 +24,7 @@ interface Proxy {
   password?: string
   country: string
   countryCode: string
-  category?: "residential" | "static_isp"
+  category?: "fb_marketplace" | "residential" | "static_isp"
   city?: string
   state?: string
   protocol?: "http" | "socks5" | "both"
@@ -471,14 +471,14 @@ export function ProxyManagement() {
 
       {/* Action Header & Category Filter Tabs */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div className="inline-flex rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] p-1 w-fit">
+        <div className="flex flex-wrap rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] p-1 w-fit gap-1">
           <button
             type="button"
             onClick={() => {
               setCategoryFilter("all")
               setPage(1)
             }}
-            className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-colors ${
+            className={`px-3 py-2 rounded-lg text-xs font-bold transition-colors ${
               categoryFilter === "all"
                 ? "bg-[#245BDB] text-white"
                 : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
@@ -489,10 +489,25 @@ export function ProxyManagement() {
           <button
             type="button"
             onClick={() => {
+              setCategoryFilter("fb_marketplace")
+              setPage(1)
+            }}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-colors ${
+              categoryFilter === "fb_marketplace"
+                ? "bg-[#245BDB] text-white"
+                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
+            }`}
+          >
+            <Globe className="h-3.5 w-3.5" />
+            FB Marketplace
+          </button>
+          <button
+            type="button"
+            onClick={() => {
               setCategoryFilter("residential")
               setPage(1)
             }}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-colors ${
               categoryFilter === "residential"
                 ? "bg-[#245BDB] text-white"
                 : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
@@ -507,7 +522,7 @@ export function ProxyManagement() {
               setCategoryFilter("static_isp")
               setPage(1)
             }}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-colors ${
               categoryFilter === "static_isp"
                 ? "bg-[#245BDB] text-white"
                 : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
@@ -642,11 +657,15 @@ export function ProxyManagement() {
                         </TableCell>
                         <TableCell className="whitespace-nowrap">
                           {isStatic ? (
-                            <Badge className="bg-purple-500/15 text-purple-400 border border-purple-500/30 hover:bg-purple-500/20">
+                            <Badge className="bg-amber-500/15 text-amber-500 border border-amber-500/30 hover:bg-amber-500/20">
                               Static ISP
                             </Badge>
-                          ) : (
+                          ) : proxy.category === "fb_marketplace" ? (
                             <Badge className="bg-blue-500/15 text-blue-400 border border-blue-500/30 hover:bg-blue-500/20">
+                              FB Marketplace
+                            </Badge>
+                          ) : (
+                            <Badge className="bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 hover:bg-emerald-500/20">
                               Residential
                             </Badge>
                           )}

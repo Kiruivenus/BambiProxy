@@ -27,7 +27,7 @@ interface PricingItem {
 
 export interface BulkUploadConfig {
   country: string
-  category: "residential" | "static_isp"
+  category: "fb_marketplace" | "residential" | "static_isp"
   protocol: "http" | "socks5" | "both"
   defaultMaxUsage: number
   defaultExpiresAt: string
@@ -50,7 +50,7 @@ const getFutureExpiry = (hours = 24) => {
 export function BulkUploadModal({ pricing, onUpload, noPricingConfigured }: BulkUploadModalProps) {
   const [open, setOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const [category, setCategory] = useState<"residential" | "static_isp">("residential")
+  const [category, setCategory] = useState<"fb_marketplace" | "residential" | "static_isp">("residential")
   const [protocol, setProtocol] = useState<"http" | "socks5" | "both">("both")
   const [bulkCountry, setBulkCountry] = useState("")
   const [defaultMaxUsage, setDefaultMaxUsage] = useState("5")
@@ -64,9 +64,11 @@ export function BulkUploadModal({ pricing, onUpload, noPricingConfigured }: Bulk
     }
   }, [open, category])
 
-  const filteredPricing = pricing.filter((p) =>
-    category === "static_isp" ? p.category === "static_isp" : !p.category || p.category === "residential"
-  )
+  const filteredPricing = pricing.filter((p) => {
+    if (category === "static_isp") return p.category === "static_isp"
+    if (category === "fb_marketplace") return p.category === "fb_marketplace"
+    return !p.category || p.category === "residential"
+  })
   const displayPricing = filteredPricing.length > 0 ? filteredPricing : pricing
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -120,13 +122,14 @@ export function BulkUploadModal({ pricing, onUpload, noPricingConfigured }: Bulk
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="space-y-1.5">
               <Label>Category</Label>
-              <Select value={category} onValueChange={(v) => setCategory(v as "residential" | "static_isp")}>
+              <Select value={category} onValueChange={(v) => setCategory(v as "fb_marketplace" | "residential" | "static_isp")}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="residential">Residential</SelectItem>
-                  <SelectItem value="static_isp">Static ISP</SelectItem>
+                  <SelectItem value="fb_marketplace">Section 1: FB Marketplace</SelectItem>
+                  <SelectItem value="residential">Section 2: Premium Residential</SelectItem>
+                  <SelectItem value="static_isp">Section 3: Static ISP</SelectItem>
                 </SelectContent>
               </Select>
             </div>

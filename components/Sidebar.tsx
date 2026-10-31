@@ -7,6 +7,7 @@ import { BrandLogo } from "@/components/brand-logo"
 import {
   Globe,
   Server,
+  ShoppingBag,
   Wallet,
   ReceiptText,
   CircleUser,
@@ -106,17 +107,24 @@ export function Sidebar({
 
   const proxySubItems = [
     {
-      label: "Residential Proxies",
+      label: "FB Marketplace",
+      shortLabel: "FB",
+      href: "/buy?category=fb_marketplace",
+      dotColor: "bg-[#2E90FA]",
+      icon: ShoppingBag,
+    },
+    {
+      label: "Premium Residential",
       shortLabel: "RES",
       href: "/buy?category=residential",
-      dotColor: "bg-[#0A84FF]",
+      dotColor: "bg-[#52C41A]",
       icon: Globe,
     },
     {
       label: "Static ISP Proxies",
       shortLabel: "ISP",
       href: "/buy?category=static_isp",
-      dotColor: "bg-[#52C41A]",
+      dotColor: "bg-[#FFC82C]",
       icon: Server,
     },
   ]

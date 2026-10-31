@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/mongodb"
 import { requireAdmin } from "@/lib/auth"
+import { normalizeProxyCategory } from "@/lib/types"
 import { ObjectId } from "mongodb"
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -45,7 +46,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (updates.isActive !== undefined) allowedUpdates.isActive = updates.isActive
     if (updates.maxUsage !== undefined) allowedUpdates.maxUsage = updates.maxUsage
     if (updates.category !== undefined) {
-      allowedUpdates.category = updates.category === "static_isp" ? "static_isp" : "residential"
+      allowedUpdates.category = normalizeProxyCategory(updates.category)
     }
     if (updates.protocol !== undefined && ["http", "socks5", "both"].includes(updates.protocol)) {
       allowedUpdates.protocol = updates.protocol
