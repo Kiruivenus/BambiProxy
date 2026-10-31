@@ -4,7 +4,7 @@ import Link from "next/link"
 import { useBranding } from "@/lib/use-branding"
 
 interface BrandLogoProps {
-  size?: "sm" | "md" | "lg"
+  size?: "xs" | "sm" | "md" | "lg"
   className?: string
   textColor?: string
 }
@@ -15,6 +15,7 @@ export function BrandLogo({ size = "sm", className = "", textColor }: BrandLogoP
   const forceDarkSurface = Boolean(textColor && textColor.includes("white"))
 
   const sizeClass = {
+    xs: "h-6 sm:h-7",
     sm: "h-8 sm:h-9",
     md: "h-10 sm:h-11",
     lg: "h-12 sm:h-14",

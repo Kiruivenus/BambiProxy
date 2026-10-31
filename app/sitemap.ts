@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/residential-proxies",
     "/static-isp-proxies",
     "/pricing",
+    "/reviews",
     "/buy",
     "/docs",
     "/docs/faq",

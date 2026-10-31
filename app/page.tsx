@@ -3,6 +3,8 @@ import { getDb } from "@/lib/mongodb"
 import { redirect } from "next/navigation"
 import { PublicNavBar } from "@/components/public-navbar"
 import { BrandLogo } from "@/components/brand-logo"
+import { ReviewsMarqueeSection } from "@/components/reviews-marquee"
+import { PartnersMarquee } from "@/components/partners-marquee"
 import { Button } from "@/components/ui/button"
 import {
   Globe,
@@ -207,6 +209,9 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* TRUSTED PARTNERS RIGHT-TO-LEFT MARQUEE */}
+        <PartnersMarquee />
 
         {/* PRODUCT CATEGORIES */}
         <section id="products" className="py-20 md:py-28 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
@@ -505,6 +510,9 @@ export default async function HomePage() {
           </section>
         )}
 
+        {/* CUSTOMER REVIEWS MARQUEE */}
+        <ReviewsMarqueeSection />
+
         {/* FREQUENTLY ASKED QUESTIONS */}
         <section className="py-20 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
           <div className="container mx-auto px-4 max-w-4xl">
@@ -597,6 +605,7 @@ export default async function HomePage() {
               <div className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-3">Resources</div>
               <ul className="space-y-2">
                 <li><Link href="/docs" className="hover:text-slate-900 dark:hover:text-white transition-colors">Documentation</Link></li>
+                <li><Link href="/reviews" className="hover:text-slate-900 dark:hover:text-white transition-colors">Customer Reviews</Link></li>
                 <li><Link href="/docs/faq" className="hover:text-slate-900 dark:hover:text-white transition-colors">FAQ</Link></li>
                 <li><Link href="/guides/getting-started" className="hover:text-slate-900 dark:hover:text-white transition-colors">Getting Started</Link></li>
                 <li><Link href="/support" className="hover:text-slate-900 dark:hover:text-white transition-colors">Customer Support</Link></li>

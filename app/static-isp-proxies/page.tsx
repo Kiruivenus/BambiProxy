@@ -1,6 +1,8 @@
 import { getDb } from "@/lib/mongodb"
 import { PublicNavBar } from "@/components/public-navbar"
 import { BrandLogo } from "@/components/brand-logo"
+import { ReviewsMarqueeSection } from "@/components/reviews-marquee"
+import { PartnersMarquee } from "@/components/partners-marquee"
 import { Button } from "@/components/ui/button"
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card"
 import {
@@ -204,6 +206,9 @@ export default async function StaticIspProxiesPage() {
           </div>
         </section>
 
+        {/* Trusted Anti-Detect & Automation Partners */}
+        <PartnersMarquee />
+
         {/* Technical Architecture */}
         <section className="px-4 sm:px-6 md:px-12 lg:px-20 py-16 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
           <div className="max-w-6xl mx-auto space-y-12">
@@ -375,6 +380,8 @@ export default async function StaticIspProxiesPage() {
             </div>
           </div>
         </section>
+
+        <ReviewsMarqueeSection />
 
         {/* CTA Bar */}
         <section className="px-4 sm:px-6 md:px-12 lg:px-20 py-16 bg-white dark:bg-black text-center">

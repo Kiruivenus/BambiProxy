@@ -129,3 +129,58 @@
     @apply bg-white dark:bg-black text-foreground;
   }
 }
+
+@keyframes reviews-scroll-up {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+@keyframes reviews-scroll-down {
+  0% {
+    transform: translate3d(0, -50%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.reviews-track-up {
+  animation: reviews-scroll-up var(--marquee-duration, 38s) linear infinite;
+  will-change: transform;
+}
+
+.reviews-track-down {
+  animation: reviews-scroll-down var(--marquee-duration, 42s) linear infinite;
+  will-change: transform;
+}
+
+.reviews-column:hover .reviews-track-up,
+.reviews-column:hover .reviews-track-down,
+.reviews-column:active .reviews-track-up,
+.reviews-column:active .reviews-track-down {
+  animation-play-state: paused;
+}
+
+@keyframes partners-marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.partners-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: partners-marquee-left 32s linear infinite;
+  will-change: transform;
+}
+
+.partners-marquee-wrap:hover .partners-marquee-track {
+  animation-play-state: paused;
+}

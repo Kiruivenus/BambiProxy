@@ -99,12 +99,14 @@ export function NotificationsDropdown() {
     <div className="relative" ref={dropdownRef}>
       {/* Bell Button */}
       <button
+        type="button"
+        aria-label="Notifications"
         onClick={() => setIsOpen(!isOpen)}
-        className="relative h-8.5 w-8.5 rounded-full border border-slate-100 dark:border-zinc-850 bg-white dark:bg-zinc-900/40 hover:bg-slate-50 dark:hover:bg-zinc-900 text-slate-500 dark:text-zinc-400 flex items-center justify-center transition-all cursor-pointer outline-none"
+        className="relative h-9 w-9 rounded-xl border border-slate-200 dark:border-[#2A2E37] bg-slate-50 dark:bg-[#1C1F26] hover:bg-slate-100 dark:hover:bg-[#252932] text-slate-600 dark:text-[#D1D5DB] flex items-center justify-center transition-all cursor-pointer outline-none"
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-rose-600 text-white font-extrabold text-[9px] border border-white dark:border-zinc-950 scale-90 animate-bounce-slow">
+          <span className="absolute -top-1 -right-1 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-[#0A84FF] text-white font-extrabold text-[9px] border-2 border-white dark:border-[#141414]">
             {unreadCount}
           </span>
         )}

@@ -23,6 +23,7 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
     { label: "Residential Proxies", href: "/residential-proxies" },
     { label: "Static ISP Proxies", href: "/static-isp-proxies" },
     { label: "Pricing", href: "/pricing" },
+    { label: "Reviews", href: "/reviews" },
     { label: "Documentation", href: "/docs" },
     { label: "Support", href: "/support" },
   ]
