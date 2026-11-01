@@ -50,7 +50,7 @@ export default function ReviewsPage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="w-full sm:w-auto h-12 px-8 text-xs font-bold uppercase tracking-wider border-slate-200 dark:border-[#1E2025] bg-white dark:bg-black hover:bg-slate-50 dark:hover:bg-[#0B0D12] text-slate-900 dark:text-white rounded-xl"
+                className="w-full sm:w-auto h-12 px-8 text-xs font-bold uppercase tracking-wider border-slate-200 dark:border-[#1E2025] bg-white dark:bg-black hover:bg-slate-50 dark:hover:bg-zinc-900 text-slate-900 dark:text-white rounded-xl"
                 asChild
               >
                 <Link href="/register">Create Account</Link>

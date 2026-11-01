@@ -90,7 +90,7 @@ export function SettingsSocks5Form() {
   }
 
   return (
-    <div className="bg-white dark:bg-[#141519] border border-slate-200 dark:border-[#22252C] rounded-2xl p-4 sm:p-6 transition-all shadow-xs">
+    <div className="bg-white dark:bg-black border border-slate-200 dark:border-[#22252C] rounded-2xl p-4 sm:p-6 transition-all shadow-xs">
       <div className="pb-3.5 border-b border-slate-100 dark:border-[#22252C] mb-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -107,7 +107,7 @@ export function SettingsSocks5Form() {
             variant="outline"
             size="sm"
             onClick={handleGenerateRandom}
-            className="h-9 text-xs font-bold bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] gap-1.5 cursor-pointer rounded-xl shrink-0 hover:bg-slate-50 dark:hover:bg-[#181A20]"
+            className="h-9 text-xs font-bold bg-white dark:bg-black border-slate-200 dark:border-[#262934] gap-1.5 cursor-pointer rounded-xl shrink-0 hover:bg-slate-50 dark:hover:bg-zinc-900"
           >
             <Dices className="h-3.5 w-3.5 text-[#2E90FA]" />
             <span>Generate Random</span>
@@ -156,7 +156,7 @@ export function SettingsSocks5Form() {
                   placeholder="e.g. bambi_user01"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="h-10 sm:h-11 bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] rounded-xl text-xs sm:text-sm font-mono"
+                  className="h-10 sm:h-11 bg-white dark:bg-black border-slate-200 dark:border-[#262934] rounded-xl text-xs sm:text-sm font-mono"
                 />
               </div>
 
@@ -171,7 +171,7 @@ export function SettingsSocks5Form() {
                     placeholder="e.g. K9mP4xR2vQ8n"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="h-10 sm:h-11 pr-10 bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] rounded-xl text-xs sm:text-sm font-mono"
+                    className="h-10 sm:h-11 pr-10 bg-white dark:bg-black border-slate-200 dark:border-[#262934] rounded-xl text-xs sm:text-sm font-mono"
                   />
                   <button
                     type="button"
@@ -186,7 +186,7 @@ export function SettingsSocks5Form() {
             </div>
 
             {/* Credential Format Preview */}
-            <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-[#111318] border border-slate-200 dark:border-[#22252C] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-black border border-slate-200 dark:border-[#22252C] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div className="space-y-0.5 min-w-0 flex-1">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
                   Proxy String Format Preview
@@ -200,7 +200,7 @@ export function SettingsSocks5Form() {
                 variant="ghost"
                 size="sm"
                 onClick={handleCopyPreview}
-                className="h-8 text-xs font-bold gap-1 text-slate-600 dark:text-slate-300 shrink-0 hover:bg-slate-200 dark:hover:bg-[#181A20]"
+                className="h-8 text-xs font-bold gap-1 text-slate-600 dark:text-slate-300 shrink-0 hover:bg-slate-200 dark:hover:bg-zinc-900"
               >
                 {copiedPreview ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
                 <span>{copiedPreview ? "Copied" : "Copy Format"}</span>

@@ -94,7 +94,7 @@ export default function TermsPage() {
             </section>
 
             {/* 4. Important Account Ownership Notice */}
-            <section className="space-y-3 p-6 rounded-2xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12]">
+            <section className="space-y-3 p-6 rounded-2xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                 4. Important Account Ownership Notice
               </h2>
@@ -135,7 +135,7 @@ export default function TermsPage() {
             </section>
 
             {/* 6. SOCKS5 Login and Password Authentication */}
-            <section className="space-y-3 p-6 rounded-2xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12]">
+            <section className="space-y-3 p-6 rounded-2xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                 6. SOCKS5 Login and Password Authentication Policy
               </h2>
@@ -196,7 +196,7 @@ export default function TermsPage() {
 
             {/* Independent Disclaimer */}
             <section className="space-y-3">
-              <p className="bg-white dark:bg-[#11151D] p-4 rounded-xl border border-slate-200 dark:border-[#181D29] text-xs text-slate-700 dark:text-slate-300">
+              <p className="bg-white dark:bg-black p-4 rounded-xl border border-slate-200 dark:border-[#181D29] text-xs text-slate-700 dark:text-slate-300">
                 <strong>Independent Service Notice:</strong> Bambi Proxy (bambiproxy.com) is an independent provider of
                 proxy network infrastructure and is not affiliated with, endorsed by, or sponsored by Meta Platforms,
                 Inc., Facebook, Instagram, WhatsApp, Google, or any third-party platform.

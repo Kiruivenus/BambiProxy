@@ -162,7 +162,7 @@ export default async function LandingPage({ params }: PageProps) {
 
               {/* Pricing teaser card */}
               <div className="lg:col-span-5">
-                <Card className="border border-border/40 shadow-xl bg-white dark:bg-zinc-950/60 p-6 rounded-2xl relative overflow-hidden">
+                <Card className="border border-border/40 shadow-xl bg-white dark:bg-black/60 p-6 rounded-2xl relative overflow-hidden">
                   <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-[40px]" />
                   <CardHeader className="p-0 pb-4">
                     <CardTitle className="text-xl font-extrabold text-slate-900 dark:text-white">Proxy Plan Pricing</CardTitle>
@@ -200,7 +200,7 @@ export default async function LandingPage({ params }: PageProps) {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {data.benefits.map((benefit, i) => (
-                <Card key={i} className="border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] p-6 rounded-2xl hover:shadow-md transition-shadow">
+                <Card key={i} className="border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black p-6 rounded-2xl hover:shadow-md transition-shadow">
                   <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-6">
                     {i === 0 ? <Globe className="h-5.5 w-5.5" /> : i === 1 ? <Shield className="h-5.5 w-5.5" /> : <Zap className="h-5.5 w-5.5" />}
                   </div>
@@ -220,7 +220,7 @@ export default async function LandingPage({ params }: PageProps) {
 
             <Accordion type="single" collapsible className="w-full space-y-4">
               {data.faqs.map((faq, i) => (
-                <AccordionItem key={i} value={`faq-${i}`} className="border border-slate-200 dark:border-[#181D29] rounded-xl px-2.5 bg-white dark:bg-[#0B0D12]">
+                <AccordionItem key={i} value={`faq-${i}`} className="border border-slate-200 dark:border-[#181D29] rounded-xl px-2.5 bg-white dark:bg-black">
                   <AccordionTrigger className="text-sm font-bold text-slate-950 dark:text-white hover:no-underline py-4">
                     {faq.question}
                   </AccordionTrigger>

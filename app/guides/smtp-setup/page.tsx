@@ -18,7 +18,7 @@ export default async function SMTPSetupGuidePage() {
       <DashboardLayoutClient user={user}>
         <div className="space-y-4 sm:space-y-5 max-w-4xl mx-auto">
           {/* Dashboard-Style Header Card */}
-          <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-4.5 transition-all">
+          <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-4.5 transition-all">
             <div className="flex items-center gap-3 sm:gap-3.5">
               <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center shrink-0 shadow-sm">
                 <Mail className="h-5 w-5 sm:h-6 sm:w-6" />

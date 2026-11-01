@@ -37,7 +37,7 @@ const triggerClass =
 export function AdminDashboard({ platformSettings }: AdminDashboardProps) {
   return (
     <Tabs defaultValue="analytics" className="w-full">
-      <TabsList className="flex flex-wrap h-auto w-full justify-start gap-1 bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] p-1.5 rounded-2xl mb-8">
+      <TabsList className="flex flex-wrap h-auto w-full justify-start gap-1 bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] p-1.5 rounded-2xl mb-8">
         <TabsTrigger value="analytics" className={triggerClass}>
           <BarChart3 className="h-4 w-4" />
           <span>Analytics</span>

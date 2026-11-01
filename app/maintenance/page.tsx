@@ -31,7 +31,7 @@ export default async function MaintenancePage() {
           </p>
         </div>
 
-        <div className="bg-white dark:bg-[#0B0D12] rounded-2xl border border-slate-200 dark:border-[#181D29] shadow-sm p-5">
+        <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] shadow-sm p-5">
           <div className="flex items-center gap-3">
             <div className="h-2.5 w-2.5 rounded-full bg-amber-500 animate-pulse flex-shrink-0" />
             <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">

@@ -263,7 +263,7 @@ export function EmailPurchaseForm() {
 
   if (loading) {
     return (
-      <div className="max-w-xl mx-auto bg-white dark:bg-[#141519] border border-slate-200 dark:border-[#22252C] rounded-2xl shadow-sm p-10 flex justify-center animate-in fade-in duration-500">
+      <div className="max-w-xl mx-auto bg-white dark:bg-black border border-slate-200 dark:border-[#22252C] rounded-2xl shadow-sm p-10 flex justify-center animate-in fade-in duration-500">
         <Loader2 className="h-7 w-7 animate-spin text-[#245BDB]" />
       </div>
     )
@@ -271,7 +271,7 @@ export function EmailPurchaseForm() {
 
   if (domains.length === 0) {
     return (
-      <div className="max-w-xl mx-auto bg-white dark:bg-[#141519] border border-slate-200 dark:border-[#22252C] rounded-2xl shadow-sm p-10 text-center animate-in fade-in duration-500">
+      <div className="max-w-xl mx-auto bg-white dark:bg-black border border-slate-200 dark:border-[#22252C] rounded-2xl shadow-sm p-10 text-center animate-in fade-in duration-500">
         <AlertCircle className="mx-auto h-10 w-10 text-slate-400 dark:text-slate-500 mb-2.5 opacity-70" />
         <p className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
           No email domains available at the moment. Please check back later.
@@ -281,9 +281,9 @@ export function EmailPurchaseForm() {
   }
 
   return (
-    <div className="max-w-xl mx-auto bg-white dark:bg-[#141519] rounded-2xl shadow-sm border border-slate-200 dark:border-[#22252C] overflow-hidden animate-in fade-in duration-500">
+    <div className="max-w-xl mx-auto bg-white dark:bg-black rounded-2xl shadow-sm border border-slate-200 dark:border-[#22252C] overflow-hidden animate-in fade-in duration-500">
       {/* Wallet Row (Header of the card) */}
-      <div className="bg-white dark:bg-[#111318] p-4 sm:p-5 rounded-t-2xl border-b border-slate-200 dark:border-[#22252C] flex justify-between items-center">
+      <div className="bg-white dark:bg-black p-4 sm:p-5 rounded-t-2xl border-b border-slate-200 dark:border-[#22252C] flex justify-between items-center">
         <div>
           <p className="text-[10px] font-bold text-slate-500 dark:text-[#8E95A2] uppercase tracking-wider">
             WALLET BALANCE
@@ -301,13 +301,13 @@ export function EmailPurchaseForm() {
           size="sm" 
           type="button" 
           onClick={() => router.push("/topup")}
-          className="text-xs font-bold border-slate-200 dark:border-[#262934] bg-white dark:bg-[#141519] text-[#245BDB] dark:text-blue-400 hover:bg-slate-50 dark:hover:text-white dark:hover:bg-[#181A20] px-3.5 h-8 sm:h-9 rounded-xl cursor-pointer"
+          className="text-xs font-bold border-slate-200 dark:border-[#262934] bg-white dark:bg-black text-[#245BDB] dark:text-blue-400 hover:bg-slate-50 dark:hover:text-white dark:hover:bg-zinc-900 px-3.5 h-8 sm:h-9 rounded-xl cursor-pointer"
         >
           Top Up Funds
         </Button>
       </div>
 
-      <form onSubmit={handlePurchase} className="p-4 sm:p-6 flex flex-col gap-5 bg-white dark:bg-[#141519] rounded-b-2xl">
+      <form onSubmit={handlePurchase} className="p-4 sm:p-6 flex flex-col gap-5 bg-white dark:bg-black rounded-b-2xl">
         {error && (
           <div className="rounded-xl bg-red-500/10 p-3 text-xs font-semibold text-red-600 dark:text-red-300 flex items-center gap-2 border border-red-500/30 animate-in fade-in">
             <AlertCircle className="h-4 w-4 shrink-0 text-red-500 dark:text-red-400" />
@@ -339,17 +339,17 @@ export function EmailPurchaseForm() {
                 SELECT DOMAIN
               </Label>
               <Select value={selectedDomain} onValueChange={setSelectedDomain}>
-                <SelectTrigger className="w-full h-9 sm:h-10 bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#262934] rounded-xl px-3.5 flex items-center justify-between text-slate-900 dark:text-white text-xs font-semibold focus:ring-2 focus:ring-blue-500/20 cursor-pointer">
+                <SelectTrigger className="w-full h-9 sm:h-10 bg-white dark:bg-black border border-slate-200 dark:border-[#262934] rounded-xl px-3.5 flex items-center justify-between text-slate-900 dark:text-white text-xs font-semibold focus:ring-2 focus:ring-blue-500/20 cursor-pointer">
                   <SelectValue placeholder="Choose an email domain..." />
                 </SelectTrigger>
-                <SelectContent className="bg-white dark:bg-[#141519] border border-slate-200 dark:border-[#22252C] rounded-xl shadow-md">
+                <SelectContent className="bg-white dark:bg-black border border-slate-200 dark:border-[#22252C] rounded-xl shadow-md">
                   {domains.map((domain) => {
                     const available = availableEmails.get(domain._id) || 0
                     return (
                       <SelectItem 
                         key={domain._id} 
                         value={domain._id}
-                        className="text-xs font-semibold py-2 focus:bg-slate-100 dark:focus:bg-[#181A20] focus:text-slate-900 dark:focus:text-white cursor-pointer"
+                        className="text-xs font-semibold py-2 focus:bg-slate-100 dark:focus:bg-zinc-900 focus:text-slate-900 dark:focus:text-white cursor-pointer"
                       >
                         {domain.domain} ({domain.type === "gmail" ? "Gmail" : "Bambi Proxy SMTP"}) — {available} available
                       </SelectItem>
@@ -361,7 +361,7 @@ export function EmailPurchaseForm() {
 
             {selectedPricing && (
               <>
-                <div className="rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#111318] p-3.5 space-y-2.5 animate-in fade-in">
+                <div className="rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-3.5 space-y-2.5 animate-in fade-in">
                   <div className="flex items-center justify-between">
                     <Label className="text-[11px] font-bold text-slate-500 dark:text-[#8E95A2] uppercase tracking-wider">
                       QUANTITY
@@ -379,7 +379,7 @@ export function EmailPurchaseForm() {
                       value={quantity}
                       onChange={(e) => handleQuantityChange(e.target.value)}
                       placeholder="Qty"
-                      className="h-9 sm:h-10 bg-white dark:bg-[#141519] border border-slate-200 dark:border-[#262934] text-xs font-semibold rounded-xl text-slate-900 dark:text-white w-full max-w-[100px]"
+                      className="h-9 sm:h-10 bg-white dark:bg-black border border-slate-200 dark:border-[#262934] text-xs font-semibold rounded-xl text-slate-900 dark:text-white w-full max-w-[100px]"
                     />
                     <div className="text-[11px] font-semibold text-slate-500 dark:text-[#8E95A2]">
                       × KES {selectedPricing.pricePerEmail}/email
@@ -417,7 +417,7 @@ export function EmailPurchaseForm() {
                       />
                       <Label
                         htmlFor="balance"
-                        className={`flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#111318] p-2.5 hover:bg-slate-50 dark:hover:bg-[#181A20] peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-slate-900 dark:peer-data-[state=checked]:text-white text-slate-600 dark:text-slate-300 transition-all text-center h-full ${
+                        className={`flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-2.5 hover:bg-slate-50 dark:hover:bg-zinc-900 peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-slate-900 dark:peer-data-[state=checked]:text-white text-slate-600 dark:text-slate-300 transition-all text-center h-full ${
                           !hasEnoughBalance && totalPrice > 0 ? "cursor-not-allowed opacity-50" : ""
                         }`}
                       >
@@ -434,7 +434,7 @@ export function EmailPurchaseForm() {
                       <RadioGroupItem value="mpesa" id="mpesa" className="peer sr-only" />
                       <Label
                         htmlFor="mpesa"
-                        className="flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#111318] p-2.5 hover:bg-slate-50 dark:hover:bg-[#181A20] peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-slate-900 dark:peer-data-[state=checked]:text-white text-slate-600 dark:text-slate-300 transition-all text-center h-full"
+                        className="flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-2.5 hover:bg-slate-50 dark:hover:bg-zinc-900 peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-slate-900 dark:peer-data-[state=checked]:text-white text-slate-600 dark:text-slate-300 transition-all text-center h-full"
                       >
                         <Smartphone className="mb-1 h-4 w-4 text-[#245BDB]" />
                         <span className="text-[11px] font-bold">M-Pesa</span>
@@ -455,7 +455,7 @@ export function EmailPurchaseForm() {
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       required
-                      className="h-9 sm:h-10 bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#262934] text-xs font-semibold rounded-xl text-slate-900 dark:text-white"
+                      className="h-9 sm:h-10 bg-white dark:bg-black border border-slate-200 dark:border-[#262934] text-xs font-semibold rounded-xl text-slate-900 dark:text-white"
                     />
                     <p className="text-[10px] text-slate-500 dark:text-[#8E95A2]">
                       You will receive an STK push prompt on your mobile phone

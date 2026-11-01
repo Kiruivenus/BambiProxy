@@ -214,7 +214,7 @@ export function CustomerTickets({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-16 bg-white dark:bg-[#141519] border border-slate-200 dark:border-[#22252C] rounded-2xl">
+      <div className="flex items-center justify-center py-16 bg-white dark:bg-black border border-slate-200 dark:border-[#22252C] rounded-2xl">
         <PageLoader message="Loading support tickets..." size="md" variant="brand" className="min-h-0 py-0" />
       </div>
     )
@@ -222,7 +222,7 @@ export function CustomerTickets({
 
   if (selectedTicket) {
     return (
-      <Card className="bg-white dark:bg-[#141519] border-slate-200 dark:border-[#22252C] rounded-2xl">
+      <Card className="bg-white dark:bg-black border-slate-200 dark:border-[#22252C] rounded-2xl">
         <CardHeader className="border-b border-slate-200 dark:border-[#22252C] flex flex-row items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -238,7 +238,7 @@ export function CustomerTickets({
               <span className="text-xs font-mono font-bold text-[#3B82F6]">{selectedTicket.ticketNumber}</span>
               {getStatusBadge(selectedTicket.status)}
               {selectedTicket.proxyLabel && (
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-[#111318] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#22252C]">
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-black text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#22252C]">
                   {selectedTicket.proxyLabel}
                 </span>
               )}
@@ -265,7 +265,7 @@ export function CustomerTickets({
                   className={`p-4 rounded-xl border text-xs space-y-1.5 ${
                     isStaff
                       ? "bg-[#245BDB]/10 border-[#245BDB]/30 ml-4"
-                      : "bg-slate-50 dark:bg-[#111318] border border-slate-200 dark:border-[#22252C] mr-4"
+                      : "bg-slate-50 dark:bg-black border border-slate-200 dark:border-[#22252C] mr-4"
                   }`}
                 >
                   <div className="flex items-center justify-between text-[11px]">
@@ -290,7 +290,7 @@ export function CustomerTickets({
                 placeholder="Write a reply to support..."
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
-                className="flex-1 bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] text-xs h-9 sm:h-10 rounded-xl"
+                className="flex-1 bg-white dark:bg-black border-slate-200 dark:border-[#262934] text-xs h-9 sm:h-10 rounded-xl"
               />
               <Button
                 type="submit"
@@ -311,7 +311,7 @@ export function CustomerTickets({
     const isRefundCategory = category === "refund"
 
     return (
-      <Card className="bg-white dark:bg-[#141519] border-slate-200 dark:border-[#22252C] rounded-2xl">
+      <Card className="bg-white dark:bg-black border-slate-200 dark:border-[#22252C] rounded-2xl">
         <CardHeader className="border-b border-slate-200 dark:border-[#22252C]">
           <div className="flex items-center justify-between">
             <div>
@@ -353,7 +353,7 @@ export function CustomerTickets({
               <div className="space-y-1.5">
                 <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#8E95A2]">Category</Label>
                 <Select value={category} onValueChange={handleCategoryChange}>
-                  <SelectTrigger className="bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] rounded-xl text-xs h-9 sm:h-10">
+                  <SelectTrigger className="bg-white dark:bg-black border-slate-200 dark:border-[#262934] rounded-xl text-xs h-9 sm:h-10">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -370,7 +370,7 @@ export function CustomerTickets({
               <div className="space-y-1.5">
                 <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#8E95A2]">Priority</Label>
                 <Select value={priority} onValueChange={setPriority}>
-                  <SelectTrigger className="bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] rounded-xl text-xs h-9 sm:h-10">
+                  <SelectTrigger className="bg-white dark:bg-black border-slate-200 dark:border-[#262934] rounded-xl text-xs h-9 sm:h-10">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -388,7 +388,7 @@ export function CustomerTickets({
                 Select Affected Proxy {isRefundCategory ? "(Required for Refund)" : "(Optional)"}
               </Label>
               <Select value={selectedPurchaseId} onValueChange={setSelectedPurchaseId}>
-                <SelectTrigger className="bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] rounded-xl text-xs h-9 sm:h-10">
+                <SelectTrigger className="bg-white dark:bg-black border-slate-200 dark:border-[#262934] rounded-xl text-xs h-9 sm:h-10">
                   <SelectValue placeholder="Select a purchased proxy..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -425,7 +425,7 @@ export function CustomerTickets({
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 required
-                className="bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] rounded-xl text-xs h-9 sm:h-10"
+                className="bg-white dark:bg-black border-slate-200 dark:border-[#262934] rounded-xl text-xs h-9 sm:h-10"
               />
             </div>
 
@@ -437,7 +437,7 @@ export function CustomerTickets({
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 required
-                className="w-full rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#262934] p-3 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#245BDB]/40"
+                className="w-full rounded-xl bg-white dark:bg-black border border-slate-200 dark:border-[#262934] p-3 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#245BDB]/40"
               />
             </div>
 
@@ -474,7 +474,7 @@ export function CustomerTickets({
       </div>
 
       {tickets.length === 0 ? (
-        <div className="p-10 sm:p-12 rounded-2xl bg-white dark:bg-[#141519] border border-slate-200 dark:border-[#22252C] text-center space-y-3">
+        <div className="p-10 sm:p-12 rounded-2xl bg-white dark:bg-black border border-slate-200 dark:border-[#22252C] text-center space-y-3">
           <Ticket className="h-9 w-9 text-slate-400 mx-auto opacity-70" />
           <p className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">No Support Tickets Yet</p>
           <p className="text-[11px] sm:text-xs text-slate-500 dark:text-[#9CA3AF] max-w-sm mx-auto leading-relaxed">
@@ -487,7 +487,7 @@ export function CustomerTickets({
             <div
               key={t.id}
               onClick={() => setSelectedTicketId(t.id)}
-              className="p-3.5 sm:p-4 rounded-xl bg-white dark:bg-[#141519] border border-slate-200 dark:border-[#22252C] hover:border-[#245BDB]/60 hover:bg-slate-50/50 dark:hover:bg-[#181A20] transition-all cursor-pointer flex items-center justify-between gap-4"
+              className="p-3.5 sm:p-4 rounded-xl bg-white dark:bg-black border border-slate-200 dark:border-[#22252C] hover:border-[#245BDB]/60 hover:bg-slate-50/50 dark:hover:bg-zinc-900 transition-all cursor-pointer flex items-center justify-between gap-4"
             >
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">

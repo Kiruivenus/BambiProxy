@@ -75,7 +75,7 @@ export default function BlogIndex() {
           <div className="container mx-auto px-4 max-w-6xl">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {posts.map((post) => (
-                <Card key={post.slug} className="border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] rounded-2xl overflow-hidden hover:shadow-md transition-all flex flex-col justify-between">
+                <Card key={post.slug} className="border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black rounded-2xl overflow-hidden hover:shadow-md transition-all flex flex-col justify-between">
                   <div>
                     <div className="p-6 pb-2 flex flex-wrap gap-4 text-xs font-semibold text-muted-foreground">
                       <span className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> {post.date}</span>
@@ -92,7 +92,7 @@ export default function BlogIndex() {
                       </p>
                     </CardContent>
                   </div>
-                  <div className="p-6 pt-4 border-t border-slate-100 dark:border-[#181D29] bg-white dark:bg-[#0B0D12]">
+                  <div className="p-6 pt-4 border-t border-slate-100 dark:border-[#181D29] bg-white dark:bg-black">
                     <Button variant="link" className="p-0 h-auto font-bold text-sm text-primary hover:text-primary/90 flex items-center gap-1.5" asChild>
                       <Link href={`/blog/${post.slug}`}>
                         Read Article

@@ -32,7 +32,7 @@ export default async function SettingsPage() {
     <DashboardLayoutClient user={user}>
       <div className="space-y-4 sm:space-y-6 w-full max-w-7xl mx-auto">
         {/* Dashboard-Style Header Card */}
-        <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-5 transition-all shadow-xs">
+        <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 transition-all shadow-xs">
           <div className="flex items-center gap-3.5 sm:gap-4">
             <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-gradient-to-br from-[#2E90FA] via-[#1D74F2] to-[#155EEF] text-white flex items-center justify-center shrink-0 shadow-sm shadow-blue-500/25 select-none">
               <CircleUser className="h-5.5 w-5.5 sm:h-6 sm:w-6" />
@@ -54,14 +54,14 @@ export default async function SettingsPage() {
           {/* Left Column: Account Profile Overview & Shortcuts (lg: 4 cols) */}
           <div className="lg:col-span-4 xl:col-span-4 space-y-4 lg:sticky lg:top-20">
             {/* Identity Card */}
-            <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-5 sm:p-6 text-center space-y-4 shadow-xs">
+            <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-5 sm:p-6 text-center space-y-4 shadow-xs">
               <div className="relative mx-auto w-20 h-20 rounded-2xl bg-gradient-to-tr from-[#245BDB] via-[#2E90FA] to-emerald-400 p-0.5 shadow-md shadow-blue-500/20">
-                <div className="w-full h-full rounded-[14px] bg-white dark:bg-[#141519] flex items-center justify-center">
+                <div className="w-full h-full rounded-[14px] bg-white dark:bg-black flex items-center justify-center">
                   <span className="text-2xl font-black text-slate-900 dark:text-white">
                     {initial}
                   </span>
                 </div>
-                <div className="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-emerald-500 border-2 border-white dark:border-[#141519] flex items-center justify-center text-white">
+                <div className="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-emerald-500 border-2 border-white dark:border-black flex items-center justify-center text-white">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                 </div>
               </div>
@@ -113,14 +113,14 @@ export default async function SettingsPage() {
             </div>
 
             {/* Quick Navigation Shortcuts */}
-            <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 space-y-2 shadow-xs">
+            <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 space-y-2 shadow-xs">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block px-2">
                 Quick Jump Links
               </span>
               <div className="space-y-1">
                 <Link
                   href="/topup"
-                  className="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-[#181A20] transition-colors text-xs font-bold text-slate-700 dark:text-slate-200 group"
+                  className="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-zinc-900 transition-colors text-xs font-bold text-slate-700 dark:text-slate-200 group"
                 >
                   <span className="flex items-center gap-2">
                     <Wallet className="h-4 w-4 text-emerald-500" />
@@ -131,7 +131,7 @@ export default async function SettingsPage() {
 
                 <Link
                   href="/dashboard/orders"
-                  className="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-[#181A20] transition-colors text-xs font-bold text-slate-700 dark:text-slate-200 group"
+                  className="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-zinc-900 transition-colors text-xs font-bold text-slate-700 dark:text-slate-200 group"
                 >
                   <span className="flex items-center gap-2">
                     <ReceiptText className="h-4 w-4 text-blue-500" />
@@ -142,7 +142,7 @@ export default async function SettingsPage() {
 
                 <Link
                   href="/support"
-                  className="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-[#181A20] transition-colors text-xs font-bold text-slate-700 dark:text-slate-200 group"
+                  className="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-zinc-900 transition-colors text-xs font-bold text-slate-700 dark:text-slate-200 group"
                 >
                   <span className="flex items-center gap-2">
                     <LifeBuoy className="h-4 w-4 text-amber-500" />

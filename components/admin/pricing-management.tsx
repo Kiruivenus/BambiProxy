@@ -579,7 +579,7 @@ export function PricingManagement() {
             </DialogContent>
           </Dialog>
 
-          <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#11151D]">
+          <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
             <CardHeader>
               <CardTitle>Proxy Product Catalog & Pricing</CardTitle>
             </CardHeader>
@@ -707,7 +707,7 @@ export function PricingManagement() {
             </DialogContent>
           </Dialog>
 
-          <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#11151D]">
+          <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
             <CardHeader>
               <CardTitle>Email Domain Pricing</CardTitle>
             </CardHeader>

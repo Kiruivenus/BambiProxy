@@ -32,7 +32,7 @@ export default function ContactPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card className="bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white flex flex-col justify-between">
+            <Card className="bg-white dark:bg-black border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white flex flex-col justify-between">
               <CardHeader>
                 <div className="h-10 w-10 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-[#245BDB] mb-3">
                   <Send className="h-5 w-5" />
@@ -51,7 +51,7 @@ export default function ContactPage() {
               </CardContent>
             </Card>
 
-            <Card className="bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white flex flex-col justify-between">
+            <Card className="bg-white dark:bg-black border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white flex flex-col justify-between">
               <CardHeader>
                 <div className="h-10 w-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-3">
                   <MessageCircle className="h-5 w-5" />
@@ -65,7 +65,7 @@ export default function ContactPage() {
                 <Link href="/support">
                   <Button
                     variant="outline"
-                    className="w-full text-xs font-semibold rounded-lg border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#11151D] text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-[#181D29]"
+                    className="w-full text-xs font-semibold rounded-lg border-slate-200 dark:border-[#181D29] bg-white dark:bg-black text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-zinc-900"
                   >
                     Connect WhatsApp
                   </Button>
@@ -73,7 +73,7 @@ export default function ContactPage() {
               </CardContent>
             </Card>
 
-            <Card className="bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white flex flex-col justify-between">
+            <Card className="bg-white dark:bg-black border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white flex flex-col justify-between">
               <CardHeader>
                 <div className="h-10 w-10 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-600 dark:text-purple-400 mb-3">
                   <Mail className="h-5 w-5" />
@@ -87,7 +87,7 @@ export default function ContactPage() {
                 <a href="mailto:support@bambiproxy.com">
                   <Button
                     variant="outline"
-                    className="w-full text-xs font-semibold rounded-lg border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#11151D] text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-[#181D29]"
+                    className="w-full text-xs font-semibold rounded-lg border-slate-200 dark:border-[#181D29] bg-white dark:bg-black text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-zinc-900"
                   >
                     support@bambiproxy.com
                   </Button>
@@ -96,7 +96,7 @@ export default function ContactPage() {
             </Card>
           </div>
 
-          <div className="p-8 rounded-2xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="p-8 rounded-2xl bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="space-y-2 text-center sm:text-left">
               <div className="flex items-center justify-center sm:justify-start gap-2 text-[#245BDB] dark:text-blue-400 text-xs font-bold uppercase tracking-wider">
                 <Clock className="h-4 w-4" />

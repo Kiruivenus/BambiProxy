@@ -111,7 +111,7 @@ export default async function FAQPage() {
             {category.questions.map((item, questionIndex) => (
               <Card
                 key={`${categoryIndex}-${questionIndex}`}
-                className="bg-white dark:bg-[#141519] border-slate-200 dark:border-[#22252C] rounded-2xl shadow-sm"
+                className="bg-white dark:bg-black border-slate-200 dark:border-[#22252C] rounded-2xl shadow-sm"
               >
                 <CardHeader className="p-4 sm:p-5 pb-2">
                   <CardTitle className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
@@ -142,13 +142,13 @@ export default async function FAQPage() {
               Contact Support
             </Link>
           </Button>
-          <Button asChild variant="outline" className="h-8 sm:h-9 px-3.5 sm:px-4 text-xs font-semibold bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] text-slate-900 dark:text-white rounded-xl hover:bg-slate-50 dark:hover:bg-[#181A20] cursor-pointer">
+          <Button asChild variant="outline" className="h-8 sm:h-9 px-3.5 sm:px-4 text-xs font-semibold bg-white dark:bg-black border-slate-200 dark:border-[#262934] text-slate-900 dark:text-white rounded-xl hover:bg-slate-50 dark:hover:bg-zinc-900 cursor-pointer">
             <Link href="/refund-policy" className="inline-flex items-center gap-1.5">
               Refund Policy
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
           </Button>
-          <Button asChild variant="outline" className="h-8 sm:h-9 px-3.5 sm:px-4 text-xs font-semibold bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] text-slate-900 dark:text-white rounded-xl hover:bg-slate-50 dark:hover:bg-[#181A20] cursor-pointer">
+          <Button asChild variant="outline" className="h-8 sm:h-9 px-3.5 sm:px-4 text-xs font-semibold bg-white dark:bg-black border-slate-200 dark:border-[#262934] text-slate-900 dark:text-white rounded-xl hover:bg-slate-50 dark:hover:bg-zinc-900 cursor-pointer">
             <Link href="/docs" className="inline-flex items-center gap-1.5">
               SOCKS5 &amp; Setup Docs
               <ExternalLink className="h-3.5 w-3.5" />
@@ -164,7 +164,7 @@ export default async function FAQPage() {
       <DashboardLayoutClient user={user}>
         <div className="space-y-4 sm:space-y-5 max-w-4xl mx-auto">
           {/* Dashboard-Style Header Card */}
-          <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-4.5 transition-all">
+          <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-4.5 transition-all">
             <div className="flex items-center gap-3 sm:gap-3.5">
               <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shrink-0 shadow-sm">
                 <HelpCircle className="h-5 w-5 sm:h-6 sm:w-6" />

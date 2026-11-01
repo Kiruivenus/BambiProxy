@@ -62,7 +62,7 @@ export function OrderHistory() {
       case "expired":
       default:
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 dark:bg-[#1E2129] dark:text-[#9CA3AF] dark:border-[#2D313C] capitalize">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 dark:bg-black dark:text-[#9CA3AF] dark:border-[#2D313C] capitalize">
             {status}
           </span>
         )
@@ -71,7 +71,7 @@ export function OrderHistory() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-16 rounded-xl bg-slate-50/50 dark:bg-[#181A20] border border-slate-200 dark:border-[#22252C]">
+      <div className="flex items-center justify-center py-16 rounded-xl bg-slate-50/50 dark:bg-black border border-slate-200 dark:border-[#22252C]">
         <PageLoader message="Loading order history..." size="md" variant="brand" className="min-h-0 py-0" />
       </div>
     )
@@ -79,7 +79,7 @@ export function OrderHistory() {
 
   if (orders.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-200 dark:border-[#272A34] py-14 text-center bg-slate-50/50 dark:bg-[#181A20] p-6 space-y-2">
+      <div className="rounded-xl border border-dashed border-slate-200 dark:border-[#272A34] py-14 text-center bg-slate-50/50 dark:bg-black p-6 space-y-2">
         <Receipt className="h-8 w-8 text-slate-400 mx-auto mb-1.5" />
         <h3 className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white">No orders yet</h3>
         <p className="text-[11px] sm:text-xs text-slate-500 dark:text-[#8E95A2] max-w-xs mx-auto">
@@ -92,11 +92,11 @@ export function OrderHistory() {
   return (
     <div className="space-y-3">
       {/* Desktop view - Pristine Table Container */}
-      <div className="hidden md:block rounded-xl border border-slate-200 dark:border-[#262934] overflow-hidden bg-white dark:bg-[#111318]">
+      <div className="hidden md:block rounded-xl border border-slate-200 dark:border-[#262934] overflow-hidden bg-white dark:bg-black">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow className="border-b border-slate-200 dark:border-[#262934] bg-slate-50/60 dark:bg-[#181A20] hover:bg-transparent">
+              <TableRow className="border-b border-slate-200 dark:border-[#262934] bg-slate-50/60 dark:bg-black hover:bg-transparent">
                 <TableHead className="text-[10px] font-bold tracking-wider text-slate-500 dark:text-[#8E95A2] uppercase py-3.5 pl-5">
                   DATE
                 </TableHead>
@@ -127,7 +127,7 @@ export function OrderHistory() {
                 return (
                   <TableRow 
                     key={order.id}
-                    className="hover:bg-slate-50 dark:hover:bg-[#181A20] transition-colors border-b border-slate-200 dark:border-[#22252C] last:border-b-0"
+                    className="hover:bg-slate-50 dark:hover:bg-zinc-900 transition-colors border-b border-slate-200 dark:border-[#22252C] last:border-b-0"
                   >
                     <TableCell className="py-3 pl-5 text-xs font-medium text-slate-600 dark:text-[#9CA3AF]">
                       {`${month}/${day}/${year}`}
@@ -165,7 +165,7 @@ export function OrderHistory() {
           return (
             <div 
               key={order.id} 
-              className="bg-slate-50/60 dark:bg-[#181A20] border border-slate-200 dark:border-[#262934] p-3.5 rounded-xl space-y-2.5"
+              className="bg-slate-50/60 dark:bg-black border border-slate-200 dark:border-[#262934] p-3.5 rounded-xl space-y-2.5"
             >
               {/* Top line: Date and Price */}
               <div className="flex justify-between items-center">

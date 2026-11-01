@@ -71,7 +71,7 @@ export function SupportContent({ user, isEmbedded = false }: SupportContentProps
   return (
     <div className="space-y-4 sm:space-y-5 w-full max-w-7xl mx-auto">
       {/* Dashboard-Style Header Card */}
-      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-5 transition-all shadow-xs">
+      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 transition-all shadow-xs">
         <div className="flex items-center gap-3.5 sm:gap-4">
           <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-gradient-to-br from-[#2E90FA] via-[#1D74F2] to-[#155EEF] text-white flex items-center justify-center shrink-0 shadow-sm shadow-blue-500/25 select-none">
             <LifeBuoy className="h-5.5 w-5.5 sm:h-6 sm:w-6" />
@@ -89,13 +89,13 @@ export function SupportContent({ user, isEmbedded = false }: SupportContentProps
       </div>
 
       {/* Modern Horizontal Navigation Tabs */}
-      <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100/90 dark:bg-[#141519] border border-slate-200 dark:border-[#22252C] w-fit">
+      <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100/90 dark:bg-black border border-slate-200 dark:border-[#22252C] w-fit">
         <button
           type="button"
           onClick={() => setActiveTab("channels")}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
             activeTab === "channels"
-              ? "bg-white dark:bg-[#1E2129] text-[#245BDB] dark:text-[#3B82F6] shadow-xs"
+              ? "bg-white dark:bg-black text-[#245BDB] dark:text-[#3B82F6] shadow-xs"
               : "text-slate-600 dark:text-[#8E95A2] hover:text-slate-900 dark:hover:text-white"
           }`}
         >
@@ -108,7 +108,7 @@ export function SupportContent({ user, isEmbedded = false }: SupportContentProps
           onClick={() => setActiveTab("tickets")}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
             activeTab === "tickets"
-              ? "bg-white dark:bg-[#1E2129] text-[#245BDB] dark:text-[#3B82F6] shadow-xs"
+              ? "bg-white dark:bg-black text-[#245BDB] dark:text-[#3B82F6] shadow-xs"
               : "text-slate-600 dark:text-[#8E95A2] hover:text-slate-900 dark:hover:text-white"
           }`}
         >
@@ -121,7 +121,7 @@ export function SupportContent({ user, isEmbedded = false }: SupportContentProps
           onClick={() => setActiveTab("guides")}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
             activeTab === "guides"
-              ? "bg-white dark:bg-[#1E2129] text-[#245BDB] dark:text-[#3B82F6] shadow-xs"
+              ? "bg-white dark:bg-black text-[#245BDB] dark:text-[#3B82F6] shadow-xs"
               : "text-slate-600 dark:text-[#8E95A2] hover:text-slate-900 dark:hover:text-white"
           }`}
         >
@@ -134,13 +134,13 @@ export function SupportContent({ user, isEmbedded = false }: SupportContentProps
       {activeTab === "channels" && (
         <div className="space-y-4">
           {loading ? (
-            <div className="flex items-center justify-center py-16 rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519]">
+            <div className="flex items-center justify-center py-16 rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black">
               <PageLoader message="Loading support channels..." size="md" variant="brand" className="min-h-0 py-0" />
             </div>
           ) : (
             <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
               {/* WhatsApp Agent */}
-              <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-5 flex flex-col justify-between gap-4">
+              <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 flex flex-col justify-between gap-4">
                 <div className="flex items-start gap-3">
                   <div className="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-[#4ADE80] flex items-center justify-center shrink-0">
                     <MessageCircle className="h-5 w-5" />
@@ -168,7 +168,7 @@ export function SupportContent({ user, isEmbedded = false }: SupportContentProps
               </div>
 
               {/* Telegram Agent */}
-              <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-5 flex flex-col justify-between gap-4">
+              <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 flex flex-col justify-between gap-4">
                 <div className="flex items-start gap-3">
                   <div className="h-10 w-10 rounded-xl bg-blue-500/10 text-[#2E90FA] flex items-center justify-center shrink-0">
                     <Send className="h-5 w-5" />
@@ -196,7 +196,7 @@ export function SupportContent({ user, isEmbedded = false }: SupportContentProps
               </div>
 
               {/* WhatsApp Community Group */}
-              <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-5 flex flex-col justify-between gap-4">
+              <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 flex flex-col justify-between gap-4">
                 <div className="flex items-start gap-3">
                   <div className="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-[#4ADE80] flex items-center justify-center shrink-0">
                     <Users className="h-5 w-5" />
@@ -211,7 +211,7 @@ export function SupportContent({ user, isEmbedded = false }: SupportContentProps
                   </div>
                 </div>
                 {supportConfig.whatsappGroup ? (
-                  <Button asChild variant="outline" className="h-8 sm:h-9 bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] text-slate-900 dark:text-white text-xs font-bold rounded-xl hover:bg-slate-50 dark:hover:bg-[#1F222B] cursor-pointer">
+                  <Button asChild variant="outline" className="h-8 sm:h-9 bg-white dark:bg-black border-slate-200 dark:border-[#262934] text-slate-900 dark:text-white text-xs font-bold rounded-xl hover:bg-slate-50 dark:hover:bg-zinc-900 cursor-pointer">
                     <a href={supportConfig.whatsappGroup} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2">
                       <Users className="h-3.5 w-3.5" />
                       <span>Join WhatsApp Group</span>
@@ -224,7 +224,7 @@ export function SupportContent({ user, isEmbedded = false }: SupportContentProps
               </div>
 
               {/* Telegram Community Channel */}
-              <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-5 flex flex-col justify-between gap-4">
+              <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 flex flex-col justify-between gap-4">
                 <div className="flex items-start gap-3">
                   <div className="h-10 w-10 rounded-xl bg-blue-500/10 text-[#2E90FA] flex items-center justify-center shrink-0">
                     <Users className="h-5 w-5" />
@@ -239,7 +239,7 @@ export function SupportContent({ user, isEmbedded = false }: SupportContentProps
                   </div>
                 </div>
                 {supportConfig.telegramGroup ? (
-                  <Button asChild variant="outline" className="h-8 sm:h-9 bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] text-slate-900 dark:text-white text-xs font-bold rounded-xl hover:bg-slate-50 dark:hover:bg-[#1F222B] cursor-pointer">
+                  <Button asChild variant="outline" className="h-8 sm:h-9 bg-white dark:bg-black border-slate-200 dark:border-[#262934] text-slate-900 dark:text-white text-xs font-bold rounded-xl hover:bg-slate-50 dark:hover:bg-zinc-900 cursor-pointer">
                     <a href={supportConfig.telegramGroup} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2">
                       <Users className="h-3.5 w-3.5" />
                       <span>Join Telegram Channel</span>
@@ -257,7 +257,7 @@ export function SupportContent({ user, isEmbedded = false }: SupportContentProps
 
       {/* TAB 2: SUPPORT TICKETS */}
       {activeTab === "tickets" && (
-        <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-5">
+        <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5">
           <CustomerTickets />
         </div>
       )}
@@ -266,7 +266,7 @@ export function SupportContent({ user, isEmbedded = false }: SupportContentProps
       {activeTab === "guides" && (
         <div className="space-y-4">
           <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
-            <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-5 space-y-3">
+            <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 space-y-3">
               <div className="flex items-center gap-2.5">
                 <BookOpen className="h-4 w-4 text-[#2E90FA]" />
                 <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">SMTP Setup Guide</h3>
@@ -274,7 +274,7 @@ export function SupportContent({ user, isEmbedded = false }: SupportContentProps
               <p className="text-[11px] sm:text-xs text-slate-500 dark:text-[#8E95A2]">
                 Configure email sending with dedicated SMTP credentials and port options.
               </p>
-              <Button asChild variant="outline" className="h-8 text-xs font-bold rounded-xl bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] cursor-pointer">
+              <Button asChild variant="outline" className="h-8 text-xs font-bold rounded-xl bg-white dark:bg-black border-slate-200 dark:border-[#262934] cursor-pointer">
                 <Link href="/guides/smtp-setup" className="flex items-center gap-1.5">
                   <span>View Guide</span>
                   <ExternalLink className="h-3 w-3" />
@@ -282,7 +282,7 @@ export function SupportContent({ user, isEmbedded = false }: SupportContentProps
               </Button>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-5 space-y-3">
+            <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 space-y-3">
               <div className="flex items-center gap-2.5">
                 <BookOpen className="h-4 w-4 text-emerald-500" />
                 <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Documentation Center</h3>
@@ -290,7 +290,7 @@ export function SupportContent({ user, isEmbedded = false }: SupportContentProps
               <p className="text-[11px] sm:text-xs text-slate-500 dark:text-[#8E95A2]">
                 Comprehensive guides for SOCKS5, proxy formatting, refund policies, and APIs.
               </p>
-              <Button asChild variant="outline" className="h-8 text-xs font-bold rounded-xl bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] cursor-pointer">
+              <Button asChild variant="outline" className="h-8 text-xs font-bold rounded-xl bg-white dark:bg-black border-slate-200 dark:border-[#262934] cursor-pointer">
                 <Link href="/docs" className="flex items-center gap-1.5">
                   <span>Read Docs</span>
                   <ExternalLink className="h-3 w-3" />

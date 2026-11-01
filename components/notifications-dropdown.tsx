@@ -102,11 +102,11 @@ export function NotificationsDropdown() {
         type="button"
         aria-label="Notifications"
         onClick={() => setIsOpen(!isOpen)}
-        className="relative h-9 w-9 rounded-xl border border-slate-200 dark:border-[#2A2E37] bg-slate-50 dark:bg-[#1C1F26] hover:bg-slate-100 dark:hover:bg-[#252932] text-slate-600 dark:text-[#D1D5DB] flex items-center justify-center transition-all cursor-pointer outline-none"
+        className="relative h-9 w-9 rounded-xl border border-slate-200 dark:border-[#2A2E37] bg-slate-50 dark:bg-black hover:bg-slate-100 dark:hover:bg-zinc-900 text-slate-600 dark:text-[#D1D5DB] flex items-center justify-center transition-all cursor-pointer outline-none"
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-[#0A84FF] text-white font-extrabold text-[9px] border-2 border-white dark:border-[#141414]">
+          <span className="absolute -top-1 -right-1 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-[#0A84FF] text-white font-extrabold text-[9px] border-2 border-white dark:border-black">
             {unreadCount}
           </span>
         )}
@@ -114,7 +114,7 @@ export function NotificationsDropdown() {
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-850 rounded-2xl shadow-xl overflow-hidden z-50 animate-in fade-in slide-in-from-top-3 duration-200">
+        <div className="absolute right-0 mt-2 w-80 bg-white dark:bg-black border border-slate-200 dark:border-zinc-850 rounded-2xl shadow-xl overflow-hidden z-50 animate-in fade-in slide-in-from-top-3 duration-200">
           {/* Header */}
           <div className="px-4 py-3 bg-slate-50 dark:bg-zinc-900/50 border-b border-slate-100 dark:border-zinc-850 flex items-center justify-between">
             <span className="text-xs font-black text-slate-800 dark:text-zinc-200">

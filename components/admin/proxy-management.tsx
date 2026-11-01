@@ -472,7 +472,7 @@ export function ProxyManagement() {
 
       {/* Action Header & Category Filter Tabs */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div className="flex flex-wrap rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] p-1 w-fit gap-1">
+        <div className="flex flex-wrap rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black p-1 w-fit gap-1">
           <button
             type="button"
             onClick={() => {
@@ -562,7 +562,7 @@ export function ProxyManagement() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search IP, country, city..."
-            className="pl-9 bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] h-11 rounded-xl"
+            className="pl-9 bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] h-11 rounded-xl"
           />
         </div>
 
@@ -573,7 +573,7 @@ export function ProxyManagement() {
             setPage(1)
           }}
         >
-          <SelectTrigger className="bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] h-11 rounded-xl">
+          <SelectTrigger className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] h-11 rounded-xl">
             <SelectValue placeholder="All Statuses" />
           </SelectTrigger>
           <SelectContent>
@@ -591,7 +591,7 @@ export function ProxyManagement() {
             setPage(1)
           }}
         >
-          <SelectTrigger className="bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] h-11 rounded-xl">
+          <SelectTrigger className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] h-11 rounded-xl">
             <SelectValue placeholder="All Visibility" />
           </SelectTrigger>
           <SelectContent>
@@ -608,7 +608,7 @@ export function ProxyManagement() {
             setPage(1)
           }}
         >
-          <SelectTrigger className="bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] h-11 rounded-xl">
+          <SelectTrigger className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] h-11 rounded-xl">
             <SelectValue placeholder="50 rows per page" />
           </SelectTrigger>
           <SelectContent>
@@ -620,7 +620,7 @@ export function ProxyManagement() {
         </Select>
       </div>
 
-      <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#11151D]">
+      <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
         <CardHeader>
           <CardTitle>Proxy Inventory ({total})</CardTitle>
         </CardHeader>

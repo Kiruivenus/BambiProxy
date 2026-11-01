@@ -50,7 +50,7 @@ export default async function DocsPage() {
           const Icon = guide.icon
           return (
             <Link key={guide.title} href={guide.href}>
-              <Card className="h-full bg-white dark:bg-[#141519] border-slate-200 dark:border-[#22252C] text-slate-900 dark:text-white hover:border-[#245BDB]/60 hover:bg-slate-50/50 dark:hover:bg-[#181A20] transition-all rounded-2xl shadow-sm">
+              <Card className="h-full bg-white dark:bg-black border-slate-200 dark:border-[#22252C] text-slate-900 dark:text-white hover:border-[#245BDB]/60 hover:bg-slate-50/50 dark:hover:bg-zinc-900 transition-all rounded-2xl shadow-sm">
                 <CardHeader className="p-4 sm:p-5">
                   <div className={`flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl ${guide.bg}`}>
                     <Icon className={`h-5 w-5 ${guide.color}`} />
@@ -64,7 +64,7 @@ export default async function DocsPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="w-full bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] text-slate-900 dark:text-white text-xs font-semibold hover:bg-slate-50 dark:hover:bg-[#181A20] h-8 sm:h-9 rounded-xl cursor-pointer"
+                    className="w-full bg-white dark:bg-black border-slate-200 dark:border-[#262934] text-slate-900 dark:text-white text-xs font-semibold hover:bg-slate-50 dark:hover:bg-zinc-900 h-8 sm:h-9 rounded-xl cursor-pointer"
                   >
                     View Policy &amp; Guide
                     <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
@@ -77,7 +77,7 @@ export default async function DocsPage() {
       </div>
 
       {/* Section 16 & 17: SOCKS5 Login and Password Authentication */}
-      <Card className="bg-white dark:bg-[#141519] border-slate-200 dark:border-[#22252C] text-slate-900 dark:text-white rounded-2xl shadow-sm">
+      <Card className="bg-white dark:bg-black border-slate-200 dark:border-[#22252C] text-slate-900 dark:text-white rounded-2xl shadow-sm">
         <CardHeader className="p-4 sm:p-5 border-b border-slate-200 dark:border-[#22252C]">
           <CardTitle className="flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-tight">
             <Lock className="h-4 w-4 text-[#245BDB] dark:text-blue-400" />
@@ -98,19 +98,19 @@ export default async function DocsPage() {
           </pre>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#111318] border border-slate-200 dark:border-[#22252C]">
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-[#22252C]">
               <span className="text-[10px] font-bold uppercase text-slate-500 dark:text-[#8E95A2] block">Username</span>
               <span className="font-mono text-xs font-bold text-slate-900 dark:text-white">Bambi</span>
             </div>
-            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#111318] border border-slate-200 dark:border-[#22252C]">
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-[#22252C]">
               <span className="text-[10px] font-bold uppercase text-slate-500 dark:text-[#8E95A2] block">Password</span>
               <span className="font-mono text-xs font-bold text-slate-900 dark:text-white">Bambi</span>
             </div>
-            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#111318] border border-slate-200 dark:border-[#22252C]">
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-[#22252C]">
               <span className="text-[10px] font-bold uppercase text-slate-500 dark:text-[#8E95A2] block">Proxy IP Address</span>
               <span className="font-mono text-xs font-bold text-slate-900 dark:text-white">12.34.56.78</span>
             </div>
-            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#111318] border border-slate-200 dark:border-[#22252C]">
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-[#22252C]">
               <span className="text-[10px] font-bold uppercase text-slate-500 dark:text-[#8E95A2] block">Proxy Port</span>
               <span className="font-mono text-xs font-bold text-slate-900 dark:text-white">12345</span>
             </div>
@@ -156,7 +156,7 @@ export default async function DocsPage() {
         </CardContent>
       </Card>
 
-      <Card className="bg-white dark:bg-[#141519] border-slate-200 dark:border-[#22252C] text-slate-900 dark:text-white rounded-2xl shadow-sm">
+      <Card className="bg-white dark:bg-black border-slate-200 dark:border-[#22252C] text-slate-900 dark:text-white rounded-2xl shadow-sm">
         <CardHeader className="p-4 sm:p-5 border-b border-slate-200 dark:border-[#22252C]">
           <CardTitle className="flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-tight">
             <BookOpen className="h-4 w-4 text-[#245BDB] dark:text-blue-400" />
@@ -189,7 +189,7 @@ export default async function DocsPage() {
             ].map((item, index) => (
               <div
                 key={index}
-                className="flex gap-3 p-3 rounded-xl bg-slate-50 dark:bg-[#111318] border border-slate-200 dark:border-[#22252C]"
+                className="flex gap-3 p-3 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-[#22252C]"
               >
                 <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#245BDB] text-white text-[11px] font-bold">
                   {index + 1}
@@ -206,7 +206,7 @@ export default async function DocsPage() {
         </CardContent>
       </Card>
 
-      <Card className="bg-white dark:bg-[#141519] border-slate-200 dark:border-[#22252C] text-slate-900 dark:text-white rounded-2xl shadow-sm">
+      <Card className="bg-white dark:bg-black border-slate-200 dark:border-[#22252C] text-slate-900 dark:text-white rounded-2xl shadow-sm">
         <CardHeader className="p-4 sm:p-5 border-b border-slate-200 dark:border-[#22252C]">
           <CardTitle className="flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-tight">
             <Terminal className="h-4 w-4 text-[#245BDB] dark:text-blue-400" />
@@ -258,7 +258,7 @@ print(response.json())`}
             <a href="https://t.me/bambiproxy" target="_blank" rel="noopener noreferrer">
               <Button
                 variant="outline"
-                className="h-8 sm:h-9 px-3.5 sm:px-4 text-xs font-semibold rounded-xl border-slate-200 dark:border-[#262934] bg-white dark:bg-[#111318] text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-[#181A20] cursor-pointer"
+                className="h-8 sm:h-9 px-3.5 sm:px-4 text-xs font-semibold rounded-xl border-slate-200 dark:border-[#262934] bg-white dark:bg-black text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-zinc-900 cursor-pointer"
               >
                 Telegram Support
               </Button>
@@ -274,7 +274,7 @@ print(response.json())`}
       <DashboardLayoutClient user={user}>
         <div className="space-y-4 sm:space-y-5 w-full max-w-7xl mx-auto">
           {/* Dashboard-Style Header Card */}
-          <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-5 transition-all shadow-xs">
+          <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 transition-all shadow-xs">
             <div className="flex items-center gap-3.5 sm:gap-4">
               <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-blue-500/25">
                 <BookOpen className="h-5.5 w-5.5 sm:h-6 sm:w-6" />

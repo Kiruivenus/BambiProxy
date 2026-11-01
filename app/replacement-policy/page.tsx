@@ -27,7 +27,7 @@ export default function ReplacementPolicyPage() {
           </div>
 
           <div className="max-w-none text-slate-600 dark:text-slate-300 text-sm space-y-8 leading-relaxed">
-            <section className="space-y-3 p-6 rounded-2xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12]">
+            <section className="space-y-3 p-6 rounded-2xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                 1. Facebook Marketplace 3-Hour Replacement Policy (Section 1)
               </h2>

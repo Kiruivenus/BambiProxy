@@ -171,7 +171,7 @@ export default async function StaticIspProxiesPage() {
               <Link href="/pricing">
                 <Button
                   variant="outline"
-                  className="h-12 px-7 text-sm font-semibold rounded-xl border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#11151D] transition-all"
+                  className="h-12 px-7 text-sm font-semibold rounded-xl border-slate-200 dark:border-[#181D29] bg-white dark:bg-black text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-zinc-900 transition-all"
                 >
                   COMPARE ALL PLANS
                 </Button>
@@ -179,7 +179,7 @@ export default async function StaticIspProxiesPage() {
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-8 max-w-4xl mx-auto">
-              <div className="p-4 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] text-center">
+              <div className="p-4 rounded-xl bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] text-center">
                 <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-medium">In-Stock Dedicated IPs</p>
                 <p className="text-2xl font-extrabold text-[#245BDB] dark:text-blue-400 mt-1">{availableStock.toLocaleString()}+</p>
                 <p className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-0.5 flex items-center justify-center gap-1">
@@ -187,17 +187,17 @@ export default async function StaticIspProxiesPage() {
                   Live Available
                 </p>
               </div>
-              <div className="p-4 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] text-center">
+              <div className="p-4 rounded-xl bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] text-center">
                 <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-medium">Available Regions</p>
                 <p className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">{distinctCountries.length || 10}+</p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Tier-1 Countries</p>
               </div>
-              <div className="p-4 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] text-center">
+              <div className="p-4 rounded-xl bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] text-center">
                 <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-medium">Session Longevity</p>
                 <p className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">24/7 Fixed</p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Zero Rotation</p>
               </div>
-              <div className="p-4 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] text-center">
+              <div className="p-4 rounded-xl bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] text-center">
                 <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-medium">Bandwidth</p>
                 <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">Unlimited</p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">No Overage Fees</p>
@@ -226,9 +226,9 @@ export default async function StaticIspProxiesPage() {
               {technicalSpecs.map((spec) => {
                 const Icon = spec.icon
                 return (
-                  <Card key={spec.title} className="bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white hover:border-[#245BDB]/50 transition-all">
+                  <Card key={spec.title} className="bg-white dark:bg-black border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white hover:border-[#245BDB]/50 transition-all">
                     <CardHeader className="pb-3">
-                      <div className="h-10 w-10 rounded-lg bg-blue-500/10 dark:bg-[#11151D] border border-blue-500/20 dark:border-[#181D29] flex items-center justify-center text-[#245BDB] dark:text-[#3B82F6] mb-3">
+                      <div className="h-10 w-10 rounded-lg bg-blue-500/10 dark:bg-black border border-blue-500/20 dark:border-[#181D29] flex items-center justify-center text-[#245BDB] dark:text-[#3B82F6] mb-3">
                         <Icon className="h-5 w-5" />
                       </div>
                       <CardTitle className="text-base font-bold">{spec.title}</CardTitle>
@@ -262,7 +262,7 @@ export default async function StaticIspProxiesPage() {
             </div>
 
             {staticPricings.length === 0 ? (
-              <div className="p-8 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] text-center text-slate-500 dark:text-slate-400">
+              <div className="p-8 rounded-xl bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] text-center text-slate-500 dark:text-slate-400">
                 <p>No dedicated static ISP packages currently listed. Contact our enterprise sales team or check back soon.</p>
               </div>
             ) : (
@@ -270,7 +270,7 @@ export default async function StaticIspProxiesPage() {
                 {staticPricings.map((pkg) => (
                   <Card
                     key={String(pkg._id)}
-                    className={`bg-white dark:bg-[#0B0D12] border text-slate-900 dark:text-white relative flex flex-col justify-between transition-all ${
+                    className={`bg-white dark:bg-black border text-slate-900 dark:text-white relative flex flex-col justify-between transition-all ${
                       pkg.isPopular ? "border-[#245BDB] shadow-lg shadow-blue-600/10" : "border-slate-200 dark:border-[#181D29] hover:border-slate-300 dark:hover:border-slate-700"
                     }`}
                   >
@@ -347,7 +347,7 @@ export default async function StaticIspProxiesPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {useCases.map((useCase) => (
-                <div key={useCase.name} className="p-6 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] space-y-2">
+                <div key={useCase.name} className="p-6 rounded-xl bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] space-y-2">
                   <div className="flex items-center gap-2 text-[#245BDB] dark:text-blue-400 font-bold text-sm">
                     <CheckCircle2 className="h-4 w-4" />
                     <h4>{useCase.name}</h4>
@@ -369,7 +369,7 @@ export default async function StaticIspProxiesPage() {
 
             <div className="space-y-4">
               {faqs.map((faq, idx) => (
-                <div key={idx} className="p-5 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] space-y-2">
+                <div key={idx} className="p-5 rounded-xl bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] space-y-2">
                   <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                     <HelpCircle className="h-4 w-4 text-[#245BDB] dark:text-blue-400 shrink-0" />
                     <span>{faq.q}</span>

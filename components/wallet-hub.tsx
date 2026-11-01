@@ -110,14 +110,14 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
         )
       case "CANCELLED":
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 dark:bg-[#1E2129] dark:text-[#9CA3AF] dark:border-[#2D313C]">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 dark:bg-black dark:text-[#9CA3AF] dark:border-[#2D313C]">
             Cancelled
           </span>
         )
       case "EXPIRED":
       default:
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 dark:bg-[#1E2129] dark:text-[#9CA3AF] dark:border-[#2D313C] capitalize">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 dark:bg-black dark:text-[#9CA3AF] dark:border-[#2D313C] capitalize">
             {status.toLowerCase()}
           </span>
         )
@@ -135,7 +135,7 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
       {/* Wallet Overview KPI Cards Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
         {/* Card 1: Balance */}
-        <div className="bg-white dark:bg-[#141519] border border-slate-200 dark:border-[#22252C] p-3.5 sm:p-4 rounded-xl flex flex-col justify-between h-24 sm:h-26">
+        <div className="bg-white dark:bg-black border border-slate-200 dark:border-[#22252C] p-3.5 sm:p-4 rounded-xl flex flex-col justify-between h-24 sm:h-26">
           <div className="flex items-center justify-between">
             <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-[#8E95A2] uppercase tracking-wider">
               Available Balance
@@ -156,7 +156,7 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
         </div>
 
         {/* Card 2: Total Deposits */}
-        <div className="bg-white dark:bg-[#141519] border border-slate-200 dark:border-[#22252C] p-3.5 sm:p-4 rounded-xl flex flex-col justify-between h-24 sm:h-26">
+        <div className="bg-white dark:bg-black border border-slate-200 dark:border-[#22252C] p-3.5 sm:p-4 rounded-xl flex flex-col justify-between h-24 sm:h-26">
           <div className="flex items-center justify-between">
             <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-[#8E95A2] uppercase tracking-wider">
               Total Deposits
@@ -177,7 +177,7 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
         </div>
 
         {/* Card 3: Successful Deposits Count */}
-        <div className="bg-white dark:bg-[#141519] border border-slate-200 dark:border-[#22252C] p-3.5 sm:p-4 rounded-xl flex flex-col justify-between h-24 sm:h-26">
+        <div className="bg-white dark:bg-black border border-slate-200 dark:border-[#22252C] p-3.5 sm:p-4 rounded-xl flex flex-col justify-between h-24 sm:h-26">
           <div className="flex items-center justify-between">
             <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-[#8E95A2] uppercase tracking-wider">
               Successful Deposits
@@ -198,7 +198,7 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
         </div>
 
         {/* Card 4: Pending Transactions */}
-        <div className="bg-white dark:bg-[#141519] border border-slate-200 dark:border-[#22252C] p-3.5 sm:p-4 rounded-xl flex flex-col justify-between h-24 sm:h-26">
+        <div className="bg-white dark:bg-black border border-slate-200 dark:border-[#22252C] p-3.5 sm:p-4 rounded-xl flex flex-col justify-between h-24 sm:h-26">
           <div className="flex items-center justify-between">
             <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-[#8E95A2] uppercase tracking-wider">
               Pending Operations
@@ -228,7 +228,7 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
 
         {/* Right Audit Ledger History List */}
         <div className="lg:col-span-2 space-y-4">
-          <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-5">
+          <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div>
                 <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Transaction History</h3>
@@ -243,7 +243,7 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
                   placeholder="Search transactions..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full h-8 sm:h-8.5 pl-8 pr-3 rounded-xl border border-slate-200 dark:border-[#262934] bg-slate-50/50 dark:bg-[#111318] text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500 font-medium"
+                  className="w-full h-8 sm:h-8.5 pl-8 pr-3 rounded-xl border border-slate-200 dark:border-[#262934] bg-slate-50/50 dark:bg-black text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500 font-medium"
                 />
               </div>
             </div>
@@ -253,7 +253,7 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
                 <PageLoader message="Loading transactions..." size="sm" variant="brand" className="min-h-0 py-0" />
               </div>
             ) : filteredTransactions.length === 0 ? (
-              <div className="text-center py-12 border border-dashed border-slate-200 dark:border-[#272A34] bg-slate-50/50 dark:bg-[#181A20] rounded-xl p-6 space-y-1.5">
+              <div className="text-center py-12 border border-dashed border-slate-200 dark:border-[#272A34] bg-slate-50/50 dark:bg-black rounded-xl p-6 space-y-1.5">
                 <Receipt className="h-7 w-7 text-slate-400 mx-auto mb-1" />
                 <h4 className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white">No transactions recorded</h4>
                 <p className="text-[11px] sm:text-xs text-slate-500 dark:text-[#8E95A2] mt-0.5 max-w-xs mx-auto">
@@ -264,7 +264,7 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
               <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#262934]">
                 <Table>
                   <TableHeader>
-                    <TableRow className="border-b border-slate-200 dark:border-[#262934] bg-slate-50/60 dark:bg-[#181A20] hover:bg-transparent">
+                    <TableRow className="border-b border-slate-200 dark:border-[#262934] bg-slate-50/60 dark:bg-black hover:bg-transparent">
                       <TableHead className="text-[10px] font-bold text-slate-500 dark:text-[#8E95A2] uppercase py-3 pl-4">Ref / Date</TableHead>
                       <TableHead className="text-[10px] font-bold text-slate-500 dark:text-[#8E95A2] uppercase py-3">Type</TableHead>
                       <TableHead className="text-[10px] font-bold text-slate-500 dark:text-[#8E95A2] uppercase py-3">Amount</TableHead>
@@ -284,7 +284,7 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
                       return (
                         <TableRow 
                           key={tx.id}
-                          className="hover:bg-slate-50 dark:hover:bg-[#181A20] transition-colors border-b border-slate-200 dark:border-[#22252C] last:border-0"
+                          className="hover:bg-slate-50 dark:hover:bg-zinc-900 transition-colors border-b border-slate-200 dark:border-[#22252C] last:border-0"
                         >
                           <TableCell className="py-3 pl-4">
                             <p className="text-xs font-semibold text-slate-900 dark:text-white leading-tight">

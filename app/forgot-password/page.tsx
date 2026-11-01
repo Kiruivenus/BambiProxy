@@ -185,7 +185,7 @@ export default function ForgotPasswordPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="h-12 px-4 rounded-xl bg-[#F3F4F6] dark:bg-[#11151D] border border-[#E5E7EB] dark:border-[#1E2433] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-[#2997FF]/25 focus-visible:border-[#2997FF] shadow-none transition-all text-sm"
+                  className="h-12 px-4 rounded-xl bg-[#F3F4F6] dark:bg-black border border-[#E5E7EB] dark:border-[#1E2433] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-[#2997FF]/25 focus-visible:border-[#2997FF] shadow-none transition-all text-sm"
                 />
               </div>
 
@@ -245,7 +245,7 @@ export default function ForgotPasswordPage() {
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   required
-                  className="h-12 px-4 rounded-xl bg-[#F3F4F6] dark:bg-[#11151D] border border-[#E5E7EB] dark:border-[#1E2433] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-[#2997FF]/25 focus-visible:border-[#2997FF] shadow-none transition-all text-sm"
+                  className="h-12 px-4 rounded-xl bg-[#F3F4F6] dark:bg-black border border-[#E5E7EB] dark:border-[#1E2433] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-[#2997FF]/25 focus-visible:border-[#2997FF] shadow-none transition-all text-sm"
                 />
               </div>
 
@@ -264,7 +264,7 @@ export default function ForgotPasswordPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    className="h-12 pl-4 pr-11 rounded-xl bg-[#F3F4F6] dark:bg-[#11151D] border border-[#E5E7EB] dark:border-[#1E2433] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-[#2997FF]/25 focus-visible:border-[#2997FF] shadow-none transition-all text-sm"
+                    className="h-12 pl-4 pr-11 rounded-xl bg-[#F3F4F6] dark:bg-black border border-[#E5E7EB] dark:border-[#1E2433] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-[#2997FF]/25 focus-visible:border-[#2997FF] shadow-none transition-all text-sm"
                   />
                   <button
                     type="button"
@@ -291,7 +291,7 @@ export default function ForgotPasswordPage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
-                  className="h-12 px-4 rounded-xl bg-[#F3F4F6] dark:bg-[#11151D] border border-[#E5E7EB] dark:border-[#1E2433] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-[#2997FF]/25 focus-visible:border-[#2997FF] shadow-none transition-all text-sm"
+                  className="h-12 px-4 rounded-xl bg-[#F3F4F6] dark:bg-black border border-[#E5E7EB] dark:border-[#1E2433] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-[#2997FF]/25 focus-visible:border-[#2997FF] shadow-none transition-all text-sm"
                 />
               </div>
 

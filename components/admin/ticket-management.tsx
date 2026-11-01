@@ -155,7 +155,7 @@ export function TicketManagement() {
 
   if (selectedTicket) {
     return (
-      <Card className="bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] rounded-2xl">
+      <Card className="bg-white dark:bg-black border-slate-200 dark:border-[#181D29] rounded-2xl">
         <CardHeader className="border-b border-slate-100 dark:border-[#181D29] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -166,7 +166,7 @@ export function TicketManagement() {
               <span className="font-mono text-xs font-bold text-[#3B82F6]">{selectedTicket.ticketNumber}</span>
               {getStatusBadge(selectedTicket.status)}
               {selectedTicket.proxyLabel && (
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29]">
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-black border border-slate-200 dark:border-[#181D29]">
                   {selectedTicket.proxyLabel}
                 </span>
               )}
@@ -202,7 +202,7 @@ export function TicketManagement() {
               </Badge>
             )}
             <Select value={selectedTicket.status} onValueChange={(v) => handleStatusChange(selectedTicket.id, v)}>
-              <SelectTrigger className="w-40 h-9 text-xs bg-slate-50 dark:bg-[#11151D] border-slate-200 dark:border-[#181D29]">
+              <SelectTrigger className="w-40 h-9 text-xs bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -225,7 +225,7 @@ export function TicketManagement() {
                   className={`p-4 rounded-xl border text-xs space-y-1.5 ${
                     isStaff
                       ? "bg-[#245BDB]/10 border-[#245BDB]/30 ml-6"
-                      : "bg-slate-50 dark:bg-[#11151D] border-slate-200 dark:border-[#181D29] mr-6"
+                      : "bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] mr-6"
                   }`}
                 >
                   <div className="flex items-center justify-between text-[11px]">
@@ -243,7 +243,7 @@ export function TicketManagement() {
               placeholder="Write official staff reply to customer..."
               value={replyText}
               onChange={(e) => setReplyText(e.target.value)}
-              className="flex-1 h-10 text-xs bg-white dark:bg-[#11151D] border-slate-200 dark:border-[#181D29] rounded-xl"
+              className="flex-1 h-10 text-xs bg-white dark:bg-black border-slate-200 dark:border-[#181D29] rounded-xl"
             />
             <Button
               type="submit"
@@ -260,7 +260,7 @@ export function TicketManagement() {
   }
 
   return (
-    <Card className="bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] rounded-2xl">
+    <Card className="bg-white dark:bg-black border-slate-200 dark:border-[#181D29] rounded-2xl">
       <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-[#181D29]">
         <div>
           <CardTitle className="flex items-center gap-2 text-lg font-bold">
@@ -305,7 +305,7 @@ export function TicketManagement() {
               <div
                 key={t.id}
                 onClick={() => setSelectedId(t.id)}
-                className="p-4 rounded-xl bg-slate-50 dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29] hover:border-[#245BDB] transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="p-4 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-[#181D29] hover:border-[#245BDB] transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">

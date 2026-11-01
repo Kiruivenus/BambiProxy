@@ -105,7 +105,7 @@ export function GettingStartedContent({ user, isEmbedded = false }: GettingStart
           {steps.map((step, index) => {
             const Icon = step.icon
             return (
-              <Card key={index} className={`rounded-2xl border transition-all ${step.completed ? 'border-emerald-500/30 bg-emerald-500/5 dark:bg-[#141519]' : 'border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519]'}`}>
+              <Card key={index} className={`rounded-2xl border transition-all ${step.completed ? 'border-emerald-500/30 bg-emerald-500/5 dark:bg-black' : 'border-slate-200 dark:border-[#22252C] bg-white dark:bg-black'}`}>
                 <CardContent className="p-4 sm:p-5">
                   <div className="flex gap-4 items-center">
                     <div className="flex-shrink-0">
@@ -182,7 +182,7 @@ export function GettingStartedContent({ user, isEmbedded = false }: GettingStart
           ].map((feature, index) => {
             const Icon = feature.icon
             return (
-              <Card key={index} className="bg-white dark:bg-[#141519] border-slate-200 dark:border-[#22252C] rounded-2xl shadow-sm">
+              <Card key={index} className="bg-white dark:bg-black border-slate-200 dark:border-[#22252C] rounded-2xl shadow-sm">
                 <CardHeader className="p-4 pb-2">
                   <div className="flex items-center gap-2.5">
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-[#245BDB] dark:text-blue-400">
@@ -201,10 +201,10 @@ export function GettingStartedContent({ user, isEmbedded = false }: GettingStart
       </div>
 
       {/* How It Works */}
-      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-5 sm:p-6 shadow-sm space-y-4">
+      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-5 sm:p-6 shadow-sm space-y-4">
         <h2 className="text-xs sm:text-sm font-bold uppercase tracking-tight text-slate-900 dark:text-white">How It Works</h2>
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#111318] border border-slate-200 dark:border-[#22252C]">
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-[#22252C]">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#245BDB] text-white text-xs font-bold">
               1
             </div>
@@ -213,7 +213,7 @@ export function GettingStartedContent({ user, isEmbedded = false }: GettingStart
               Create your free account in minutes with just an email and password.
             </p>
           </div>
-          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#111318] border border-slate-200 dark:border-[#22252C]">
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-[#22252C]">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#245BDB] text-white text-xs font-bold">
               2
             </div>
@@ -222,7 +222,7 @@ export function GettingStartedContent({ user, isEmbedded = false }: GettingStart
               Top up your balance using M-Pesa or Litecoin for quick and secure payments.
             </p>
           </div>
-          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#111318] border border-slate-200 dark:border-[#22252C]">
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-[#22252C]">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#245BDB] text-white text-xs font-bold">
               3
             </div>
@@ -239,7 +239,7 @@ export function GettingStartedContent({ user, isEmbedded = false }: GettingStart
         <h2 className="text-xs sm:text-sm font-bold uppercase tracking-tight text-slate-900 dark:text-white">Frequently Asked Questions</h2>
         <div className="grid gap-2.5">
           {faqs.map((faq, index) => (
-            <Card key={index} className="bg-white dark:bg-[#141519] border-slate-200 dark:border-[#22252C] rounded-2xl shadow-sm">
+            <Card key={index} className="bg-white dark:bg-black border-slate-200 dark:border-[#22252C] rounded-2xl shadow-sm">
               <CardHeader className="p-4 pb-1">
                 <CardTitle className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">{faq.q}</CardTitle>
               </CardHeader>
@@ -252,7 +252,7 @@ export function GettingStartedContent({ user, isEmbedded = false }: GettingStart
       </div>
 
       {/* CTA */}
-      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-6 text-center space-y-2 shadow-sm">
+      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-6 text-center space-y-2 shadow-sm">
         <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white uppercase tracking-tight">Ready to Get Started?</h2>
         <p className="text-xs text-slate-600 dark:text-[#9CA3AF]">Join thousands of businesses and engineers using Bambi Proxy</p>
         {user ? (

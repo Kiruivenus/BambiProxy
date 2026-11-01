@@ -63,7 +63,7 @@ export function SettingsProfileForm({ user }: SettingsProfileFormProps) {
   }
 
   return (
-    <div className="bg-white dark:bg-[#141519] rounded-2xl border border-slate-200 dark:border-[#22252C] p-4 sm:p-6 transition-all shadow-xs">
+    <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#22252C] p-4 sm:p-6 transition-all shadow-xs">
       <div className="border-b border-slate-100 dark:border-[#22252C] pb-3.5 mb-5 flex items-center justify-between">
         <div>
           <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
@@ -95,7 +95,7 @@ export function SettingsProfileForm({ user }: SettingsProfileFormProps) {
               type="email"
               value={user.email}
               disabled
-              className="bg-slate-50/70 dark:bg-[#111318] text-slate-600 dark:text-zinc-400 cursor-not-allowed w-full h-10 sm:h-11 rounded-xl border border-slate-200 dark:border-[#262934] px-3.5 text-xs sm:text-sm font-medium"
+              className="bg-slate-50/70 dark:bg-black text-slate-600 dark:text-zinc-400 cursor-not-allowed w-full h-10 sm:h-11 rounded-xl border border-slate-200 dark:border-[#262934] px-3.5 text-xs sm:text-sm font-medium"
             />
           </div>
 
@@ -109,7 +109,7 @@ export function SettingsProfileForm({ user }: SettingsProfileFormProps) {
               id="name"
               {...form.register("name")}
               placeholder="e.g. John Doe"
-              className="w-full h-10 sm:h-11 bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#262934] rounded-xl px-3.5 text-xs sm:text-sm text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-blue-500/20"
+              className="w-full h-10 sm:h-11 bg-white dark:bg-black border border-slate-200 dark:border-[#262934] rounded-xl px-3.5 text-xs sm:text-sm text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-blue-500/20"
             />
             {form.formState.errors.name && (
               <p className="text-xs text-destructive font-medium">{form.formState.errors.name.message}</p>

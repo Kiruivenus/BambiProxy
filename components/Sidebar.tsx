@@ -148,7 +148,7 @@ export function Sidebar({
   // DESKTOP VISIBLE ICON RAIL (64px wide, always visible on desktop)
   if (collapsed) {
     return (
-      <div className="no-scrollbar flex h-full w-16 flex-col items-center justify-between border-r border-slate-200 dark:border-[#22252B] bg-white dark:bg-[#111215] py-3 text-slate-900 dark:text-white select-none overflow-hidden">
+      <div className="no-scrollbar flex h-full w-16 flex-col items-center justify-between border-r border-slate-200 dark:border-[#22252B] bg-white dark:bg-black py-3 text-slate-900 dark:text-white select-none overflow-hidden">
         <div className="no-scrollbar flex flex-col items-center gap-1 w-full px-2 overflow-y-auto overflow-x-hidden">
           {/* Overview Icon */}
           <Link
@@ -156,15 +156,15 @@ export function Sidebar({
             title="Overview"
             className={`flex h-10 w-10 items-center justify-center rounded-xl transition-all shrink-0 ${
               isOverviewActive
-                ? "bg-slate-100 text-slate-900 ring-1 ring-slate-200/90 dark:bg-[#22242A] dark:text-white dark:ring-[#323640]"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-[#1C1E24] dark:hover:text-white"
+                ? "bg-slate-100 text-slate-900 ring-1 ring-slate-200/90 dark:bg-zinc-900 dark:text-white dark:ring-[#323640]"
+                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-zinc-900 dark:hover:text-white"
             }`}
           >
             <OverviewHouseIcon className="h-5 w-5" />
           </Link>
 
           {/* Section Divider */}
-          <div className="w-8 h-px bg-slate-200 dark:bg-[#24272F] my-1.5 shrink-0" />
+          <div className="w-8 h-px bg-slate-200 dark:bg-zinc-800 my-1.5 shrink-0" />
 
           {/* Proxies Main Icon + Sub-Items */}
           <Link
@@ -172,8 +172,8 @@ export function Sidebar({
             title="Proxies Store"
             className={`flex h-10 w-10 items-center justify-center rounded-xl transition-all shrink-0 ${
               isBuyActive
-                ? "bg-slate-100 text-slate-900 ring-1 ring-slate-200/90 dark:bg-[#22242A] dark:text-white dark:ring-[#323640]"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-[#1C1E24] dark:hover:text-white"
+                ? "bg-slate-100 text-slate-900 ring-1 ring-slate-200/90 dark:bg-zinc-900 dark:text-white dark:ring-[#323640]"
+                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-zinc-900 dark:hover:text-white"
             }`}
           >
             <ProxyHouseWifiIcon className="h-5 w-5" />
@@ -184,7 +184,7 @@ export function Sidebar({
               key={sub.href}
               href={sub.href}
               title={sub.label}
-              className="relative flex h-9 w-10 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-[#1C1E24] dark:hover:text-white transition-all shrink-0"
+              className="relative flex h-9 w-10 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-zinc-900 dark:hover:text-white transition-all shrink-0"
             >
               <sub.icon className="h-[18px] w-[18px]" />
               <span
@@ -194,7 +194,7 @@ export function Sidebar({
           ))}
 
           {/* Section Divider */}
-          <div className="w-8 h-px bg-slate-200 dark:bg-[#24272F] my-1.5 shrink-0" />
+          <div className="w-8 h-px bg-slate-200 dark:bg-zinc-800 my-1.5 shrink-0" />
 
           {/* Manage Section Icons */}
           {manageItems.map((item) => {
@@ -210,8 +210,8 @@ export function Sidebar({
                 title={item.label}
                 className={`flex h-10 w-10 items-center justify-center rounded-xl transition-all shrink-0 ${
                   isActive
-                    ? "bg-slate-100 text-slate-900 ring-1 ring-slate-200/90 dark:bg-[#22242A] dark:text-white dark:ring-[#323640]"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-[#1C1E24] dark:hover:text-white"
+                    ? "bg-slate-100 text-slate-900 ring-1 ring-slate-200/90 dark:bg-zinc-900 dark:text-white dark:ring-[#323640]"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-zinc-900 dark:hover:text-white"
                 }`}
               >
                 <item.icon className="h-[19px] w-[19px] stroke-[1.8]" />
@@ -220,7 +220,7 @@ export function Sidebar({
           })}
 
           {/* Section Divider */}
-          <div className="w-8 h-px bg-slate-200 dark:bg-[#24272F] my-1.5 shrink-0" />
+          <div className="w-8 h-px bg-slate-200 dark:bg-zinc-800 my-1.5 shrink-0" />
 
           {/* Other Section Icons */}
           {otherItems.map((item) => {
@@ -232,8 +232,8 @@ export function Sidebar({
                 title={item.label}
                 className={`flex h-10 w-10 items-center justify-center rounded-xl transition-all shrink-0 ${
                   isActive
-                    ? "bg-slate-100 text-slate-900 ring-1 ring-slate-200/90 dark:bg-[#22242A] dark:text-white dark:ring-[#323640]"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-[#1C1E24] dark:hover:text-white"
+                    ? "bg-slate-100 text-slate-900 ring-1 ring-slate-200/90 dark:bg-zinc-900 dark:text-white dark:ring-[#323640]"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-zinc-900 dark:hover:text-white"
                 }`}
               >
                 <item.icon className="h-[19px] w-[19px] stroke-[1.8]" />
@@ -268,7 +268,7 @@ export function Sidebar({
 
   // EXPANDED TOGGLED DRAWER (100% width on smartphone, 300px slide-over drawer on desktop)
   return (
-    <div className="flex h-full w-full flex-col bg-white dark:bg-[#16171B] md:border-r md:border-slate-200 dark:md:border-[#262930] text-slate-900 dark:text-white shadow-2xl select-none">
+    <div className="flex h-full w-full flex-col bg-white dark:bg-black md:border-r md:border-slate-200 dark:md:border-[#262930] text-slate-900 dark:text-white shadow-2xl select-none">
       {/* Top Drawer Header: Brand Logo on Left + Close Menu Button X on Right */}
       <div className="h-16 px-5 flex items-center justify-between shrink-0">
         <div onClick={handleClose}>
@@ -293,8 +293,8 @@ export function Sidebar({
             onClick={handleClose}
             className={`flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-[13px] font-semibold transition-all border ${
               isOverviewActive
-                ? "bg-slate-100 border-slate-200/90 text-slate-900 dark:bg-[#22242A] dark:border-[#31343D] dark:text-white shadow-xs"
-                : "border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-[#1E2026] dark:hover:text-white"
+                ? "bg-slate-100 border-slate-200/90 text-slate-900 dark:bg-zinc-900 dark:border-[#31343D] dark:text-white shadow-xs"
+                : "border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-zinc-900 dark:hover:text-white"
             }`}
           >
             <OverviewHouseIcon className="h-4.5 w-4.5 shrink-0" />
@@ -314,8 +314,8 @@ export function Sidebar({
               onClick={() => setProxiesExpanded((prev) => !prev)}
               className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-colors cursor-pointer ${
                 isBuyActive
-                  ? "text-slate-900 dark:text-white bg-slate-100/70 dark:bg-[#1E2026]"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-[#1E2026] dark:hover:text-white"
+                  ? "text-slate-900 dark:text-white bg-slate-100/70 dark:bg-zinc-900"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-zinc-900 dark:hover:text-white"
               }`}
             >
               <span className="flex items-center gap-3">
@@ -336,7 +336,7 @@ export function Sidebar({
                     key={sub.href}
                     href={sub.href}
                     onClick={handleClose}
-                    className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-[#9CA3AF] dark:hover:text-white dark:hover:bg-[#1E2026] transition-colors"
+                    className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-[#9CA3AF] dark:hover:text-white dark:hover:bg-zinc-900 transition-colors"
                   >
                     <span>{sub.label}</span>
                     <span className={`h-1.5 w-1.5 rounded-[2px] ${sub.dotColor} shrink-0`} />
@@ -366,8 +366,8 @@ export function Sidebar({
                   onClick={handleClose}
                   className={`flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium transition-all ${
                     isActive
-                      ? "bg-slate-100 text-slate-900 font-semibold dark:bg-[#22242A] dark:text-white"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-[#1E2026] dark:hover:text-white"
+                      ? "bg-slate-100 text-slate-900 font-semibold dark:bg-zinc-900 dark:text-white"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-zinc-900 dark:hover:text-white"
                   }`}
                 >
                   <item.icon className="h-4.5 w-4.5 shrink-0 stroke-[1.75]" />
@@ -393,8 +393,8 @@ export function Sidebar({
                   onClick={handleClose}
                   className={`flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium transition-all ${
                     isActive
-                      ? "bg-slate-100 text-slate-900 font-semibold dark:bg-[#22242A] dark:text-white"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-[#1E2026] dark:hover:text-white"
+                      ? "bg-slate-100 text-slate-900 font-semibold dark:bg-zinc-900 dark:text-white"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-zinc-900 dark:hover:text-white"
                   }`}
                 >
                   <item.icon className="h-4.5 w-4.5 shrink-0 stroke-[1.75]" />

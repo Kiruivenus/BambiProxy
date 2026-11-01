@@ -33,9 +33,9 @@ export default function AboutPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card className="bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white">
+            <Card className="bg-white dark:bg-black border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white">
               <CardHeader>
-                <div className="h-10 w-10 rounded-lg bg-blue-500/10 dark:bg-[#11151D] border border-blue-500/20 dark:border-[#181D29] flex items-center justify-center text-[#245BDB] dark:text-[#3B82F6] mb-3">
+                <div className="h-10 w-10 rounded-lg bg-blue-500/10 dark:bg-black border border-blue-500/20 dark:border-[#181D29] flex items-center justify-center text-[#245BDB] dark:text-[#3B82F6] mb-3">
                   <Globe className="h-5 w-5" />
                 </div>
                 <CardTitle className="text-base font-bold">Authentic Residential Pools</CardTitle>
@@ -47,9 +47,9 @@ export default function AboutPage() {
               </CardContent>
             </Card>
 
-            <Card className="bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white">
+            <Card className="bg-white dark:bg-black border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white">
               <CardHeader>
-                <div className="h-10 w-10 rounded-lg bg-blue-500/10 dark:bg-[#11151D] border border-blue-500/20 dark:border-[#181D29] flex items-center justify-center text-[#245BDB] dark:text-[#3B82F6] mb-3">
+                <div className="h-10 w-10 rounded-lg bg-blue-500/10 dark:bg-black border border-blue-500/20 dark:border-[#181D29] flex items-center justify-center text-[#245BDB] dark:text-[#3B82F6] mb-3">
                   <Zap className="h-5 w-5" />
                 </div>
                 <CardTitle className="text-base font-bold">Instant Delivery Engine</CardTitle>
@@ -61,9 +61,9 @@ export default function AboutPage() {
               </CardContent>
             </Card>
 
-            <Card className="bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white">
+            <Card className="bg-white dark:bg-black border-slate-200 dark:border-[#181D29] text-slate-900 dark:text-white">
               <CardHeader>
-                <div className="h-10 w-10 rounded-lg bg-blue-500/10 dark:bg-[#11151D] border border-blue-500/20 dark:border-[#181D29] flex items-center justify-center text-[#245BDB] dark:text-[#3B82F6] mb-3">
+                <div className="h-10 w-10 rounded-lg bg-blue-500/10 dark:bg-black border border-blue-500/20 dark:border-[#181D29] flex items-center justify-center text-[#245BDB] dark:text-[#3B82F6] mb-3">
                   <Shield className="h-5 w-5" />
                 </div>
                 <CardTitle className="text-base font-bold">Uncompromising Security</CardTitle>
@@ -76,7 +76,7 @@ export default function AboutPage() {
             </Card>
           </div>
 
-          <div className="p-8 sm:p-12 rounded-2xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] space-y-6">
+          <div className="p-8 sm:p-12 rounded-2xl bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] space-y-6">
             <h2 className="text-2xl font-bold font-sans text-slate-900 dark:text-white">Our Architecture & Standards</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
               <p>
@@ -98,7 +98,7 @@ export default function AboutPage() {
               <Link href="/contact">
                 <Button
                   variant="outline"
-                  className="h-11 px-6 text-xs font-semibold rounded-xl border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#11151D] text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-[#181D29]"
+                  className="h-11 px-6 text-xs font-semibold rounded-xl border-slate-200 dark:border-[#181D29] bg-white dark:bg-black text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-zinc-900"
                 >
                   Talk to Support
                 </Button>

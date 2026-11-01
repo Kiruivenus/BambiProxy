@@ -355,7 +355,7 @@ export function PaymentManagement() {
                   placeholder="Ref, User, Phone, Receipt..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full h-8 pl-8 pr-3 rounded-lg border border-slate-200 dark:border-zinc-850 bg-slate-50/50 dark:bg-zinc-950 text-[11px] text-slate-800 dark:text-zinc-200 placeholder:text-slate-450 focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 transition-all font-semibold"
+                  className="w-full h-8 pl-8 pr-3 rounded-lg border border-slate-200 dark:border-zinc-850 bg-slate-50/50 dark:bg-black text-[11px] text-slate-800 dark:text-zinc-200 placeholder:text-slate-450 focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 transition-all font-semibold"
                 />
               </div>
 
@@ -363,7 +363,7 @@ export function PaymentManagement() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="h-8 rounded-lg border border-slate-200 dark:border-zinc-850 bg-slate-50/50 dark:bg-zinc-950 text-[11px] font-bold text-slate-700 dark:text-zinc-350 px-2 focus:outline-none cursor-pointer"
+                className="h-8 rounded-lg border border-slate-200 dark:border-zinc-850 bg-slate-50/50 dark:bg-black text-[11px] font-bold text-slate-700 dark:text-zinc-350 px-2 focus:outline-none cursor-pointer"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="PENDING">Pending</option>
@@ -377,7 +377,7 @@ export function PaymentManagement() {
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className="h-8 rounded-lg border border-slate-200 dark:border-zinc-850 bg-slate-50/50 dark:bg-zinc-950 text-[11px] font-bold text-slate-700 dark:text-zinc-350 px-2 focus:outline-none cursor-pointer"
+                className="h-8 rounded-lg border border-slate-200 dark:border-zinc-850 bg-slate-50/50 dark:bg-black text-[11px] font-bold text-slate-700 dark:text-zinc-350 px-2 focus:outline-none cursor-pointer"
               >
                 <option value="ALL">All Operations</option>
                 <option value="deposit">Deposits</option>
@@ -390,7 +390,7 @@ export function PaymentManagement() {
                 type="date"
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
-                className="h-8 rounded-lg border border-slate-200 dark:border-zinc-850 bg-slate-50/50 dark:bg-zinc-950 text-[11px] font-bold text-slate-700 dark:text-zinc-350 px-2 focus:outline-none cursor-pointer"
+                className="h-8 rounded-lg border border-slate-200 dark:border-zinc-850 bg-slate-50/50 dark:bg-black text-[11px] font-bold text-slate-700 dark:text-zinc-350 px-2 focus:outline-none cursor-pointer"
               />
 
               {dateFilter && (
@@ -628,7 +628,7 @@ export function PaymentManagement() {
                   placeholder="Enter 4-digit unique identifier..."
                   value={searchUniqueCode}
                   onChange={(e) => setSearchUniqueCode(e.target.value)}
-                  className="w-full h-8 pl-8 pr-3 rounded-lg border border-slate-200 dark:border-zinc-850 bg-slate-50/50 dark:bg-zinc-950 text-[11px] text-slate-800 dark:text-zinc-200 placeholder:text-slate-450 focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 transition-all font-semibold"
+                  className="w-full h-8 pl-8 pr-3 rounded-lg border border-slate-200 dark:border-zinc-850 bg-slate-50/50 dark:bg-black text-[11px] text-slate-800 dark:text-zinc-200 placeholder:text-slate-450 focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 transition-all font-semibold"
                 />
               </div>
               <Button variant="outline" size="sm" onClick={fetchPaymentsData} className="h-8 gap-1.5 text-xs font-bold">
@@ -676,7 +676,7 @@ export function PaymentManagement() {
                       </TableCell>
                       <TableCell className="py-3 text-xs">
                         <div className="flex items-center gap-1.5">
-                          <code className="font-mono text-xs text-slate-800 dark:text-zinc-200 bg-slate-50/50 dark:bg-zinc-950 px-1.5 py-0.5 rounded border border-slate-150 dark:border-zinc-850">
+                          <code className="font-mono text-xs text-slate-800 dark:text-zinc-200 bg-slate-50/50 dark:bg-black px-1.5 py-0.5 rounded border border-slate-150 dark:border-zinc-850">
                             {p.proxyString}
                           </code>
                           <Button
@@ -718,7 +718,7 @@ export function PaymentManagement() {
       {/* JSON Payload Inspection Modal Overlay */}
       {selectedPayload && (
         <div className="fixed inset-0 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-300">
-          <div className="bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-2xl w-full max-w-xl max-h-[80vh] overflow-hidden flex flex-col shadow-2xl">
+          <div className="bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-2xl w-full max-w-xl max-h-[80vh] overflow-hidden flex flex-col shadow-2xl">
             <div className="p-5 border-b border-slate-100 dark:border-zinc-800/80 flex items-center justify-between">
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">Inspect Event Payload Data</h4>
               <button 

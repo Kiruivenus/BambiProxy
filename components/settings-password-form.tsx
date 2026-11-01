@@ -67,7 +67,7 @@ export function SettingsPasswordForm() {
   }
 
   return (
-    <div className="bg-white dark:bg-[#141519] rounded-2xl border border-slate-200 dark:border-[#22252C] p-4 sm:p-6 transition-all shadow-xs">
+    <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#22252C] p-4 sm:p-6 transition-all shadow-xs">
       <div className="border-b border-slate-100 dark:border-[#22252C] pb-3.5 mb-5 flex items-center justify-between">
         <div>
           <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
@@ -92,7 +92,7 @@ export function SettingsPasswordForm() {
               type={showCurrentPassword ? "text" : "password"}
               placeholder="Enter current password"
               {...form.register("currentPassword")}
-              className="w-full h-10 sm:h-11 pr-10 bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#262934] rounded-xl px-3.5 text-xs sm:text-sm text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-blue-500/20"
+              className="w-full h-10 sm:h-11 pr-10 bg-white dark:bg-black border border-slate-200 dark:border-[#262934] rounded-xl px-3.5 text-xs sm:text-sm text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-blue-500/20"
             />
             <button
               type="button"
@@ -119,7 +119,7 @@ export function SettingsPasswordForm() {
                 type={showNewPassword ? "text" : "password"}
                 placeholder="At least 8 characters"
                 {...form.register("newPassword")}
-                className="w-full h-10 sm:h-11 pr-10 bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#262934] rounded-xl px-3.5 text-xs sm:text-sm text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-blue-500/20"
+                className="w-full h-10 sm:h-11 pr-10 bg-white dark:bg-black border border-slate-200 dark:border-[#262934] rounded-xl px-3.5 text-xs sm:text-sm text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-blue-500/20"
               />
               <button
                 type="button"
@@ -144,7 +144,7 @@ export function SettingsPasswordForm() {
                 type={showConfirmPassword ? "text" : "password"}
                 placeholder="Repeat new password"
                 {...form.register("confirmPassword")}
-                className="w-full h-10 sm:h-11 pr-10 bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#262934] rounded-xl px-3.5 text-xs sm:text-sm text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-blue-500/20"
+                className="w-full h-10 sm:h-11 pr-10 bg-white dark:bg-black border border-slate-200 dark:border-[#262934] rounded-xl px-3.5 text-xs sm:text-sm text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-blue-500/20"
               />
               <button
                 type="button"

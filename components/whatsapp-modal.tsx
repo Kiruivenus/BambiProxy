@@ -48,7 +48,7 @@ export function WhatsappModal({ show = false, whatsappUrl = "" }: WhatsappModalP
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-900 rounded-3xl p-6 md:p-8 max-w-md w-full shadow-2xl relative flex flex-col items-center text-center animate-in fade-in zoom-in-95 duration-350">
+      <div className="bg-white dark:bg-black border border-slate-200 dark:border-zinc-900 rounded-3xl p-6 md:p-8 max-w-md w-full shadow-2xl relative flex flex-col items-center text-center animate-in fade-in zoom-in-95 duration-350">
         
         {/* Top-Right Dismiss Button */}
         <button

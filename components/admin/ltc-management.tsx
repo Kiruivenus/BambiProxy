@@ -86,7 +86,7 @@ export function LtcManagement() {
   const pendingCount = payments.filter((p) => p.status === "pending_verification").length
 
   return (
-    <Card className="bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] rounded-2xl">
+    <Card className="bg-white dark:bg-black border-slate-200 dark:border-[#181D29] rounded-2xl">
       <CardHeader className="flex flex-row items-center justify-between gap-4 border-b border-slate-100 dark:border-[#181D29]">
         <div>
           <CardTitle className="flex items-center gap-2 text-lg font-bold">

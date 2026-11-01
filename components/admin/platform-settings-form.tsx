@@ -235,7 +235,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Card 1: Platform Toggles */}
-        <div className="bg-white dark:bg-[#11151D] rounded-2xl border border-slate-200 dark:border-[#181D29] p-6 md:p-8">
+        <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-6 md:p-8">
           <div className="border-b border-slate-100 dark:border-[#181D29] pb-4 mb-6">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">Platform Controls</h2>
             <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
@@ -256,7 +256,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
                       ? "bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-900/35"
                       : isActive
                         ? "bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/35"
-                        : "bg-slate-50 dark:bg-[#0B0D12] border-slate-100 dark:border-[#181D29]"
+                        : "bg-slate-50 dark:bg-black border-slate-100 dark:border-[#181D29]"
                   }`}
                 >
                   <div className="flex items-start gap-3">
@@ -304,7 +304,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
         </div>
 
         {/* Card 2: Branding & Identity */}
-        <div className="bg-white dark:bg-[#11151D] rounded-2xl border border-slate-200 dark:border-[#181D29] p-6 md:p-8">
+        <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-6 md:p-8">
           <div className="border-b border-slate-100 dark:border-[#181D29] pb-4 mb-6">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">Branding & Identity</h2>
             <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
@@ -323,11 +323,11 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
                 value={brandingName}
                 onChange={(e) => setBrandingName(e.target.value)}
                 placeholder="Bambi Proxy"
-                className="h-11 bg-white dark:bg-[#0B0D12] border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
+                className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
               />
             </div>
 
-            <div className="p-4 bg-slate-50 dark:bg-[#0B0D12] rounded-xl border border-slate-200 dark:border-[#181D29] space-y-2">
+            <div className="p-4 bg-slate-50 dark:bg-black rounded-xl border border-slate-200 dark:border-[#181D29] space-y-2">
               <p className="text-xs font-bold text-slate-700 dark:text-zinc-200">Official Horizontal Brand Logo</p>
               <div className="flex items-center py-1">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -368,7 +368,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
 
       {/* Card 3: Litecoin (LTC) & Currency Settings + Telegram Notifications */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-[#11151D] rounded-2xl border border-slate-200 dark:border-[#181D29] p-6 md:p-8">
+        <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-6 md:p-8">
           <div className="border-b border-slate-100 dark:border-[#181D29] pb-4 mb-6">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Coins className="h-5 w-5 text-[#3B82F6]" />
@@ -389,7 +389,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
                 value={ltcAddress}
                 onChange={(e) => setLtcAddress(e.target.value)}
                 placeholder="ltc1q... or L..."
-                className="h-11 font-mono text-xs bg-white dark:bg-[#0B0D12] border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
+                className="h-11 font-mono text-xs bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
               />
               <p className="text-xs text-slate-500 dark:text-zinc-500">
                 Displayed to customers on the Wallet Top-Up page for manual/semi-automated LTC verification.
@@ -407,7 +407,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
                 value={kesToUsdRate}
                 onChange={(e) => setKesToUsdRate(Number(e.target.value))}
                 placeholder="130"
-                className="h-11 bg-white dark:bg-[#0B0D12] border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
+                className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
               />
               <p className="text-xs text-slate-500 dark:text-zinc-500">
                 Used to display USD pricing estimates and calculate KES wallet credit for LTC deposits.
@@ -431,7 +431,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#11151D] rounded-2xl border border-slate-200 dark:border-[#181D29] p-6 md:p-8">
+        <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-6 md:p-8">
           <div className="border-b border-slate-100 dark:border-[#181D29] pb-4 mb-6">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Send className="h-5 w-5 text-[#3B82F6]" />
@@ -452,7 +452,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
                 value={telegramSupportUrl}
                 onChange={(e) => setTelegramSupportUrl(e.target.value)}
                 placeholder="https://t.me/bambiproxy"
-                className="h-11 bg-white dark:bg-[#0B0D12] border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
+                className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
               />
             </div>
 
@@ -467,7 +467,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
                   value={telegramBotToken}
                   onChange={(e) => setTelegramBotToken(e.target.value)}
                   placeholder="123456:ABC-DEF..."
-                  className="h-11 bg-white dark:bg-[#0B0D12] border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
+                  className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
                 />
               </div>
 
@@ -480,7 +480,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
                   value={telegramChatId}
                   onChange={(e) => setTelegramChatId(e.target.value)}
                   placeholder="-1001234567890"
-                  className="h-11 bg-white dark:bg-[#0B0D12] border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
+                  className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
                 />
               </div>
             </div>
@@ -504,7 +504,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
       </div>
 
       {/* Card 4: SMTP Settings */}
-      <div className="bg-white dark:bg-[#11151D] rounded-2xl border border-slate-200 dark:border-[#181D29] p-6 md:p-8">
+      <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-6 md:p-8">
         <div className="border-b border-slate-100 dark:border-[#181D29] pb-4 mb-6">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">SMTP Email Server Settings</h2>
           <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
@@ -522,7 +522,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
               value={smtpHost}
               onChange={(e) => setSmtpHost(e.target.value)}
               placeholder="e.g. smtp.gmail.com or mail.bambiproxy.com"
-              className="h-11 bg-white dark:bg-[#0B0D12] border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
+              className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
             />
           </div>
 
@@ -536,7 +536,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
               value={smtpPort}
               onChange={(e) => setSmtpPort(Number(e.target.value))}
               placeholder="587"
-              className="h-11 bg-white dark:bg-[#0B0D12] border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
+              className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
             />
           </div>
 
@@ -549,7 +549,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
               value={smtpUser}
               onChange={(e) => setSmtpUser(e.target.value)}
               placeholder="support@bambiproxy.com"
-              className="h-11 bg-white dark:bg-[#0B0D12] border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
+              className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
             />
           </div>
 
@@ -563,7 +563,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
               value={smtpPass}
               onChange={(e) => setSmtpPass(e.target.value)}
               placeholder="••••••••••••••••"
-              className="h-11 bg-white dark:bg-[#0B0D12] border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
+              className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
             />
           </div>
 
@@ -576,7 +576,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
               value={smtpSender}
               onChange={(e) => setSmtpSender(e.target.value)}
               placeholder="noreply@bambiproxy.com"
-              className="h-11 bg-white dark:bg-[#0B0D12] border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
+              className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
             />
           </div>
         </div>
@@ -598,7 +598,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
       </div>
 
       {/* Card 5: WhatsApp Modal Settings */}
-      <div className="bg-white dark:bg-[#11151D] rounded-2xl border border-slate-200 dark:border-[#181D29] p-6 md:p-8">
+      <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-6 md:p-8">
         <div className="border-b border-slate-100 dark:border-[#181D29] pb-4 mb-6">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <MessageCircle className="h-5 w-5 text-emerald-500" />
@@ -610,7 +610,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
         </div>
 
         <div className="space-y-6">
-          <div className="flex items-center justify-between gap-4 p-4 rounded-xl border bg-slate-50 dark:bg-[#0B0D12] border-slate-100 dark:border-[#181D29]">
+          <div className="flex items-center justify-between gap-4 p-4 rounded-xl border bg-slate-50 dark:bg-black border-slate-100 dark:border-[#181D29]">
             <div className="flex flex-col">
               <Label htmlFor="showWhatsapp" className="text-sm font-bold text-slate-800 dark:text-zinc-200 cursor-pointer">
                 Enable Community Modal
@@ -631,7 +631,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
               value={whatsappUrl}
               onChange={(e) => setWhatsappUrl(e.target.value)}
               placeholder="https://chat.whatsapp.com/..."
-              className="h-11 bg-white dark:bg-[#0B0D12] border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
+              className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
             />
           </div>
         </div>

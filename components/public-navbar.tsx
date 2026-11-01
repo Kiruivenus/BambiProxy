@@ -122,7 +122,7 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
             href="https://t.me/bambiproxy"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29] text-[#245BDB] dark:text-[#3B82F6] hover:bg-slate-50 dark:hover:bg-[#181D29] transition-colors"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] text-[#245BDB] dark:text-[#3B82F6] hover:bg-slate-50 dark:hover:bg-zinc-900 transition-colors"
             title="Telegram Support"
           >
             <Send className="h-3 w-3 text-[#245BDB]" />
@@ -134,7 +134,7 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 rounded-lg border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black hover:bg-slate-100 dark:hover:bg-[#11151D] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              className="h-8 w-8 rounded-lg border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black hover:bg-slate-100 dark:hover:bg-zinc-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             >
               {theme === "dark" ? (
@@ -169,7 +169,7 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
             {mode === "login" && (
               <Link
                 href="/register"
-                className="inline-flex items-center gap-1.5 text-xs font-bold border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black hover:bg-slate-50 dark:hover:bg-[#11151D] text-slate-900 dark:text-white px-3.5 py-1.5 rounded-lg transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-bold border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black hover:bg-slate-50 dark:hover:bg-zinc-900 text-slate-900 dark:text-white px-3.5 py-1.5 rounded-lg transition-colors"
               >
                 Create Account
               </Link>
@@ -178,7 +178,7 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
             {mode === "register" && (
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 text-xs font-bold border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black hover:bg-slate-50 dark:hover:bg-[#11151D] text-slate-900 dark:text-white px-3.5 py-1.5 rounded-lg transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-bold border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black hover:bg-slate-50 dark:hover:bg-zinc-900 text-slate-900 dark:text-white px-3.5 py-1.5 rounded-lg transition-colors"
               >
                 Sign In
               </Link>
@@ -193,7 +193,7 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation menu"
-          className="fixed inset-0 z-[60] w-full h-[100dvh] bg-white dark:bg-[#16171B] flex flex-col lg:hidden animate-in slide-in-from-left duration-200"
+          className="fixed inset-0 z-[60] w-full h-[100dvh] bg-white dark:bg-black flex flex-col lg:hidden animate-in slide-in-from-left duration-200"
         >
           {/* Drawer Header: Brand Logo on Left + Close Button X on Right */}
           <div className="h-16 px-5 flex items-center justify-between border-b border-slate-200 dark:border-[#24272F] shrink-0">
@@ -227,8 +227,8 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
                         onClick={() => setMobileMenuOpen(false)}
                         className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-[14px] font-medium transition-colors ${
                           isActive
-                            ? "bg-slate-100 text-slate-900 font-semibold dark:bg-[#22242A] dark:text-white"
-                            : "text-slate-700 hover:bg-slate-100 dark:text-[#D1D5DB] dark:hover:bg-[#1E2026] dark:hover:text-white"
+                            ? "bg-slate-100 text-slate-900 font-semibold dark:bg-zinc-900 dark:text-white"
+                            : "text-slate-700 hover:bg-slate-100 dark:text-[#D1D5DB] dark:hover:bg-zinc-900 dark:hover:text-white"
                         }`}
                       >
                         <span className="flex items-center gap-3.5">
@@ -259,7 +259,7 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
                 <>
                   <Link
                     href="/login"
-                    className="text-center text-sm font-semibold text-slate-800 dark:text-white py-3 rounded-xl border border-slate-200 dark:border-[#2D313B] hover:bg-slate-50 dark:hover:bg-[#22242A]"
+                    className="text-center text-sm font-semibold text-slate-800 dark:text-white py-3 rounded-xl border border-slate-200 dark:border-[#2D313B] hover:bg-slate-50 dark:hover:bg-zinc-900"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     Login to Account

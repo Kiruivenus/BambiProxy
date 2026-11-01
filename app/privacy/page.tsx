@@ -30,7 +30,7 @@ export default function PrivacyPage() {
               Bambi Proxy respects customer privacy and is committed to protecting account information.
             </p>
 
-            <section className="space-y-4 p-6 rounded-2xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12]">
+            <section className="space-y-4 p-6 rounded-2xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">Core Privacy Commitments</h2>
               <ol className="list-decimal pl-5 space-y-3">
                 <li>

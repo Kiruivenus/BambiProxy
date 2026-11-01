@@ -166,7 +166,7 @@ export default function LoginPage() {
             type="button"
             onClick={handleGoogleSignIn}
             disabled={googleLoading || loading}
-            className="w-full h-12 rounded-full bg-white hover:bg-slate-50 dark:bg-[#0B0D12] dark:hover:bg-[#11151D] border border-[#E5E7EB] dark:border-[#1E2433] text-[13.5px] font-semibold text-slate-800 dark:text-slate-100 inline-flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-60"
+            className="w-full h-12 rounded-full bg-white hover:bg-slate-50 dark:bg-black dark:hover:bg-zinc-900 border border-[#E5E7EB] dark:border-[#1E2433] text-[13.5px] font-semibold text-slate-800 dark:text-slate-100 inline-flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-60"
           >
             {googleLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleMark />}
             <span>Continue with Google</span>
@@ -174,9 +174,9 @@ export default function LoginPage() {
 
           {/* "or" Divider */}
           <div className="flex items-center gap-4 my-6">
-            <div className="h-px flex-1 bg-[#E5E7EB] dark:bg-[#1E2433]" />
+            <div className="h-px flex-1 bg-[#E5E7EB] dark:bg-black" />
             <span className="text-xs font-medium text-slate-400 dark:text-slate-500">or</span>
-            <div className="h-px flex-1 bg-[#E5E7EB] dark:bg-[#1E2433]" />
+            <div className="h-px flex-1 bg-[#E5E7EB] dark:bg-black" />
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
@@ -200,7 +200,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="h-12 px-4 rounded-xl bg-[#F3F4F6] dark:bg-[#11151D] border border-[#E5E7EB] dark:border-[#1E2433] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-[#2997FF]/25 focus-visible:border-[#2997FF] shadow-none transition-all text-sm"
+                className="h-12 px-4 rounded-xl bg-[#F3F4F6] dark:bg-black border border-[#E5E7EB] dark:border-[#1E2433] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-[#2997FF]/25 focus-visible:border-[#2997FF] shadow-none transition-all text-sm"
               />
             </div>
 
@@ -219,7 +219,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="h-12 pl-4 pr-11 rounded-xl bg-[#F3F4F6] dark:bg-[#11151D] border border-[#E5E7EB] dark:border-[#1E2433] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-[#2997FF]/25 focus-visible:border-[#2997FF] shadow-none transition-all text-sm"
+                  className="h-12 pl-4 pr-11 rounded-xl bg-[#F3F4F6] dark:bg-black border border-[#E5E7EB] dark:border-[#1E2433] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-[#2997FF]/25 focus-visible:border-[#2997FF] shadow-none transition-all text-sm"
                 />
                 <button
                   type="button"

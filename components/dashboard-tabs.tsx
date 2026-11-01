@@ -366,7 +366,7 @@ export function DashboardTabs() {
   const renderExportToolbar = (list: DashboardProxyItem[], slug: string) => {
     if (list.length === 0) return null
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3 p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-[#181A20] border border-slate-200 dark:border-[#262934]">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3 p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-[#262934]">
         <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
           Showing <strong>{list.length}</strong> endpoint(s)
         </span>
@@ -375,7 +375,7 @@ export function DashboardTabs() {
             variant="outline"
             size="sm"
             onClick={() => handleCopyAll(list)}
-            className="h-8 text-xs font-bold bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] hover:bg-slate-100 dark:hover:bg-[#1F222B]"
+            className="h-8 text-xs font-bold bg-white dark:bg-black border-slate-200 dark:border-[#262934] hover:bg-slate-100 dark:hover:bg-zinc-900"
           >
             {copiedAll ? <Check className="h-3.5 w-3.5 mr-1.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5 mr-1.5" />}
             {copiedAll ? "Copied All" : "Copy All"}
@@ -384,7 +384,7 @@ export function DashboardTabs() {
             variant="outline"
             size="sm"
             onClick={() => handleDownloadTxt(list, slug)}
-            className="h-8 text-xs font-bold bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] hover:bg-slate-100 dark:hover:bg-[#1F222B]"
+            className="h-8 text-xs font-bold bg-white dark:bg-black border-slate-200 dark:border-[#262934] hover:bg-slate-100 dark:hover:bg-zinc-900"
           >
             <Download className="h-3.5 w-3.5 mr-1.5 text-[#3B82F6]" />
             Export .TXT
@@ -393,7 +393,7 @@ export function DashboardTabs() {
             variant="outline"
             size="sm"
             onClick={() => handleDownloadCsv(list, slug)}
-            className="h-8 text-xs font-bold bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] hover:bg-slate-100 dark:hover:bg-[#1F222B]"
+            className="h-8 text-xs font-bold bg-white dark:bg-black border-slate-200 dark:border-[#262934] hover:bg-slate-100 dark:hover:bg-zinc-900"
           >
             <FileSpreadsheet className="h-3.5 w-3.5 mr-1.5 text-emerald-500 dark:text-emerald-400" />
             Export .CSV
@@ -405,7 +405,7 @@ export function DashboardTabs() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20 bg-white dark:bg-[#141519] border border-slate-200 dark:border-[#22252C] rounded-2xl">
+      <div className="flex items-center justify-center py-20 bg-white dark:bg-black border border-slate-200 dark:border-[#22252C] rounded-2xl">
         <PageLoader message="Loading your proxies..." size="md" variant="brand" className="min-h-0 py-0" />
       </div>
     )
@@ -423,8 +423,8 @@ export function DashboardTabs() {
             aria-pressed={selectedCategory === "fb_marketplace"}
             className={`group text-left p-3 sm:p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between gap-2.5 select-none ${
               selectedCategory === "fb_marketplace"
-                ? "bg-white dark:bg-[#1E2129] border-[#2E90FA] ring-1 ring-[#2E90FA]/40 shadow-sm"
-                : "bg-white/70 dark:bg-[#141519] border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-[#2E323D] opacity-80 hover:opacity-100"
+                ? "bg-white dark:bg-black border-[#2E90FA] ring-1 ring-[#2E90FA]/40 shadow-sm"
+                : "bg-white/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-[#2E323D] opacity-80 hover:opacity-100"
             }`}
           >
             <div className="flex items-center justify-between gap-1.5">
@@ -452,8 +452,8 @@ export function DashboardTabs() {
             aria-pressed={selectedCategory === "residential"}
             className={`group text-left p-3 sm:p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between gap-2.5 select-none ${
               selectedCategory === "residential"
-                ? "bg-white dark:bg-[#1E2129] border-[#16A34A] ring-1 ring-[#16A34A]/40 shadow-sm"
-                : "bg-white/70 dark:bg-[#141519] border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-[#2E323D] opacity-80 hover:opacity-100"
+                ? "bg-white dark:bg-black border-[#16A34A] ring-1 ring-[#16A34A]/40 shadow-sm"
+                : "bg-white/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-[#2E323D] opacity-80 hover:opacity-100"
             }`}
           >
             <div className="flex items-center justify-between gap-1.5">
@@ -481,8 +481,8 @@ export function DashboardTabs() {
             aria-pressed={selectedCategory === "static_isp"}
             className={`group text-left p-3 sm:p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between gap-2.5 select-none ${
               selectedCategory === "static_isp"
-                ? "bg-white dark:bg-[#1E2129] border-[#D97706] ring-1 ring-[#D97706]/40 shadow-sm"
-                : "bg-white/70 dark:bg-[#141519] border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-[#2E323D] opacity-80 hover:opacity-100"
+                ? "bg-white dark:bg-black border-[#D97706] ring-1 ring-[#D97706]/40 shadow-sm"
+                : "bg-white/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-[#2E323D] opacity-80 hover:opacity-100"
             }`}
           >
             <div className="flex items-center justify-between gap-1.5">
@@ -506,7 +506,7 @@ export function DashboardTabs() {
       </div>
 
       {/* 2. PRODUCT INFORMATION SECTION & 3 ACTION BUTTONS (NO BAMBI PROXY WORDS, ENLARGED FONTS) */}
-      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-5 transition-all">
+      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 transition-all">
         <div className="flex flex-col gap-4">
           {/* Top Info: Icon on left, Title & Description directly on right */}
           <div className="flex items-start gap-3 sm:gap-4">
@@ -576,7 +576,7 @@ export function DashboardTabs() {
                 className={`h-9 sm:h-10 px-2.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all inline-flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer border select-none ${
                   secondaryView === "proxies" && categoryAction === "active"
                     ? "bg-blue-500/15 border-blue-500/40 text-[#245BDB] dark:text-[#3B82F6] shadow-xs"
-                    : "bg-slate-100/90 dark:bg-[#1E2129] border-slate-200 dark:border-[#2D313C] text-slate-700 dark:text-slate-300 hover:bg-slate-200/90 dark:hover:bg-[#272B35]"
+                    : "bg-slate-100/90 dark:bg-black border-slate-200 dark:border-[#2D313C] text-slate-700 dark:text-slate-300 hover:bg-slate-200/90 dark:hover:bg-zinc-900"
                 }`}
                 title={`View active ${categoryName} proxies`}
               >
@@ -596,7 +596,7 @@ export function DashboardTabs() {
                 className={`h-9 sm:h-10 px-2.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all inline-flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer border select-none ${
                   secondaryView === "proxies" && categoryAction === "history"
                     ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-slate-900 dark:border-white shadow-xs"
-                    : "bg-slate-100/90 dark:bg-[#1E2129] border-slate-200 dark:border-[#2D313C] text-slate-700 dark:text-slate-300 hover:bg-slate-200/90 dark:hover:bg-[#272B35]"
+                    : "bg-slate-100/90 dark:bg-black border-slate-200 dark:border-[#2D313C] text-slate-700 dark:text-slate-300 hover:bg-slate-200/90 dark:hover:bg-zinc-900"
                 }`}
                 title={`View previously purchased ${categoryName} proxies`}
               >
@@ -623,13 +623,13 @@ export function DashboardTabs() {
       </div>
 
       {/* 3. DYNAMIC DATA WORKSPACE: Shows only the selected category's data */}
-      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519] p-4 sm:p-5">
+      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5">
         {/* Selected Category: Active Proxies View */}
         {secondaryView === "proxies" && categoryAction === "active" && (
           <div>
             {renderExportToolbar(currentActiveProxies, selectedCategory)}
             {currentActiveProxies.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 dark:border-[#272A34] bg-slate-50/50 dark:bg-[#181A20] p-7 sm:p-8 text-center space-y-2.5">
+              <div className="rounded-xl border border-dashed border-slate-200 dark:border-[#272A34] bg-slate-50/50 dark:bg-black p-7 sm:p-8 text-center space-y-2.5">
                 <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                   No active {categoryName} proxies yet
                 </p>
@@ -665,7 +665,7 @@ export function DashboardTabs() {
         {secondaryView === "proxies" && categoryAction === "history" && (
           <div>
             {currentHistoryProxies.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 dark:border-[#272A34] bg-slate-50/50 dark:bg-[#181A20] p-8 text-center space-y-1.5">
+              <div className="rounded-xl border border-dashed border-slate-200 dark:border-[#272A34] bg-slate-50/50 dark:bg-black p-8 text-center space-y-1.5">
                 <Clock className="h-7 w-7 text-slate-400 mx-auto mb-1.5" />
                 <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                   No {categoryName} purchase history yet

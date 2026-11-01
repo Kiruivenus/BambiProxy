@@ -192,7 +192,7 @@ export function PageLoader({
       className={cn(
         "flex flex-col items-center justify-center gap-4 transition-all duration-300",
         fullscreen
-          ? "fixed inset-0 z-50 bg-[#0f1015]/80 backdrop-blur-md"
+          ? "fixed inset-0 z-50 bg-black/85 backdrop-blur-md"
           : "min-h-[220px] w-full py-12",
         className
       )}

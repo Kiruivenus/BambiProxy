@@ -28,7 +28,7 @@ export default function RefundPolicyPage() {
 
           <div className="max-w-none text-slate-600 dark:text-slate-300 text-sm space-y-8 leading-relaxed">
             {/* 1. Section 1 Refund Policy */}
-            <section className="space-y-3 p-6 rounded-2xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12]">
+            <section className="space-y-3 p-6 rounded-2xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                 1. Section 1 Refund Policy (Facebook Marketplace Proxy Buyers)
               </h2>

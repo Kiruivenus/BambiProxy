@@ -46,8 +46,8 @@ export function PricingView({ initialPricings, kesToUsdRate = 130 }: PricingView
   return (
     <div className="space-y-16">
       {/* Category & Currency Controls */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-3 rounded-2xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] max-w-3xl mx-auto">
-        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29] w-full md:w-auto">
+      <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-3 rounded-2xl bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] max-w-3xl mx-auto">
+        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] w-full md:w-auto">
           <button
             onClick={() => setSelectedCategory("all")}
             className={`flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
@@ -92,7 +92,7 @@ export function PricingView({ initialPricings, kesToUsdRate = 130 }: PricingView
 
         <div className="flex items-center gap-2 self-end sm:self-auto px-2">
           <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">Currency:</span>
-          <div className="flex items-center bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29] rounded-lg p-0.5">
+          <div className="flex items-center bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] rounded-lg p-0.5">
             <button
               onClick={() => setCurrency("KES")}
               className={`px-3 py-1 rounded-md text-xs font-bold transition-all ${
@@ -119,7 +119,7 @@ export function PricingView({ initialPricings, kesToUsdRate = 130 }: PricingView
 
       {/* Pricing Cards Grid */}
       {filteredPricings.length === 0 ? (
-        <div className="p-12 rounded-2xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] text-center max-w-lg mx-auto text-slate-500 dark:text-slate-400">
+        <div className="p-12 rounded-2xl bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] text-center max-w-lg mx-auto text-slate-500 dark:text-slate-400">
           <p>No pricing plans found for the selected category. Please check back shortly.</p>
         </div>
       ) : (
@@ -131,7 +131,7 @@ export function PricingView({ initialPricings, kesToUsdRate = 130 }: PricingView
             return (
               <Card
                 key={String(pkg._id)}
-                className={`bg-white dark:bg-[#0B0D12] border text-slate-900 dark:text-white relative flex flex-col justify-between transition-all hover:scale-[1.01] ${
+                className={`bg-white dark:bg-black border text-slate-900 dark:text-white relative flex flex-col justify-between transition-all hover:scale-[1.01] ${
                   pkg.isPopular
                     ? "border-[#245BDB] shadow-xl shadow-blue-600/10 ring-1 ring-[#245BDB]/50"
                     : "border-slate-200 dark:border-[#181D29] hover:border-slate-300 dark:hover:border-slate-700"
@@ -145,7 +145,7 @@ export function PricingView({ initialPricings, kesToUsdRate = 130 }: PricingView
                 <CardHeader className="pt-6">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="h-8 w-8 rounded-lg bg-blue-500/10 dark:bg-[#11151D] border border-blue-500/20 dark:border-[#181D29] flex items-center justify-center text-[#245BDB] dark:text-[#3B82F6] shrink-0">
+                      <div className="h-8 w-8 rounded-lg bg-blue-500/10 dark:bg-black border border-blue-500/20 dark:border-[#181D29] flex items-center justify-center text-[#245BDB] dark:text-[#3B82F6] shrink-0">
                         {isStatic ? (
                           <Server className="h-4 w-4 text-amber-500" />
                         ) : isFb ? (
@@ -249,10 +249,10 @@ export function PricingView({ initialPricings, kesToUsdRate = 130 }: PricingView
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] overflow-hidden">
+        <div className="rounded-2xl bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-white dark:bg-[#11151D] border-b border-slate-200 dark:border-[#181D29] text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider">
+              <thead className="bg-white dark:bg-black border-b border-slate-200 dark:border-[#181D29] text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider">
                 <tr>
                   <th className="p-4">Capability</th>
                   <th className="p-4 text-[#245BDB] dark:text-blue-400">Residential Proxies</th>
@@ -261,7 +261,7 @@ export function PricingView({ initialPricings, kesToUsdRate = 130 }: PricingView
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-[#181D29] text-slate-700 dark:text-slate-300">
                 {comparisonFeatures.map((row) => (
-                  <tr key={row.name} className="hover:bg-slate-50 dark:hover:bg-[#11151D]/50 transition-colors">
+                  <tr key={row.name} className="hover:bg-slate-50 dark:hover:bg-zinc-900/50 transition-colors">
                     <td className="p-4 font-semibold text-slate-900 dark:text-white">{row.name}</td>
                     <td className="p-4">{row.residential}</td>
                     <td className="p-4">{row.staticIsp}</td>

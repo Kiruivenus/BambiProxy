@@ -122,14 +122,14 @@ export default async function HomePage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="w-full sm:w-auto h-12 px-7 text-xs font-bold uppercase tracking-wider border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#11151D] hover:bg-slate-50 dark:hover:bg-[#181D29] text-slate-900 dark:text-white rounded-lg transition-all"
+                className="w-full sm:w-auto h-12 px-7 text-xs font-bold uppercase tracking-wider border-slate-200 dark:border-[#181D29] bg-white dark:bg-black hover:bg-slate-50 dark:hover:bg-zinc-900 text-slate-900 dark:text-white rounded-lg transition-all"
                 asChild
               >
                 <Link href="#products">Explore Our Services</Link>
               </Button>
             </div>
 
-            <div className="mt-16 pt-8 max-w-4xl mx-auto rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] p-4 sm:p-6 shadow-xl relative overflow-hidden">
+            <div className="mt-16 pt-8 max-w-4xl mx-auto rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black p-4 sm:p-6 shadow-xl relative overflow-hidden">
               <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-[#181D29] text-xs text-slate-500 dark:text-slate-400 font-mono">
                 <div className="flex items-center gap-2">
                   <div className="h-2.5 w-2.5 rounded-full bg-red-500/80" />
@@ -141,19 +141,19 @@ export default async function HomePage() {
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 text-left">
-                <div className="p-3.5 rounded-lg bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29]">
+                <div className="p-3.5 rounded-lg bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
                   <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Protocols</div>
                   <div className="text-sm font-bold text-slate-900 dark:text-white mt-1">HTTP / SOCKS5</div>
                 </div>
-                <div className="p-3.5 rounded-lg bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29]">
+                <div className="p-3.5 rounded-lg bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
                   <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">IP Rotation</div>
                   <div className="text-sm font-bold text-slate-900 dark:text-white mt-1">Sticky & Dynamic</div>
                 </div>
-                <div className="p-3.5 rounded-lg bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29]">
+                <div className="p-3.5 rounded-lg bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
                   <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Targeting</div>
                   <div className="text-sm font-bold text-slate-900 dark:text-white mt-1">Country / State / City</div>
                 </div>
-                <div className="p-3.5 rounded-lg bg-white dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29]">
+                <div className="p-3.5 rounded-lg bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
                   <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Fulfillment</div>
                   <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-1">Instant Automated</div>
                 </div>
@@ -218,13 +218,13 @@ export default async function HomePage() {
             </div>
 
             <div className="grid md:grid-cols-2 gap-8">
-              <div className="rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] p-8 flex flex-col justify-between hover:border-[#245BDB]/50 transition-all duration-300">
+              <div className="rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black p-8 flex flex-col justify-between hover:border-[#245BDB]/50 transition-all duration-300">
                 <div>
                   <div className="flex items-center justify-between mb-6">
                     <div className="h-12 w-12 rounded-xl bg-[#245BDB]/10 dark:bg-[#245BDB]/15 border border-[#245BDB]/25 flex items-center justify-center text-[#245BDB] dark:text-[#3B82F6]">
                       <Globe className="h-6 w-6" />
                     </div>
-                    <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 dark:bg-[#11151D] border border-emerald-500/25 dark:border-[#181D29] text-emerald-600 dark:text-emerald-400">
+                    <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 dark:bg-black border border-emerald-500/25 dark:border-[#181D29] text-emerald-600 dark:text-emerald-400">
                       High Anonymity
                     </span>
                   </div>
@@ -271,13 +271,13 @@ export default async function HomePage() {
                 </Button>
               </div>
 
-              <div className="rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] p-8 flex flex-col justify-between hover:border-[#1677FF]/50 transition-all duration-300">
+              <div className="rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black p-8 flex flex-col justify-between hover:border-[#1677FF]/50 transition-all duration-300">
                 <div>
                   <div className="flex items-center justify-between mb-6">
                     <div className="h-12 w-12 rounded-xl bg-[#1677FF]/10 dark:bg-[#1677FF]/15 border border-[#1677FF]/25 flex items-center justify-center text-[#1677FF]">
                       <Server className="h-6 w-6" />
                     </div>
-                    <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-blue-500/10 dark:bg-[#11151D] border border-blue-500/25 dark:border-[#181D29] text-[#245BDB] dark:text-[#3B82F6]">
+                    <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-blue-500/10 dark:bg-black border border-blue-500/25 dark:border-[#181D29] text-[#245BDB] dark:text-[#3B82F6]">
                       Dedicated IPs
                     </span>
                   </div>
@@ -315,7 +315,7 @@ export default async function HomePage() {
 
                 <Button
                   variant="outline"
-                  className="w-full h-11 text-xs font-bold uppercase tracking-wider border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#11151D] hover:bg-slate-50 dark:hover:bg-[#181D29] text-slate-900 dark:text-white rounded-lg transition-all"
+                  className="w-full h-11 text-xs font-bold uppercase tracking-wider border-slate-200 dark:border-[#181D29] bg-white dark:bg-black hover:bg-slate-50 dark:hover:bg-zinc-900 text-slate-900 dark:text-white rounded-lg transition-all"
                   asChild
                 >
                   <Link href="/buy?category=static_isp">
@@ -377,7 +377,7 @@ export default async function HomePage() {
                 return (
                   <div
                     key={item.title}
-                    className="p-6 rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12]"
+                    className="p-6 rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black"
                   >
                     <div className="h-10 w-10 rounded-lg bg-[#245BDB]/10 dark:bg-[#245BDB]/15 border border-[#245BDB]/25 flex items-center justify-center text-[#245BDB] dark:text-[#3B82F6] mb-4">
                       <Icon className="h-5 w-5" />
@@ -401,7 +401,7 @@ export default async function HomePage() {
             </div>
 
             <div className="grid md:grid-cols-3 gap-8">
-              <div className="p-6 rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] text-center">
+              <div className="p-6 rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black text-center">
                 <div className="h-12 w-12 rounded-full bg-[#245BDB] text-white font-black text-lg flex items-center justify-center mx-auto mb-5 shadow-lg shadow-blue-600/30">
                   1
                 </div>
@@ -411,7 +411,7 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              <div className="p-6 rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] text-center">
+              <div className="p-6 rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black text-center">
                 <div className="h-12 w-12 rounded-full bg-[#1677FF] text-white font-black text-lg flex items-center justify-center mx-auto mb-5 shadow-lg shadow-blue-500/30">
                   2
                 </div>
@@ -421,7 +421,7 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              <div className="p-6 rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] text-center">
+              <div className="p-6 rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black text-center">
                 <div className="h-12 w-12 rounded-full bg-[#3B82F6] text-white font-black text-lg flex items-center justify-center mx-auto mb-5 shadow-lg shadow-blue-400/30">
                   3
                 </div>
@@ -450,7 +450,7 @@ export default async function HomePage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="w-fit text-xs font-semibold border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#11151D] hover:bg-slate-50 dark:hover:bg-[#181D29] text-slate-800 dark:text-slate-200"
+                  className="w-fit text-xs font-semibold border-slate-200 dark:border-[#181D29] bg-white dark:bg-black hover:bg-slate-50 dark:hover:bg-zinc-900 text-slate-800 dark:text-slate-200"
                   asChild
                 >
                   <Link href="/pricing">
@@ -464,12 +464,12 @@ export default async function HomePage() {
                 {pricingPackages.map((pkg) => (
                   <div
                     key={pkg._id.toString()}
-                    className="p-5 rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] hover:border-[#245BDB]/50 transition-all flex items-center justify-between"
+                    className="p-5 rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black hover:border-[#245BDB]/50 transition-all flex items-center justify-between"
                   >
                     <div>
                       <div className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                         <span>{pkg.country}</span>
-                        <span className="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29] text-slate-600 dark:text-slate-400 font-mono">
+                        <span className="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-black border border-slate-200 dark:border-[#181D29] text-slate-600 dark:text-slate-400 font-mono">
                           {pkg.countryCode}
                         </span>
                       </div>
@@ -515,7 +515,7 @@ export default async function HomePage() {
               {faqs.map((faq, idx) => (
                 <div
                   key={idx}
-                  className="rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] p-5 sm:p-6"
+                  className="rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black p-5 sm:p-6"
                 >
                   <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
                     <HelpCircle className="h-4 w-4 text-[#245BDB] dark:text-[#3B82F6] flex-shrink-0" />
@@ -553,7 +553,7 @@ export default async function HomePage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="w-full sm:w-auto h-12 px-8 text-xs font-bold uppercase tracking-wider border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#11151D] hover:bg-slate-50 dark:hover:bg-[#181D29] text-slate-900 dark:text-white rounded-lg"
+                className="w-full sm:w-auto h-12 px-8 text-xs font-bold uppercase tracking-wider border-slate-200 dark:border-[#181D29] bg-white dark:bg-black hover:bg-slate-50 dark:hover:bg-zinc-900 text-slate-900 dark:text-white rounded-lg"
                 asChild
               >
                 <Link href="/support">Contact Support</Link>

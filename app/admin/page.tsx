@@ -27,7 +27,7 @@ export default async function AdminPage() {
             </div>
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-2 border border-slate-300 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] hover:bg-slate-100 dark:hover:bg-[#11151D] text-slate-700 dark:text-zinc-300 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors w-fit"
+              className="inline-flex items-center gap-2 border border-slate-300 dark:border-[#181D29] bg-white dark:bg-black hover:bg-slate-100 dark:hover:bg-zinc-900 text-slate-700 dark:text-zinc-300 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors w-fit"
             >
               <LayoutDashboard className="h-4 w-4" />
               Customer Workspace
