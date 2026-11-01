@@ -8,10 +8,6 @@ import { PageLoader } from "@/components/ui/infusion-spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { 
   Wallet, 
-  TrendingUp, 
-  CheckCircle2, 
-  Clock, 
-  Loader2, 
   Receipt, 
   Search,
   PlusCircle,
@@ -20,7 +16,6 @@ import {
   Check,
   Eye,
   X,
-  ExternalLink,
   Smartphone,
   Coins,
   ShieldCheck,
@@ -337,57 +332,62 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
   }
 
   return (
-    <div className="space-y-4 sm:space-y-5">
-      {/* 1. THREE 9PROXY-STYLE TABS HEADER (MANAGE, DEPOSIT RECORD, TRANSACTION RECORD) */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-zinc-800 pb-0 overflow-x-auto no-scrollbar">
-        {/* Tab 1: Manage */}
-        <button
-          type="button"
-          onClick={() => handleTabChange("manage")}
-          className={`pb-3.5 px-2 text-sm sm:text-base font-bold transition-all relative shrink-0 cursor-pointer ${
-            activeTab === "manage"
-              ? "text-slate-900 dark:text-white"
-              : "text-slate-400 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-white"
-          }`}
-        >
-          <span>Manage</span>
-          {activeTab === "manage" && (
-            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#245BDB] dark:bg-[#0A84FF] rounded-full" />
-          )}
-        </button>
+    <div className="w-full">
+      {/* 1. THREE 9PROXY-STYLE TABS HEADER (STICKY IMMEDIATELY BELOW TOP FIXED HEADER) */}
+      <div className="sticky top-16 z-30 bg-white/95 dark:bg-black/95 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800 -mt-4 sm:-mt-6 -mx-4 sm:-mx-6 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto flex items-center gap-6 sm:gap-8 overflow-x-auto no-scrollbar">
+          {/* Tab 1: Manage */}
+          <button
+            type="button"
+            onClick={() => handleTabChange("manage")}
+            className={`py-3.5 px-1 text-sm sm:text-base font-bold transition-all relative shrink-0 cursor-pointer ${
+              activeTab === "manage"
+                ? "text-slate-900 dark:text-white"
+                : "text-slate-400 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-white"
+            }`}
+          >
+            <span>Manage</span>
+            {activeTab === "manage" && (
+              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#245BDB] dark:bg-[#0A84FF] rounded-full" />
+            )}
+          </button>
 
-        {/* Tab 2: Deposit Record */}
-        <button
-          type="button"
-          onClick={() => handleTabChange("deposit-record")}
-          className={`pb-3.5 px-2 text-sm sm:text-base font-bold transition-all relative shrink-0 cursor-pointer ${
-            activeTab === "deposit-record"
-              ? "text-slate-900 dark:text-white"
-              : "text-slate-400 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-white"
-          }`}
-        >
-          <span>Deposit Record</span>
-          {activeTab === "deposit-record" && (
-            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#245BDB] dark:bg-[#0A84FF] rounded-full" />
-          )}
-        </button>
+          {/* Tab 2: Deposit Record */}
+          <button
+            type="button"
+            onClick={() => handleTabChange("deposit-record")}
+            className={`py-3.5 px-1 text-sm sm:text-base font-bold transition-all relative shrink-0 cursor-pointer ${
+              activeTab === "deposit-record"
+                ? "text-slate-900 dark:text-white"
+                : "text-slate-400 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-white"
+            }`}
+          >
+            <span>Deposit Record</span>
+            {activeTab === "deposit-record" && (
+              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#245BDB] dark:bg-[#0A84FF] rounded-full" />
+            )}
+          </button>
 
-        {/* Tab 3: Transaction Record */}
-        <button
-          type="button"
-          onClick={() => handleTabChange("transaction-record")}
-          className={`pb-3.5 px-2 text-sm sm:text-base font-bold transition-all relative shrink-0 cursor-pointer ${
-            activeTab === "transaction-record"
-              ? "text-slate-900 dark:text-white"
-              : "text-slate-400 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-white"
-          }`}
-        >
-          <span>Transaction Record</span>
-          {activeTab === "transaction-record" && (
-            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#245BDB] dark:bg-[#0A84FF] rounded-full" />
-          )}
-        </button>
+          {/* Tab 3: Transaction Record */}
+          <button
+            type="button"
+            onClick={() => handleTabChange("transaction-record")}
+            className={`py-3.5 px-1 text-sm sm:text-base font-bold transition-all relative shrink-0 cursor-pointer ${
+              activeTab === "transaction-record"
+                ? "text-slate-900 dark:text-white"
+                : "text-slate-400 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-white"
+            }`}
+          >
+            <span>Transaction Record</span>
+            {activeTab === "transaction-record" && (
+              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#245BDB] dark:bg-[#0A84FF] rounded-full" />
+            )}
+          </button>
+        </div>
       </div>
+
+      {/* Main Tab Panels Container */}
+      <div className="max-w-7xl mx-auto pt-4 sm:pt-6 space-y-4 sm:space-y-6">
 
       {/* ========================================================================= */}
       {/* TAB 1: MANAGE VIEW                                                        */}
@@ -434,190 +434,80 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
             </div>
           </div>
 
-          {/* 4 KPI Cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-            {/* KPI 1 */}
-            <div className="bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 p-4 rounded-xl flex flex-col justify-between h-24 sm:h-26">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 dark:text-zinc-400 uppercase tracking-wider">
-                  Wallet Balance
-                </span>
-                <div className="h-7 w-7 rounded-lg bg-[#2E90FA]/10 text-[#2E90FA] flex items-center justify-center">
-                  <Wallet className="h-3.5 w-3.5" />
+          {/* Quick Recharge Method Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Method 1: M-Pesa STK */}
+            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black p-5 sm:p-6 flex flex-col justify-between space-y-4 hover:border-emerald-500/40 transition-colors">
+              <div className="flex items-start gap-3.5">
+                <div className="h-11 w-11 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-[#4ADE80] border border-emerald-500/20 flex items-center justify-center shrink-0">
+                  <Smartphone className="h-5 w-5" />
                 </div>
-              </div>
-              <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">
-                KES {(overview.balance || 0).toLocaleString()}
-              </h3>
-            </div>
-
-            {/* KPI 2 */}
-            <div className="bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 p-4 rounded-xl flex flex-col justify-between h-24 sm:h-26">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 dark:text-zinc-400 uppercase tracking-wider">
-                  Total Deposited
-                </span>
-                <div className="h-7 w-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-[#4ADE80] flex items-center justify-center">
-                  <TrendingUp className="h-3.5 w-3.5" />
-                </div>
-              </div>
-              <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">
-                KES {(overview.totalDeposits || 0).toLocaleString()}
-              </h3>
-            </div>
-
-            {/* KPI 3 */}
-            <div className="bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 p-4 rounded-xl flex flex-col justify-between h-24 sm:h-26">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 dark:text-zinc-400 uppercase tracking-wider">
-                  Completed Deposits
-                </span>
-                <div className="h-7 w-7 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                </div>
-              </div>
-              <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">
-                {overview.successfulDepositsCount}
-              </h3>
-            </div>
-
-            {/* KPI 4 */}
-            <div className="bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 p-4 rounded-xl flex flex-col justify-between h-24 sm:h-26">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 dark:text-zinc-400 uppercase tracking-wider">
-                  Pending Operations
-                </span>
-                <div className="h-7 w-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-[#FBBF24] flex items-center justify-center">
-                  <Clock className="h-3.5 w-3.5" />
-                </div>
-              </div>
-              <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">
-                {overview.pendingTransactionsCount}
-              </h3>
-            </div>
-          </div>
-
-          {/* Quick Shortcuts & Recent Ledger Row */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
-            {/* Left Box: Recent Deposits Preview */}
-            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black p-4 sm:p-5 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <div>
-                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Recent Deposits</h3>
-                    <p className="text-[11px] text-slate-400">Latest wallet top-ups</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleTabChange("deposit-record")}
-                    className="text-xs font-bold text-[#245BDB] dark:text-[#3B82F6] hover:underline flex items-center gap-1 cursor-pointer"
-                  >
-                    <span>View All</span>
-                    <ArrowUpRight className="h-3 w-3" />
-                  </button>
-                </div>
-
-                {allDepositRecords.slice(0, 4).length === 0 ? (
-                  <div className="py-8 text-center border border-dashed border-slate-200 dark:border-zinc-850 rounded-xl">
-                    <p className="text-xs text-slate-400">No deposit records yet.</p>
-                    <button
-                      type="button"
-                      onClick={() => openRecharge("mpesa")}
-                      className="mt-2 text-xs font-bold text-[#245BDB] dark:text-[#3B82F6] hover:underline cursor-pointer"
-                    >
-                      Make your first deposit &rarr;
-                    </button>
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {allDepositRecords.slice(0, 4).map((d) => (
-                      <div
-                        key={d.id}
-                        className="p-2.5 rounded-xl border border-slate-100 dark:border-zinc-850 bg-slate-50/50 dark:bg-zinc-950 flex items-center justify-between"
-                      >
-                        <div className="min-w-0 pr-2">
-                          <div className="flex items-center gap-2">
-                            {d.paymentMethod === "mpesa" ? (
-                              <Smartphone className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-                            ) : (
-                              <Coins className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-                            )}
-                            <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                              {d.reference}
-                            </span>
-                          </div>
-                          <span className="text-[10px] text-slate-400 block mt-0.5">
-                            {new Date(d.createdAt).toLocaleDateString()}
-                          </span>
-                        </div>
-                        <div className="text-right shrink-0">
-                          <span className="text-xs font-extrabold text-emerald-600 dark:text-[#4ADE80] block">
-                            +KES {d.amount.toLocaleString()}
-                          </span>
-                          <span className="text-[10px]">{getStatusBadge(d.status)}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Right Box: Quick Buy & Recharges */}
-            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black p-4 sm:p-5 flex flex-col justify-between">
-              <div>
-                <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mb-1">
-                  Deploy Proxies from Balance
-                </h3>
-                <p className="text-[11px] text-slate-400 mb-3">
-                  Use your wallet balance for instant, zero-wait proxy activation.
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <Link
-                    href="/buy?category=fb_marketplace"
-                    className="p-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950 hover:border-blue-500/50 transition-all text-left group"
-                  >
-                    <span className="text-[11px] font-extrabold text-slate-900 dark:text-white block group-hover:text-blue-500">
-                      FB Marketplace
-                    </span>
-                    <span className="text-[10px] text-slate-400 block mt-0.5">Dedicated residential</span>
-                  </Link>
-
-                  <Link
-                    href="/buy?category=residential"
-                    className="p-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950 hover:border-emerald-500/50 transition-all text-left group"
-                  >
-                    <span className="text-[11px] font-extrabold text-slate-900 dark:text-white block group-hover:text-emerald-500">
-                      Residential Proxies
-                    </span>
-                    <span className="text-[10px] text-slate-400 block mt-0.5">Rotating IP pool</span>
-                  </Link>
-
-                  <Link
-                    href="/buy?category=static_isp"
-                    className="p-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950 hover:border-amber-500/50 transition-all text-left group"
-                  >
-                    <span className="text-[11px] font-extrabold text-slate-900 dark:text-white block group-hover:text-amber-500">
-                      Static ISP Proxies
-                    </span>
-                    <span className="text-[10px] text-slate-400 block mt-0.5">30-day dedicated IP</span>
-                  </Link>
+                <div className="space-y-1">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                    Safaricom M-Pesa STK Push
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
+                    Instant automated prompt sent directly to your phone. Amount entered in <span className="text-emerald-600 dark:text-[#4ADE80] font-bold">KES</span>. Funds credited immediately upon PIN confirmation.
+                  </p>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 dark:border-zinc-850 mt-4 flex items-center justify-between">
-                <span className="text-xs text-slate-400 font-medium">Need crypto deposit?</span>
+              <div className="pt-3 flex items-center justify-between border-t border-slate-100 dark:border-zinc-850">
+                <span className="text-[11px] font-semibold text-slate-400">Min: KES 10 • Instant STK</span>
                 <button
                   type="button"
-                  onClick={() => openRecharge("ltc")}
-                  className="text-xs font-bold text-amber-500 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  onClick={() => openRecharge("mpesa")}
+                  className="h-9 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Coins className="h-3.5 w-3.5" />
-                  <span>Recharge via USDT / LTC</span>
+                  <PlusCircle className="h-3.5 w-3.5" />
+                  <span>Recharge KES</span>
                 </button>
               </div>
             </div>
+
+            {/* Method 2: Cryptocurrency (USDT / LTC) */}
+            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black p-5 sm:p-6 flex flex-col justify-between space-y-4 hover:border-amber-500/40 transition-colors">
+              <div className="flex items-start gap-3.5">
+                <div className="h-11 w-11 rounded-xl bg-amber-500/10 text-amber-600 dark:text-[#FBBF24] border border-amber-500/20 flex items-center justify-center shrink-0">
+                  <Coins className="h-5 w-5" />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                    Cryptocurrency (USDT / LTC)
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
+                    Deposit via Tether (USDT) or Litecoin (LTC). Amount entered in <span className="text-amber-600 dark:text-[#FBBF24] font-bold">USDT</span>. Automated blockchain conversion to wallet balance.
+                  </p>
+                </div>
+              </div>
+
+              <div className="pt-3 flex items-center justify-between border-t border-slate-100 dark:border-zinc-850">
+                <span className="text-[11px] font-semibold text-slate-400">Min: $1 USDT • Blockchain</span>
+                <button
+                  type="button"
+                  onClick={() => openRecharge("ltc")}
+                  className="h-9 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                >
+                  <PlusCircle className="h-3.5 w-3.5" />
+                  <span>Recharge USDT</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Security Note & Link */}
+          <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2.5 text-slate-600 dark:text-zinc-400">
+              <ShieldCheck className="h-4 w-4 text-[#245BDB] dark:text-[#3B82F6] shrink-0" />
+              <span>Wallet balance never expires. Use anytime for instant proxy or email orders.</span>
+            </div>
+            <Link
+              href="/buy"
+              className="text-xs font-bold text-[#245BDB] dark:text-[#3B82F6] hover:underline flex items-center gap-1 shrink-0"
+            >
+              <span>Go to Proxy Store</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
         </div>
       )}
@@ -1028,6 +918,7 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
           </div>
         </div>
       )}
+      </div>
 
       {/* ========================================================================= */}
       {/* RECHARGE / DEPOSIT MODAL                                                  */}
