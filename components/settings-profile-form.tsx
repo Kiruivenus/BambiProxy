@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { updateProfile } from "@/app/dashboard/settings/actions"
-import { Loader2 } from "lucide-react"
+import { Loader2, User, Mail, Lock, CheckCircle2 } from "lucide-react"
 import { useToast } from "@/components/ui/use-toast"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
@@ -63,49 +63,70 @@ export function SettingsProfileForm({ user }: SettingsProfileFormProps) {
   }
 
   return (
-    <div className="bg-white dark:bg-[#141519] rounded-2xl border border-slate-200 dark:border-[#22252C] p-4 sm:p-5">
-      <h2 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-[#22252C] pb-3 mb-4">
-        Personal Information
-      </h2>
+    <div className="bg-white dark:bg-[#141519] rounded-2xl border border-slate-200 dark:border-[#22252C] p-4 sm:p-6 transition-all shadow-xs">
+      <div className="border-b border-slate-100 dark:border-[#22252C] pb-3.5 mb-5 flex items-center justify-between">
+        <div>
+          <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <User className="h-4 w-4 text-[#2E90FA]" />
+            <span>Personal Information</span>
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-[#8E95A2] mt-0.5">
+            Update your public profile display name and account details.
+          </p>
+        </div>
+      </div>
       
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3.5 max-w-xl">
-        <div className="space-y-1.5">
-          <Label htmlFor="email" className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
-            Email Address
-          </Label>
-          <Input
-            id="email"
-            type="email"
-            value={user.email}
-            disabled
-            className="bg-slate-50 dark:bg-[#181A20] text-slate-500 dark:text-zinc-400 cursor-not-allowed w-full h-9 sm:h-10 rounded-xl border border-slate-200 dark:border-[#262934] px-3.5 text-xs font-medium"
-          />
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Email Address (Read-only) */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="email" className="text-xs font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-1.5">
+                <Mail className="h-3.5 w-3.5 text-slate-400" />
+                Email Address
+              </Label>
+              <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 flex items-center gap-1">
+                <Lock className="h-2.5 w-2.5" />
+                Primary ID
+              </span>
+            </div>
+            <Input
+              id="email"
+              type="email"
+              value={user.email}
+              disabled
+              className="bg-slate-50/70 dark:bg-[#111318] text-slate-600 dark:text-zinc-400 cursor-not-allowed w-full h-10 sm:h-11 rounded-xl border border-slate-200 dark:border-[#262934] px-3.5 text-xs sm:text-sm font-medium"
+            />
+          </div>
+
+          {/* Full Name */}
+          <div className="space-y-1.5">
+            <Label htmlFor="name" className="text-xs font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-1.5">
+              <User className="h-3.5 w-3.5 text-slate-400" />
+              Full Name
+            </Label>
+            <Input
+              id="name"
+              {...form.register("name")}
+              placeholder="e.g. John Doe"
+              className="w-full h-10 sm:h-11 bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#262934] rounded-xl px-3.5 text-xs sm:text-sm text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-blue-500/20"
+            />
+            {form.formState.errors.name && (
+              <p className="text-xs text-destructive font-medium">{form.formState.errors.name.message}</p>
+            )}
+          </div>
         </div>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="name" className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
-            Full Name
-          </Label>
-          <Input
-            id="name"
-            {...form.register("name")}
-            className="w-full h-9 sm:h-10 bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#262934] rounded-xl px-3.5 text-xs text-slate-900 dark:text-white font-medium focus:ring-1 focus:ring-blue-500"
-          />
-          {form.formState.errors.name && (
-            <p className="text-xs text-destructive font-medium">{form.formState.errors.name.message}</p>
-          )}
-        </div>
-
-        <div className="pt-1">
+        <div className="flex justify-end pt-2">
           <Button 
             type="submit" 
             disabled={isPending}
-            className="bg-[#245BDB] hover:bg-[#1677FF] text-white font-bold text-xs px-4 h-8 sm:h-9 rounded-xl transition-all cursor-pointer"
+            className="w-full sm:w-auto bg-[#245BDB] hover:bg-[#1D74F2] text-white font-bold text-xs sm:text-sm px-5 h-10 rounded-xl transition-all shadow-sm shadow-blue-500/20 cursor-pointer"
           >
             {isPending ? (
               <>
-                <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                Saving...
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Saving Changes...
               </>
             ) : (
               "Save Changes"
