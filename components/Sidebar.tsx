@@ -17,6 +17,7 @@ import {
   LifeBuoy,
   Send,
   Ticket,
+  Bell,
   ChevronUp,
   X,
 } from "lucide-react"
@@ -133,6 +134,7 @@ export function Sidebar({
     { label: "Order History", href: "/dashboard/orders", icon: ReceiptText },
     { label: "Support Tickets", href: "/dashboard?tab=tickets", icon: Ticket },
     { label: "Proxy Wallet", href: "/dashboard/wallet", icon: Wallet },
+    { label: "Notifications", href: "/dashboard/notifications", icon: Bell },
     { label: "My Account", href: "/dashboard/settings", icon: CircleUser },
     ...(isAdmin ? [{ label: "Admin Console", href: "/admin", icon: Shield }] : []),
   ]

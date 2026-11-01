@@ -538,13 +538,13 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
                 </div>
 
                 {/* Right: Time Filter + Method Filter + Refresh Button */}
-                <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
                   {/* Time Filter Select */}
                   <select
                     value={timeFilter}
                     onChange={(e) => setTimeFilter(e.target.value as TimeFilter)}
                     aria-label="Filter deposit time range"
-                    className="h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-black text-xs font-semibold text-slate-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                    className="flex-1 sm:flex-none h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-black text-xs font-semibold text-slate-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
                   >
                     <option value="all">All time</option>
                     <option value="7d">Last 7 days</option>
@@ -557,7 +557,7 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
                     value={methodFilter}
                     onChange={(e) => setMethodFilter(e.target.value)}
                     aria-label="Filter deposit payment method"
-                    className="h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-black text-xs font-semibold text-slate-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                    className="flex-1 sm:flex-none h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-black text-xs font-semibold text-slate-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
                   >
                     <option value="all">All Methods</option>
                     <option value="mpesa">M-Pesa</option>
@@ -616,119 +616,198 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
                   </div>
                 </div>
               ) : (
-                <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-zinc-800">
-                  <Table>
-                    <TableHeader>
-                      <TableRow className="border-b border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-black hover:bg-transparent">
-                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5 pl-4">
-                          Transaction ID
-                        </TableHead>
-                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
-                          Payment Method
-                        </TableHead>
-                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
-                          Amount
-                        </TableHead>
-                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
-                          Package
-                        </TableHead>
-                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
-                          Payment Time
-                        </TableHead>
-                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
-                          Status
-                        </TableHead>
-                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5 pr-4 text-right">
-                          Operate
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {filteredDeposits.map((item) => {
-                        const date = new Date(item.createdAt)
-                        const formattedTime = date.toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })
+                <>
+                  {/* MOBILE CARD VIEW (ZERO HORIZONTAL SCROLL ON SMARTPHONES) */}
+                  <div className="block md:hidden space-y-2.5">
+                    {filteredDeposits.map((item) => {
+                      const date = new Date(item.createdAt)
+                      const formattedTime = date.toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })
 
-                        return (
-                          <TableRow
-                            key={item.id}
-                            className="hover:bg-slate-50 dark:hover:bg-zinc-900/60 transition-colors border-b border-slate-100 dark:border-zinc-850 last:border-0"
-                          >
-                            {/* Transaction ID */}
-                            <TableCell className="py-3 pl-4">
-                              <div className="flex items-center gap-1.5 font-mono">
-                                <span className="text-xs font-bold text-slate-900 dark:text-white truncate max-w-[130px] sm:max-w-[160px]">
-                                  {item.reference}
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => handleCopy(item.reference, item.id)}
-                                  title="Copy ID"
-                                  className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
-                                >
-                                  {copiedId === item.id ? (
-                                    <Check className="h-3 w-3 text-emerald-500" />
-                                  ) : (
-                                    <Copy className="h-3 w-3" />
-                                  )}
-                                </button>
-                              </div>
-                            </TableCell>
-
-                            {/* Payment Method */}
-                            <TableCell className="py-3">
+                      return (
+                        <div
+                          key={item.id}
+                          className="p-3 sm:p-3.5 rounded-xl border border-slate-200 dark:border-zinc-850 bg-slate-50/50 dark:bg-zinc-950/80 space-y-2.5"
+                        >
+                          {/* Row 1: Method Badge & Amount */}
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5 min-w-0">
                               {getPaymentMethodBadge(item.paymentMethod)}
-                            </TableCell>
+                              <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium truncate">
+                                {formatPackageName(item)}
+                              </span>
+                            </div>
+                            <div className="text-right shrink-0">
+                              <span className="text-xs sm:text-sm font-black text-emerald-600 dark:text-[#4ADE80]">
+                                +KES {item.amount.toLocaleString()}
+                              </span>
+                              {item.amountUsdt && (
+                                <span className="text-[10px] text-slate-400 font-semibold block">
+                                  ${item.amountUsdt} USDT
+                                </span>
+                              )}
+                            </div>
+                          </div>
 
-                            {/* Amount */}
-                            <TableCell className="py-3 text-xs font-black text-slate-900 dark:text-white">
-                              <div>
-                                <span>KES {item.amount.toLocaleString()}</span>
-                                {item.amountUsdt && (
-                                  <span className="text-[10px] text-slate-400 font-semibold block">
-                                    ${item.amountUsdt} USDT
-                                  </span>
-                                )}
-                              </div>
-                            </TableCell>
-
-                            {/* Package */}
-                            <TableCell className="py-3 text-xs text-slate-600 dark:text-zinc-300 font-medium">
-                              {formatPackageName(item)}
-                            </TableCell>
-
-                            {/* Payment Time */}
-                            <TableCell className="py-3 text-[11px] text-slate-500 dark:text-zinc-400 whitespace-nowrap">
-                              {formattedTime}
-                            </TableCell>
-
-                            {/* Status */}
-                            <TableCell className="py-3">
-                              {getStatusBadge(item.status)}
-                            </TableCell>
-
-                            {/* Operate */}
-                            <TableCell className="py-3 pr-4 text-right">
+                          {/* Row 2: Reference ID & Status */}
+                          <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-zinc-900">
+                            <div className="flex items-center gap-1.5 font-mono">
+                              <span className="text-xs font-bold text-slate-900 dark:text-white truncate max-w-[180px]">
+                                {item.reference}
+                              </span>
                               <button
                                 type="button"
-                                onClick={() => setSelectedTxDetail(item)}
-                                className="inline-flex items-center gap-1 text-xs font-bold text-[#245BDB] dark:text-[#3B82F6] hover:underline cursor-pointer"
+                                onClick={() => handleCopy(item.reference, item.id)}
+                                title="Copy ID"
+                                className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer p-0.5"
                               >
-                                <Eye className="h-3.5 w-3.5" />
-                                <span>View</span>
+                                {copiedId === item.id ? (
+                                  <Check className="h-3.5 w-3.5 text-emerald-500" />
+                                ) : (
+                                  <Copy className="h-3.5 w-3.5" />
+                                )}
                               </button>
-                            </TableCell>
-                          </TableRow>
-                        )
-                      })}
-                    </TableBody>
-                  </Table>
-                </div>
+                            </div>
+                            <div className="shrink-0">{getStatusBadge(item.status)}</div>
+                          </div>
+
+                          {/* Row 3: Timestamp & Details Trigger */}
+                          <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400 dark:text-zinc-500 pt-0.5">
+                            <span>{formattedTime}</span>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedTxDetail(item)}
+                              className="h-7 px-3 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-[#245BDB] dark:text-[#3B82F6] font-bold text-xs inline-flex items-center gap-1 transition-colors cursor-pointer"
+                            >
+                              <Eye className="h-3.5 w-3.5" />
+                              <span>View Details</span>
+                            </button>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+
+                  {/* DESKTOP TABLE VIEW (SHOWN ON TABLET & DESKTOP) */}
+                  <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200 dark:border-zinc-800">
+                    <Table>
+                      <TableHeader>
+                        <TableRow className="border-b border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-black hover:bg-transparent">
+                          <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5 pl-4">
+                            Transaction ID
+                          </TableHead>
+                          <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
+                            Payment Method
+                          </TableHead>
+                          <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
+                            Amount
+                          </TableHead>
+                          <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
+                            Package
+                          </TableHead>
+                          <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
+                            Payment Time
+                          </TableHead>
+                          <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
+                            Status
+                          </TableHead>
+                          <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5 pr-4 text-right">
+                            Operate
+                          </TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {filteredDeposits.map((item) => {
+                          const date = new Date(item.createdAt)
+                          const formattedTime = date.toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })
+
+                          return (
+                            <TableRow
+                              key={item.id}
+                              className="hover:bg-slate-50 dark:hover:bg-zinc-900/60 transition-colors border-b border-slate-100 dark:border-zinc-850 last:border-0"
+                            >
+                              {/* Transaction ID */}
+                              <TableCell className="py-3 pl-4">
+                                <div className="flex items-center gap-1.5 font-mono">
+                                  <span className="text-xs font-bold text-slate-900 dark:text-white truncate max-w-[130px] sm:max-w-[160px]">
+                                    {item.reference}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopy(item.reference, item.id)}
+                                    title="Copy ID"
+                                    className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                                  >
+                                    {copiedId === item.id ? (
+                                      <Check className="h-3 w-3 text-emerald-500" />
+                                    ) : (
+                                      <Copy className="h-3 w-3" />
+                                    )}
+                                  </button>
+                                </div>
+                              </TableCell>
+
+                              {/* Payment Method */}
+                              <TableCell className="py-3">
+                                {getPaymentMethodBadge(item.paymentMethod)}
+                              </TableCell>
+
+                              {/* Amount */}
+                              <TableCell className="py-3 text-xs font-black text-slate-900 dark:text-white">
+                                <div>
+                                  <span>KES {item.amount.toLocaleString()}</span>
+                                  {item.amountUsdt && (
+                                    <span className="text-[10px] text-slate-400 font-semibold block">
+                                      ${item.amountUsdt} USDT
+                                    </span>
+                                  )}
+                                </div>
+                              </TableCell>
+
+                              {/* Package */}
+                              <TableCell className="py-3 text-xs text-slate-600 dark:text-zinc-300 font-medium">
+                                {formatPackageName(item)}
+                              </TableCell>
+
+                              {/* Payment Time */}
+                              <TableCell className="py-3 text-[11px] text-slate-500 dark:text-zinc-400 whitespace-nowrap">
+                                {formattedTime}
+                              </TableCell>
+
+                              {/* Status */}
+                              <TableCell className="py-3">
+                                {getStatusBadge(item.status)}
+                              </TableCell>
+
+                              {/* Operate */}
+                              <TableCell className="py-3 pr-4 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedTxDetail(item)}
+                                  className="inline-flex items-center gap-1 text-xs font-bold text-[#245BDB] dark:text-[#3B82F6] hover:underline cursor-pointer"
+                                >
+                                  <Eye className="h-3.5 w-3.5" />
+                                  <span>View</span>
+                                </button>
+                              </TableCell>
+                            </TableRow>
+                          )
+                        })}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </>
               )}
             </div>
           </div>
@@ -761,12 +840,12 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
                   </button>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 w-full sm:w-auto">
                   <select
                     value={timeFilter}
                     onChange={(e) => setTimeFilter(e.target.value as TimeFilter)}
                     aria-label="Filter transaction time range"
-                    className="h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-black text-xs font-semibold text-slate-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                    className="flex-1 sm:flex-none h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-black text-xs font-semibold text-slate-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
                   >
                     <option value="all">All time</option>
                     <option value="7d">Last 7 days</option>
@@ -802,114 +881,205 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
                   </p>
                 </div>
               ) : (
-                <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-zinc-800">
-                  <Table>
-                    <TableHeader>
-                      <TableRow className="border-b border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-black hover:bg-transparent">
-                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5 pl-4">
-                          Transaction ID
-                        </TableHead>
-                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
-                          Type
-                        </TableHead>
-                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
-                          Amount
-                        </TableHead>
-                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
-                          Package / Description
-                        </TableHead>
-                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
-                          Payment Time
-                        </TableHead>
-                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
-                          Status
-                        </TableHead>
-                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5 pr-4 text-right">
-                          Operate
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {filteredTransactions.map((tx) => {
-                        const isCredit = tx.type === "deposit" || tx.type === "refund"
-                        const date = new Date(tx.createdAt)
-                        const formattedTime = date.toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })
+                <>
+                  {/* MOBILE CARD VIEW (ZERO HORIZONTAL SCROLL ON SMARTPHONES) */}
+                  <div className="block md:hidden space-y-2.5">
+                    {filteredTransactions.map((tx) => {
+                      const isCredit = tx.type === "deposit" || tx.type === "refund"
+                      const date = new Date(tx.createdAt)
+                      const formattedTime = date.toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })
 
-                        return (
-                          <TableRow
-                            key={tx.id}
-                            className="hover:bg-slate-50 dark:hover:bg-zinc-900/60 transition-colors border-b border-slate-100 dark:border-zinc-850 last:border-0"
-                          >
-                            <TableCell className="py-3 pl-4">
-                              <div className="flex items-center gap-1.5 font-mono">
-                                <span className="text-xs font-bold text-slate-900 dark:text-white truncate max-w-[130px] sm:max-w-[160px]">
-                                  {tx.reference}
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => handleCopy(tx.reference, tx.id)}
-                                  title="Copy ID"
-                                  className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
-                                >
-                                  {copiedId === tx.id ? (
-                                    <Check className="h-3 w-3 text-emerald-500" />
-                                  ) : (
-                                    <Copy className="h-3 w-3" />
-                                  )}
-                                </button>
-                              </div>
-                            </TableCell>
-
-                            <TableCell className="py-3">
-                              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold capitalize ${isCredit
-                                  ? "bg-emerald-500/10 text-emerald-600 dark:text-[#4ADE80] border border-emerald-500/20"
-                                  : "bg-blue-500/10 text-blue-600 dark:text-[#3B82F6] border border-blue-500/20"
-                                }`}>
+                      return (
+                        <div
+                          key={tx.id}
+                          className="p-3 sm:p-3.5 rounded-xl border border-slate-200 dark:border-zinc-850 bg-slate-50/50 dark:bg-zinc-950/80 space-y-2.5"
+                        >
+                          {/* Row 1: Type Badge & Amount */}
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span
+                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold capitalize ${
+                                  isCredit
+                                    ? "bg-emerald-500/10 text-emerald-600 dark:text-[#4ADE80] border border-emerald-500/20"
+                                    : "bg-blue-500/10 text-blue-600 dark:text-[#3B82F6] border border-blue-500/20"
+                                }`}
+                              >
                                 {isCredit ? <ArrowDownLeft className="h-3 w-3" /> : <ArrowUpRight className="h-3 w-3" />}
                                 <span>{tx.type}</span>
                               </span>
-                            </TableCell>
-
-                            <TableCell className="py-3 text-xs font-black">
-                              <span className={isCredit ? "text-emerald-600 dark:text-[#4ADE80]" : "text-slate-900 dark:text-white"}>
+                              <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium truncate">
+                                {formatPackageName(tx)}
+                              </span>
+                            </div>
+                            <div className="text-right shrink-0">
+                              <span
+                                className={`text-xs sm:text-sm font-black ${
+                                  isCredit ? "text-emerald-600 dark:text-[#4ADE80]" : "text-slate-900 dark:text-white"
+                                }`}
+                              >
                                 {isCredit ? "+" : "-"}KES {tx.amount.toLocaleString()}
                               </span>
-                            </TableCell>
+                            </div>
+                          </div>
 
-                            <TableCell className="py-3 text-xs text-slate-600 dark:text-zinc-300 font-medium">
-                              {formatPackageName(tx)}
-                            </TableCell>
-
-                            <TableCell className="py-3 text-[11px] text-slate-500 dark:text-zinc-400 whitespace-nowrap">
-                              {formattedTime}
-                            </TableCell>
-
-                            <TableCell className="py-3">
-                              {getStatusBadge(tx.status)}
-                            </TableCell>
-
-                            <TableCell className="py-3 pr-4 text-right">
+                          {/* Row 2: Reference ID & Status */}
+                          <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-zinc-900">
+                            <div className="flex items-center gap-1.5 font-mono">
+                              <span className="text-xs font-bold text-slate-900 dark:text-white truncate max-w-[180px]">
+                                {tx.reference}
+                              </span>
                               <button
                                 type="button"
-                                onClick={() => setSelectedTxDetail(tx)}
-                                className="inline-flex items-center gap-1 text-xs font-bold text-[#245BDB] dark:text-[#3B82F6] hover:underline cursor-pointer"
+                                onClick={() => handleCopy(tx.reference, tx.id)}
+                                title="Copy ID"
+                                className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer p-0.5"
                               >
-                                <Eye className="h-3.5 w-3.5" />
-                                <span>View</span>
+                                {copiedId === tx.id ? (
+                                  <Check className="h-3.5 w-3.5 text-emerald-500" />
+                                ) : (
+                                  <Copy className="h-3.5 w-3.5" />
+                                )}
                               </button>
-                            </TableCell>
-                          </TableRow>
-                        )
-                      })}
-                    </TableBody>
-                  </Table>
-                </div>
+                            </div>
+                            <div className="shrink-0">{getStatusBadge(tx.status)}</div>
+                          </div>
+
+                          {/* Row 3: Timestamp & Details Trigger */}
+                          <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400 dark:text-zinc-500 pt-0.5">
+                            <span>{formattedTime}</span>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedTxDetail(tx)}
+                              className="h-7 px-3 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-[#245BDB] dark:text-[#3B82F6] font-bold text-xs inline-flex items-center gap-1 transition-colors cursor-pointer"
+                            >
+                              <Eye className="h-3.5 w-3.5" />
+                              <span>View Details</span>
+                            </button>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+
+                  {/* DESKTOP TABLE VIEW (SHOWN ON TABLET & DESKTOP) */}
+                  <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200 dark:border-zinc-800">
+                    <Table>
+                      <TableHeader>
+                        <TableRow className="border-b border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-black hover:bg-transparent">
+                          <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5 pl-4">
+                            Transaction ID
+                          </TableHead>
+                          <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
+                            Type
+                          </TableHead>
+                          <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
+                            Amount
+                          </TableHead>
+                          <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
+                            Package / Description
+                          </TableHead>
+                          <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
+                            Payment Time
+                          </TableHead>
+                          <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
+                            Status
+                          </TableHead>
+                          <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5 pr-4 text-right">
+                            Operate
+                          </TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {filteredTransactions.map((tx) => {
+                          const isCredit = tx.type === "deposit" || tx.type === "refund"
+                          const date = new Date(tx.createdAt)
+                          const formattedTime = date.toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })
+
+                          return (
+                            <TableRow
+                              key={tx.id}
+                              className="hover:bg-slate-50 dark:hover:bg-zinc-900/60 transition-colors border-b border-slate-100 dark:border-zinc-850 last:border-0"
+                            >
+                              <TableCell className="py-3 pl-4">
+                                <div className="flex items-center gap-1.5 font-mono">
+                                  <span className="text-xs font-bold text-slate-900 dark:text-white truncate max-w-[130px] sm:max-w-[160px]">
+                                    {tx.reference}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopy(tx.reference, tx.id)}
+                                    title="Copy ID"
+                                    className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                                  >
+                                    {copiedId === tx.id ? (
+                                      <Check className="h-3 w-3 text-emerald-500" />
+                                    ) : (
+                                      <Copy className="h-3 w-3" />
+                                    )}
+                                  </button>
+                                </div>
+                              </TableCell>
+
+                              <TableCell className="py-3">
+                                <span
+                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold capitalize ${
+                                    isCredit
+                                      ? "bg-emerald-500/10 text-emerald-600 dark:text-[#4ADE80] border border-emerald-500/20"
+                                      : "bg-blue-500/10 text-blue-600 dark:text-[#3B82F6] border border-blue-500/20"
+                                  }`}
+                                >
+                                  {isCredit ? <ArrowDownLeft className="h-3 w-3" /> : <ArrowUpRight className="h-3 w-3" />}
+                                  <span>{tx.type}</span>
+                                </span>
+                              </TableCell>
+
+                              <TableCell className="py-3 text-xs font-black">
+                                <span className={isCredit ? "text-emerald-600 dark:text-[#4ADE80]" : "text-slate-900 dark:text-white"}>
+                                  {isCredit ? "+" : "-"}KES {tx.amount.toLocaleString()}
+                                </span>
+                              </TableCell>
+
+                              <TableCell className="py-3 text-xs text-slate-600 dark:text-zinc-300 font-medium">
+                                {formatPackageName(tx)}
+                              </TableCell>
+
+                              <TableCell className="py-3 text-[11px] text-slate-500 dark:text-zinc-400 whitespace-nowrap">
+                                {formattedTime}
+                              </TableCell>
+
+                              <TableCell className="py-3">
+                                {getStatusBadge(tx.status)}
+                              </TableCell>
+
+                              <TableCell className="py-3 pr-4 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedTxDetail(tx)}
+                                  className="inline-flex items-center gap-1 text-xs font-bold text-[#245BDB] dark:text-[#3B82F6] hover:underline cursor-pointer"
+                                >
+                                  <Eye className="h-3.5 w-3.5" />
+                                  <span>View</span>
+                                </button>
+                              </TableCell>
+                            </TableRow>
+                          )
+                        })}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </>
               )}
             </div>
           </div>
