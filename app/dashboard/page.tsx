@@ -6,13 +6,50 @@ import { getPlatformSettings } from "@/app/admin/platform-actions"
 import { WhatsappModal } from "@/components/whatsapp-modal"
 
 export default async function DashboardPage() {
-  const session = await getSession()
+  let session = null
+  try {
+    session = await getSession()
+  } catch (err: any) {
+    if (
+      err &&
+      typeof err === "object" &&
+      "digest" in err &&
+      (err.digest === "DYNAMIC_SERVER_USAGE" || err.digest?.startsWith?.("NEXT_"))
+    ) {
+      throw err
+    }
+    console.error("Dashboard session error:", err)
+  }
 
   if (!session) {
     redirect("/login")
   }
 
-  const platformSettings = await getPlatformSettings()
+  let platformSettings
+  try {
+    platformSettings = await getPlatformSettings()
+  } catch (err: any) {
+    if (
+      err &&
+      typeof err === "object" &&
+      "digest" in err &&
+      (err.digest === "DYNAMIC_SERVER_USAGE" || err.digest?.startsWith?.("NEXT_"))
+    ) {
+      throw err
+    }
+    console.error("Dashboard platform settings error:", err)
+    platformSettings = {
+      disableProxyPurchase: false,
+      disableMpesaDeposits: false,
+      disableEmailPurchase: false,
+      disableUserRegistration: false,
+      maintenanceMode: false,
+      companyName: "Bambi Proxy",
+      companyLogoUrl: "/logo-light.png",
+      showWhatsappModal: false,
+      whatsappGroupUrl: "",
+    }
+  }
 
   // Maintenance mode redirect for non-admins
   if (

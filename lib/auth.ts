@@ -75,18 +75,31 @@ export async function getSession(): Promise<{ user: User; session: Session } | n
 
   if (!token) return null
 
-  const db = await getDb()
-  const session = await db.collection<Session>("sessions").findOne({
-    token,
-    expiresAt: { $gt: new Date() },
-  })
+  try {
+    const db = await getDb()
+    const session = await db.collection<Session>("sessions").findOne({
+      token,
+      expiresAt: { $gt: new Date() },
+    })
 
-  if (!session) return null
+    if (!session) return null
 
-  const user = await db.collection<User>("users").findOne({ _id: session.userId })
-  if (!user) return null
+    const user = await db.collection<User>("users").findOne({ _id: session.userId })
+    if (!user) return null
 
-  return { user, session }
+    return { user, session }
+  } catch (err: any) {
+    if (
+      err &&
+      typeof err === "object" &&
+      "digest" in err &&
+      (err.digest === "DYNAMIC_SERVER_USAGE" || err.digest?.startsWith?.("NEXT_"))
+    ) {
+      throw err
+    }
+    console.error("getSession db error:", err)
+    return null
+  }
 }
 
 export async function destroySession(): Promise<void> {
@@ -100,8 +113,6 @@ export async function destroySession(): Promise<void> {
 
   cookieStore.delete("session_token")
 }
-
-
 
 export async function requireAuth(): Promise<User> {
   const session = await getSession()

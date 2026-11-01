@@ -1,7 +1,11 @@
 import { MongoClient, type Db } from "mongodb"
 
-const uri = process.env.MONGODB_URI || ""
-const options = {}
+const options = {
+  maxPoolSize: 10,
+  serverSelectionTimeoutMS: 10000,
+  socketTimeoutMS: 45000,
+  family: 4, // Enforce IPv4 to avoid Windows Node 24 DNS resolution errors
+}
 
 let client: MongoClient | null = null
 let clientPromise: Promise<MongoClient> | null = null
@@ -19,23 +23,40 @@ function getClientPromise(): Promise<MongoClient> {
     return clientPromise
   }
 
-  if (process.env.NODE_ENV === "development") {
-    if (!global._mongoClientPromise) {
-      client = new MongoClient(process.env.MONGODB_URI, options)
-      global._mongoClientPromise = client.connect()
-    }
-    clientPromise = global._mongoClientPromise
-  } else {
-    client = new MongoClient(process.env.MONGODB_URI, options)
-    clientPromise = client.connect()
-  }
+  const newClient = new MongoClient(process.env.MONGODB_URI, options)
+  client = newClient
 
-  return clientPromise
+  const p = newClient.connect().catch((err) => {
+    // If connection rejects, reset cache so subsequent attempts can reconnect
+    clientPromise = null
+    client = null
+    if (typeof global !== "undefined" && global._mongoClientPromise) {
+      global._mongoClientPromise = undefined
+    }
+    throw err
+  })
+
+  if (process.env.NODE_ENV === "development") {
+    global._mongoClientPromise = p
+  }
+  clientPromise = p
+
+  return p
 }
 
 export async function getDb(): Promise<Db> {
-  const client = await getClientPromise()
-  return client.db("venproxy")
+  try {
+    const activeClient = await getClientPromise()
+    return activeClient.db("venproxy")
+  } catch (err) {
+    // Reset cached promise on failure
+    clientPromise = null
+    client = null
+    if (typeof global !== "undefined" && global._mongoClientPromise) {
+      global._mongoClientPromise = undefined
+    }
+    throw err
+  }
 }
 
 export async function generateUnique4DigitCode(db: Db): Promise<string> {

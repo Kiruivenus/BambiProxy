@@ -6,9 +6,9 @@ import Link from "next/link"
 import { RechargeModal } from "@/components/recharge-modal"
 import { PageLoader } from "@/components/ui/infusion-spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { 
-  Wallet, 
-  Receipt, 
+import {
+  Wallet,
+  Receipt,
   Search,
   PlusCircle,
   RotateCw,
@@ -68,11 +68,11 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
 
   // Read initial tab from URL query (?tab=deposit-record etc.)
   const tabParam = searchParams?.get("tab")
-  const initialTab: TabType = 
-    tabParam === "deposit-record" 
-      ? "deposit-record" 
-      : tabParam === "transaction-record" 
-        ? "transaction-record" 
+  const initialTab: TabType =
+    tabParam === "deposit-record"
+      ? "deposit-record"
+      : tabParam === "transaction-record"
+        ? "transaction-record"
         : "manage"
 
   const [activeTab, setActiveTab] = useState<TabType>(initialTab)
@@ -334,17 +334,16 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
   return (
     <div className="w-full">
       {/* 1. THREE 9PROXY-STYLE TABS HEADER (STICKY IMMEDIATELY BELOW TOP FIXED HEADER) */}
-      <div className="sticky top-16 z-30 bg-white/95 dark:bg-black/95 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800 -mt-4 sm:-mt-6 -mx-4 sm:-mx-6 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto flex items-center gap-6 sm:gap-8 overflow-x-auto no-scrollbar">
+      <div className="sticky top-16 z-30 bg-white/95 dark:bg-black/95 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800 px-3 sm:px-5 md:px-6">
+        <div className="w-full flex items-center gap-6 sm:gap-8 overflow-x-auto no-scrollbar">
           {/* Tab 1: Manage */}
           <button
             type="button"
             onClick={() => handleTabChange("manage")}
-            className={`py-3.5 px-1 text-sm sm:text-base font-bold transition-all relative shrink-0 cursor-pointer ${
-              activeTab === "manage"
+            className={`py-3.5 px-1 text-sm sm:text-base font-bold transition-all relative shrink-0 cursor-pointer ${activeTab === "manage"
                 ? "text-slate-900 dark:text-white"
                 : "text-slate-400 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-white"
-            }`}
+              }`}
           >
             <span>Manage</span>
             {activeTab === "manage" && (
@@ -356,11 +355,10 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
           <button
             type="button"
             onClick={() => handleTabChange("deposit-record")}
-            className={`py-3.5 px-1 text-sm sm:text-base font-bold transition-all relative shrink-0 cursor-pointer ${
-              activeTab === "deposit-record"
+            className={`py-3.5 px-1 text-sm sm:text-base font-bold transition-all relative shrink-0 cursor-pointer ${activeTab === "deposit-record"
                 ? "text-slate-900 dark:text-white"
                 : "text-slate-400 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-white"
-            }`}
+              }`}
           >
             <span>Deposit Record</span>
             {activeTab === "deposit-record" && (
@@ -372,11 +370,10 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
           <button
             type="button"
             onClick={() => handleTabChange("transaction-record")}
-            className={`py-3.5 px-1 text-sm sm:text-base font-bold transition-all relative shrink-0 cursor-pointer ${
-              activeTab === "transaction-record"
+            className={`py-3.5 px-1 text-sm sm:text-base font-bold transition-all relative shrink-0 cursor-pointer ${activeTab === "transaction-record"
                 ? "text-slate-900 dark:text-white"
                 : "text-slate-400 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-white"
-            }`}
+              }`}
           >
             <span>Transaction Record</span>
             {activeTab === "transaction-record" && (
@@ -386,538 +383,537 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
         </div>
       </div>
 
-      {/* Main Tab Panels Container */}
-      <div className="max-w-7xl mx-auto pt-4 sm:pt-6 space-y-4 sm:space-y-6">
+      {/* Main Tab Panels Container (Full-Width, No Side Gaps) */}
+      <div className="w-full px-3 sm:px-5 md:px-6 pt-3 sm:pt-4 space-y-4 pb-12">
 
-      {/* ========================================================================= */}
-      {/* TAB 1: MANAGE VIEW                                                        */}
-      {/* ========================================================================= */}
-      {activeTab === "manage" && (
-        <div className="space-y-4 sm:space-y-5 animate-in fade-in duration-200">
-          {/* Hero Available Balance Card with Prominent Recharge Trigger */}
-          <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5">
-            <div className="space-y-1.5">
-              <span className="text-[11px] sm:text-xs font-bold text-slate-400 dark:text-zinc-400 uppercase tracking-wider block">
-                Current Available Balance
-              </span>
-              <div className="flex items-baseline gap-3 flex-wrap">
-                <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-                  KES {(overview.balance || 0).toLocaleString()}
-                </h2>
-                <span className="text-xs sm:text-sm font-semibold text-slate-400 dark:text-zinc-500">
-                  ≈ ${(overview.balance / 130).toFixed(2)} USD
+        {/* ========================================================================= */}
+        {/* TAB 1: MANAGE VIEW                                                        */}
+        {/* ========================================================================= */}
+        {activeTab === "manage" && (
+          <div className="space-y-4 sm:space-y-5 animate-in fade-in duration-200">
+            {/* Hero Available Balance Card with Prominent Recharge Trigger */}
+            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5">
+              <div className="space-y-1.5">
+                <span className="text-[11px] sm:text-xs font-bold text-slate-400 dark:text-zinc-400 uppercase tracking-wider block">
+                  Current Available Balance
                 </span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-md pt-0.5">
-                Funds are immediately deducted when purchasing proxies or emails. Top up any time via automated M-Pesa or Cryptocurrency.
-              </p>
-            </div>
-
-            {/* Quick Action Buttons */}
-            <div className="flex items-center gap-2.5 shrink-0 flex-wrap sm:flex-nowrap">
-              <button
-                type="button"
-                onClick={() => openRecharge("mpesa")}
-                className="h-11 px-5 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] active:scale-[0.98] text-white text-xs sm:text-sm font-extrabold tracking-wide shadow-md shadow-blue-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer select-none"
-              >
-                <PlusCircle className="h-4 w-4" />
-                <span>Recharge / Deposit</span>
-              </button>
-
-              <Link
-                href="/buy"
-                className="h-11 px-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black hover:bg-slate-50 dark:hover:bg-zinc-900 text-slate-800 dark:text-white text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 select-none"
-              >
-                <ShoppingBag className="h-4 w-4 text-[#245BDB] dark:text-[#3B82F6]" />
-                <span>Buy Proxies</span>
-              </Link>
-            </div>
-          </div>
-
-          {/* Quick Recharge Method Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Method 1: M-Pesa STK */}
-            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black p-5 sm:p-6 flex flex-col justify-between space-y-4 hover:border-emerald-500/40 transition-colors">
-              <div className="flex items-start gap-3.5">
-                <div className="h-11 w-11 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-[#4ADE80] border border-emerald-500/20 flex items-center justify-center shrink-0">
-                  <Smartphone className="h-5 w-5" />
+                <div className="flex items-baseline gap-3 flex-wrap">
+                  <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+                    KES {(overview.balance || 0).toLocaleString()}
+                  </h2>
+                  <span className="text-xs sm:text-sm font-semibold text-slate-400 dark:text-zinc-500">
+                    ≈ ${(overview.balance / 130).toFixed(2)} USD
+                  </span>
                 </div>
-                <div className="space-y-1">
-                  <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                    Safaricom M-Pesa STK Push
-                  </h3>
-                  <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-                    Instant automated prompt sent directly to your phone. Amount entered in <span className="text-emerald-600 dark:text-[#4ADE80] font-bold">KES</span>. Funds credited immediately upon PIN confirmation.
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-3 flex items-center justify-between border-t border-slate-100 dark:border-zinc-850">
-                <span className="text-[11px] font-semibold text-slate-400">Min: KES 10 • Instant STK</span>
-                <button
-                  type="button"
-                  onClick={() => openRecharge("mpesa")}
-                  className="h-9 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
-                >
-                  <PlusCircle className="h-3.5 w-3.5" />
-                  <span>Recharge KES</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Method 2: Cryptocurrency (USDT / LTC) */}
-            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black p-5 sm:p-6 flex flex-col justify-between space-y-4 hover:border-amber-500/40 transition-colors">
-              <div className="flex items-start gap-3.5">
-                <div className="h-11 w-11 rounded-xl bg-amber-500/10 text-amber-600 dark:text-[#FBBF24] border border-amber-500/20 flex items-center justify-center shrink-0">
-                  <Coins className="h-5 w-5" />
-                </div>
-                <div className="space-y-1">
-                  <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                    Cryptocurrency (USDT / LTC)
-                  </h3>
-                  <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-                    Deposit via Tether (USDT) or Litecoin (LTC). Amount entered in <span className="text-amber-600 dark:text-[#FBBF24] font-bold">USDT</span>. Automated blockchain conversion to wallet balance.
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-3 flex items-center justify-between border-t border-slate-100 dark:border-zinc-850">
-                <span className="text-[11px] font-semibold text-slate-400">Min: $1 USDT • Blockchain</span>
-                <button
-                  type="button"
-                  onClick={() => openRecharge("ltc")}
-                  className="h-9 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
-                >
-                  <PlusCircle className="h-3.5 w-3.5" />
-                  <span>Recharge USDT</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Security Note & Link */}
-          <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2.5 text-slate-600 dark:text-zinc-400">
-              <ShieldCheck className="h-4 w-4 text-[#245BDB] dark:text-[#3B82F6] shrink-0" />
-              <span>Wallet balance never expires. Use anytime for instant proxy or email orders.</span>
-            </div>
-            <Link
-              href="/buy"
-              className="text-xs font-bold text-[#245BDB] dark:text-[#3B82F6] hover:underline flex items-center gap-1 shrink-0"
-            >
-              <span>Go to Proxy Store</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* TAB 2: DEPOSIT RECORD (MATCHES USER ATTACHED SCREENSHOTS 1 & 2)            */}
-      {/* ========================================================================= */}
-      {activeTab === "deposit-record" && (
-        <div className="space-y-4 animate-in fade-in duration-200">
-          <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black p-4 sm:p-5 shadow-xs">
-            {/* Top Filter Bar Matching Screenshot 1 & 2 */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              {/* Left: Search ID with Blue Magnifying Glass Button */}
-              <div className="flex items-center gap-1.5 w-full sm:w-80">
-                <div className="relative flex-1">
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search ID, Ref, TxID..."
-                    className="w-full h-9 pl-3.5 pr-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-black text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500 font-medium"
-                  />
-                </div>
-                <button
-                  type="button"
-                  aria-label="Search deposits"
-                  className="h-9 w-9 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white flex items-center justify-center shrink-0 transition-colors shadow-xs cursor-pointer"
-                >
-                  <Search className="h-4 w-4" />
-                </button>
-              </div>
-
-              {/* Right: Time Filter + Method Filter + Refresh Button */}
-              <div className="flex items-center gap-2 flex-wrap">
-                {/* Time Filter Select */}
-                <select
-                  value={timeFilter}
-                  onChange={(e) => setTimeFilter(e.target.value as TimeFilter)}
-                  aria-label="Filter deposit time range"
-                  className="h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-black text-xs font-semibold text-slate-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
-                >
-                  <option value="all">All time</option>
-                  <option value="7d">Last 7 days</option>
-                  <option value="30d">Last 30 days</option>
-                  <option value="90d">Last 90 days</option>
-                </select>
-
-                {/* Method Filter */}
-                <select
-                  value={methodFilter}
-                  onChange={(e) => setMethodFilter(e.target.value)}
-                  aria-label="Filter deposit payment method"
-                  className="h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-black text-xs font-semibold text-slate-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
-                >
-                  <option value="all">All Methods</option>
-                  <option value="mpesa">M-Pesa</option>
-                  <option value="ltc">Litecoin (LTC)</option>
-                </select>
-
-                {/* Refresh Button */}
-                <button
-                  type="button"
-                  onClick={() => fetchData(true)}
-                  disabled={refreshing}
-                  title="Refresh records"
-                  className="h-9 w-9 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-black hover:bg-slate-100 dark:hover:bg-zinc-900 text-slate-600 dark:text-zinc-300 flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-50"
-                >
-                  <RotateCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-                </button>
-
-                {/* Deposit Trigger */}
-                <button
-                  type="button"
-                  onClick={() => openRecharge("mpesa")}
-                  className="h-9 px-3.5 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer shrink-0"
-                >
-                  <PlusCircle className="h-3.5 w-3.5" />
-                  <span>Deposit</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Table Content */}
-            {loading ? (
-              <div className="py-16 text-center">
-                <PageLoader message="Loading deposit records..." size="sm" variant="brand" className="min-h-0 py-0" />
-              </div>
-            ) : filteredDeposits.length === 0 ? (
-              /* EMPTY STATE MATCHING ATTACHED SCREENSHOT 1 & 2 */
-              <div className="py-14 sm:py-20 text-center space-y-3">
-                <div className="h-16 w-16 sm:h-20 sm:w-20 mx-auto rounded-full bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-slate-400 dark:text-zinc-600 select-none">
-                  <Receipt className="h-8 w-8 sm:h-9 sm:w-9 stroke-[1.5]" />
-                </div>
-                <h4 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                  No Usage Data
-                </h4>
-                <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-sm mx-auto leading-relaxed">
-                  The data will be automatically updated once you start using proxies or make a deposit.
+                <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-md pt-0.5">
+                  Funds are immediately deducted when purchasing proxies or emails. Top up any time via automated M-Pesa or Cryptocurrency.
                 </p>
-                <div className="pt-2">
+              </div>
+
+              {/* Quick Action Buttons */}
+              <div className="flex items-center gap-2.5 shrink-0 flex-wrap sm:flex-nowrap">
+                <button
+                  type="button"
+                  onClick={() => openRecharge("mpesa")}
+                  className="h-11 px-5 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] active:scale-[0.98] text-white text-xs sm:text-sm font-extrabold tracking-wide shadow-md shadow-blue-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer select-none"
+                >
+                  <PlusCircle className="h-4 w-4" />
+                  <span>Recharge / Deposit</span>
+                </button>
+
+                <Link
+                  href="/buy"
+                  className="h-11 px-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black hover:bg-slate-50 dark:hover:bg-zinc-900 text-slate-800 dark:text-white text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 select-none"
+                >
+                  <ShoppingBag className="h-4 w-4 text-[#245BDB] dark:text-[#3B82F6]" />
+                  <span>Buy Proxies</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Quick Recharge Method Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Method 1: M-Pesa STK */}
+              <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black p-5 sm:p-6 flex flex-col justify-between space-y-4 hover:border-emerald-500/40 transition-colors">
+                <div className="flex items-start gap-3.5">
+                  <div className="h-11 w-11 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-[#4ADE80] border border-emerald-500/20 flex items-center justify-center shrink-0">
+                    <Smartphone className="h-5 w-5" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                      Safaricom M-Pesa STK Push
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
+                      Instant automated prompt sent directly to your phone. Amount entered in <span className="text-emerald-600 dark:text-[#4ADE80] font-bold">KES</span>. Funds credited immediately upon PIN confirmation.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-3 flex items-center justify-between border-t border-slate-100 dark:border-zinc-850">
+                  <span className="text-[11px] font-semibold text-slate-400">Min: KES 10 • Instant STK</span>
                   <button
                     type="button"
                     onClick={() => openRecharge("mpesa")}
-                    className="h-9.5 px-5 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white text-xs font-bold transition-all shadow-xs inline-flex items-center gap-1.5 cursor-pointer"
+                    className="h-9 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
                   >
-                    <PlusCircle className="h-4 w-4" />
-                    <span>Deposit Now</span>
+                    <PlusCircle className="h-3.5 w-3.5" />
+                    <span>Recharge KES</span>
                   </button>
                 </div>
               </div>
-            ) : (
-              <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-zinc-800">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="border-b border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-black hover:bg-transparent">
-                      <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5 pl-4">
-                        Transaction ID
-                      </TableHead>
-                      <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
-                        Payment Method
-                      </TableHead>
-                      <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
-                        Amount
-                      </TableHead>
-                      <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
-                        Package
-                      </TableHead>
-                      <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
-                        Payment Time
-                      </TableHead>
-                      <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
-                        Status
-                      </TableHead>
-                      <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5 pr-4 text-right">
-                        Operate
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredDeposits.map((item) => {
-                      const date = new Date(item.createdAt)
-                      const formattedTime = date.toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })
 
-                      return (
-                        <TableRow
-                          key={item.id}
-                          className="hover:bg-slate-50 dark:hover:bg-zinc-900/60 transition-colors border-b border-slate-100 dark:border-zinc-850 last:border-0"
-                        >
-                          {/* Transaction ID */}
-                          <TableCell className="py-3 pl-4">
-                            <div className="flex items-center gap-1.5 font-mono">
-                              <span className="text-xs font-bold text-slate-900 dark:text-white truncate max-w-[130px] sm:max-w-[160px]">
-                                {item.reference}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => handleCopy(item.reference, item.id)}
-                                title="Copy ID"
-                                className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
-                              >
-                                {copiedId === item.id ? (
-                                  <Check className="h-3 w-3 text-emerald-500" />
-                                ) : (
-                                  <Copy className="h-3 w-3" />
-                                )}
-                              </button>
-                            </div>
-                          </TableCell>
-
-                          {/* Payment Method */}
-                          <TableCell className="py-3">
-                            {getPaymentMethodBadge(item.paymentMethod)}
-                          </TableCell>
-
-                          {/* Amount */}
-                          <TableCell className="py-3 text-xs font-black text-slate-900 dark:text-white">
-                            <div>
-                              <span>KES {item.amount.toLocaleString()}</span>
-                              {item.amountUsdt && (
-                                <span className="text-[10px] text-slate-400 font-semibold block">
-                                  ${item.amountUsdt} USDT
-                                </span>
-                              )}
-                            </div>
-                          </TableCell>
-
-                          {/* Package */}
-                          <TableCell className="py-3 text-xs text-slate-600 dark:text-zinc-300 font-medium">
-                            {formatPackageName(item)}
-                          </TableCell>
-
-                          {/* Payment Time */}
-                          <TableCell className="py-3 text-[11px] text-slate-500 dark:text-zinc-400 whitespace-nowrap">
-                            {formattedTime}
-                          </TableCell>
-
-                          {/* Status */}
-                          <TableCell className="py-3">
-                            {getStatusBadge(item.status)}
-                          </TableCell>
-
-                          {/* Operate */}
-                          <TableCell className="py-3 pr-4 text-right">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedTxDetail(item)}
-                              className="inline-flex items-center gap-1 text-xs font-bold text-[#245BDB] dark:text-[#3B82F6] hover:underline cursor-pointer"
-                            >
-                              <Eye className="h-3.5 w-3.5" />
-                              <span>View</span>
-                            </button>
-                          </TableCell>
-                        </TableRow>
-                      )
-                    })}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* TAB 3: TRANSACTION RECORD (FULL AUDIT LEDGER)                             */}
-      {/* ========================================================================= */}
-      {activeTab === "transaction-record" && (
-        <div className="space-y-4 animate-in fade-in duration-200">
-          <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black p-4 sm:p-5 shadow-xs">
-            {/* Top Toolbar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <div className="flex items-center gap-1.5 w-full sm:w-80">
-                <div className="relative flex-1">
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search by ID, Type, Receipt..."
-                    className="w-full h-9 pl-3.5 pr-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-black text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500 font-medium"
-                  />
+              {/* Method 2: Cryptocurrency (USDT / LTC) */}
+              <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black p-5 sm:p-6 flex flex-col justify-between space-y-4 hover:border-amber-500/40 transition-colors">
+                <div className="flex items-start gap-3.5">
+                  <div className="h-11 w-11 rounded-xl bg-amber-500/10 text-amber-600 dark:text-[#FBBF24] border border-amber-500/20 flex items-center justify-center shrink-0">
+                    <Coins className="h-5 w-5" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                      Cryptocurrency (USDT / LTC)
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
+                      Deposit via Tether (USDT) or Litecoin (LTC). Amount entered in <span className="text-amber-600 dark:text-[#FBBF24] font-bold">USDT</span>. Automated blockchain conversion to wallet balance.
+                    </p>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  aria-label="Search transactions"
-                  className="h-9 w-9 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white flex items-center justify-center shrink-0 transition-colors shadow-xs cursor-pointer"
-                >
-                  <Search className="h-4 w-4" />
-                </button>
-              </div>
 
-              <div className="flex items-center gap-2">
-                <select
-                  value={timeFilter}
-                  onChange={(e) => setTimeFilter(e.target.value as TimeFilter)}
-                  aria-label="Filter transaction time range"
-                  className="h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-black text-xs font-semibold text-slate-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
-                >
-                  <option value="all">All time</option>
-                  <option value="7d">Last 7 days</option>
-                  <option value="30d">Last 30 days</option>
-                  <option value="90d">Last 90 days</option>
-                </select>
-
-                <button
-                  type="button"
-                  onClick={() => fetchData(true)}
-                  disabled={refreshing}
-                  title="Refresh records"
-                  className="h-9 w-9 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-black hover:bg-slate-100 dark:hover:bg-zinc-900 text-slate-600 dark:text-zinc-300 flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-50"
-                >
-                  <RotateCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-                </button>
+                <div className="pt-3 flex items-center justify-between border-t border-slate-100 dark:border-zinc-850">
+                  <span className="text-[11px] font-semibold text-slate-400">Min: $1 USDT • Blockchain</span>
+                  <button
+                    type="button"
+                    onClick={() => openRecharge("ltc")}
+                    className="h-9 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <PlusCircle className="h-3.5 w-3.5" />
+                    <span>Recharge USDT</span>
+                  </button>
+                </div>
               </div>
             </div>
 
-            {/* Table Content */}
-            {loading ? (
-              <div className="py-16 text-center">
-                <PageLoader message="Loading transaction records..." size="sm" variant="brand" className="min-h-0 py-0" />
+            {/* Security Note & Link */}
+            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2.5 text-slate-600 dark:text-zinc-400">
+                <ShieldCheck className="h-4 w-4 text-[#245BDB] dark:text-[#3B82F6] shrink-0" />
+                <span>Wallet balance never expires. Use anytime for instant proxy or email orders.</span>
               </div>
-            ) : filteredTransactions.length === 0 ? (
-              <div className="py-14 sm:py-20 text-center space-y-2">
-                <Receipt className="h-10 w-10 text-slate-400 mx-auto mb-1 stroke-[1.5]" />
-                <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                  No Transactions Recorded
-                </h4>
-                <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-sm mx-auto">
-                  Your complete audit ledger of proxy purchases, deposits, and refunds will appear here.
-                </p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-zinc-800">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="border-b border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-black hover:bg-transparent">
-                      <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5 pl-4">
-                        Transaction ID
-                      </TableHead>
-                      <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
-                        Type
-                      </TableHead>
-                      <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
-                        Amount
-                      </TableHead>
-                      <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
-                        Package / Description
-                      </TableHead>
-                      <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
-                        Payment Time
-                      </TableHead>
-                      <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
-                        Status
-                      </TableHead>
-                      <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5 pr-4 text-right">
-                        Operate
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredTransactions.map((tx) => {
-                      const isCredit = tx.type === "deposit" || tx.type === "refund"
-                      const date = new Date(tx.createdAt)
-                      const formattedTime = date.toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })
+              <Link
+                href="/buy"
+                className="text-xs font-bold text-[#245BDB] dark:text-[#3B82F6] hover:underline flex items-center gap-1 shrink-0"
+              >
+                <span>Go to Proxy Store</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+        )}
 
-                      return (
-                        <TableRow
-                          key={tx.id}
-                          className="hover:bg-slate-50 dark:hover:bg-zinc-900/60 transition-colors border-b border-slate-100 dark:border-zinc-850 last:border-0"
-                        >
-                          <TableCell className="py-3 pl-4">
-                            <div className="flex items-center gap-1.5 font-mono">
-                              <span className="text-xs font-bold text-slate-900 dark:text-white truncate max-w-[130px] sm:max-w-[160px]">
-                                {tx.reference}
-                              </span>
+        {/* ========================================================================= */}
+        {/* TAB 2: DEPOSIT RECORD (MATCHES USER ATTACHED SCREENSHOTS 1 & 2)            */}
+        {/* ========================================================================= */}
+        {activeTab === "deposit-record" && (
+          <div className="space-y-4 animate-in fade-in duration-200">
+            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black p-4 sm:p-5 shadow-xs">
+              {/* Top Filter Bar Matching Screenshot 1 & 2 */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                {/* Left: Search ID with Blue Magnifying Glass Button */}
+                <div className="flex items-center gap-1.5 w-full sm:w-80">
+                  <div className="relative flex-1">
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search ID, Ref, TxID..."
+                      className="w-full h-9 pl-3.5 pr-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-black text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500 font-medium"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Search deposits"
+                    className="h-9 w-9 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white flex items-center justify-center shrink-0 transition-colors shadow-xs cursor-pointer"
+                  >
+                    <Search className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {/* Right: Time Filter + Method Filter + Refresh Button */}
+                <div className="flex items-center gap-2 flex-wrap">
+                  {/* Time Filter Select */}
+                  <select
+                    value={timeFilter}
+                    onChange={(e) => setTimeFilter(e.target.value as TimeFilter)}
+                    aria-label="Filter deposit time range"
+                    className="h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-black text-xs font-semibold text-slate-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                  >
+                    <option value="all">All time</option>
+                    <option value="7d">Last 7 days</option>
+                    <option value="30d">Last 30 days</option>
+                    <option value="90d">Last 90 days</option>
+                  </select>
+
+                  {/* Method Filter */}
+                  <select
+                    value={methodFilter}
+                    onChange={(e) => setMethodFilter(e.target.value)}
+                    aria-label="Filter deposit payment method"
+                    className="h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-black text-xs font-semibold text-slate-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                  >
+                    <option value="all">All Methods</option>
+                    <option value="mpesa">M-Pesa</option>
+                    <option value="ltc">Litecoin (LTC)</option>
+                  </select>
+
+                  {/* Refresh Button */}
+                  <button
+                    type="button"
+                    onClick={() => fetchData(true)}
+                    disabled={refreshing}
+                    title="Refresh records"
+                    className="h-9 w-9 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-black hover:bg-slate-100 dark:hover:bg-zinc-900 text-slate-600 dark:text-zinc-300 flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+                  >
+                    <RotateCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+                  </button>
+
+                  {/* Deposit Trigger */}
+                  <button
+                    type="button"
+                    onClick={() => openRecharge("mpesa")}
+                    className="h-9 px-3.5 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer shrink-0"
+                  >
+                    <PlusCircle className="h-3.5 w-3.5" />
+                    <span>Deposit</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Table Content */}
+              {loading ? (
+                <div className="py-16 text-center">
+                  <PageLoader message="Loading deposit records..." size="sm" variant="brand" className="min-h-0 py-0" />
+                </div>
+              ) : filteredDeposits.length === 0 ? (
+                /* EMPTY STATE MATCHING ATTACHED SCREENSHOT 1 & 2 */
+                <div className="py-14 sm:py-20 text-center space-y-3">
+                  <div className="h-16 w-16 sm:h-20 sm:w-20 mx-auto rounded-full bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-slate-400 dark:text-zinc-600 select-none">
+                    <Receipt className="h-8 w-8 sm:h-9 sm:w-9 stroke-[1.5]" />
+                  </div>
+                  <h4 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                    No Usage Data
+                  </h4>
+                  <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-sm mx-auto leading-relaxed">
+                    The data will be automatically updated once you start using proxies or make a deposit.
+                  </p>
+                  <div className="pt-2">
+                    <button
+                      type="button"
+                      onClick={() => openRecharge("mpesa")}
+                      className="h-9.5 px-5 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white text-xs font-bold transition-all shadow-xs inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <PlusCircle className="h-4 w-4" />
+                      <span>Deposit Now</span>
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-zinc-800">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="border-b border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-black hover:bg-transparent">
+                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5 pl-4">
+                          Transaction ID
+                        </TableHead>
+                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
+                          Payment Method
+                        </TableHead>
+                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
+                          Amount
+                        </TableHead>
+                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
+                          Package
+                        </TableHead>
+                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
+                          Payment Time
+                        </TableHead>
+                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
+                          Status
+                        </TableHead>
+                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5 pr-4 text-right">
+                          Operate
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredDeposits.map((item) => {
+                        const date = new Date(item.createdAt)
+                        const formattedTime = date.toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })
+
+                        return (
+                          <TableRow
+                            key={item.id}
+                            className="hover:bg-slate-50 dark:hover:bg-zinc-900/60 transition-colors border-b border-slate-100 dark:border-zinc-850 last:border-0"
+                          >
+                            {/* Transaction ID */}
+                            <TableCell className="py-3 pl-4">
+                              <div className="flex items-center gap-1.5 font-mono">
+                                <span className="text-xs font-bold text-slate-900 dark:text-white truncate max-w-[130px] sm:max-w-[160px]">
+                                  {item.reference}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopy(item.reference, item.id)}
+                                  title="Copy ID"
+                                  className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                                >
+                                  {copiedId === item.id ? (
+                                    <Check className="h-3 w-3 text-emerald-500" />
+                                  ) : (
+                                    <Copy className="h-3 w-3" />
+                                  )}
+                                </button>
+                              </div>
+                            </TableCell>
+
+                            {/* Payment Method */}
+                            <TableCell className="py-3">
+                              {getPaymentMethodBadge(item.paymentMethod)}
+                            </TableCell>
+
+                            {/* Amount */}
+                            <TableCell className="py-3 text-xs font-black text-slate-900 dark:text-white">
+                              <div>
+                                <span>KES {item.amount.toLocaleString()}</span>
+                                {item.amountUsdt && (
+                                  <span className="text-[10px] text-slate-400 font-semibold block">
+                                    ${item.amountUsdt} USDT
+                                  </span>
+                                )}
+                              </div>
+                            </TableCell>
+
+                            {/* Package */}
+                            <TableCell className="py-3 text-xs text-slate-600 dark:text-zinc-300 font-medium">
+                              {formatPackageName(item)}
+                            </TableCell>
+
+                            {/* Payment Time */}
+                            <TableCell className="py-3 text-[11px] text-slate-500 dark:text-zinc-400 whitespace-nowrap">
+                              {formattedTime}
+                            </TableCell>
+
+                            {/* Status */}
+                            <TableCell className="py-3">
+                              {getStatusBadge(item.status)}
+                            </TableCell>
+
+                            {/* Operate */}
+                            <TableCell className="py-3 pr-4 text-right">
                               <button
                                 type="button"
-                                onClick={() => handleCopy(tx.reference, tx.id)}
-                                title="Copy ID"
-                                className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                                onClick={() => setSelectedTxDetail(item)}
+                                className="inline-flex items-center gap-1 text-xs font-bold text-[#245BDB] dark:text-[#3B82F6] hover:underline cursor-pointer"
                               >
-                                {copiedId === tx.id ? (
-                                  <Check className="h-3 w-3 text-emerald-500" />
-                                ) : (
-                                  <Copy className="h-3 w-3" />
-                                )}
+                                <Eye className="h-3.5 w-3.5" />
+                                <span>View</span>
                               </button>
-                            </div>
-                          </TableCell>
-
-                          <TableCell className="py-3">
-                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold capitalize ${
-                              isCredit
-                                ? "bg-emerald-500/10 text-emerald-600 dark:text-[#4ADE80] border border-emerald-500/20"
-                                : "bg-blue-500/10 text-blue-600 dark:text-[#3B82F6] border border-blue-500/20"
-                            }`}>
-                              {isCredit ? <ArrowDownLeft className="h-3 w-3" /> : <ArrowUpRight className="h-3 w-3" />}
-                              <span>{tx.type}</span>
-                            </span>
-                          </TableCell>
-
-                          <TableCell className="py-3 text-xs font-black">
-                            <span className={isCredit ? "text-emerald-600 dark:text-[#4ADE80]" : "text-slate-900 dark:text-white"}>
-                              {isCredit ? "+" : "-"}KES {tx.amount.toLocaleString()}
-                            </span>
-                          </TableCell>
-
-                          <TableCell className="py-3 text-xs text-slate-600 dark:text-zinc-300 font-medium">
-                            {formatPackageName(tx)}
-                          </TableCell>
-
-                          <TableCell className="py-3 text-[11px] text-slate-500 dark:text-zinc-400 whitespace-nowrap">
-                            {formattedTime}
-                          </TableCell>
-
-                          <TableCell className="py-3">
-                            {getStatusBadge(tx.status)}
-                          </TableCell>
-
-                          <TableCell className="py-3 pr-4 text-right">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedTxDetail(tx)}
-                              className="inline-flex items-center gap-1 text-xs font-bold text-[#245BDB] dark:text-[#3B82F6] hover:underline cursor-pointer"
-                            >
-                              <Eye className="h-3.5 w-3.5" />
-                              <span>View</span>
-                            </button>
-                          </TableCell>
-                        </TableRow>
-                      )
-                    })}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
+                            </TableCell>
+                          </TableRow>
+                        )
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+
+        {/* ========================================================================= */}
+        {/* TAB 3: TRANSACTION RECORD (FULL AUDIT LEDGER)                             */}
+        {/* ========================================================================= */}
+        {activeTab === "transaction-record" && (
+          <div className="space-y-4 animate-in fade-in duration-200">
+            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black p-4 sm:p-5 shadow-xs">
+              {/* Top Toolbar */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div className="flex items-center gap-1.5 w-full sm:w-80">
+                  <div className="relative flex-1">
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search by ID, Type, Receipt..."
+                      className="w-full h-9 pl-3.5 pr-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-black text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500 font-medium"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Search transactions"
+                    className="h-9 w-9 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white flex items-center justify-center shrink-0 transition-colors shadow-xs cursor-pointer"
+                  >
+                    <Search className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <select
+                    value={timeFilter}
+                    onChange={(e) => setTimeFilter(e.target.value as TimeFilter)}
+                    aria-label="Filter transaction time range"
+                    className="h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-black text-xs font-semibold text-slate-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                  >
+                    <option value="all">All time</option>
+                    <option value="7d">Last 7 days</option>
+                    <option value="30d">Last 30 days</option>
+                    <option value="90d">Last 90 days</option>
+                  </select>
+
+                  <button
+                    type="button"
+                    onClick={() => fetchData(true)}
+                    disabled={refreshing}
+                    title="Refresh records"
+                    className="h-9 w-9 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-black hover:bg-slate-100 dark:hover:bg-zinc-900 text-slate-600 dark:text-zinc-300 flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+                  >
+                    <RotateCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Table Content */}
+              {loading ? (
+                <div className="py-16 text-center">
+                  <PageLoader message="Loading transaction records..." size="sm" variant="brand" className="min-h-0 py-0" />
+                </div>
+              ) : filteredTransactions.length === 0 ? (
+                <div className="py-14 sm:py-20 text-center space-y-2">
+                  <Receipt className="h-10 w-10 text-slate-400 mx-auto mb-1 stroke-[1.5]" />
+                  <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                    No Transactions Recorded
+                  </h4>
+                  <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-sm mx-auto">
+                    Your complete audit ledger of proxy purchases, deposits, and refunds will appear here.
+                  </p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-zinc-800">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="border-b border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-black hover:bg-transparent">
+                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5 pl-4">
+                          Transaction ID
+                        </TableHead>
+                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
+                          Type
+                        </TableHead>
+                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
+                          Amount
+                        </TableHead>
+                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
+                          Package / Description
+                        </TableHead>
+                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
+                          Payment Time
+                        </TableHead>
+                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5">
+                          Status
+                        </TableHead>
+                        <TableHead className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase py-3.5 pr-4 text-right">
+                          Operate
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredTransactions.map((tx) => {
+                        const isCredit = tx.type === "deposit" || tx.type === "refund"
+                        const date = new Date(tx.createdAt)
+                        const formattedTime = date.toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })
+
+                        return (
+                          <TableRow
+                            key={tx.id}
+                            className="hover:bg-slate-50 dark:hover:bg-zinc-900/60 transition-colors border-b border-slate-100 dark:border-zinc-850 last:border-0"
+                          >
+                            <TableCell className="py-3 pl-4">
+                              <div className="flex items-center gap-1.5 font-mono">
+                                <span className="text-xs font-bold text-slate-900 dark:text-white truncate max-w-[130px] sm:max-w-[160px]">
+                                  {tx.reference}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopy(tx.reference, tx.id)}
+                                  title="Copy ID"
+                                  className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                                >
+                                  {copiedId === tx.id ? (
+                                    <Check className="h-3 w-3 text-emerald-500" />
+                                  ) : (
+                                    <Copy className="h-3 w-3" />
+                                  )}
+                                </button>
+                              </div>
+                            </TableCell>
+
+                            <TableCell className="py-3">
+                              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold capitalize ${isCredit
+                                  ? "bg-emerald-500/10 text-emerald-600 dark:text-[#4ADE80] border border-emerald-500/20"
+                                  : "bg-blue-500/10 text-blue-600 dark:text-[#3B82F6] border border-blue-500/20"
+                                }`}>
+                                {isCredit ? <ArrowDownLeft className="h-3 w-3" /> : <ArrowUpRight className="h-3 w-3" />}
+                                <span>{tx.type}</span>
+                              </span>
+                            </TableCell>
+
+                            <TableCell className="py-3 text-xs font-black">
+                              <span className={isCredit ? "text-emerald-600 dark:text-[#4ADE80]" : "text-slate-900 dark:text-white"}>
+                                {isCredit ? "+" : "-"}KES {tx.amount.toLocaleString()}
+                              </span>
+                            </TableCell>
+
+                            <TableCell className="py-3 text-xs text-slate-600 dark:text-zinc-300 font-medium">
+                              {formatPackageName(tx)}
+                            </TableCell>
+
+                            <TableCell className="py-3 text-[11px] text-slate-500 dark:text-zinc-400 whitespace-nowrap">
+                              {formattedTime}
+                            </TableCell>
+
+                            <TableCell className="py-3">
+                              {getStatusBadge(tx.status)}
+                            </TableCell>
+
+                            <TableCell className="py-3 pr-4 text-right">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedTxDetail(tx)}
+                                className="inline-flex items-center gap-1 text-xs font-bold text-[#245BDB] dark:text-[#3B82F6] hover:underline cursor-pointer"
+                              >
+                                <Eye className="h-3.5 w-3.5" />
+                                <span>View</span>
+                              </button>
+                            </TableCell>
+                          </TableRow>
+                        )
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* ========================================================================= */}

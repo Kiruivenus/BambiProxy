@@ -40,6 +40,8 @@ export function DashboardLayoutClient({ user, children }: DashboardLayoutClientP
     }
   }, [menuOpen])
 
+  const isWalletOrTopup = pathname === "/topup" || pathname?.startsWith("/dashboard/wallet")
+
   return (
     <div className="min-h-screen bg-white dark:bg-black transition-colors duration-300">
       {/* Top Fixed Header */}
@@ -80,7 +82,11 @@ export function DashboardLayoutClient({ user, children }: DashboardLayoutClientP
         <div className="flex-1 flex flex-col min-w-0 md:pl-16">
           <main
             className={`flex-1 w-full animate-fade-in ${
-              pathname === "/dashboard" ? "p-2 sm:p-2.5" : "p-4 sm:p-6"
+              pathname === "/dashboard"
+                ? "p-2 sm:p-2.5"
+                : isWalletOrTopup
+                  ? "p-0"
+                  : "p-4 sm:p-6"
             }`}
           >
             {children}

@@ -11,13 +11,43 @@ export const metadata = {
 }
 
 export default async function TopUpPage() {
-  const session = await getSession()
+  let session = null
+  try {
+    session = await getSession()
+  } catch (err: any) {
+    if (
+      err &&
+      typeof err === "object" &&
+      "digest" in err &&
+      (err.digest === "DYNAMIC_SERVER_USAGE" || err.digest?.startsWith?.("NEXT_"))
+    ) {
+      throw err
+    }
+    console.error("TopUp session error:", err)
+  }
 
   if (!session) {
     redirect("/login")
   }
 
-  const platformSettings = await getPlatformSettings()
+  let platformSettings
+  try {
+    platformSettings = await getPlatformSettings()
+  } catch (err: any) {
+    if (
+      err &&
+      typeof err === "object" &&
+      "digest" in err &&
+      (err.digest === "DYNAMIC_SERVER_USAGE" || err.digest?.startsWith?.("NEXT_"))
+    ) {
+      throw err
+    }
+    console.error("TopUp platform settings error:", err)
+    platformSettings = {
+      disableMpesaDeposits: false,
+      maintenanceMode: false,
+    }
+  }
 
   // Maintenance mode redirect for non-admins
   if (
@@ -38,7 +68,7 @@ export default async function TopUpPage() {
     <DashboardLayoutClient user={user}>
       <div className="w-full">
         {platformSettings.disableMpesaDeposits ? (
-          <div className="max-w-7xl mx-auto pt-2">
+          <div className="w-full pt-2">
             <ServicePaused serviceName="M-Pesa Deposits" />
           </div>
         ) : (
