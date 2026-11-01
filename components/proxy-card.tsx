@@ -197,13 +197,13 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
 
   return (
     <Card
-      className={`overflow-hidden bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] rounded-2xl transition-all hover:border-[#245BDB]/50 ${
+      className={`overflow-hidden bg-white dark:bg-[#141519] border border-slate-200 dark:border-[#22252C] rounded-2xl transition-all hover:border-[#245BDB]/50 ${
         isExpired || proxy.status === "dead" || isRefunded ? "opacity-75" : ""
       }`}
     >
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
         <div className="min-w-0 space-y-1">
-          <CardTitle className="flex items-center gap-2 text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white">
+          <CardTitle className="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
             {isStatic ? (
               <Server className="h-4 w-4 text-amber-500 dark:text-amber-400 shrink-0" />
             ) : isFb ? (
@@ -216,7 +216,7 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
           </CardTitle>
           <div className="flex flex-wrap items-center gap-1.5">
             <span
-              className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${
+              className={`text-[10px] sm:text-[11px] font-bold uppercase px-2 py-0.5 rounded border ${
                 isStatic
                   ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
                   : isFb
@@ -226,7 +226,7 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
             >
               {isStatic ? "Static ISP" : isFb ? "FB Marketplace" : "Premium Residential"}
             </span>
-            <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#11151D] text-slate-600 dark:text-slate-400">
+            <span className="text-[10px] sm:text-[11px] font-semibold uppercase px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#111318] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-[#262934]">
               {(proxy.protocol || "SOCKS5/HTTPS").toUpperCase()}
             </span>
           </div>
@@ -248,7 +248,7 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
 
       <CardContent className="space-y-3">
         {/* Masked Credential Box */}
-        <div className="rounded-xl bg-slate-50 dark:bg-[#11151D] border border-slate-200 dark:border-[#181D29] p-3 space-y-2">
+        <div className="rounded-xl bg-slate-50 dark:bg-[#111318] border border-slate-200 dark:border-[#22252C] p-3 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
               IP : Port : User : Pass
@@ -264,7 +264,7 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
               </button>
             )}
           </div>
-          <code className="block font-mono text-xs font-semibold break-all text-slate-800 dark:text-slate-200">
+          <code className="block font-mono text-xs sm:text-[13px] font-semibold break-all text-slate-800 dark:text-slate-200">
             {maskedString}
           </code>
 
@@ -275,16 +275,16 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
                 variant="outline"
                 size="sm"
                 onClick={() => copyFormat("colon")}
-                className="h-7 text-[11px] font-bold bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] hover:border-[#245BDB]"
+                className="h-8 text-xs font-bold bg-white dark:bg-[#141519] border-slate-200 dark:border-[#262934] hover:border-[#245BDB]"
               >
                 {copiedFormat === "colon" ? (
                   <>
-                    <Check className="h-3 w-3 mr-1 text-emerald-500" />
+                    <Check className="h-3.5 w-3.5 mr-1 text-emerald-500" />
                     Copied
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3 w-3 mr-1" />
+                    <Copy className="h-3.5 w-3.5 mr-1" />
                     IP:Port:U:P
                   </>
                 )}
@@ -294,16 +294,16 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
                 variant="outline"
                 size="sm"
                 onClick={() => copyFormat("url")}
-                className="h-7 text-[11px] font-bold bg-white dark:bg-[#0B0D12] border-slate-200 dark:border-[#181D29] hover:border-[#245BDB]"
+                className="h-8 text-xs font-bold bg-white dark:bg-[#141519] border-slate-200 dark:border-[#262934] hover:border-[#245BDB]"
               >
                 {copiedFormat === "url" ? (
                   <>
-                    <Check className="h-3 w-3 mr-1 text-emerald-500" />
+                    <Check className="h-3.5 w-3.5 mr-1 text-emerald-500" />
                     Copied
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3 w-3 mr-1" />
+                    <Copy className="h-3.5 w-3.5 mr-1" />
                     U:P@IP:Port
                   </>
                 )}
@@ -315,7 +315,7 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
         {/* Section 1: FB Marketplace 3-Hour Replacement Eligibility Tracker (Residential Proxies) */}
         {!isStatic && !isExpired && !isRefunded && !Number.isNaN(purchasedAtMs) && (
           <div
-            className={`rounded-xl border px-3 py-2 flex items-center justify-between gap-2 text-[11px] ${
+            className={`rounded-xl border px-3 py-2 flex items-center justify-between gap-2 text-xs ${
               fbReplacementEligible
                 ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-300"
                 : "bg-blue-500/5 border-blue-500/20 text-slate-600 dark:text-slate-300"
@@ -347,7 +347,7 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
         )}
 
         {/* Section 15 Q6: Proxy Note Section */}
-        <div className="rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black/40 px-3 py-2 space-y-2">
+        <div className="rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#111318] px-3 py-2 space-y-2">
           {!editingNote ? (
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-start gap-1.5 min-w-0 text-xs">
@@ -376,7 +376,7 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
                 onChange={(e) => setNoteDraft(e.target.value)}
                 maxLength={500}
                 placeholder="Add a custom note for this proxy..."
-                className="h-8 text-xs bg-white dark:bg-[#11151D] border-slate-200 dark:border-[#181D29]"
+                className="h-8 text-xs bg-white dark:bg-[#111318] border-slate-200 dark:border-[#262934] rounded-lg"
               />
               <div className="flex items-center justify-end gap-1.5">
                 <Button
@@ -384,7 +384,7 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
                   variant="ghost"
                   size="sm"
                   onClick={() => setEditingNote(false)}
-                  className="h-7 px-2.5 text-[11px]"
+                  className="h-7 px-2.5 text-xs rounded-lg"
                 >
                   Cancel
                 </Button>
@@ -393,7 +393,7 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
                   size="sm"
                   disabled={savingNote}
                   onClick={handleSaveNote}
-                  className="h-7 px-3 text-[11px] font-bold bg-[#245BDB] hover:bg-[#1677FF] text-white"
+                  className="h-7 px-3 text-xs font-bold bg-[#245BDB] hover:bg-[#1677FF] text-white rounded-lg"
                 >
                   {savingNote ? <Loader2 className="h-3 w-3 animate-spin" /> : "Save Note"}
                 </Button>
@@ -407,7 +407,7 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
           <div className="space-y-2 pt-0.5">
             {refundFeedback && (
               <div
-                className={`rounded-xl border px-3 py-2 text-[11px] leading-relaxed ${
+                className={`rounded-xl border px-3 py-2 text-xs leading-relaxed ${
                   refundFeedback.type === "success"
                     ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
                     : "bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-300"
@@ -425,7 +425,7 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
                   size="sm"
                   disabled={refundLoading}
                   onClick={handleAutoRefund}
-                  className="h-7 text-[11px] font-bold border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 bg-white dark:bg-[#0B0D12]"
+                  className="h-8 text-xs font-bold border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 bg-white dark:bg-[#141519] rounded-lg"
                   title="Automatically verifies if the proxy went offline within 2 hours of purchase and credits your wallet balance"
                 >
                   {refundLoading ? (
@@ -443,7 +443,7 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
                   variant="outline"
                   size="sm"
                   onClick={() => onClaimProxy(proxy, "refund")}
-                  className="h-7 text-[11px] font-bold border-rose-500/35 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 bg-white dark:bg-[#0B0D12]"
+                  className="h-8 text-xs font-bold border-rose-500/35 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 bg-white dark:bg-[#141519] rounded-lg"
                   title="Create an official Refund support ticket within 5 hours of purchase"
                 >
                   <AlertTriangle className="h-3 w-3 mr-1" />
@@ -452,7 +452,7 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
               )}
 
               {proxy.hasRefundTicket && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                   Refund Ticket Submitted
                 </span>
               )}
@@ -461,21 +461,21 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
         )}
 
         {/* Purchase & Expiration Timestamps Footer */}
-        <div className="pt-1 border-t border-slate-100 dark:border-[#181D29] space-y-1 text-[11px]">
+        <div className="pt-1.5 border-t border-slate-100 dark:border-[#22252C] space-y-1 text-xs">
           <div className="flex items-center justify-between">
             {proxy.uniqueCode ? (
-              <span className="font-mono font-bold text-[#3B82F6] bg-blue-500/10 px-2 py-0.5 rounded text-[10px]">
+              <span className="font-mono font-bold text-[#3B82F6] bg-blue-500/10 px-2 py-0.5 rounded text-[11px]">
                 #{proxy.uniqueCode}
               </span>
             ) : (
-              <span className="text-slate-400 font-medium">Proxy Record</span>
+              <span className="text-slate-400 font-medium text-xs">Proxy Record</span>
             )}
-            <span className="text-slate-500 dark:text-slate-400 font-medium">
+            <span className="text-slate-500 dark:text-slate-400 font-medium text-xs">
               Purchased: {formatUtcTimestamp(proxy.purchasedAt)}
             </span>
           </div>
-          <div className="flex items-center justify-end gap-1 font-semibold text-slate-500 dark:text-slate-400">
-            <Clock className="h-3 w-3" />
+          <div className="flex items-center justify-end gap-1 font-semibold text-slate-500 dark:text-slate-400 text-xs">
+            <Clock className="h-3.5 w-3.5" />
             <span>Expires: {formatUtcTimestamp(proxy.expiresAt)}</span>
           </div>
         </div>
