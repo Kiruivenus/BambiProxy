@@ -86,7 +86,7 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
           >
             <StaggeredMenuIcon className="h-5 w-5" />
           </button>
-          <BrandLogo size="sm" />
+          <BrandLogo size="md" />
         </div>
 
         {/* Desktop Navigation Links with Visible Icons */}
@@ -198,7 +198,7 @@ export function PublicNavBar({ mode = "landing" }: PublicNavBarProps) {
           {/* Drawer Header: Brand Logo on Left + Close Button X on Right */}
           <div className="h-16 px-5 flex items-center justify-between border-b border-slate-200 dark:border-[#24272F] shrink-0">
             <div onClick={() => setMobileMenuOpen(false)}>
-              <BrandLogo size="sm" />
+              <BrandLogo size="md" />
             </div>
             <button
               type="button"

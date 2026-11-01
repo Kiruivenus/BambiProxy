@@ -114,7 +114,7 @@ export default function ForgotPasswordPage() {
 
         {/* Top Row: Brand + Back Pill */}
         <div className="relative z-10 flex items-center justify-between">
-          <BrandLogo size="sm" textColor="text-white" />
+          <BrandLogo size="md" textColor="text-white" />
           <Link
             href="/login"
             className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md px-4 py-1.5 text-xs font-semibold text-white transition-colors"

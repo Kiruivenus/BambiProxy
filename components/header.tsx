@@ -155,7 +155,7 @@ export function Header({
                 <StaggeredMenuIcon className="h-5 w-5" />
               </button>
             )}
-            <BrandLogo size="xs" />
+            <BrandLogo size="md" />
           </div>
 
           {/* Desktop (>= md) */}
@@ -174,8 +174,8 @@ export function Header({
                 </button>
               </div>
               <div className="flex items-center gap-3.5 pl-5">
-                <BrandLogo size="xs" />
-                <span className="h-4 w-px bg-slate-200 dark:bg-zinc-800" />
+                <BrandLogo size="md" />
+                <span className="h-6 w-px bg-slate-200 dark:bg-zinc-800" />
                 <span className="text-sm font-semibold text-slate-900 dark:text-white tracking-tight truncate">
                   {getPageTitle()}
                 </span>
@@ -183,8 +183,8 @@ export function Header({
             </div>
           ) : (
             <div className="hidden md:flex items-center gap-4 pl-6 h-full">
-              <BrandLogo size="sm" />
-              <span className="h-5 w-px bg-slate-200 dark:bg-zinc-800" />
+              <BrandLogo size="md" />
+              <span className="h-6 w-px bg-slate-200 dark:bg-zinc-800" />
               <span className="text-sm font-semibold text-slate-900 dark:text-white tracking-tight truncate">
                 {getPageTitle()}
               </span>

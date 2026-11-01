@@ -272,7 +272,7 @@ export function Sidebar({
       {/* Top Drawer Header: Brand Logo on Left + Close Menu Button X on Right */}
       <div className="h-16 px-5 flex items-center justify-between shrink-0">
         <div onClick={handleClose}>
-          <BrandLogo size="sm" />
+          <BrandLogo size="md" />
         </div>
         <button
           type="button"
