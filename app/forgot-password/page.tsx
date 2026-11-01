@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
+import { useState, useRef } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -13,6 +13,7 @@ import { BrandLogo } from "@/components/brand-logo"
 type Step = "request" | "reset" | "success"
 
 export default function ForgotPasswordPage() {
+  const rightPanelRef = useRef<HTMLDivElement>(null)
   const [step, setStep] = useState<Step>("request")
   const [email, setEmail] = useState("")
   const [code, setCode] = useState("")
@@ -93,11 +94,18 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen pt-16 flex flex-col lg:flex-row bg-white dark:bg-black text-slate-900 dark:text-white font-sans transition-colors">
+    <div className="min-h-screen lg:h-screen pt-16 flex flex-col lg:flex-row lg:overflow-hidden bg-white dark:bg-black text-slate-900 dark:text-white font-sans transition-colors">
       <PublicNavBar mode="login" />
 
-      {/* Left Photo Hero Panel */}
-      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden flex-col justify-between p-10 xl:p-14 bg-black">
+      {/* Left Photo Hero Panel: Static & non-scrollable */}
+      <div 
+        onWheel={(e) => {
+          if (rightPanelRef.current) {
+            rightPanelRef.current.scrollTop += e.deltaY
+          }
+        }}
+        className="hidden lg:flex lg:w-1/2 lg:h-[calc(100vh-4rem)] relative overflow-hidden flex-col justify-between p-10 xl:p-14 bg-black shrink-0 select-none"
+      >
         <div
           className="absolute inset-0 bg-cover bg-center scale-[1.02]"
           style={{ backgroundImage: `url('/login-bg.png')` }}
@@ -132,9 +140,12 @@ export default function ForgotPasswordPage() {
         </div>
       </div>
 
-      {/* Right Clean Auth Form Panel */}
-      <div className="flex-1 lg:w-1/2 flex items-center justify-center px-6 py-12 sm:px-12 bg-white dark:bg-black overflow-y-auto">
-        <div className="w-full max-w-[400px]">
+      {/* Right Clean Auth Form Panel: Scrollable on overflow */}
+      <div 
+        ref={rightPanelRef}
+        className="flex-1 lg:w-1/2 lg:h-[calc(100vh-4rem)] flex justify-center px-6 py-8 sm:px-12 bg-white dark:bg-black overflow-y-auto"
+      >
+        <div className="w-full max-w-[400px] my-auto py-6">
           <div className="mb-8">
             <h2 className="text-[28px] sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               {step === "request" && "Forgot password"}
