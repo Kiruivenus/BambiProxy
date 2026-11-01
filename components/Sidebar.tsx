@@ -132,7 +132,7 @@ export function Sidebar({
   const manageItems = [
     { label: "Order History", href: "/dashboard/orders", icon: ReceiptText },
     { label: "Support Tickets", href: "/dashboard?tab=tickets", icon: Ticket },
-    { label: "Bambi Proxy Wallet", href: "/topup", icon: Wallet },
+    { label: "Proxy Wallet", href: "/dashboard/wallet", icon: Wallet },
     { label: "My Account", href: "/dashboard/settings", icon: CircleUser },
     ...(isAdmin ? [{ label: "Admin Console", href: "/admin", icon: Shield }] : []),
   ]
@@ -199,9 +199,11 @@ export function Sidebar({
           {/* Manage Section Icons */}
           {manageItems.map((item) => {
             const baseHref = item.href.split("?")[0]
+            const isWallet = item.href.includes("wallet") || item.href === "/topup"
             const isActive =
               pathname === item.href ||
-              (baseHref !== "/dashboard" && pathname === baseHref)
+              (baseHref !== "/dashboard" && pathname === baseHref) ||
+              (isWallet && (pathname === "/topup" || pathname?.startsWith("/dashboard/wallet")))
 
             return (
               <Link
@@ -355,9 +357,11 @@ export function Sidebar({
           <nav className="space-y-0.5">
             {manageItems.map((item) => {
               const baseHref = item.href.split("?")[0]
+              const isWallet = item.href.includes("wallet") || item.href === "/topup"
               const isActive =
                 pathname === item.href ||
-                (baseHref !== "/dashboard" && pathname === baseHref)
+                (baseHref !== "/dashboard" && pathname === baseHref) ||
+                (isWallet && (pathname === "/topup" || pathname?.startsWith("/dashboard/wallet")))
 
               return (
                 <Link

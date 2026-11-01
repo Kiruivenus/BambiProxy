@@ -101,7 +101,7 @@ export function Header({
     if (pathname === "/dashboard/settings") return "Account Settings"
     if (pathname === "/buy") return "Buy Proxies"
     if (pathname === "/buy-emails") return "Purchase Emails"
-    if (pathname === "/topup") return "Wallet & Top Up"
+    if (pathname === "/topup" || pathname.startsWith("/dashboard/wallet")) return "Proxy Wallet"
     if (pathname === "/settings") return "Settings"
     if (pathname === "/support") return "Help & Support"
     if (pathname.startsWith("/docs")) return "Documentation"

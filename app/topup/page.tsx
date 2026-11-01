@@ -7,8 +7,8 @@ import { getPlatformSettings } from "@/app/admin/platform-actions"
 import { Wallet } from "lucide-react"
 
 export const metadata = {
-  title: "Wallet Hub | Bambi Proxy",
-  description: "Manage your funds, view transaction history, and top up balance",
+  title: "Proxy Wallet | Bambi Proxy",
+  description: "Manage your funds, view deposit records, and recharge balance",
 }
 
 export default async function TopUpPage() {
@@ -38,8 +38,8 @@ export default async function TopUpPage() {
   return (
     <DashboardLayoutClient user={user}>
       <div className="space-y-4 sm:space-y-5 w-full max-w-7xl mx-auto">
-        {/* Dashboard-Style Header Card */}
-        <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 transition-all shadow-xs">
+        {/* Top Header Card */}
+        <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black p-4 sm:p-5 transition-all shadow-xs">
           <div className="flex items-center gap-3.5 sm:gap-4">
             <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-gradient-to-br from-[#2E90FA] via-[#1D74F2] to-[#155EEF] text-white flex items-center justify-center shrink-0 shadow-sm shadow-blue-500/25 select-none">
               <Wallet className="h-5.5 w-5.5 sm:h-6 sm:w-6" />
@@ -47,10 +47,10 @@ export default async function TopUpPage() {
 
             <div className="min-w-0 flex-1">
               <h1 className="text-base sm:text-lg md:text-xl font-black text-slate-900 dark:text-white tracking-tight leading-snug uppercase">
-                Proxy Wallet &amp; Instant Top Up
+                Proxy Wallet
               </h1>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9CA3AF] mt-0.5 leading-relaxed">
-                Add funds instantly via automated M-Pesa STK push or Litecoin, monitor your balance, and view all audit transactions.
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 mt-0.5 leading-relaxed">
+                Recharge balance via automated M-Pesa STK push or Cryptocurrency, review deposit records, and audit transactions.
               </p>
             </div>
           </div>
