@@ -21,6 +21,7 @@ import {
   Copy,
   Check
 } from "lucide-react"
+import { PageLoader } from "@/components/ui/infusion-spinner"
 
 interface Transaction {
   id: string
@@ -430,8 +431,8 @@ export function PaymentManagement() {
 
           {/* Table list */}
           {loading ? (
-            <div className="flex items-center justify-center py-20">
-              <Loader2 className="h-6 w-6 animate-spin text-blue-600 dark:text-blue-400" />
+            <div className="flex items-center justify-center py-16">
+              <PageLoader message="Loading payment transactions..." size="md" variant="brand" className="min-h-0 py-0" />
             </div>
           ) : filteredTransactions.length === 0 ? (
             <div className="text-center py-16 border border-dashed border-slate-200 dark:border-zinc-800 rounded-xl">
@@ -517,8 +518,8 @@ export function PaymentManagement() {
           </div>
 
           {loading ? (
-            <div className="flex items-center justify-center py-20">
-              <Loader2 className="h-6 w-6 animate-spin text-blue-600 dark:text-blue-400" />
+            <div className="flex items-center justify-center py-16">
+              <PageLoader message="Loading webhook stream..." size="md" variant="brand" className="min-h-0 py-0" />
             </div>
           ) : webhookLogs.length === 0 ? (
             <div className="text-center py-16 border border-dashed border-slate-200 dark:border-zinc-800 rounded-xl">
@@ -638,8 +639,8 @@ export function PaymentManagement() {
           </div>
 
           {loading ? (
-            <div className="flex items-center justify-center py-20">
-              <Loader2 className="h-6 w-6 animate-spin text-blue-600 dark:text-blue-400" />
+            <div className="flex items-center justify-center py-16">
+              <PageLoader message="Searching purchases..." size="md" variant="brand" className="min-h-0 py-0" />
             </div>
           ) : filteredPurchases.length === 0 ? (
             <div className="text-center py-16 border border-dashed border-slate-200 dark:border-zinc-800 rounded-xl">

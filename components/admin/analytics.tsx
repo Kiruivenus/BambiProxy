@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from "recharts"
 import { DollarSign, ShoppingCart, TrendingUp, Loader2, Globe } from "lucide-react"
+import { PageLoader } from "@/components/ui/infusion-spinner"
 
 interface AnalyticsData {
     summary: {
@@ -49,8 +50,8 @@ export function Analytics() {
 
     if (loading) {
         return (
-            <div className="flex h-[400px] items-center justify-center">
-                <Loader2 className="h-8 w-8 animate-spin text-accent" />
+            <div className="flex h-[350px] items-center justify-center">
+                <PageLoader message="Calculating real-time analytics..." size="md" variant="brand" className="min-h-0 py-0" />
             </div>
         )
     }

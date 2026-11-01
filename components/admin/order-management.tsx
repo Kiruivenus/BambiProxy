@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { PageLoader } from "@/components/ui/infusion-spinner"
 import { Loader2, Copy, Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
@@ -82,7 +83,7 @@ export function OrderManagement() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <PageLoader message="Loading orders..." size="md" variant="brand" className="min-h-0 py-0" />
       </div>
     )
   }

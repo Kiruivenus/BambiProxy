@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Switch } from "@/components/ui/switch"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { PageLoader } from "@/components/ui/infusion-spinner"
 import { Loader2, Trash2, AlertCircle, Edit2, ChevronLeft, ChevronRight, Search, Globe, ShieldCheck } from "lucide-react"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { useToast } from "@/components/ui/use-toast"
@@ -626,7 +627,7 @@ export function ProxyManagement() {
         <CardContent className="p-0 sm:p-6 overflow-hidden">
           {loading ? (
             <div className="flex items-center justify-center py-16">
-              <Loader2 className="h-8 w-8 animate-spin text-[#245BDB]" />
+              <PageLoader message="Loading proxy inventory..." size="md" variant="brand" className="min-h-0 py-0" />
             </div>
           ) : proxies.length === 0 ? (
             <p className="text-center text-muted-foreground py-16">No proxies found matching your criteria</p>

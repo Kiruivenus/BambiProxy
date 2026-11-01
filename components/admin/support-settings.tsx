@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Loader2, Save } from "lucide-react"
+import { PageLoader } from "@/components/ui/infusion-spinner"
 import { useToast } from "@/components/ui/use-toast"
 
 export function SupportSettings() {
@@ -87,7 +88,7 @@ export function SupportSettings() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <PageLoader message="Loading support settings..." size="md" variant="brand" className="min-h-0 py-0" />
       </div>
     )
   }

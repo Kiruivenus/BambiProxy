@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { TopUpForm } from "@/components/topup-form"
+import { PageLoader } from "@/components/ui/infusion-spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { 
   Wallet, 
@@ -248,8 +249,8 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
             </div>
 
             {loadingTransactions ? (
-              <div className="flex items-center justify-center py-16">
-                <Loader2 className="h-5 w-5 animate-spin text-[#2E90FA]" />
+              <div className="flex items-center justify-center py-12">
+                <PageLoader message="Loading transactions..." size="sm" variant="brand" className="min-h-0 py-0" />
               </div>
             ) : filteredTransactions.length === 0 ? (
               <div className="text-center py-12 border border-dashed border-slate-200 dark:border-[#272A34] bg-slate-50/50 dark:bg-[#181A20] rounded-xl p-6 space-y-1.5">

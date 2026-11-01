@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { PageLoader } from "@/components/ui/infusion-spinner"
 import { Loader2, Ticket, Send, ArrowLeft, RefreshCw, Wallet, CheckCircle2 } from "lucide-react"
 import { useToast } from "@/components/ui/use-toast"
 
@@ -293,8 +294,8 @@ export function TicketManagement() {
 
       <CardContent className="p-6">
         {loading ? (
-          <div className="flex items-center justify-center py-14">
-            <Loader2 className="h-7 w-7 animate-spin text-[#245BDB]" />
+          <div className="flex items-center justify-center py-12">
+            <PageLoader message="Loading tickets..." size="md" variant="brand" className="min-h-0 py-0" />
           </div>
         ) : filteredTickets.length === 0 ? (
           <p className="text-center text-sm text-slate-400 py-14">No support tickets matching filter.</p>

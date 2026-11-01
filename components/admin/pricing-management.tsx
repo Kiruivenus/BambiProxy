@@ -26,6 +26,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Loader2, Plus, Trash2, Mail, Edit2 } from "lucide-react"
+import { PageLoader } from "@/components/ui/infusion-spinner"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { useToast } from "@/components/ui/use-toast"
 
@@ -440,7 +441,7 @@ export function PricingManagement() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-[#245BDB]" />
+        <PageLoader message="Loading pricing configuration..." size="md" variant="brand" className="min-h-0 py-0" />
       </div>
     )
   }

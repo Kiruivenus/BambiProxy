@@ -16,6 +16,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { CustomerTickets } from "@/components/customer-tickets"
+import { PageLoader } from "@/components/ui/infusion-spinner"
 
 interface SupportConfig {
   whatsappNumber: string
@@ -139,7 +140,7 @@ export function SupportContent({ user, isEmbedded = false }: SupportContentProps
         <div className="space-y-4">
           {loading ? (
             <div className="flex items-center justify-center py-16 rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#141519]">
-              <Loader2 className="h-6 w-6 animate-spin text-[#2E90FA]" />
+              <PageLoader message="Loading support channels..." size="md" variant="brand" className="min-h-0 py-0" />
             </div>
           ) : (
             <div className="grid gap-3 sm:gap-4 md:grid-cols-2">

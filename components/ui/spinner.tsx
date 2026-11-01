@@ -1,16 +1,21 @@
-import { Loader2Icon } from 'lucide-react'
+import React from "react"
+import { InfusionSpinner, PageLoader, InfusionSpinnerProps, PageLoaderProps } from "./infusion-spinner"
 
-import { cn } from '@/lib/utils'
-
-function Spinner({ className, ...props }: React.ComponentProps<'svg'>) {
+export function Spinner({
+  className,
+  size = "sm",
+  variant = "brand",
+  ...props
+}: InfusionSpinnerProps) {
   return (
-    <Loader2Icon
-      role="status"
-      aria-label="Loading"
-      className={cn('size-4 animate-spin', className)}
+    <InfusionSpinner
+      className={className}
+      size={size}
+      variant={variant}
       {...props}
     />
   )
 }
 
-export { Spinner }
+export { InfusionSpinner, PageLoader }
+export type { InfusionSpinnerProps, PageLoaderProps }

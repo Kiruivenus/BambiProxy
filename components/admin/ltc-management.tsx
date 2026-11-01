@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { PageLoader } from "@/components/ui/infusion-spinner"
 import { Loader2, CheckCircle2, XCircle, Coins, ExternalLink, RefreshCw } from "lucide-react"
 import { useToast } from "@/components/ui/use-toast"
 
@@ -107,7 +108,7 @@ export function LtcManagement() {
       <CardContent className="p-0 sm:p-6">
         {loading ? (
           <div className="flex items-center justify-center py-16">
-            <Loader2 className="h-7 w-7 animate-spin text-[#245BDB]" />
+            <PageLoader message="Loading LTC transactions..." size="md" variant="brand" className="min-h-0 py-0" />
           </div>
         ) : payments.length === 0 ? (
           <p className="text-center text-sm text-slate-400 py-14">No Litecoin payment submissions yet.</p>

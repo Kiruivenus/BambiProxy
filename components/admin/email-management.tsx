@@ -22,6 +22,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { PageLoader } from "@/components/ui/infusion-spinner"
 import { Loader2, Plus, Trash2, Mail, Edit2 } from "lucide-react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ConfirmDialog } from "@/components/confirm-dialog"
@@ -326,7 +327,7 @@ export function EmailManagement() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <PageLoader message="Loading email configs..." size="md" variant="brand" className="min-h-0 py-0" />
       </div>
     )
   }

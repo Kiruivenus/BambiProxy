@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { Loader2, Receipt } from "lucide-react"
+import { PageLoader } from "@/components/ui/infusion-spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 interface Order {
@@ -70,8 +71,8 @@ export function OrderHistory() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20 rounded-xl bg-slate-50/50 dark:bg-[#181A20] border border-slate-200 dark:border-[#22252C]">
-        <Loader2 className="h-6 w-6 animate-spin text-[#2E90FA]" />
+      <div className="flex items-center justify-center py-16 rounded-xl bg-slate-50/50 dark:bg-[#181A20] border border-slate-200 dark:border-[#22252C]">
+        <PageLoader message="Loading order history..." size="md" variant="brand" className="min-h-0 py-0" />
       </div>
     )
   }

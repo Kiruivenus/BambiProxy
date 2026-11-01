@@ -24,6 +24,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Loader2, Search, UserX, UserCheck, Shield, Users, ArrowUpRight, ArrowDownLeft, Wallet } from "lucide-react"
+import { PageLoader } from "@/components/ui/infusion-spinner"
 
 interface User {
   id: string
@@ -129,7 +130,7 @@ export function UserManagement() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <PageLoader message="Loading accounts..." size="md" variant="brand" className="min-h-0 py-0" />
       </div>
     )
   }
