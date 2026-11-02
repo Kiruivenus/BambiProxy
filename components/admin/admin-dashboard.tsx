@@ -37,6 +37,35 @@ const triggerClass =
 
 export function AdminDashboard({ platformSettings }: AdminDashboardProps) {
   const [activeTab, setActiveTab] = useState<string>("analytics")
+  const [pendingLtcCount, setPendingLtcCount] = useState<number>(0)
+
+  const fetchPendingLtc = async () => {
+    try {
+      const res = await fetch("/api/admin/ltc")
+      if (res.ok) {
+        const data = await res.json()
+        if (data.success && typeof data.pendingCount === "number") {
+          setPendingLtcCount(data.pendingCount)
+        } else if (Array.isArray(data.payments)) {
+          const count = data.payments.filter(
+            (p: any) => p.status === "pending_verification" || p.status === "pending"
+          ).length
+          setPendingLtcCount(count)
+        }
+      }
+    } catch {}
+  }
+
+  useEffect(() => {
+    fetchPendingLtc()
+    const interval = setInterval(fetchPendingLtc, 30000)
+    const handleUpdate = () => fetchPendingLtc()
+    window.addEventListener("ltc-updated", handleUpdate)
+    return () => {
+      clearInterval(interval)
+      window.removeEventListener("ltc-updated", handleUpdate)
+    }
+  }, [])
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -103,6 +132,11 @@ export function AdminDashboard({ platformSettings }: AdminDashboardProps) {
           <TabsTrigger value="ltc" className={triggerClass}>
             <Coins className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
             <span>LTC Crypto</span>
+            {pendingLtcCount > 0 && (
+              <span className="ml-1 inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-black bg-amber-500 text-black rounded-full min-w-[18px] h-[18px] animate-pulse shadow-sm">
+                {pendingLtcCount}
+              </span>
+            )}
           </TabsTrigger>
           <TabsTrigger value="tickets" className={triggerClass}>
             <LifeBuoy className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />

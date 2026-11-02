@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server"
 import { getDb } from "@/lib/mongodb"
 import { requireAdmin } from "@/lib/auth"
-import type { Order } from "@/lib/types"
 
 export async function GET() {
   try {
@@ -31,12 +30,14 @@ export async function GET() {
     return NextResponse.json({
       orders: orders.map((o) => ({
         id: o._id.toString(),
-        userId: o.userId.toString(),
+        userId: o.userId ? o.userId.toString() : "",
         userEmail: o.userDetails?.email || "Unknown User",
         country: o.country,
         duration: o.duration,
         price: o.price,
-        phoneNumber: o.phoneNumber,
+        paymentMethod: o.paymentMethod || (o.phoneNumber ? "mpesa" : "balance"),
+        phoneNumber: o.phoneNumber || o.userDetails?.phone || o.userDetails?.phoneNumber || "",
+        mpesaReceiptNumber: o.mpesaReceiptNumber || "",
         status: o.status,
         failureReason: o.failureReason,
         createdAt: o.createdAt,

@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from "recharts"
-import { DollarSign, ShoppingCart, TrendingUp, Loader2, Globe } from "lucide-react"
+import { DollarSign, ShoppingCart, TrendingUp, Globe, Users, UserCheck, Clock, PackageCheck } from "lucide-react"
 import { PageLoader } from "@/components/ui/infusion-spinner"
 
 interface AnalyticsData {
@@ -11,6 +11,16 @@ interface AnalyticsData {
         proxiesSoldToday: number
         revenueToday: number
         totalRevenue: number
+    }
+    usersStats?: {
+        total: number
+        today: number
+        week: number
+    }
+    ordersStats?: {
+        total: number
+        today: number
+        week: number
     }
     chartData: {
         name: string
@@ -74,6 +84,123 @@ export function Analytics() {
 
     return (
         <div className="space-y-4 sm:space-y-6">
+            {/* Horizontal Card 1: User Registrations (Total, Today, This Week) */}
+            <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black overflow-hidden shadow-sm">
+                <div className="px-4 py-3 sm:px-6 sm:py-3.5 border-b border-slate-100 dark:border-[#181D29] flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                        <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-500">
+                            <Users className="h-4 w-4" />
+                        </div>
+                        <div>
+                            <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100">User Registrations</h3>
+                            <p className="text-[11px] text-muted-foreground hidden sm:block">Customer account growth and acquisition rate</p>
+                        </div>
+                    </div>
+                    <span className="text-[11px] font-semibold text-blue-500 bg-blue-500/10 px-2 py-0.5 rounded-full">
+                        Registered Accounts
+                    </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-[#181D29]">
+                    <div className="p-4 sm:p-5 flex items-center gap-3.5">
+                        <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0">
+                            <Users className="h-5 w-5 sm:h-5 sm:w-5" />
+                        </div>
+                        <div>
+                            <p className="text-[11px] sm:text-xs font-medium text-muted-foreground uppercase tracking-wider">Total Users</p>
+                            <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5">
+                                {data.usersStats?.total?.toLocaleString() ?? 0}
+                            </div>
+                            <p className="text-[10px] text-muted-foreground">All registered accounts</p>
+                        </div>
+                    </div>
+
+                    <div className="p-4 sm:p-5 flex items-center gap-3.5">
+                        <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
+                            <UserCheck className="h-5 w-5 sm:h-5 sm:w-5" />
+                        </div>
+                        <div>
+                            <p className="text-[11px] sm:text-xs font-medium text-muted-foreground uppercase tracking-wider">Users Registered Today</p>
+                            <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5">
+                                {data.usersStats?.today?.toLocaleString() ?? 0}
+                            </div>
+                            <p className="text-[10px] text-muted-foreground">Joined since 00:00</p>
+                        </div>
+                    </div>
+
+                    <div className="p-4 sm:p-5 flex items-center gap-3.5">
+                        <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center shrink-0">
+                            <TrendingUp className="h-5 w-5 sm:h-5 sm:w-5" />
+                        </div>
+                        <div>
+                            <p className="text-[11px] sm:text-xs font-medium text-muted-foreground uppercase tracking-wider">Users Registered This Week</p>
+                            <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5">
+                                {data.usersStats?.week?.toLocaleString() ?? 0}
+                            </div>
+                            <p className="text-[10px] text-muted-foreground">Joined past 7 days</p>
+                        </div>
+                    </div>
+                </div>
+            </Card>
+
+            {/* Horizontal Card 2: Order Activity (Total Orders Made, Today's Orders, This Week's Orders) */}
+            <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black overflow-hidden shadow-sm">
+                <div className="px-4 py-3 sm:px-6 sm:py-3.5 border-b border-slate-100 dark:border-[#181D29] flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                        <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-500">
+                            <ShoppingCart className="h-4 w-4" />
+                        </div>
+                        <div>
+                            <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100">Order Volume</h3>
+                            <p className="text-[11px] text-muted-foreground hidden sm:block">Proxy and custom email order tracking</p>
+                        </div>
+                    </div>
+                    <span className="text-[11px] font-semibold text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-full">
+                        Proxies & Emails
+                    </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-[#181D29]">
+                    <div className="p-4 sm:p-5 flex items-center gap-3.5">
+                        <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
+                            <ShoppingCart className="h-5 w-5 sm:h-5 sm:w-5" />
+                        </div>
+                        <div>
+                            <p className="text-[11px] sm:text-xs font-medium text-muted-foreground uppercase tracking-wider">Total Orders Made</p>
+                            <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5">
+                                {data.ordersStats?.total?.toLocaleString() ?? 0}
+                            </div>
+                            <p className="text-[10px] text-muted-foreground">All-time orders created</p>
+                        </div>
+                    </div>
+
+                    <div className="p-4 sm:p-5 flex items-center gap-3.5">
+                        <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl bg-sky-500/10 text-sky-500 flex items-center justify-center shrink-0">
+                            <Clock className="h-5 w-5 sm:h-5 sm:w-5" />
+                        </div>
+                        <div>
+                            <p className="text-[11px] sm:text-xs font-medium text-muted-foreground uppercase tracking-wider">Today's Orders</p>
+                            <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5">
+                                {data.ordersStats?.today?.toLocaleString() ?? 0}
+                            </div>
+                            <p className="text-[10px] text-muted-foreground">Created today since 00:00</p>
+                        </div>
+                    </div>
+
+                    <div className="p-4 sm:p-5 flex items-center gap-3.5">
+                        <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
+                            <PackageCheck className="h-5 w-5 sm:h-5 sm:w-5" />
+                        </div>
+                        <div>
+                            <p className="text-[11px] sm:text-xs font-medium text-muted-foreground uppercase tracking-wider">This Week's Orders</p>
+                            <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5">
+                                {data.ordersStats?.week?.toLocaleString() ?? 0}
+                            </div>
+                            <p className="text-[10px] text-muted-foreground">Created past 7 days</p>
+                        </div>
+                    </div>
+                </div>
+            </Card>
+
+            {/* Existing Revenue Metrics Row */}
             <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
                 <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 pb-2">
@@ -82,7 +209,7 @@ export function Analytics() {
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
                         <div className="text-xl sm:text-2xl font-bold">{data.summary.proxiesSoldToday}</div>
-                        <p className="text-[11px] sm:text-xs text-muted-foreground">Orders completed today</p>
+                        <p className="text-[11px] sm:text-xs text-muted-foreground">Completed paid orders today</p>
                     </CardContent>
                 </Card>
                 <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
@@ -107,6 +234,7 @@ export function Analytics() {
                 </Card>
             </div>
 
+            {/* Sales Trend & Top Selling Areas */}
             <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2">
                 <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
                     <CardHeader className="p-4 sm:p-6 pb-2">

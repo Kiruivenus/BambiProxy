@@ -11,12 +11,53 @@ export async function GET() {
         const db = await getDb()
         const now = new Date()
         const todayStart = startOfDay(now)
-        const weekStart = startOfWeek(now)
+        const weekStart = startOfWeek(now, { weekStartsOn: 1 })
 
         // Parallel data fetching
-        const [orders, emailOrders] = await Promise.all([
+        const [
+            orders,
+            emailOrders,
+            totalUsers,
+            todayUsers,
+            weekUsers,
+            totalProxyOrdersCount,
+            todayProxyOrdersCount,
+            weekProxyOrdersCount,
+            totalEmailOrdersCount,
+            todayEmailOrdersCount,
+            weekEmailOrdersCount,
+            pendingLtcCount,
+        ] = await Promise.all([
             db.collection<Order>("orders").find({ status: "paid" }).toArray(),
             db.collection<EmailOrder>("emailOrders").find({ status: "paid" }).toArray(),
+            // Users counts
+            db.collection("users").countDocuments({}),
+            db.collection("users").countDocuments({
+                $or: [{ createdAt: { $gte: todayStart } }, { createdAt: { $gte: todayStart.toISOString() } }],
+            }),
+            db.collection("users").countDocuments({
+                $or: [{ createdAt: { $gte: weekStart } }, { createdAt: { $gte: weekStart.toISOString() } }],
+            }),
+            // Total orders made (proxy orders)
+            db.collection("orders").countDocuments({}),
+            db.collection("orders").countDocuments({
+                $or: [{ createdAt: { $gte: todayStart } }, { createdAt: { $gte: todayStart.toISOString() } }],
+            }),
+            db.collection("orders").countDocuments({
+                $or: [{ createdAt: { $gte: weekStart } }, { createdAt: { $gte: weekStart.toISOString() } }],
+            }),
+            // Total orders made (email orders)
+            db.collection("emailOrders").countDocuments({}).catch(() => 0),
+            db.collection("emailOrders").countDocuments({
+                $or: [{ createdAt: { $gte: todayStart } }, { createdAt: { $gte: todayStart.toISOString() } }],
+            }).catch(() => 0),
+            db.collection("emailOrders").countDocuments({
+                $or: [{ createdAt: { $gte: weekStart } }, { createdAt: { $gte: weekStart.toISOString() } }],
+            }).catch(() => 0),
+            // LTC pending verification count
+            db.collection("ltc_payments").countDocuments({
+                status: { $in: ["pending_verification", "pending"] },
+            }).catch(() => 0),
         ])
 
         // Metrics calculation
@@ -30,6 +71,19 @@ export async function GET() {
 
         const totalRevenue = orders.reduce((sum, o) => sum + o.price, 0) +
             emailOrders.reduce((sum, o) => sum + o.totalPrice, 0)
+
+        // Combined orders made stats
+        const ordersStats = {
+            total: totalProxyOrdersCount + totalEmailOrdersCount,
+            today: todayProxyOrdersCount + todayEmailOrdersCount,
+            week: weekProxyOrdersCount + weekEmailOrdersCount,
+        }
+
+        const usersStats = {
+            total: totalUsers,
+            today: todayUsers,
+            week: weekUsers,
+        }
 
         // Chart data (Last 7 days)
         const last7Days = Array.from({ length: 7 }, (_, i) => {
@@ -58,7 +112,9 @@ export async function GET() {
         // Top countries for proxies
         const countrySales: Record<string, number> = {}
         orders.forEach(o => {
-            countrySales[o.country] = (countrySales[o.country] || 0) + 1
+            if (o.country) {
+                countrySales[o.country] = (countrySales[o.country] || 0) + 1
+            }
         })
 
         const topCountries = Object.entries(countrySales)
@@ -72,6 +128,9 @@ export async function GET() {
                 revenueToday,
                 totalRevenue,
             },
+            usersStats,
+            ordersStats,
+            pendingLtcCount,
             chartData: last7Days,
             topCountries,
         })

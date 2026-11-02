@@ -43,6 +43,9 @@ export function LtcManagement() {
       const data = await res.json()
       if (data.success) {
         setPayments(data.payments || [])
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("ltc-updated"))
+        }
       }
     } catch (err) {
       console.error("Failed to fetch LTC payments:", err)

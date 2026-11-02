@@ -9,15 +9,21 @@ export async function GET() {
     await requireAdmin()
     const db = await getDb()
 
-    const payments = await db
-      .collection<LtcPayment>("ltc_payments")
-      .find({})
-      .sort({ createdAt: -1 })
-      .limit(200)
-      .toArray()
+    const [payments, pendingCount] = await Promise.all([
+      db
+        .collection<LtcPayment>("ltc_payments")
+        .find({})
+        .sort({ createdAt: -1 })
+        .limit(200)
+        .toArray(),
+      db
+        .collection<LtcPayment>("ltc_payments")
+        .countDocuments({ status: "pending_verification" }),
+    ])
 
     return NextResponse.json({
       success: true,
+      pendingCount,
       payments: payments.map((p) => ({
         id: p._id.toString(),
         userId: p.userId.toString(),
