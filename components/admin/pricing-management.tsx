@@ -715,41 +715,43 @@ export function PricingManagement() {
               {emailPricing.length === 0 ? (
                 <p className="text-center text-muted-foreground py-8">No email pricing configured yet</p>
               ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Domain</TableHead>
-                      <TableHead>Price per Email</TableHead>
-                      <TableHead>Enabled</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {emailPricing.map((item) => (
-                      <TableRow key={item.id}>
-                        <TableCell className="flex items-center gap-2">
-                          <Mail className="h-4 w-4 text-[#245BDB]" />
-                          {item.domain}
-                        </TableCell>
-                        <TableCell>KES {item.pricePerEmail}</TableCell>
-                        <TableCell>
-                          <Switch
-                            checked={item.isEnabled}
-                            onCheckedChange={(checked) => handleToggleEmailPricingEnabled(item.id, checked)}
-                          />
-                        </TableCell>
-                        <TableCell className="flex gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => handleEditEmailPricing(item)}>
-                            <Edit2 className="h-4 w-4 text-blue-500" />
-                          </Button>
-                          <Button variant="ghost" size="icon" onClick={() => handleDeleteEmailPricing(item.id)}>
-                            <Trash2 className="h-4 w-4 text-destructive" />
-                          </Button>
-                        </TableCell>
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="whitespace-nowrap">Domain</TableHead>
+                        <TableHead className="whitespace-nowrap">Price per Email</TableHead>
+                        <TableHead className="whitespace-nowrap">Enabled</TableHead>
+                        <TableHead className="whitespace-nowrap">Actions</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {emailPricing.map((item) => (
+                        <TableRow key={item.id}>
+                          <TableCell className="flex items-center gap-2 whitespace-nowrap">
+                            <Mail className="h-4 w-4 text-[#245BDB]" />
+                            {item.domain}
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap font-semibold">KES {item.pricePerEmail}</TableCell>
+                          <TableCell className="whitespace-nowrap">
+                            <Switch
+                              checked={item.isEnabled}
+                              onCheckedChange={(checked) => handleToggleEmailPricingEnabled(item.id, checked)}
+                            />
+                          </TableCell>
+                          <TableCell className="flex gap-2 whitespace-nowrap">
+                            <Button variant="ghost" size="icon" onClick={() => handleEditEmailPricing(item)}>
+                              <Edit2 className="h-4 w-4 text-blue-500" />
+                            </Button>
+                            <Button variant="ghost" size="icon" onClick={() => handleDeleteEmailPricing(item.id)}>
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
               )}
             </CardContent>
           </Card>

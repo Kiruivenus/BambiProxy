@@ -136,51 +136,51 @@ export function UserManagement() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Stats */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card>
+      <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-3">
+        <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
           <CardContent className="flex items-center gap-4 p-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent/10">
-              <Users className="h-6 w-6 text-accent" />
+            <div className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-accent/10 shrink-0">
+              <Users className="h-5 w-5 sm:h-6 sm:w-6 text-accent" />
             </div>
             <div>
-              <p className="text-2xl font-bold">{stats.total}</p>
-              <p className="text-sm text-muted-foreground">Total Users</p>
+              <p className="text-xl sm:text-2xl font-bold">{stats.total}</p>
+              <p className="text-xs sm:text-sm text-muted-foreground">Total Users</p>
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
           <CardContent className="flex items-center gap-4 p-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
-              <UserX className="h-6 w-6 text-destructive" />
+            <div className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-destructive/10 shrink-0">
+              <UserX className="h-5 w-5 sm:h-6 sm:w-6 text-destructive" />
             </div>
             <div>
-              <p className="text-2xl font-bold">{stats.banned}</p>
-              <p className="text-sm text-muted-foreground">Banned Users</p>
+              <p className="text-xl sm:text-2xl font-bold">{stats.banned}</p>
+              <p className="text-xs sm:text-sm text-muted-foreground">Banned Users</p>
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
           <CardContent className="flex items-center gap-4 p-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-              <Shield className="h-6 w-6 text-primary" />
+            <div className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-primary/10 shrink-0">
+              <Shield className="h-5 w-5 sm:h-6 sm:w-6 text-primary" />
             </div>
             <div>
-              <p className="text-2xl font-bold">{stats.admins}</p>
-              <p className="text-sm text-muted-foreground">Admins</p>
+              <p className="text-xl sm:text-2xl font-bold">{stats.admins}</p>
+              <p className="text-xs sm:text-sm text-muted-foreground">Admins</p>
             </div>
           </CardContent>
         </Card>
       </div>
 
       {/* User Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>All Users</CardTitle>
-          <CardDescription>Manage user accounts and permissions</CardDescription>
+      <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
+        <CardHeader className="p-4 sm:p-6 pb-2">
+          <CardTitle className="text-base sm:text-lg">All Users</CardTitle>
+          <CardDescription className="text-xs">Manage user accounts and permissions</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-3 sm:p-6">
           <div className="mb-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -188,27 +188,27 @@ export function UserManagement() {
                 placeholder="Search by name or email..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-10"
+                className="pl-10 h-10 text-xs sm:text-sm rounded-xl border-slate-200 dark:border-[#181D29]"
               />
             </div>
           </div>
 
-          <div className="rounded-md border">
+          <div className="rounded-xl border border-slate-200 dark:border-[#181D29] overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>User</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Balance</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Joined</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                <TableRow className="border-b border-slate-200 dark:border-[#181D29]">
+                  <TableHead className="whitespace-nowrap">User</TableHead>
+                  <TableHead className="whitespace-nowrap">Role</TableHead>
+                  <TableHead className="whitespace-nowrap">Balance</TableHead>
+                  <TableHead className="whitespace-nowrap">Status</TableHead>
+                  <TableHead className="whitespace-nowrap">Joined</TableHead>
+                  <TableHead className="text-right whitespace-nowrap">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredUsers.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
+                    <TableCell colSpan={6} className="py-8 text-center text-muted-foreground text-xs sm:text-sm">
                       No users found
                     </TableCell>
                   </TableRow>
@@ -216,30 +216,30 @@ export function UserManagement() {
                   filteredUsers.map((user) => (
                     <TableRow
                       key={user.id}
-                      className="cursor-pointer hover:bg-muted/50 transition-colors"
+                      className="cursor-pointer hover:bg-muted/50 transition-colors border-b border-slate-100 dark:border-[#181D29]"
                       onClick={() => setHistoryModal({ open: true, user })}
                     >
-                      <TableCell>
+                      <TableCell className="min-w-[180px]">
                         <div>
-                          <p className="font-medium">{user.name}</p>
-                          <p className="text-sm text-muted-foreground">{user.email}</p>
+                          <p className="font-semibold text-xs sm:text-sm">{user.name}</p>
+                          <p className="text-[11px] sm:text-xs text-muted-foreground">{user.email}</p>
                         </div>
                       </TableCell>
-                      <TableCell>
-                        <Badge variant={user.role === "admin" ? "default" : "secondary"}>{user.role}</Badge>
+                      <TableCell className="whitespace-nowrap">
+                        <Badge variant={user.role === "admin" ? "default" : "secondary"} className="text-[10px] sm:text-xs">{user.role}</Badge>
                       </TableCell>
-                      <TableCell>KES {user.balance.toLocaleString()}</TableCell>
-                      <TableCell>
+                      <TableCell className="whitespace-nowrap font-semibold text-xs sm:text-sm">KES {user.balance.toLocaleString()}</TableCell>
+                      <TableCell className="whitespace-nowrap">
                         {user.isBanned ? (
-                          <Badge variant="destructive">Banned</Badge>
+                          <Badge variant="destructive" className="text-[10px] sm:text-xs">Banned</Badge>
                         ) : (
-                          <Badge variant="outline" className="border-green-500 text-green-500">
+                          <Badge variant="outline" className="border-green-500 text-green-500 text-[10px] sm:text-xs">
                             Active
                           </Badge>
                         )}
                       </TableCell>
-                      <TableCell>{new Date(user.createdAt).toLocaleDateString()}</TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="whitespace-nowrap text-xs text-muted-foreground">{new Date(user.createdAt).toLocaleDateString()}</TableCell>
+                      <TableCell className="text-right whitespace-nowrap">
                         {user.role !== "admin" && (
                           <Button
                             variant={user.isBanned ? "outline" : "destructive"}

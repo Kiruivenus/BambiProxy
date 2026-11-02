@@ -73,47 +73,47 @@ export function Analytics() {
     if (!data) return null
 
     return (
-        <div className="space-y-6">
-            <div className="grid gap-4 md:grid-cols-3">
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Proxies Sold Today</CardTitle>
+        <div className="space-y-4 sm:space-y-6">
+            <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+                <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 pb-2">
+                        <CardTitle className="text-xs sm:text-sm font-medium">Proxies Sold Today</CardTitle>
                         <ShoppingCart className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{data.summary.proxiesSoldToday}</div>
-                        <p className="text-xs text-muted-foreground">Orders completed today</p>
+                    <CardContent className="p-4 pt-0">
+                        <div className="text-xl sm:text-2xl font-bold">{data.summary.proxiesSoldToday}</div>
+                        <p className="text-[11px] sm:text-xs text-muted-foreground">Orders completed today</p>
                     </CardContent>
                 </Card>
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Profit Today</CardTitle>
+                <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 pb-2">
+                        <CardTitle className="text-xs sm:text-sm font-medium">Profit Today</CardTitle>
                         <DollarSign className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">KES {data.summary.revenueToday.toLocaleString()}</div>
-                        <p className="text-xs text-muted-foreground">Combined proxy & email revenue</p>
+                    <CardContent className="p-4 pt-0">
+                        <div className="text-xl sm:text-2xl font-bold">KES {data.summary.revenueToday.toLocaleString()}</div>
+                        <p className="text-[11px] sm:text-xs text-muted-foreground">Combined proxy & email revenue</p>
                     </CardContent>
                 </Card>
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total Lifetime Profit</CardTitle>
+                <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black sm:col-span-2 lg:col-span-1">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 pb-2">
+                        <CardTitle className="text-xs sm:text-sm font-medium">Total Lifetime Profit</CardTitle>
                         <TrendingUp className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">KES {data.summary.totalRevenue.toLocaleString()}</div>
-                        <p className="text-xs text-muted-foreground">Total platform revenue</p>
+                    <CardContent className="p-4 pt-0">
+                        <div className="text-xl sm:text-2xl font-bold">KES {data.summary.totalRevenue.toLocaleString()}</div>
+                        <p className="text-[11px] sm:text-xs text-muted-foreground">Total platform revenue</p>
                     </CardContent>
                 </Card>
             </div>
 
-            <div className="grid gap-6 md:grid-cols-2">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Sales Trend</CardTitle>
-                        <CardDescription>Daily proxies and email sales (Last 7 Days)</CardDescription>
+            <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2">
+                <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
+                    <CardHeader className="p-4 sm:p-6 pb-2">
+                        <CardTitle className="text-sm sm:text-base">Sales Trend</CardTitle>
+                        <CardDescription className="text-xs">Daily proxies and email sales (Last 7 Days)</CardDescription>
                     </CardHeader>
-                    <CardContent className="h-[300px]">
+                    <CardContent className="h-[260px] sm:h-[300px] p-2 sm:p-6 pt-0 sm:pt-0">
                         <ResponsiveContainer width="100%" height="100%">
                             <AreaChart data={data.chartData}>
                                 <defs>
@@ -136,12 +136,12 @@ export function Analytics() {
                     </CardContent>
                 </Card>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Top Selling Areas</CardTitle>
-                        <CardDescription>Proxy demand by country</CardDescription>
+                <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
+                    <CardHeader className="p-4 sm:p-6 pb-2">
+                        <CardTitle className="text-sm sm:text-base">Top Selling Areas</CardTitle>
+                        <CardDescription className="text-xs">Proxy demand by country</CardDescription>
                     </CardHeader>
-                    <CardContent className="h-[300px]">
+                    <CardContent className="h-[260px] sm:h-[300px] p-2 sm:p-6 pt-0 sm:pt-0">
                         <ResponsiveContainer width="100%" height="100%">
                             <BarChart data={data.topCountries} layout="vertical">
                                 <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#333" />

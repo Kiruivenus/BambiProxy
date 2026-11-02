@@ -235,7 +235,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Card 1: Platform Toggles */}
-        <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-6 md:p-8">
+        <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-4 sm:p-6 md:p-8">
           <div className="border-b border-slate-100 dark:border-[#181D29] pb-4 mb-6">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">Platform Controls</h2>
             <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
@@ -304,7 +304,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
         </div>
 
         {/* Card 2: Branding & Identity */}
-        <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-6 md:p-8">
+        <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-4 sm:p-6 md:p-8">
           <div className="border-b border-slate-100 dark:border-[#181D29] pb-4 mb-6">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">Branding & Identity</h2>
             <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
@@ -368,7 +368,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
 
       {/* Card 3: Litecoin (LTC) & Currency Settings + Telegram Notifications */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-6 md:p-8">
+        <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-4 sm:p-6 md:p-8">
           <div className="border-b border-slate-100 dark:border-[#181D29] pb-4 mb-6">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Coins className="h-5 w-5 text-[#3B82F6]" />
@@ -431,7 +431,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
           </div>
         </div>
 
-        <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-6 md:p-8">
+        <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-4 sm:p-6 md:p-8">
           <div className="border-b border-slate-100 dark:border-[#181D29] pb-4 mb-6">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Send className="h-5 w-5 text-[#3B82F6]" />
@@ -504,7 +504,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
       </div>
 
       {/* Card 4: SMTP Settings */}
-      <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-6 md:p-8">
+      <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-4 sm:p-6 md:p-8">
         <div className="border-b border-slate-100 dark:border-[#181D29] pb-4 mb-6">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">SMTP Email Server Settings</h2>
           <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
@@ -598,7 +598,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
       </div>
 
       {/* Card 5: WhatsApp Modal Settings */}
-      <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-6 md:p-8">
+      <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-4 sm:p-6 md:p-8">
         <div className="border-b border-slate-100 dark:border-[#181D29] pb-4 mb-6">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <MessageCircle className="h-5 w-5 text-emerald-500" />

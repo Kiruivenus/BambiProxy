@@ -94,12 +94,12 @@ export function SupportSettings() {
   }
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Support Contact Information</CardTitle>
+    <div className="space-y-4 sm:space-y-6">
+      <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
+        <CardHeader className="p-4 sm:p-6 pb-2">
+          <CardTitle className="text-base sm:text-lg">Support Contact Information</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="p-4 sm:p-6 space-y-4 sm:space-y-6">
           <div className="grid gap-6 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="whatsapp">WhatsApp Number</Label>

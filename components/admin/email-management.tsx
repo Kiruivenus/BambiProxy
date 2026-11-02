@@ -453,48 +453,50 @@ export function EmailManagement() {
             </DialogContent>
           </Dialog>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Available Email Domains</CardTitle>
+          <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
+            <CardHeader className="p-4 sm:p-6 pb-2">
+              <CardTitle className="text-base sm:text-lg">Available Email Domains</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-0 sm:p-6">
               {domains.length === 0 ? (
-                <p className="text-center text-muted-foreground py-8">No domains configured yet</p>
+                <p className="text-center text-muted-foreground py-8 text-xs sm:text-sm">No domains configured yet</p>
               ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Domain</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Server</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {domains.map((domain) => (
-                      <TableRow key={domain._id}>
-                        <TableCell className="flex items-center gap-2">
-                          <Mail className="h-4 w-4 text-accent" />
-                          {domain.domain}
-                        </TableCell>
-                        <TableCell>
-                          <span className="rounded-full bg-accent/10 px-3 py-1 text-xs font-medium text-accent">
-                            {domain.type === "gmail" ? "Gmail" : "Bambi Proxy SMTP"}
-                          </span>
-                        </TableCell>
-                        <TableCell>{domain.server || "-"}</TableCell>
-                        <TableCell className="flex gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => handleEditDomain(domain)}>
-                            <Edit2 className="h-4 w-4 text-blue-500" />
-                          </Button>
-                          <Button variant="ghost" size="icon" onClick={() => handleDeleteDomain(domain._id)}>
-                            <Trash2 className="h-4 w-4 text-destructive" />
-                          </Button>
-                        </TableCell>
+                <div className="overflow-x-auto border-t sm:border border-slate-200 dark:border-[#181D29] sm:rounded-xl">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="border-b border-slate-200 dark:border-[#181D29]">
+                        <TableHead className="whitespace-nowrap">Domain</TableHead>
+                        <TableHead className="whitespace-nowrap">Type</TableHead>
+                        <TableHead className="whitespace-nowrap">Server</TableHead>
+                        <TableHead className="whitespace-nowrap">Actions</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {domains.map((domain) => (
+                        <TableRow key={domain._id} className="border-b border-slate-100 dark:border-[#181D29]">
+                          <TableCell className="flex items-center gap-2 whitespace-nowrap text-xs sm:text-sm font-medium">
+                            <Mail className="h-4 w-4 text-accent" />
+                            {domain.domain}
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap">
+                            <span className="rounded-full bg-accent/10 px-2.5 py-0.5 text-[11px] sm:text-xs font-semibold text-accent">
+                              {domain.type === "gmail" ? "Gmail" : "Bambi Proxy SMTP"}
+                            </span>
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap text-xs text-muted-foreground">{domain.server || "-"}</TableCell>
+                          <TableCell className="flex gap-2 whitespace-nowrap">
+                            <Button variant="ghost" size="icon" onClick={() => handleEditDomain(domain)}>
+                              <Edit2 className="h-4 w-4 text-blue-500" />
+                            </Button>
+                            <Button variant="ghost" size="icon" onClick={() => handleDeleteDomain(domain._id)}>
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
               )}
             </CardContent>
           </Card>
@@ -592,60 +594,62 @@ export function EmailManagement() {
             </DialogContent>
           </Dialog>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Email Accounts</CardTitle>
+          <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
+            <CardHeader className="p-4 sm:p-6 pb-2">
+              <CardTitle className="text-base sm:text-lg">Email Accounts</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-0 sm:p-6">
               {emails.length === 0 ? (
-                <p className="text-center text-muted-foreground py-8">No emails added yet</p>
+                <p className="text-center text-muted-foreground py-8 text-xs sm:text-sm">No emails added yet</p>
               ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Email</TableHead>
-                      <TableHead>Domain</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {emails.map((email) => (
-                      <TableRow key={email.id}>
-                        <TableCell className="font-mono text-sm">{email.emailAddress}</TableCell>
-                        <TableCell>{email.domain}</TableCell>
-                        <TableCell>
-                          <span
-                            className={`rounded-full px-3 py-1 text-xs font-medium ${email.status === "available"
-                                ? "bg-green-500/10 text-green-500"
-                                : email.status === "sold"
-                                  ? "bg-blue-500/10 text-blue-500"
-                                  : "bg-yellow-500/10 text-yellow-500"
-                              }`}
-                          >
-                            {email.status}
-                          </span>
-                        </TableCell>
-                        <TableCell className="flex gap-2">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleEditEmail(email)}
-                          >
-                            <Edit2 className="h-4 w-4 text-blue-500" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleDeleteEmail(email.id)}
-                          >
-                            <Trash2 className="h-4 w-4 text-destructive" />
-                          </Button>
-                        </TableCell>
+                <div className="overflow-x-auto border-t sm:border border-slate-200 dark:border-[#181D29] sm:rounded-xl">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="border-b border-slate-200 dark:border-[#181D29]">
+                        <TableHead className="whitespace-nowrap">Email</TableHead>
+                        <TableHead className="whitespace-nowrap">Domain</TableHead>
+                        <TableHead className="whitespace-nowrap">Status</TableHead>
+                        <TableHead className="whitespace-nowrap">Actions</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {emails.map((email) => (
+                        <TableRow key={email.id} className="border-b border-slate-100 dark:border-[#181D29]">
+                          <TableCell className="font-mono text-xs sm:text-sm whitespace-nowrap">{email.emailAddress}</TableCell>
+                          <TableCell className="whitespace-nowrap text-xs sm:text-sm">{email.domain}</TableCell>
+                          <TableCell className="whitespace-nowrap">
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] sm:text-xs font-semibold ${email.status === "available"
+                                  ? "bg-green-500/10 text-green-500"
+                                  : email.status === "sold"
+                                    ? "bg-blue-500/10 text-blue-500"
+                                    : "bg-yellow-500/10 text-yellow-500"
+                                }`}
+                            >
+                              {email.status}
+                            </span>
+                          </TableCell>
+                          <TableCell className="flex gap-2 whitespace-nowrap">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleEditEmail(email)}
+                            >
+                              <Edit2 className="h-4 w-4 text-blue-500" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleDeleteEmail(email.id)}
+                            >
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
               )}
             </CardContent>
           </Card>

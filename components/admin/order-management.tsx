@@ -89,55 +89,56 @@ export function OrderManagement() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>All Orders ({orders.length})</CardTitle>
+    <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
+      <CardHeader className="p-4 sm:p-6 pb-2">
+        <CardTitle className="text-base sm:text-lg">All Orders ({orders.length})</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-0 sm:p-6">
         {orders.length === 0 ? (
-          <p className="text-center text-muted-foreground py-8">No orders yet</p>
+          <p className="text-center text-muted-foreground py-8 text-xs sm:text-sm">No orders yet</p>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Phone</TableHead>
-                <TableHead>User</TableHead>
-                <TableHead>Country</TableHead>
-                <TableHead>Duration</TableHead>
-                <TableHead>Price</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Reason</TableHead>
-                <TableHead>Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {orders.map((order) => (
-                <TableRow key={order.id}>
-                  <TableCell>{new Date(order.createdAt).toLocaleDateString()}</TableCell>
-                  <TableCell>{order.phoneNumber}</TableCell>
-                  <TableCell className="max-w-[200px]" title={order.userEmail}>
-                    <div className="flex items-center gap-2 group">
-                      <span className="truncate flex-1">{order.userEmail}</span>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={() => handleCopyEmail(order.userEmail, order.id)}
-                      >
-                        {copiedId === order.id ? (
-                          <Check className="h-3 w-3 text-green-500" />
-                        ) : (
-                          <Copy className="h-3 w-3 text-muted-foreground" />
-                        )}
-                      </Button>
-                    </div>
-                  </TableCell>
-                  <TableCell>{order.country}</TableCell>
-                  <TableCell className="capitalize">{order.duration}</TableCell>
-                  <TableCell>KES {order.price}</TableCell>
-                  <TableCell>{getStatusBadge(order.status)}</TableCell>
-                  <TableCell className="text-sm text-muted-foreground italic max-w-[200px] truncate" title={order.failureReason}>
+          <div className="overflow-x-auto border-t sm:border border-slate-200 dark:border-[#181D29] sm:rounded-xl">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-b border-slate-200 dark:border-[#181D29]">
+                  <TableHead className="whitespace-nowrap">Date</TableHead>
+                  <TableHead className="whitespace-nowrap">Phone</TableHead>
+                  <TableHead className="whitespace-nowrap">User</TableHead>
+                  <TableHead className="whitespace-nowrap">Country</TableHead>
+                  <TableHead className="whitespace-nowrap">Duration</TableHead>
+                  <TableHead className="whitespace-nowrap">Price</TableHead>
+                  <TableHead className="whitespace-nowrap">Status</TableHead>
+                  <TableHead className="whitespace-nowrap">Reason</TableHead>
+                  <TableHead className="whitespace-nowrap">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {orders.map((order) => (
+                  <TableRow key={order.id} className="border-b border-slate-100 dark:border-[#181D29]">
+                    <TableCell className="whitespace-nowrap text-xs">{new Date(order.createdAt).toLocaleDateString()}</TableCell>
+                    <TableCell className="whitespace-nowrap text-xs font-mono">{order.phoneNumber}</TableCell>
+                    <TableCell className="max-w-[200px] whitespace-nowrap text-xs" title={order.userEmail}>
+                      <div className="flex items-center gap-2 group">
+                        <span className="truncate flex-1">{order.userEmail}</span>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                          onClick={() => handleCopyEmail(order.userEmail, order.id)}
+                        >
+                          {copiedId === order.id ? (
+                            <Check className="h-3 w-3 text-green-500" />
+                          ) : (
+                            <Copy className="h-3 w-3 text-muted-foreground" />
+                          )}
+                        </Button>
+                      </div>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-xs">{order.country}</TableCell>
+                    <TableCell className="capitalize whitespace-nowrap text-xs">{order.duration}</TableCell>
+                    <TableCell className="whitespace-nowrap text-xs font-semibold">KES {order.price}</TableCell>
+                    <TableCell className="whitespace-nowrap">{getStatusBadge(order.status)}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground italic max-w-[200px] truncate" title={order.failureReason}>
                     {(order.status === "failed" || order.status === "cancelled") ? (order.failureReason || "-") : "-"}
                   </TableCell>
                   <TableCell>
@@ -158,6 +159,7 @@ export function OrderManagement() {
               ))}
             </TableBody>
           </Table>
+          </div>
         )}
       </CardContent>
     </Card>

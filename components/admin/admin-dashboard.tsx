@@ -32,12 +32,12 @@ interface AdminDashboardProps {
 }
 
 const triggerClass =
-  "flex-1 min-w-[105px] gap-2 py-2.5 px-3 text-xs font-bold rounded-xl data-[state=active]:bg-[#245BDB] data-[state=active]:text-white transition-all text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white cursor-pointer"
+  "shrink-0 sm:shrink flex-none sm:flex-1 min-w-fit sm:min-w-[105px] gap-1.5 sm:gap-2 py-2 sm:py-2.5 px-3 text-xs font-bold rounded-xl data-[state=active]:bg-[#245BDB] data-[state=active]:text-white transition-all text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white cursor-pointer whitespace-nowrap select-none"
 
 export function AdminDashboard({ platformSettings }: AdminDashboardProps) {
   return (
     <Tabs defaultValue="analytics" className="w-full">
-      <TabsList className="flex flex-wrap h-auto w-full justify-start gap-1 bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] p-1.5 rounded-2xl mb-8">
+      <TabsList className="flex items-center lg:flex-wrap overflow-x-auto no-scrollbar scrollbar-none h-auto w-full justify-start gap-1 bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] p-1.5 rounded-2xl mb-6 sm:mb-8">
         <TabsTrigger value="analytics" className={triggerClass}>
           <BarChart3 className="h-4 w-4" />
           <span>Analytics</span>

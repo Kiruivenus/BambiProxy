@@ -10,7 +10,7 @@ export default async function SettingsPage() {
     <div className="min-h-screen bg-background">
       <Header user={{ email: user.email, name: user.name, role: user.role }} />
 
-      <main className="container mx-auto px-4 py-8">
+      <main className="w-full px-3 sm:px-5 md:px-6 pt-20 pb-12 transition-all">
         <div className="flex items-center gap-3 mb-8">
           <div className="h-10 w-10 rounded-xl bg-accent/10 flex items-center justify-center">
             <ShieldAlert className="h-6 w-6 text-accent" />
