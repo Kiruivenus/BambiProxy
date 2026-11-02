@@ -46,3 +46,4 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Failed to resend verification code" }, { status: 500 })
   }
 }
+

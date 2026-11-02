@@ -71,3 +71,4 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Verification failed. Please try again." }, { status: 500 })
   }
 }
+

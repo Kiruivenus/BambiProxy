@@ -76,7 +76,6 @@ export default async function SettingsPage() {
   }
 
   const initials = getInitials(user.name, user.email)
-  const isAdmin = user.role === "admin" || user.role === "superadmin"
 
   return (
     <DashboardLayoutClient user={{ email: user.email, name: user.name, role: user.role }}>
@@ -111,26 +110,16 @@ export default async function SettingsPage() {
                 </p>
               </div>
 
-              {/* Badges: Admin / Verified + 2FA Status */}
-              <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5">
-                <span
-                  className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold ${
-                    isAdmin
-                      ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20"
-                      : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                  }`}
-                >
-                  {isAdmin ? "Administrator" : "Verified Customer"}
-                </span>
-
+              {/* 2FA Status Badge */}
+              <div className="flex items-center justify-center pt-0.5">
                 {user.twoFactorEnabled ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-[#4ADE80] border border-emerald-500/20">
-                    <ShieldCheck className="h-3 w-3" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-[#4ADE80] border border-emerald-500/20">
+                    <ShieldCheck className="h-3.5 w-3.5" />
                     <span>2FA Active</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-zinc-900 text-slate-500 dark:text-zinc-400 border border-slate-200 dark:border-zinc-800">
-                    <ShieldAlert className="h-3 w-3" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-zinc-900 text-slate-500 dark:text-zinc-400 border border-slate-200 dark:border-zinc-800">
+                    <ShieldAlert className="h-3.5 w-3.5" />
                     <span>2FA Off</span>
                   </span>
                 )}
