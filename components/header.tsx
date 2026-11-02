@@ -10,9 +10,6 @@ import {
   Wallet,
   ChevronDown,
   LayoutDashboard,
-  History,
-  Settings,
-  Shield,
   LogOut,
 } from "lucide-react"
 import { BrandLogo } from "@/components/brand-logo"
@@ -141,7 +138,6 @@ export function Header({
   }
 
   const hasMenuTrigger = Boolean(onToggleMenu || onOpenMobile || onToggleDesktopSidebar)
-  const isAdmin = user?.role === "admin" || user?.role === "superadmin"
 
   return (
     <>
@@ -274,42 +270,9 @@ export function Header({
                 <DropdownMenuItem asChild className="rounded-xl text-xs font-semibold cursor-pointer py-2">
                   <Link href="/dashboard" className="flex items-center gap-2">
                     <LayoutDashboard className="h-3.5 w-3.5 text-[#0A84FF]" />
-                    <span>Overview</span>
+                    <span>Customer Workspace</span>
                   </Link>
                 </DropdownMenuItem>
-
-                <DropdownMenuItem asChild className="rounded-xl text-xs font-semibold cursor-pointer py-2">
-                  <Link href="/topup" className="flex items-center gap-2">
-                    <Wallet className="h-3.5 w-3.5 text-emerald-500" />
-                    <span>Wallet &amp; Top Up</span>
-                  </Link>
-                </DropdownMenuItem>
-
-                <DropdownMenuItem asChild className="rounded-xl text-xs font-semibold cursor-pointer py-2">
-                  <Link href="/dashboard/orders" className="flex items-center gap-2">
-                    <History className="h-3.5 w-3.5 text-slate-400" />
-                    <span>Order History</span>
-                  </Link>
-                </DropdownMenuItem>
-
-                <DropdownMenuItem asChild className="rounded-xl text-xs font-semibold cursor-pointer py-2">
-                  <Link href="/dashboard/settings" className="flex items-center gap-2">
-                    <Settings className="h-3.5 w-3.5 text-slate-400" />
-                    <span>Account Settings</span>
-                  </Link>
-                </DropdownMenuItem>
-
-                {isAdmin && (
-                  <>
-                    <DropdownMenuSeparator className="bg-slate-100 dark:bg-zinc-800" />
-                    <DropdownMenuItem asChild className="rounded-xl text-xs font-semibold cursor-pointer py-2">
-                      <Link href="/admin" className="flex items-center gap-2">
-                        <Shield className="h-3.5 w-3.5 text-[#0A84FF]" />
-                        <span>Admin Console</span>
-                      </Link>
-                    </DropdownMenuItem>
-                  </>
-                )}
 
                 <DropdownMenuSeparator className="bg-slate-100 dark:bg-zinc-800" />
                 <DropdownMenuItem

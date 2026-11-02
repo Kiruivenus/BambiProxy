@@ -12,9 +12,7 @@ export default async function AdminPage() {
     return (
       <div className="min-h-screen bg-white dark:bg-black">
         <Header user={{ email: user.email, name: user.name, role: user.role }} />
-        <div className="pt-16">
-          <AdminDashboard platformSettings={platformSettings} />
-        </div>
+        <AdminDashboard platformSettings={platformSettings} />
       </div>
     )
   } catch {

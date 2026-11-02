@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import Link from "next/link"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ProxyManagement } from "@/components/admin/proxy-management"
 import { PricingManagement } from "@/components/admin/pricing-management"
@@ -26,7 +25,6 @@ import {
   CreditCard,
   Coins,
   LifeBuoy,
-  LayoutDashboard,
 } from "lucide-react"
 import type { PlatformSettings } from "@/app/admin/platform-actions"
 
@@ -130,22 +128,10 @@ export function AdminDashboard({ platformSettings }: AdminDashboardProps) {
       </div>
 
       <main className="w-full px-3 sm:px-5 md:px-6 pt-5 sm:pt-6 pb-12 transition-all">
-        <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
-          <div>
-            <h1 className="font-sans font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white tracking-tight">
-              Bambi Proxy — Admin Console
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
-              Manage Residential & Static ISP inventory, pricing, M-Pesa & Litecoin payments, tickets, and platform controls.
-            </p>
-          </div>
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center justify-center gap-2 border border-slate-300 dark:border-[#181D29] bg-white dark:bg-black hover:bg-slate-100 dark:hover:bg-zinc-900 text-slate-700 dark:text-zinc-300 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors w-fit shrink-0 cursor-pointer"
-          >
-            <LayoutDashboard className="h-4 w-4" />
-            <span>Customer Workspace</span>
-          </Link>
+        <div className="mb-4 sm:mb-6">
+          <h1 className="font-sans font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white tracking-tight">
+            Bambi Proxy — Admin Console
+          </h1>
         </div>
 
         <TabsContent value="analytics" className="mt-0 focus-visible:outline-none">
