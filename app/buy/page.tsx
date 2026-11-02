@@ -5,6 +5,11 @@ import { ProxyPurchaseForm } from "@/components/proxy-purchase-form"
 import { ServicePaused } from "@/components/service-paused"
 import { getPlatformSettings } from "@/app/admin/platform-actions"
 import { normalizeProxyCategory, type Pricing, type ProxyCategory } from "@/lib/types"
+import {
+  DEFAULT_RESIDENTIAL_IP_PACKAGES,
+  DEFAULT_STATIC_ISP_GB_PACKAGES,
+  type ProxyPackage,
+} from "@/lib/proxy-packages-data"
 import { redirect } from "next/navigation"
 
 export const dynamic = "force-dynamic"
@@ -46,7 +51,33 @@ export default async function BuyPage(props: BuyPageProps) {
     : "fb_marketplace"
   const initialCountry = resolvedParams.country || ""
 
-  const pricingDocs = await db.collection<Pricing>("pricing").find({ isEnabled: { $ne: false } }).toArray()
+  const [pricingDocs, rawPackageDocs] = await Promise.all([
+    db.collection<Pricing>("pricing").find({ isEnabled: { $ne: false } }).toArray(),
+    db.collection<ProxyPackage>("proxy_packages").find({ isEnabled: { $ne: false } }).sort({ sortOrder: 1, totalUsd: 1 }).toArray(),
+  ])
+
+  let packageDocs: ProxyPackage[] = rawPackageDocs
+  if (packageDocs.length === 0) {
+    const defaults = [
+      ...DEFAULT_RESIDENTIAL_IP_PACKAGES,
+      ...DEFAULT_STATIC_ISP_GB_PACKAGES,
+    ]
+    try {
+      await db.collection("proxy_packages").insertMany(
+        defaults.map((p) => {
+          const { _id, ...rest } = p as any
+          return { ...rest, createdAt: new Date(), updatedAt: new Date() }
+        })
+      )
+    } catch {}
+    packageDocs = defaults
+  }
+
+  const initialPackages = packageDocs.map((p) => ({
+    ...p,
+    id: p._id ? String(p._id) : p.packageId,
+    totalKes: p.totalKes || Math.round(p.totalUsd * (platformSettings.kesToUsdRate || 130)),
+  }))
 
   const pricingData = pricingDocs.map((p) => ({
     country: p.country,
@@ -71,6 +102,7 @@ export default async function BuyPage(props: BuyPageProps) {
           ) : (
             <ProxyPurchaseForm
               pricing={pricingData}
+              initialPackages={initialPackages}
               userId={session.user._id.toString()}
               initialCategory={initialCategory}
               initialCountry={initialCountry}

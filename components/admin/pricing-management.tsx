@@ -25,12 +25,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Loader2, Plus, Trash2, Mail, Edit2 } from "lucide-react"
+import { Loader2, Plus, Trash2, Mail, Edit2, RotateCcw, Sparkles, Layers } from "lucide-react"
 import { PageLoader } from "@/components/ui/infusion-spinner"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { useToast } from "@/components/ui/use-toast"
 import { useAdminPolling } from "@/lib/use-admin-polling"
 import { SyncIndicator } from "@/components/admin/sync-indicator"
+import type { ProxyPackage } from "@/lib/proxy-packages-data"
 
 interface PricingItem {
   id: string
@@ -62,14 +63,19 @@ export function PricingManagement() {
   const [pricing, setPricing] = useState<PricingItem[]>([])
   const [emailDomains, setEmailDomains] = useState<EmailDomain[]>([])
   const [emailPricing, setEmailPricing] = useState<EmailPricingItem[]>([])
+  const [packages, setPackages] = useState<ProxyPackage[]>([])
+  const [kesRate, setKesRate] = useState<number>(130)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [addOpen, setAddOpen] = useState(false)
   const [editProxyPricingOpen, setEditProxyPricingOpen] = useState(false)
   const [addEmailPricingOpen, setAddEmailPricingOpen] = useState(false)
   const [editEmailPricingOpen, setEditEmailPricingOpen] = useState(false)
+  const [addPackageOpen, setAddPackageOpen] = useState(false)
+  const [editPackageOpen, setEditPackageOpen] = useState(false)
+  const [editingPackage, setEditingPackage] = useState<ProxyPackage | null>(null)
   const [submitting, setSubmitting] = useState(false)
-  const [activeTab, setActiveTab] = useState("proxy")
+  const [activeTab, setActiveTab] = useState("residential_packages")
   const [editingProxyPricing, setEditingProxyPricing] = useState<PricingItem | null>(null)
   const [editingEmailPricing, setEditingEmailPricing] = useState<EmailPricingItem | null>(null)
   const [confirmDialog, setConfirmDialog] = useState<{
@@ -79,10 +85,28 @@ export function PricingManagement() {
     onConfirm: () => void
   }>({ open: false, title: "", description: "", onConfirm: () => {} })
 
+  const [packageForm, setPackageForm] = useState({
+    category: "residential" as "residential" | "static_isp",
+    unitType: "ips" as "ips" | "gb",
+    title: "",
+    packageLabel: "Regular Package",
+    amount: "",
+    bonusAmount: "0",
+    unitPriceUsd: "",
+    originalUnitPriceUsd: "",
+    totalUsd: "",
+    originalTotalUsd: "",
+    discountBadge: "",
+    extraBonusLabel: "--",
+    validityDays: "180",
+    isPopular: false,
+    sortOrder: "1",
+  })
+
   const [newPricing, setNewPricing] = useState({
     country: "",
     countryCode: "",
-    category: "residential" as "fb_marketplace" | "residential" | "static_isp",
+    category: "fb_marketplace" as "fb_marketplace" | "residential" | "static_isp",
     daily: "",
     durationDays: "1",
     description: "",
@@ -95,20 +119,22 @@ export function PricingManagement() {
   })
 
   const fetchData = async (silent = false) => {
-    if (!silent && pricing.length === 0 && emailPricing.length === 0) {
+    if (!silent && pricing.length === 0 && emailPricing.length === 0 && packages.length === 0) {
       setLoading(true)
     }
     try {
-      const [pricingRes, domainsRes, emailPricingRes] = await Promise.all([
+      const [pricingRes, domainsRes, emailPricingRes, packagesRes] = await Promise.all([
         fetch("/api/admin/pricing"),
         fetch("/api/admin/emails/domains"),
         fetch("/api/admin/emails/pricing"),
+        fetch("/api/admin/proxy-packages"),
       ])
 
-      const [pricingData, domainsData, emailPricingData] = await Promise.all([
+      const [pricingData, domainsData, emailPricingData, packagesData] = await Promise.all([
         pricingRes.json(),
         domainsRes.json(),
         emailPricingRes.json(),
+        packagesRes.json(),
       ])
 
       if (!pricingRes.ok) throw new Error(pricingData.error || "Failed to fetch pricing")
@@ -118,6 +144,10 @@ export function PricingManagement() {
       setPricing(pricingData.pricing || [])
       setEmailDomains(domainsData.domains || [])
       setEmailPricing(emailPricingData.pricing || [])
+      if (packagesData.packages && Array.isArray(packagesData.packages)) {
+        setPackages(packagesData.packages)
+        setKesRate(packagesData.kesToUsdRate || 130)
+      }
       setError(null)
     } catch (err: any) {
       console.error("Failed to fetch pricing data:", err)
@@ -136,6 +166,8 @@ export function PricingManagement() {
     editProxyPricingOpen ||
     addEmailPricingOpen ||
     editEmailPricingOpen ||
+    addPackageOpen ||
+    editPackageOpen ||
     confirmDialog.open ||
     submitting
 
@@ -149,6 +181,228 @@ export function PricingManagement() {
       isPaused: isModalOpen,
     }
   )
+
+  const handleOpenAddPackage = (cat: "residential" | "static_isp") => {
+    setPackageForm({
+      category: cat,
+      unitType: cat === "static_isp" ? "gb" : "ips",
+      title: "",
+      packageLabel: "Regular Package",
+      amount: "",
+      bonusAmount: "0",
+      unitPriceUsd: "",
+      originalUnitPriceUsd: "",
+      totalUsd: "",
+      originalTotalUsd: "",
+      discountBadge: "",
+      extraBonusLabel: "--",
+      validityDays: "180",
+      isPopular: false,
+      sortOrder: String(packages.filter((p) => p.category === cat).length + 1),
+    })
+    setAddPackageOpen(true)
+  }
+
+  const handleOpenEditPackage = (pkg: ProxyPackage) => {
+    setEditingPackage(pkg)
+    setPackageForm({
+      category: pkg.category,
+      unitType: pkg.unitType,
+      title: pkg.title,
+      packageLabel: pkg.packageLabel || "Regular Package",
+      amount: String(pkg.amount),
+      bonusAmount: String(pkg.bonusAmount || 0),
+      unitPriceUsd: String(pkg.unitPriceUsd),
+      originalUnitPriceUsd: String(pkg.originalUnitPriceUsd || pkg.unitPriceUsd),
+      totalUsd: String(pkg.totalUsd),
+      originalTotalUsd: String(pkg.originalTotalUsd || pkg.totalUsd),
+      discountBadge: pkg.discountBadge || "",
+      extraBonusLabel: pkg.extraBonusLabel || "--",
+      validityDays: String(pkg.validityDays || 180),
+      isPopular: Boolean(pkg.isPopular),
+      sortOrder: String(pkg.sortOrder || 1),
+    })
+    setEditPackageOpen(true)
+  }
+
+  const handleSavePackage = async (isEditing: boolean) => {
+    if (!packageForm.title || !packageForm.amount || !packageForm.unitPriceUsd || !packageForm.totalUsd) {
+      toast({
+        title: "Validation Error",
+        description: "Please fill in title, amount, unit price, and total price.",
+        variant: "destructive",
+      })
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      const payload = {
+        category: packageForm.category,
+        unitType: packageForm.unitType,
+        title: packageForm.title.trim(),
+        packageLabel: packageForm.packageLabel,
+        amount: Number(packageForm.amount),
+        bonusAmount: Number(packageForm.bonusAmount) || 0,
+        unitPriceUsd: Number(packageForm.unitPriceUsd),
+        originalUnitPriceUsd: Number(packageForm.originalUnitPriceUsd) || Number(packageForm.unitPriceUsd),
+        totalUsd: Number(packageForm.totalUsd),
+        originalTotalUsd: Number(packageForm.originalTotalUsd) || Number(packageForm.totalUsd),
+        discountBadge: packageForm.discountBadge.trim(),
+        extraBonusLabel: packageForm.extraBonusLabel.trim() || "--",
+        validityDays: Number(packageForm.validityDays) || 180,
+        isPopular: packageForm.isPopular,
+        sortOrder: Number(packageForm.sortOrder) || 1,
+      }
+
+      let res
+      if (isEditing && editingPackage) {
+        res = await fetch("/api/admin/proxy-packages", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: editingPackage._id || editingPackage.packageId,
+            ...payload,
+          }),
+        })
+      } else {
+        res = await fetch("/api/admin/proxy-packages", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        })
+      }
+
+      if (res.ok) {
+        if (isEditing) {
+          setEditPackageOpen(false)
+          setEditingPackage(null)
+        } else {
+          setAddPackageOpen(false)
+        }
+        fetchData()
+        toast({
+          title: "Package Saved",
+          description: `Proxy package ${isEditing ? "updated" : "created"} successfully.`,
+        })
+      } else {
+        const data = await res.json()
+        toast({
+          title: "Error",
+          description: data.error || "Failed to save package",
+          variant: "destructive",
+        })
+      }
+    } catch {
+      toast({
+        title: "Error",
+        description: "An unexpected network error occurred",
+        variant: "destructive",
+      })
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleTogglePackageEnabled = async (id: string, isEnabled: boolean) => {
+    try {
+      const res = await fetch("/api/admin/proxy-packages", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, isEnabled }),
+      })
+      if (res.ok) {
+        fetchData()
+      } else {
+        const data = await res.json()
+        toast({
+          title: "Error",
+          description: data.error || "Failed to update package status",
+          variant: "destructive",
+        })
+      }
+    } catch (err) {
+      console.error("Failed to toggle package:", err)
+    }
+  }
+
+  const handleDeletePackage = (id: string, title: string) => {
+    setConfirmDialog({
+      open: true,
+      title: "Delete Proxy Package",
+      description: `Are you sure you want to delete package "${title}"? This cannot be undone.`,
+      onConfirm: async () => {
+        setSubmitting(true)
+        try {
+          const res = await fetch(`/api/admin/proxy-packages?id=${encodeURIComponent(id)}`, {
+            method: "DELETE",
+          })
+          if (res.ok) {
+            setConfirmDialog((prev) => ({ ...prev, open: false }))
+            fetchData()
+            toast({ title: "Package Deleted", description: "Package removed from catalog." })
+          } else {
+            const data = await res.json()
+            toast({
+              title: "Error",
+              description: data.error || "Failed to delete package",
+              variant: "destructive",
+            })
+          }
+        } catch {
+          toast({
+            title: "Error",
+            description: "An unexpected error occurred",
+            variant: "destructive",
+          })
+        } finally {
+          setSubmitting(false)
+        }
+      },
+    })
+  }
+
+  const handleResetPackageDefaults = () => {
+    setConfirmDialog({
+      open: true,
+      title: "Reset Packages to Default",
+      description:
+        "This will restore all Residential IP packages and Static ISP GB packages to the exact default tiers from the specification screenshots. Any custom packages will be replaced.",
+      onConfirm: async () => {
+        setSubmitting(true)
+        try {
+          const res = await fetch("/api/admin/proxy-packages", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "reset_defaults" }),
+          })
+          if (res.ok) {
+            setConfirmDialog((prev) => ({ ...prev, open: false }))
+            fetchData()
+            toast({
+              title: "Packages Reset",
+              description: "Default Residential and Static ISP tiers successfully restored.",
+            })
+          } else {
+            const data = await res.json()
+            toast({
+              title: "Error",
+              description: data.error || "Failed to reset packages",
+              variant: "destructive",
+            })
+          }
+        } catch {
+          toast({
+            title: "Error",
+            description: "An unexpected error occurred",
+            variant: "destructive",
+          })
+        } finally {
+          setSubmitting(false)
+        }
+      },
+    })
+  }
 
   const resetPricingForm = () => {
     setNewPricing({
@@ -483,6 +737,223 @@ export function PricingManagement() {
     )
   }
 
+  const renderPackageTable = (category: "residential" | "static_isp") => {
+    const isResidential = category === "residential"
+    const catPackages = packages.filter((p) => p.category === category)
+
+    return (
+      <div className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span className={`h-2.5 w-2.5 rounded-full ${isResidential ? "bg-blue-500" : "bg-emerald-500"}`} />
+              {isResidential
+                ? "Residential Proxies (IP Pool Packages)"
+                : "Static Residential / ISP Proxies (GB Bandwidth Packages)"}
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              {isResidential
+                ? "Customer buy page matrix displays IPs amount, unit price, discounts, and popular badges."
+                : "Customer buy page matrix displays GB quotas, unit rates, 180-day validity, and bonuses."}{" "}
+              Exchange rate: 1 USD ≈ {kesRate} KES.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleResetPackageDefaults}
+              disabled={submitting}
+              className="text-xs font-semibold rounded-xl border-slate-200 dark:border-[#181D29] hover:bg-slate-100 dark:hover:bg-zinc-900 text-slate-700 dark:text-zinc-300 cursor-pointer"
+            >
+              <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+              Reset Defaults
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => handleOpenAddPackage(category)}
+              className="bg-[#245BDB] hover:bg-[#1677FF] text-white text-xs font-bold rounded-xl cursor-pointer"
+            >
+              <Plus className="mr-1.5 h-3.5 w-3.5" />
+              Add {isResidential ? "IP" : "GB"} Package
+            </Button>
+          </div>
+        </div>
+
+        <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black rounded-2xl overflow-hidden shadow-xs">
+          <CardHeader className="py-3.5 px-4 sm:px-6 border-b border-slate-100 dark:border-[#181D29] flex flex-row items-center justify-between">
+            <CardTitle className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <Layers className="h-4 w-4 text-[#245BDB]" />
+              Active {isResidential ? "IP Packages" : "GB Packages"} ({catPackages.length} Tiers)
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            {catPackages.length === 0 ? (
+              <div className="p-8 text-center text-slate-500 dark:text-zinc-400 text-xs sm:text-sm">
+                No packages found for this category. Click &quot;Reset Defaults&quot; to restore the screenshot packages.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="border-b border-slate-100 dark:border-[#181D29] hover:bg-transparent">
+                      <TableHead className="text-xs font-bold">Tier / Title</TableHead>
+                      <TableHead className="text-xs font-bold">
+                        Allocation ({isResidential ? "IPs" : "GB"})
+                      </TableHead>
+                      <TableHead className="text-xs font-bold">
+                        Unit Rate ($/{isResidential ? "IP" : "GB"})
+                      </TableHead>
+                      <TableHead className="text-xs font-bold">Total Price (USD &amp; KES)</TableHead>
+                      {!isResidential && <TableHead className="text-xs font-bold">Validity</TableHead>}
+                      <TableHead className="text-xs font-bold">Discount / Bonus</TableHead>
+                      <TableHead className="text-xs font-bold">Featured</TableHead>
+                      <TableHead className="text-xs font-bold">Enabled</TableHead>
+                      <TableHead className="text-xs font-bold text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {catPackages.map((pkg) => {
+                      const totalKes = pkg.totalKes || Math.round(pkg.totalUsd * kesRate)
+                      const pkgId = pkg._id ? String(pkg._id) : pkg.packageId
+
+                      return (
+                        <TableRow
+                          key={pkg.packageId || pkgId}
+                          className="border-b border-slate-100 dark:border-[#181D29] hover:bg-slate-50/50 dark:hover:bg-zinc-950/50"
+                        >
+                          <TableCell className="font-bold text-xs sm:text-sm">
+                            <div className="flex items-center gap-2">
+                              <span>{pkg.title}</span>
+                              {pkg.isPopular && (
+                                <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-black">
+                                  <Sparkles className="mr-1 h-2.5 w-2.5" />
+                                  Popular
+                                </Badge>
+                              )}
+                            </div>
+                            <span className="text-[10px] text-muted-foreground block font-normal">
+                              {pkg.packageLabel || "Regular Package"} &bull; Sort: {pkg.sortOrder || 1}
+                            </span>
+                          </TableCell>
+
+                          <TableCell className="text-xs font-semibold">
+                            <span>
+                              {pkg.amount.toLocaleString()} {pkg.unitType === "gb" ? "GB" : "IPs"}
+                            </span>
+                            {pkg.bonusAmount > 0 && (
+                              <span className="text-[11px] text-blue-500 font-bold block">
+                                +{pkg.bonusAmount.toLocaleString()} bonus
+                              </span>
+                            )}
+                          </TableCell>
+
+                          <TableCell className="text-xs font-semibold">
+                            <div>
+                              ${pkg.unitPriceUsd?.toFixed(3).replace(/\.?0+$/, "") || pkg.unitPriceUsd}
+                            </div>
+                            {pkg.originalUnitPriceUsd && pkg.originalUnitPriceUsd > pkg.unitPriceUsd && (
+                              <div className="text-[10px] text-muted-foreground line-through">
+                                ${pkg.originalUnitPriceUsd?.toFixed(2)}
+                              </div>
+                            )}
+                          </TableCell>
+
+                          <TableCell className="text-xs font-semibold">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-black text-slate-900 dark:text-white">
+                                ${pkg.totalUsd.toLocaleString()}
+                              </span>
+                              {pkg.originalTotalUsd && pkg.originalTotalUsd > pkg.totalUsd && (
+                                <span className="text-[10px] text-muted-foreground line-through">
+                                  ${pkg.originalTotalUsd.toLocaleString()}
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[10px] text-muted-foreground">
+                              ≈ KES {totalKes.toLocaleString()}
+                            </div>
+                          </TableCell>
+
+                          {!isResidential && (
+                            <TableCell className="text-xs text-muted-foreground">
+                              {pkg.validityDays || 180} days
+                            </TableCell>
+                          )}
+
+                          <TableCell className="text-xs">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              {pkg.discountBadge && (
+                                <Badge className="bg-[#84CC16]/20 text-[#65A30D] dark:text-[#84CC16] border border-[#84CC16]/30 text-[10px] font-black">
+                                  {pkg.discountBadge}
+                                </Badge>
+                              )}
+                              {pkg.extraBonusLabel && pkg.extraBonusLabel !== "--" && (
+                                <Badge className="bg-blue-600 text-white text-[10px] font-black">
+                                  {pkg.extraBonusLabel}
+                                </Badge>
+                              )}
+                              {!pkg.discountBadge && (!pkg.extraBonusLabel || pkg.extraBonusLabel === "--") && (
+                                <span className="text-muted-foreground text-xs">--</span>
+                              )}
+                            </div>
+                          </TableCell>
+
+                          <TableCell>
+                            <Switch
+                              checked={Boolean(pkg.isPopular)}
+                              onCheckedChange={async (checked) => {
+                                await fetch("/api/admin/proxy-packages", {
+                                  method: "PATCH",
+                                  headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify({ id: pkgId, isPopular: checked }),
+                                })
+                                fetchData()
+                              }}
+                            />
+                          </TableCell>
+
+                          <TableCell>
+                            <Switch
+                              checked={pkg.isEnabled}
+                              onCheckedChange={(checked) => handleTogglePackageEnabled(pkgId, checked)}
+                            />
+                          </TableCell>
+
+                          <TableCell className="text-right">
+                            <div className="flex items-center justify-end gap-1">
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => handleOpenEditPackage(pkg)}
+                                className="h-8 w-8 text-blue-500 hover:text-blue-600 hover:bg-blue-500/10 cursor-pointer"
+                              >
+                                <Edit2 className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => handleDeletePackage(pkgId, pkg.title)}
+                                className="h-8 w-8 text-rose-500 hover:text-rose-600 hover:bg-rose-500/10 cursor-pointer"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      )
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -494,10 +965,20 @@ export function PricingManagement() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="proxy">Proxy Product Pricing</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 md:grid-cols-4">
+          <TabsTrigger value="residential_packages">Residential (IP Packages)</TabsTrigger>
+          <TabsTrigger value="static_isp_packages">Static ISP (GB Packages)</TabsTrigger>
+          <TabsTrigger value="proxy">FB Marketplace (Per-IP)</TabsTrigger>
           <TabsTrigger value="email">Email Pricing</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="residential_packages" className="space-y-6">
+          {renderPackageTable("residential")}
+        </TabsContent>
+
+        <TabsContent value="static_isp_packages" className="space-y-6">
+          {renderPackageTable("static_isp")}
+        </TabsContent>
 
         <TabsContent value="proxy" className="space-y-6">
           <Dialog
@@ -947,6 +1428,243 @@ export function PricingManagement() {
             >
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Save Changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Package Add / Edit Modal */}
+      <Dialog
+        open={addPackageOpen || editPackageOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            setAddPackageOpen(false)
+            setEditPackageOpen(false)
+            setEditingPackage(null)
+          }
+        }}
+      >
+        <DialogContent className="w-full max-w-xl max-h-[90vh] overflow-y-auto sm:rounded-2xl p-4 sm:p-6 bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
+          <DialogHeader>
+            <DialogTitle className="text-base sm:text-lg font-bold">
+              {editingPackage ? "Edit" : "Add"}{" "}
+              {packageForm.category === "residential" ? "Residential IP" : "Static ISP GB"} Package
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              Configure tier amounts, unit rates, and pricing badges matching customer purchase matrix.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-3">
+            {/* Category Indicator */}
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-[#181D29] flex items-center justify-between text-xs font-semibold">
+              <span className="text-muted-foreground">Category Mode:</span>
+              <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <span
+                  className={`h-2.5 w-2.5 rounded-full ${
+                    packageForm.category === "residential" ? "bg-blue-500" : "bg-emerald-500"
+                  }`}
+                />
+                {packageForm.category === "residential"
+                  ? "Section 2: Premium Residential (Unit: IPs)"
+                  : "Section 3: Static Residential / ISP (Unit: GB)"}
+              </span>
+            </div>
+
+            {/* Row 1: Title & Package Label */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">Package Title *</Label>
+                <Input
+                  value={packageForm.title}
+                  onChange={(e) => setPackageForm({ ...packageForm, title: e.target.value })}
+                  placeholder={packageForm.category === "residential" ? "e.g. 1000+500 IPs" : "e.g. 50 + 5 GB"}
+                  className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">Package Label Tag</Label>
+                <Input
+                  value={packageForm.packageLabel}
+                  onChange={(e) => setPackageForm({ ...packageForm, packageLabel: e.target.value })}
+                  placeholder="Regular Package"
+                  className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
+                />
+              </div>
+            </div>
+
+            {/* Row 2: Base Amount & Bonus Amount */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">
+                  Base {packageForm.unitType === "gb" ? "GB" : "IPs"} Amount *
+                </Label>
+                <Input
+                  type="number"
+                  value={packageForm.amount}
+                  onChange={(e) => setPackageForm({ ...packageForm, amount: e.target.value })}
+                  placeholder={packageForm.unitType === "gb" ? "50" : "1000"}
+                  className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">
+                  Extra Bonus {packageForm.unitType === "gb" ? "GB" : "IPs"}
+                </Label>
+                <Input
+                  type="number"
+                  value={packageForm.bonusAmount}
+                  onChange={(e) => setPackageForm({ ...packageForm, bonusAmount: e.target.value })}
+                  placeholder={packageForm.unitType === "gb" ? "5" : "500"}
+                  className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
+                />
+              </div>
+            </div>
+
+            {/* Row 3: Unit Price & Original Unit Price */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">
+                  Unit Price ($ USD / {packageForm.unitType === "gb" ? "GB" : "IP"}) *
+                </Label>
+                <Input
+                  type="number"
+                  step="0.001"
+                  value={packageForm.unitPriceUsd}
+                  onChange={(e) => setPackageForm({ ...packageForm, unitPriceUsd: e.target.value })}
+                  placeholder={packageForm.unitType === "gb" ? "2.10" : "0.084"}
+                  className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">Original Unit Price ($ Strikethrough)</Label>
+                <Input
+                  type="number"
+                  step="0.001"
+                  value={packageForm.originalUnitPriceUsd}
+                  onChange={(e) => setPackageForm({ ...packageForm, originalUnitPriceUsd: e.target.value })}
+                  placeholder={packageForm.unitType === "gb" ? "3.00" : "0.12"}
+                  className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
+                />
+              </div>
+            </div>
+
+            {/* Row 4: Total Price & Original Total Price */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">Total Price ($ USD) *</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={packageForm.totalUsd}
+                  onChange={(e) => setPackageForm({ ...packageForm, totalUsd: e.target.value })}
+                  placeholder={packageForm.unitType === "gb" ? "105" : "126"}
+                  className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
+                />
+                {packageForm.totalUsd && (
+                  <p className="text-[10px] text-muted-foreground">
+                    ≈ KES {Math.round(Number(packageForm.totalUsd) * kesRate).toLocaleString()}
+                  </p>
+                )}
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">Original Total ($ Strikethrough)</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={packageForm.originalTotalUsd}
+                  onChange={(e) => setPackageForm({ ...packageForm, originalTotalUsd: e.target.value })}
+                  placeholder={packageForm.unitType === "gb" ? "150" : "180"}
+                  className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
+                />
+              </div>
+            </div>
+
+            {/* Row 5: Discount Badge & Extra Bonus Pill */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">Discount Badge (Green Pill)</Label>
+                <Input
+                  value={packageForm.discountBadge}
+                  onChange={(e) => setPackageForm({ ...packageForm, discountBadge: e.target.value })}
+                  placeholder="e.g. -$54 or -$45"
+                  className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">Extra Bonus Pill Label</Label>
+                <Input
+                  value={packageForm.extraBonusLabel}
+                  onChange={(e) => setPackageForm({ ...packageForm, extraBonusLabel: e.target.value })}
+                  placeholder="e.g. 500 IPS or 5.00 GB"
+                  className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
+                />
+              </div>
+            </div>
+
+            {/* Row 6: Validity Days & Sort Order */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">Validity Period (Days)</Label>
+                <Input
+                  type="number"
+                  value={packageForm.validityDays}
+                  onChange={(e) => setPackageForm({ ...packageForm, validityDays: e.target.value })}
+                  placeholder="180"
+                  className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">Display Sort Order</Label>
+                <Input
+                  type="number"
+                  value={packageForm.sortOrder}
+                  onChange={(e) => setPackageForm({ ...packageForm, sortOrder: e.target.value })}
+                  placeholder="1"
+                  className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
+                />
+              </div>
+            </div>
+
+            {/* Row 7: Most Popular Flag */}
+            <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-[#181D29] bg-slate-50/50 dark:bg-black">
+              <div>
+                <Label className="text-xs font-semibold">Featured &quot;Most Popular&quot; Package</Label>
+                <p className="text-[11px] text-muted-foreground">Highlight this package with prominent green/blue glow and tag.</p>
+              </div>
+              <Switch
+                checked={packageForm.isPopular}
+                onCheckedChange={(checked) => setPackageForm({ ...packageForm, isPopular: checked })}
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="gap-2 sm:gap-0 pt-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setAddPackageOpen(false)
+                setEditPackageOpen(false)
+                setEditingPackage(null)
+              }}
+              disabled={submitting}
+              className="rounded-xl border-slate-200 dark:border-[#181D29] cursor-pointer"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => handleSavePackage(Boolean(editingPackage))}
+              disabled={submitting}
+              className="bg-[#245BDB] hover:bg-[#1677FF] text-white rounded-xl font-bold cursor-pointer"
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                editingPackage ? "Save Changes" : "Create Package"
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>

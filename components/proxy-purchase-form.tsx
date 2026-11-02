@@ -20,9 +20,12 @@ import {
   Receipt,
   Zap,
   ArrowRight,
-  RefreshCw
+  RefreshCw,
+  Sparkles
 } from "lucide-react"
 import type { ProxyCategory } from "@/lib/types"
+import { ProxyPackageMatrix } from "@/components/proxy-package-matrix"
+import type { ProxyPackage } from "@/lib/proxy-packages-data"
 
 export function FacebookIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -49,6 +52,7 @@ interface AvailableProxy {
 
 interface ProxyPurchaseFormProps {
   pricing: PricingItem[]
+  initialPackages?: ProxyPackage[]
   userId?: string
   initialCategory?: ProxyCategory
   initialCountry?: string
@@ -66,6 +70,7 @@ const MpesaWhiteIcon = () => (
 
 export function ProxyPurchaseForm({
   pricing,
+  initialPackages = [],
   userId,
   initialCategory = "fb_marketplace",
   initialCountry = "",
@@ -77,6 +82,8 @@ export function ProxyPurchaseForm({
   const [category, setCategory] = useState<ProxyCategory>(initialCategory)
   const [country, setCountry] = useState(initialCountry)
   const quantity = 1
+  const [packages, setPackages] = useState<ProxyPackage[]>(initialPackages)
+  const [selectedPackageId, setSelectedPackageId] = useState<string>("")
   const [paymentMethod, setPaymentMethod] = useState<"mpesa" | "balance">("mpesa")
   const [manualOverride, setManualOverride] = useState<"mpesa" | "balance" | null>(null)
   const [isMpesaModalOpen, setIsMpesaModalOpen] = useState(false)
@@ -90,17 +97,54 @@ export function ProxyPurchaseForm({
   const [balance, setBalance] = useState<number>(0)
   const [balanceLoading, setBalanceLoading] = useState(true)
 
-  // Filter pricing options strictly by the active category
+  const isPackageMode = category === "residential" || category === "static_isp"
+
+  // Fetch package list from API if none passed or needed
+  useEffect(() => {
+    if (packages.length === 0) {
+      fetch("/api/proxy-packages")
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.packages && Array.isArray(data.packages)) {
+            setPackages(data.packages)
+          }
+        })
+        .catch(() => {})
+    }
+  }, [packages.length])
+
+  // Active packages for current category
+  const activeCategoryPackages = packages.filter(
+    (p) => p.category === category && p.isEnabled !== false
+  )
+
+  // Auto-selected package for package mode
+  const selectedPkg =
+    activeCategoryPackages.find(
+      (p) => p.packageId === selectedPackageId || p._id === selectedPackageId
+    ) ||
+    activeCategoryPackages.find((p) => p.isPopular) ||
+    activeCategoryPackages[0] ||
+    null
+
+  // Filter pricing options strictly by the active category for fb_marketplace
   const filteredPricing = pricing.filter((p) => {
     if (category === "static_isp") return p.category === "static_isp"
     if (category === "fb_marketplace") return p.category === "fb_marketplace"
     return !p.category || p.category === "residential"
   })
 
-  // Selected pricing item
+  // Selected pricing item for fb_marketplace
   const selectedPricing = filteredPricing.find((p) => p.country === country) || null
-  const unitPrice = selectedPricing ? selectedPricing.daily : 0
-  const totalPrice = unitPrice * quantity
+
+  const unitPrice = isPackageMode
+    ? selectedPkg ? selectedPkg.unitPriceUsd : 0
+    : selectedPricing ? selectedPricing.daily : 0
+
+  const totalPrice = isPackageMode
+    ? selectedPkg ? (selectedPkg.totalKes || Math.round(selectedPkg.totalUsd * kesToUsdRate)) : 0
+    : unitPrice * quantity
+
   const hasEnoughBalance = !balanceLoading && totalPrice > 0 && balance >= totalPrice
 
   // Smart Payment Method Auto-Selection & Switching
@@ -195,6 +239,11 @@ export function ProxyPurchaseForm({
   }, [])
 
   useEffect(() => {
+    if (isPackageMode) {
+      setAvailable(true)
+      setStockCount(999)
+      return
+    }
     if (country) {
       checkAvailability()
     } else {
@@ -202,7 +251,7 @@ export function ProxyPurchaseForm({
       setStockCount(0)
       setAvailableProxy(null)
     }
-  }, [country, category])
+  }, [country, category, isPackageMode])
 
   const fetchBalance = async () => {
     try {
@@ -250,6 +299,55 @@ export function ProxyPurchaseForm({
     e.preventDefault()
     setError("")
 
+    if (isPackageMode) {
+      if (!selectedPkg) {
+        setError("Please select a package first")
+        return
+      }
+
+      if (paymentMethod === "mpesa") {
+        setIsMpesaModalOpen(true)
+        return
+      }
+
+      setLoading(true)
+      setPaymentStatus("idle")
+
+      try {
+        const orderRes = await fetch("/api/orders/create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            category,
+            packageId: selectedPkg.packageId,
+            paymentMethod: "balance",
+            excludeUsed: true,
+          }),
+        })
+
+        const orderData = await orderRes.json()
+
+        if (!orderRes.ok) {
+          setError(orderData.error || "Failed to create order")
+          setLoading(false)
+          return
+        }
+
+        if (orderData.paid) {
+          setPaymentStatus("success")
+          setTimeout(() => {
+            window.location.href = `/dashboard?section=${category}`
+          }, 1500)
+          return
+        }
+      } catch {
+        setError("An unexpected network error occurred")
+        setPaymentStatus("failed")
+        setLoading(false)
+      }
+      return
+    }
+
     if (paymentMethod === "mpesa") {
       if (!country) {
         setError("Please select a country / region first")
@@ -274,7 +372,7 @@ export function ProxyPurchaseForm({
           country,
           category,
           quantity: 1,
-          duration: category === "static_isp" ? "term" : "daily",
+          duration: "daily",
           paymentMethod: "balance",
           excludeUsed: true,
         }),
@@ -335,7 +433,7 @@ export function ProxyPurchaseForm({
 
   const currentCat = categoryDetails[category]
 
-  if (pricing.length === 0) {
+  if (pricing.length === 0 && packages.length === 0) {
     return (
       <div className="w-full max-w-xl mx-auto bg-white dark:bg-black border border-slate-200 dark:border-[#22252C] rounded-2xl p-10 text-center">
         <AlertCircle className="mx-auto h-10 w-10 text-slate-400 dark:text-slate-500 mb-2.5 opacity-70" />
@@ -346,364 +444,376 @@ export function ProxyPurchaseForm({
     )
   }
 
-  return (
-    <form onSubmit={handleSubmit} className="w-full">
-      {/* Responsive 2-Column Desktop Grid / 1-Column Mobile Stack */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        {/* Left Column: Configuration Controls (lg: 7 cols, xl: 8 cols) */}
-        <div className="lg:col-span-7 xl:col-span-8 space-y-4 sm:space-y-5">
-          {error && (
-            <div className="rounded-xl bg-red-500/10 p-3.5 text-xs sm:text-sm font-semibold text-red-600 dark:text-red-300 flex items-center gap-2.5 border border-red-500/30">
-              <AlertCircle className="h-4 w-4 shrink-0 text-red-500 dark:text-red-400" />
-              <span>{error}</span>
-            </div>
-          )}
+  // Helper 1: Category Selector (Step 1)
+  const renderCategorySelector = () => (
+    <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 space-y-3">
+      <div className="flex items-center justify-between">
+        <Label className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+          <span className="flex items-center justify-center h-5 w-5 rounded-full bg-blue-600 text-white text-[10px] font-bold">1</span>
+          Select Proxy Category
+        </Label>
+        <span className="text-[11px] font-bold text-slate-500 dark:text-[#8E95A2]">
+          3 Types Available
+        </span>
+      </div>
 
-          {paymentStatus === "pending" && (
-            <div className="rounded-2xl bg-blue-500/10 p-5 text-center border border-blue-500/30 space-y-2">
-              <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#245BDB] dark:text-[#2E90FA]" />
-              <p className="font-bold text-sm sm:text-base text-slate-900 dark:text-white">
-                Check your phone for M-Pesa prompt
-              </p>
-              <p className="text-xs text-slate-600 dark:text-[#9CA3AF]">
-                Enter your secure PIN to complete authorization for KES {totalPrice.toLocaleString()}
-              </p>
+      <div className="grid grid-cols-3 gap-2 sm:gap-2.5 w-full">
+        {/* Option 1: Facebook Marketplace */}
+        <button
+          type="button"
+          onClick={() => handleCategorySelect("fb_marketplace")}
+          className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${
+            category === "fb_marketplace"
+              ? categoryDetails.fb_marketplace.activeRing
+              : "bg-slate-50/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-slate-700"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-1">
+            <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-[#1877F2] text-white flex items-center justify-center shrink-0 shadow-xs shadow-[#1877F2]/30">
+              <FacebookIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
-          )}
+            <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-[#1877F2]/10 text-[#1877F2] shrink-0">
+              Social
+            </span>
+          </div>
+          <div className="min-w-0">
+            <h4 className="text-[11px] sm:text-xs md:text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
+              FB Marketplace
+            </h4>
+            <p className="text-[9px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
+              Residential for Facebook
+            </p>
+          </div>
+        </button>
 
-          {paymentStatus === "success" && (
-            <div className="rounded-2xl bg-emerald-500/10 p-5 text-center border border-emerald-500/30 space-y-2">
-              <CheckCircle className="mx-auto h-8 w-8 text-emerald-500 dark:text-emerald-400 animate-bounce" />
-              <p className="font-bold text-sm sm:text-base text-emerald-600 dark:text-emerald-400">
-                Payment Successful!
-              </p>
-              <p className="text-xs text-slate-600 dark:text-[#9CA3AF]">
-                Allocating your proxy IP credentials now... Redirecting to dashboard.
-              </p>
+        {/* Option 2: Premium Residential */}
+        <button
+          type="button"
+          onClick={() => handleCategorySelect("residential")}
+          className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${
+            category === "residential"
+              ? categoryDetails.residential.activeRing
+              : "bg-slate-50/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-slate-700"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-1">
+            <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-emerald-500/15 text-[#16A34A] dark:text-[#4ADE80] flex items-center justify-center shrink-0">
+              <Globe className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
-          )}
+            <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-[#16A34A] dark:text-[#4ADE80] shrink-0">
+              Clean IP
+            </span>
+          </div>
+          <div className="min-w-0">
+            <h4 className="text-[11px] sm:text-xs md:text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
+              Residential Proxies
+            </h4>
+            <p className="text-[9px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
+              Rotating residential pool
+            </p>
+          </div>
+        </button>
 
-          {/* STEP 1: SELECT PROXY CATEGORY */}
-          <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <Label className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-                <span className="flex items-center justify-center h-5 w-5 rounded-full bg-blue-600 text-white text-[10px] font-bold">1</span>
-                Select Proxy Category
-              </Label>
-              <span className="text-[11px] font-bold text-slate-500 dark:text-[#8E95A2]">
-                3 Types Available
+        {/* Option 3: Static ISP */}
+        <button
+          type="button"
+          onClick={() => handleCategorySelect("static_isp")}
+          className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${
+            category === "static_isp"
+              ? categoryDetails.static_isp.activeRing
+              : "bg-slate-50/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-slate-700"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-1">
+            <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-amber-500/15 text-[#D97706] dark:text-[#F59E0B] flex items-center justify-center shrink-0">
+              <Server className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            </div>
+            <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-amber-500/10 text-[#D97706] dark:text-[#F59E0B] shrink-0">
+              30-Day
+            </span>
+          </div>
+          <div className="min-w-0">
+            <h4 className="text-[11px] sm:text-xs md:text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
+              Static ISP Proxies
+            </h4>
+            <p className="text-[9px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
+              Dedicated ISP datacenter
+            </p>
+          </div>
+        </button>
+      </div>
+    </div>
+  )
+
+  // Helper 2: Country Selector for FB Marketplace (Step 2)
+  const renderCountrySelector = () => (
+    <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 space-y-3">
+      <div className="flex items-center justify-between">
+        <Label className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+          <span className="flex items-center justify-center h-5 w-5 rounded-full bg-blue-600 text-white text-[10px] font-bold">2</span>
+          Select Country / Region
+        </Label>
+        {checking && (
+          <span className="text-xs text-[#245BDB] dark:text-blue-400 animate-pulse font-medium flex items-center gap-1.5">
+            <RefreshCw className="h-3 w-3 animate-spin" />
+            Checking inventory...
+          </span>
+        )}
+        {!checking && available === true && (
+          <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
+            Available
+          </span>
+        )}
+        {!checking && available === false && (
+          <span className="text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-rose-500 dark:bg-rose-400" />
+            Not Available
+          </span>
+        )}
+      </div>
+
+      {filteredPricing.length === 0 ? (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-2.5">
+          <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 font-bold text-xs sm:text-sm">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>No active stock currently listed for this category.</span>
+          </div>
+          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Choose another category above to view live inventory, or click below to switch to our popular Residential proxies:
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => handleCategorySelect("residential")}
+            className="h-8 text-xs font-bold border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20"
+          >
+            Switch to Premium Residential Proxies &rarr;
+          </Button>
+        </div>
+      ) : (
+        <Select value={country} onValueChange={setCountry}>
+          <SelectTrigger className="w-full h-11 bg-white dark:bg-black border-slate-200 dark:border-[#262934] rounded-xl px-3.5 text-slate-900 dark:text-white text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-blue-500/20">
+            <SelectValue placeholder="Choose a country / region..." />
+          </SelectTrigger>
+          <SelectContent className="bg-white dark:bg-black border-slate-200 dark:border-[#22252C] text-slate-900 dark:text-white rounded-xl max-h-72">
+            {filteredPricing.map((p) => (
+              <SelectItem
+                key={`${p.category || "fb_marketplace"}-${p.countryCode || p.country}`}
+                value={p.country}
+                className="text-xs sm:text-sm font-semibold py-2.5 focus:bg-slate-100 dark:focus:bg-zinc-900 focus:text-slate-900 dark:focus:text-white cursor-pointer"
+              >
+                <div className="flex items-center justify-between w-full gap-4">
+                  <span className="font-bold">{p.country}</span>
+                  <span className="text-slate-500 dark:text-slate-400 text-xs">
+                    KES {p.daily.toLocaleString()} ({category === "static_isp" ? `${p.durationDays || 30} days` : `${p.durationDays || 1} day${(p.durationDays || 1) > 1 ? "s" : ""}`})
+                  </span>
+                </div>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+    </div>
+  )
+
+  // Helper 3: Payment Method Selector (Step 3)
+  const renderPaymentMethodSelector = () => (
+    <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 space-y-3">
+      <Label className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+        <span className="flex items-center justify-center h-5 w-5 rounded-full bg-blue-600 text-white text-[10px] font-bold">3</span>
+        Select Payment Method
+      </Label>
+
+      <RadioGroup
+        value={paymentMethod}
+        onValueChange={(v) => {
+          const method = v as "mpesa" | "balance"
+          setManualOverride(method)
+          setPaymentMethod(method)
+        }}
+        className="grid grid-cols-2 gap-2 sm:gap-2.5 w-full"
+      >
+        {/* Option 1: M-Pesa */}
+        <div className="min-w-0">
+          <RadioGroupItem value="mpesa" id="mpesa" className="peer sr-only" />
+          <Label
+            htmlFor="mpesa"
+            onClick={() => {
+              setManualOverride("mpesa")
+              setPaymentMethod("mpesa")
+            }}
+            className="flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-3 sm:p-3.5 hover:bg-slate-50 dark:hover:bg-zinc-900 peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:ring-2 peer-data-[state=checked]:ring-[#245BDB]/20 peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-slate-900 dark:peer-data-[state=checked]:text-white text-slate-600 dark:text-slate-300 transition-all text-center h-full select-none min-w-0"
+          >
+            <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-[#4ADE80] flex items-center justify-center mb-1.5 shrink-0">
+              <Smartphone className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            </div>
+            <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate max-w-full">
+              M-Pesa STK
+            </span>
+            <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate max-w-full">
+              Instant Mobile Push
+            </span>
+          </Label>
+        </div>
+
+        {/* Option 2: Proxy Wallet */}
+        <div
+          className="min-w-0"
+          onClick={() => {
+            if (!hasEnoughBalance && totalPrice > 0) {
+              toast({
+                title: "Insufficient Wallet Balance",
+                description: `Your balance is KES ${balance.toLocaleString()}, but this order requires KES ${totalPrice.toLocaleString()}. Please top up your wallet or pay directly with M-Pesa.`,
+                variant: "destructive",
+              })
+            }
+          }}
+        >
+          <RadioGroupItem
+            value="balance"
+            id="balance"
+            className="peer sr-only"
+            disabled={!hasEnoughBalance && totalPrice > 0}
+          />
+          <Label
+            htmlFor="balance"
+            onClick={() => {
+              if (hasEnoughBalance) {
+                setManualOverride("balance")
+                setPaymentMethod("balance")
+              }
+            }}
+            className={`flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-3 sm:p-3.5 hover:bg-slate-50 dark:hover:bg-zinc-900 peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:ring-2 peer-data-[state=checked]:ring-[#245BDB]/20 peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-slate-900 dark:peer-data-[state=checked]:text-white text-slate-600 dark:text-slate-300 transition-all text-center h-full select-none min-w-0 ${
+              !hasEnoughBalance && totalPrice > 0 ? "opacity-50 cursor-not-allowed" : ""
+            }`}
+          >
+            <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-blue-500/15 text-[#245BDB] dark:text-[#2E90FA] flex items-center justify-center mb-1.5 shrink-0">
+              <Wallet className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            </div>
+            <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate max-w-full">
+              Proxy Wallet
+            </span>
+            <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate max-w-full">
+              {balanceLoading ? (
+                <span className="inline-block h-3 w-12 bg-slate-200 dark:bg-slate-800 animate-pulse rounded" />
+              ) : (
+                <>KES ${balance.toLocaleString()} {!hasEnoughBalance && totalPrice > 0 ? "(Low)" : ""}</>
+              )}
+            </span>
+          </Label>
+        </div>
+      </RadioGroup>
+
+      {/* Smart payment hint / status */}
+      {!hasEnoughBalance && totalPrice > 0 && paymentMethod === "mpesa" && (
+        <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium pt-1">
+          M-Pesa auto-selected: your wallet balance (KES {balance.toLocaleString()}) is less than the order total (KES {totalPrice.toLocaleString()}).
+        </p>
+      )}
+      {hasEnoughBalance && totalPrice > 0 && paymentMethod === "balance" && (
+        <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium pt-1">
+          Wallet balance auto-selected (KES {balance.toLocaleString()} available). You can switch to M-Pesa anytime if you prefer to preserve your balance.
+        </p>
+      )}
+      {hasEnoughBalance && totalPrice > 0 && paymentMethod === "mpesa" && (
+        <p className="text-[11px] text-blue-600 dark:text-[#2E90FA] font-medium pt-1">
+          Paying via M-Pesa. You can switch to Proxy Wallet anytime to use your available balance (KES {balance.toLocaleString()}).
+        </p>
+      )}
+    </div>
+  )
+
+  // Helper 4: Order Breakdown Card
+  const renderOrderBreakdownCard = () => (
+    <>
+      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black overflow-hidden shadow-sm">
+        {/* Header with Balance */}
+        <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-[#22252C] bg-slate-50/70 dark:bg-black flex items-center justify-between">
+          <div>
+            <p className="text-[10px] font-bold text-slate-500 dark:text-[#8E95A2] uppercase tracking-wider">
+              Wallet Balance
+            </p>
+            <p className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-0.5">
+              {balanceLoading ? (
+                <span className="inline-block h-6 w-20 bg-slate-200 dark:bg-slate-800 animate-pulse rounded-md" />
+              ) : (
+                `KES ${balance.toLocaleString()}`
+              )}
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            onClick={() => router.push("/topup")}
+            className="text-xs font-bold border-slate-200 dark:border-[#262934] bg-white dark:bg-black text-[#245BDB] dark:text-blue-400 hover:bg-slate-50 dark:hover:bg-zinc-900 px-3 h-8 rounded-xl cursor-pointer"
+          >
+            Top Up
+          </Button>
+        </div>
+
+        {/* Itemized Order Details */}
+        <div className="p-4 sm:p-5 space-y-3.5">
+          <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
+            <Receipt className="h-4 w-4 text-[#245BDB]" />
+            Order Breakdown
+          </h3>
+
+          <div className="space-y-2 text-xs">
+            <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
+              <span className="text-slate-500 dark:text-[#8E95A2]">Category:</span>
+              <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: currentCat.color }} />
+                {currentCat.name}
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 sm:gap-2.5 w-full">
-              {/* Option 1: Facebook Marketplace */}
-              <button
-                type="button"
-                onClick={() => handleCategorySelect("fb_marketplace")}
-                className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${
-                  category === "fb_marketplace"
-                    ? categoryDetails.fb_marketplace.activeRing
-                    : "bg-slate-50/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-slate-700"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-[#1877F2] text-white flex items-center justify-center shrink-0 shadow-xs shadow-[#1877F2]/30">
-                    <FacebookIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  </div>
-                  <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-[#1877F2]/10 text-[#1877F2] shrink-0">
-                    Social
-                  </span>
-                </div>
-                <div className="min-w-0">
-                  <h4 className="text-[11px] sm:text-xs md:text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
-                    FB Marketplace
-                  </h4>
-                  <p className="text-[9px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
-                    Residential for Facebook
-                  </p>
-                </div>
-              </button>
-
-              {/* Option 2: Premium Residential */}
-              <button
-                type="button"
-                onClick={() => handleCategorySelect("residential")}
-                className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${
-                  category === "residential"
-                    ? categoryDetails.residential.activeRing
-                    : "bg-slate-50/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-slate-700"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-emerald-500/15 text-[#16A34A] dark:text-[#4ADE80] flex items-center justify-center shrink-0">
-                    <Globe className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  </div>
-                  <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-[#16A34A] dark:text-[#4ADE80] shrink-0">
-                    Clean IP
-                  </span>
-                </div>
-                <div className="min-w-0">
-                  <h4 className="text-[11px] sm:text-xs md:text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
-                    Residential Proxies
-                  </h4>
-                  <p className="text-[9px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
-                    Rotating residential pool
-                  </p>
-                </div>
-              </button>
-
-              {/* Option 3: Static ISP */}
-              <button
-                type="button"
-                onClick={() => handleCategorySelect("static_isp")}
-                className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${
-                  category === "static_isp"
-                    ? categoryDetails.static_isp.activeRing
-                    : "bg-slate-50/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-slate-700"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-amber-500/15 text-[#D97706] dark:text-[#F59E0B] flex items-center justify-center shrink-0">
-                    <Server className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  </div>
-                  <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-amber-500/10 text-[#D97706] dark:text-[#F59E0B] shrink-0">
-                    30-Day
-                  </span>
-                </div>
-                <div className="min-w-0">
-                  <h4 className="text-[11px] sm:text-xs md:text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
-                    Static ISP Proxies
-                  </h4>
-                  <p className="text-[9px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
-                    Dedicated ISP datacenter
-                  </p>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          {/* STEP 2: SELECT COUNTRY / REGION */}
-          <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <Label className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-                <span className="flex items-center justify-center h-5 w-5 rounded-full bg-blue-600 text-white text-[10px] font-bold">2</span>
-                Select Country / Region
-              </Label>
-              {checking && (
-                <span className="text-xs text-[#245BDB] dark:text-blue-400 animate-pulse font-medium flex items-center gap-1.5">
-                  <RefreshCw className="h-3 w-3 animate-spin" />
-                  Checking inventory...
-                </span>
-              )}
-              {!checking && available === true && (
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
-                  Available
-                </span>
-              )}
-              {!checking && available === false && (
-                <span className="text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-rose-500 dark:bg-rose-400" />
-                  Not Available
-                </span>
-              )}
-            </div>
-
-            {filteredPricing.length === 0 ? (
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-2.5">
-                <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 font-bold text-xs sm:text-sm">
-                  <AlertCircle className="h-4 w-4 shrink-0" />
-                  <span>No active stock currently listed for this category.</span>
-                </div>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Choose another category above to view live inventory, or click below to switch to our popular Residential proxies:
-                </p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleCategorySelect("residential")}
-                  className="h-8 text-xs font-bold border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20"
-                >
-                  Switch to Premium Residential Proxies &rarr;
-                </Button>
-              </div>
-            ) : (
-              <Select value={country} onValueChange={setCountry}>
-                <SelectTrigger className="w-full h-11 bg-white dark:bg-black border-slate-200 dark:border-[#262934] rounded-xl px-3.5 text-slate-900 dark:text-white text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-blue-500/20">
-                  <SelectValue placeholder="Choose a country / region..." />
-                </SelectTrigger>
-                <SelectContent className="bg-white dark:bg-black border-slate-200 dark:border-[#22252C] text-slate-900 dark:text-white rounded-xl max-h-72">
-                  {filteredPricing.map((p) => (
-                    <SelectItem
-                      key={`${p.category || "residential"}-${p.countryCode || p.country}`}
-                      value={p.country}
-                      className="text-xs sm:text-sm font-semibold py-2.5 focus:bg-slate-100 dark:focus:bg-zinc-900 focus:text-slate-900 dark:focus:text-white cursor-pointer"
-                    >
-                      <div className="flex items-center justify-between w-full gap-4">
-                        <span className="font-bold">{p.country}</span>
-                        <span className="text-slate-500 dark:text-slate-400 text-xs">
-                          KES {p.daily.toLocaleString()} ({category === "static_isp" ? `${p.durationDays || 30} days` : `${p.durationDays || 1} day${(p.durationDays || 1) > 1 ? "s" : ""}`})
-                        </span>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </div>
-
-          {/* STEP 3: SELECT PAYMENT METHOD */}
-          <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 space-y-3">
-            <Label className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-              <span className="flex items-center justify-center h-5 w-5 rounded-full bg-blue-600 text-white text-[10px] font-bold">3</span>
-              Select Payment Method
-            </Label>
-
-            <RadioGroup
-              value={paymentMethod}
-              onValueChange={(v) => {
-                const method = v as "mpesa" | "balance"
-                setManualOverride(method)
-                setPaymentMethod(method)
-              }}
-              className="grid grid-cols-2 gap-2 sm:gap-2.5 w-full"
-            >
-              {/* Option 1: M-Pesa */}
-              <div className="min-w-0">
-                <RadioGroupItem value="mpesa" id="mpesa" className="peer sr-only" />
-                <Label
-                  htmlFor="mpesa"
-                  onClick={() => {
-                    setManualOverride("mpesa")
-                    setPaymentMethod("mpesa")
-                  }}
-                  className="flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-3 sm:p-3.5 hover:bg-slate-50 dark:hover:bg-zinc-900 peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:ring-2 peer-data-[state=checked]:ring-[#245BDB]/20 peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-slate-900 dark:peer-data-[state=checked]:text-white text-slate-600 dark:text-slate-300 transition-all text-center h-full select-none min-w-0"
-                >
-                  <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-[#4ADE80] flex items-center justify-center mb-1.5 shrink-0">
-                    <Smartphone className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  </div>
-                  <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate max-w-full">
-                    M-Pesa STK
-                  </span>
-                  <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate max-w-full">
-                    Instant Mobile Push
-                  </span>
-                </Label>
-              </div>
-
-              {/* Option 2: Proxy Wallet */}
-              <div
-                className="min-w-0"
-                onClick={() => {
-                  if (!hasEnoughBalance && totalPrice > 0) {
-                    toast({
-                      title: "Insufficient Wallet Balance",
-                      description: `Your balance is KES ${balance.toLocaleString()}, but this order requires KES ${totalPrice.toLocaleString()}. Please top up your wallet or pay directly with M-Pesa.`,
-                      variant: "destructive",
-                    })
-                  }
-                }}
-              >
-                <RadioGroupItem
-                  value="balance"
-                  id="balance"
-                  className="peer sr-only"
-                  disabled={!hasEnoughBalance && totalPrice > 0}
-                />
-                <Label
-                  htmlFor="balance"
-                  onClick={() => {
-                    if (hasEnoughBalance) {
-                      setManualOverride("balance")
-                      setPaymentMethod("balance")
-                    }
-                  }}
-                  className={`flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-3 sm:p-3.5 hover:bg-slate-50 dark:hover:bg-zinc-900 peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:ring-2 peer-data-[state=checked]:ring-[#245BDB]/20 peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-slate-900 dark:peer-data-[state=checked]:text-white text-slate-600 dark:text-slate-300 transition-all text-center h-full select-none min-w-0 ${
-                    !hasEnoughBalance && totalPrice > 0 ? "opacity-50 cursor-not-allowed" : ""
-                  }`}
-                >
-                  <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-blue-500/15 text-[#245BDB] dark:text-[#2E90FA] flex items-center justify-center mb-1.5 shrink-0">
-                    <Wallet className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  </div>
-                  <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate max-w-full">
-                    Proxy Wallet
-                  </span>
-                  <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate max-w-full">
-                    {balanceLoading ? (
-                      <span className="inline-block h-3 w-12 bg-slate-200 dark:bg-slate-800 animate-pulse rounded" />
-                    ) : (
-                      <>KES {balance.toLocaleString()} {!hasEnoughBalance && totalPrice > 0 ? "(Low)" : ""}</>
-                    )}
-                  </span>
-                </Label>
-              </div>
-            </RadioGroup>
-
-            {/* Smart payment hint / status */}
-            {!hasEnoughBalance && totalPrice > 0 && paymentMethod === "mpesa" && (
-              <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium pt-1">
-                M-Pesa auto-selected: your wallet balance (KES {balance.toLocaleString()}) is less than the order total (KES {totalPrice.toLocaleString()}).
-              </p>
-            )}
-            {hasEnoughBalance && totalPrice > 0 && paymentMethod === "balance" && (
-              <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium pt-1">
-                Wallet balance auto-selected (KES {balance.toLocaleString()} available). You can switch to M-Pesa anytime if you prefer to preserve your balance.
-              </p>
-            )}
-            {hasEnoughBalance && totalPrice > 0 && paymentMethod === "mpesa" && (
-              <p className="text-[11px] text-blue-600 dark:text-[#2E90FA] font-medium pt-1">
-                Paying via M-Pesa. You can switch to Proxy Wallet anytime to use your available balance (KES {balance.toLocaleString()}).
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Right Column: Order Summary & Instant Checkout Card (lg: 5 cols, xl: 4 cols) */}
-        <div className="lg:col-span-5 xl:col-span-4 space-y-4 lg:sticky lg:top-20">
-          {/* Main Summary Card */}
-          <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black overflow-hidden shadow-sm">
-            {/* Header with Balance */}
-            <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-[#22252C] bg-slate-50/70 dark:bg-black flex items-center justify-between">
-              <div>
-                <p className="text-[10px] font-bold text-slate-500 dark:text-[#8E95A2] uppercase tracking-wider">
-                  Wallet Balance
-                </p>
-                <p className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-0.5">
-                  {balanceLoading ? (
-                    <span className="inline-block h-6 w-20 bg-slate-200 dark:bg-slate-800 animate-pulse rounded-md" />
-                  ) : (
-                    `KES ${balance.toLocaleString()}`
-                  )}
-                </p>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                type="button"
-                onClick={() => router.push("/topup")}
-                className="text-xs font-bold border-slate-200 dark:border-[#262934] bg-white dark:bg-black text-[#245BDB] dark:text-blue-400 hover:bg-slate-50 dark:hover:bg-zinc-900 px-3 h-8 rounded-xl cursor-pointer"
-              >
-                Top Up
-              </Button>
-            </div>
-
-            {/* Itemized Order Details */}
-            <div className="p-4 sm:p-5 space-y-3.5">
-              <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
-                <Receipt className="h-4 w-4 text-[#245BDB]" />
-                Order Breakdown
-              </h3>
-
-              <div className="space-y-2 text-xs">
+            {isPackageMode ? (
+              <>
                 <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
-                  <span className="text-slate-500 dark:text-[#8E95A2]">Category:</span>
-                  <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: currentCat.color }} />
-                    {currentCat.name}
+                  <span className="text-slate-500 dark:text-[#8E95A2]">Plan / Tier:</span>
+                  <span className="font-bold text-slate-900 dark:text-white">
+                    {selectedPkg?.title || "—"}
                   </span>
                 </div>
 
+                <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
+                  <span className="text-slate-500 dark:text-[#8E95A2]">Allocation:</span>
+                  <span className="font-bold text-slate-900 dark:text-white">
+                    {selectedPkg
+                      ? `${(selectedPkg.amount + (selectedPkg.bonusAmount || 0)).toLocaleString()} ${
+                          selectedPkg.unitType === "gb" ? "GB Data" : "Residential IPs"
+                        }`
+                      : "—"}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
+                  <span className="text-slate-500 dark:text-[#8E95A2]">Duration:</span>
+                  <span className="font-bold text-slate-900 dark:text-white">
+                    {selectedPkg?.validityDays ? `${selectedPkg.validityDays} Days` : currentCat.defaultDuration}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
+                  <span className="text-slate-500 dark:text-[#8E95A2]">Unit Rate:</span>
+                  <span className="font-bold text-slate-900 dark:text-white">
+                    ${selectedPkg?.unitPriceUsd?.toFixed(3).replace(/\.?0+$/, "") || 0} /{" "}
+                    {selectedPkg?.unitType === "gb" ? "GB" : "IP"}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between py-1">
+                  <span className="text-slate-500 dark:text-[#8E95A2]">Est. USD:</span>
+                  <span className="font-medium text-slate-500 dark:text-[#8E95A2]">
+                    ${selectedPkg?.totalUsd || 0} USD
+                  </span>
+                </div>
+              </>
+            ) : (
+              <>
                 <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
                   <span className="text-slate-500 dark:text-[#8E95A2]">Region / Country:</span>
                   <span className="font-bold text-slate-900 dark:text-white">
@@ -738,90 +848,254 @@ export function ProxyPurchaseForm({
                     ${(totalPrice / kesToUsdRate).toFixed(2)} USD
                   </span>
                 </div>
-              </div>
+              </>
+            )}
+          </div>
 
-              {/* Big Price Display */}
-              <div className="rounded-xl p-3.5 bg-slate-50 dark:bg-black border border-slate-200 dark:border-[#22252C] flex items-center justify-between">
-                <div>
-                  <p className="text-[10px] font-bold text-slate-500 dark:text-[#8E95A2] uppercase">
-                    Total Due
-                  </p>
-                  <p className="text-xl sm:text-2xl font-black text-[#245BDB] dark:text-[#2E90FA] tracking-tight">
-                    KES {totalPrice.toLocaleString()}
-                  </p>
-                </div>
-                <div className="text-right text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                  <Zap className="h-3.5 w-3.5 fill-current" />
-                  Instant Delivery
-                </div>
-              </div>
+          {/* Big Price Display */}
+          <div className="rounded-xl p-3.5 bg-slate-50 dark:bg-black border border-slate-200 dark:border-[#22252C] flex items-center justify-between">
+            <div>
+              <p className="text-[10px] font-bold text-slate-500 dark:text-[#8E95A2] uppercase">
+                Total Due
+              </p>
+              <p className="text-xl sm:text-2xl font-black text-[#245BDB] dark:text-[#2E90FA] tracking-tight">
+                KES {totalPrice.toLocaleString()}
+              </p>
+            </div>
+            <div className="text-right text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+              <Zap className="h-3.5 w-3.5 fill-current" />
+              Instant Delivery
+            </div>
+          </div>
 
-              {/* Checkout Action Button */}
-              {paymentStatus !== "success" && (
-                paymentMethod === "mpesa" ? (
-                  <Button
-                    type="button"
-                    onClick={() => {
-                      if (!country) {
-                        setError("Please select a country / region first")
-                        return
-                      }
-                      if (available === false) {
-                        setError("No proxies available in this region currently")
-                        return
-                      }
-                      setError("")
-                      setIsMpesaModalOpen(true)
-                    }}
-                    className="w-full h-11 bg-[#245BDB] hover:bg-[#1D74F2] text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 transition-all disabled:opacity-50 cursor-pointer"
-                    disabled={loading || !country || available === false}
-                  >
-                    <MpesaWhiteIcon />
-                    <span>Pay KES {totalPrice.toLocaleString()} via M-Pesa</span>
-                  </Button>
-                ) : (
-                  <Button
-                    type="submit"
-                    className="w-full h-11 bg-[#245BDB] hover:bg-[#1D74F2] text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 transition-all disabled:opacity-50 cursor-pointer"
-                    disabled={
-                      loading ||
-                      !country ||
-                      available === false ||
-                      !hasEnoughBalance
+          {/* Checkout Action Button */}
+          {paymentStatus !== "success" && (
+            paymentMethod === "mpesa" ? (
+              <Button
+                type="button"
+                onClick={() => {
+                  if (!isPackageMode) {
+                    if (!country) {
+                      setError("Please select a country / region first")
+                      return
                     }
-                  >
-                    {loading ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin text-white" />
-                        <span>Processing Order...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Wallet className="h-4 w-4" />
-                        <span>Pay KES {totalPrice.toLocaleString()} from Wallet</span>
-                      </>
-                    )}
-                  </Button>
-                )
-              )}
-            </div>
+                    if (available === false) {
+                      setError("No proxies available in this region currently")
+                      return
+                    }
+                  } else {
+                    if (!selectedPkg) {
+                      setError("Please select a package first")
+                      return
+                    }
+                  }
+                  setError("")
+                  setIsMpesaModalOpen(true)
+                }}
+                className="w-full h-11 bg-[#245BDB] hover:bg-[#1D74F2] text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 transition-all disabled:opacity-50 cursor-pointer"
+                disabled={
+                  loading ||
+                  (!isPackageMode && (!country || available === false)) ||
+                  (isPackageMode && !selectedPkg)
+                }
+              >
+                <MpesaWhiteIcon />
+                <span>Pay KES {totalPrice.toLocaleString()} via M-Pesa</span>
+              </Button>
+            ) : (
+              <Button
+                type="submit"
+                className="w-full h-11 bg-[#245BDB] hover:bg-[#1D74F2] text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 transition-all disabled:opacity-50 cursor-pointer"
+                disabled={
+                  loading ||
+                  (!isPackageMode && (!country || available === false)) ||
+                  (isPackageMode && !selectedPkg) ||
+                  !hasEnoughBalance
+                }
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin text-white" />
+                    <span>Processing Order...</span>
+                  </>
+                ) : (
+                  <>
+                    <Wallet className="h-4 w-4" />
+                    <span>Pay KES {totalPrice.toLocaleString()} from Wallet</span>
+                  </>
+                )}
+              </Button>
+            )
+          )}
+        </div>
+      </div>
+
+      {/* Guarantee Badges Card */}
+      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
+        <div className="flex items-center gap-2.5">
+          <CheckCircle className="h-4 w-4 text-emerald-500 shrink-0" />
+          <span>Instant automated provisioning after payment</span>
+        </div>
+        <div className="flex items-center gap-2.5">
+          <CheckCircle className="h-4 w-4 text-emerald-500 shrink-0" />
+          <span>Dedicated SOCKS5 &amp; HTTP/HTTPS credentials</span>
+        </div>
+        <div className="flex items-center gap-2.5">
+          <CheckCircle className="h-4 w-4 text-emerald-500 shrink-0" />
+          <span>99.9% uptime SLA with active claim replacement</span>
+        </div>
+      </div>
+    </>
+  )
+
+  if (isPackageMode) {
+    return (
+      <form onSubmit={handleSubmit} className="w-full space-y-5">
+        {error && (
+          <div className="rounded-xl bg-red-500/10 p-3.5 text-xs sm:text-sm font-semibold text-red-600 dark:text-red-300 flex items-center gap-2.5 border border-red-500/30">
+            <AlertCircle className="h-4 w-4 shrink-0 text-red-500 dark:text-red-400" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {paymentStatus === "pending" && (
+          <div className="rounded-2xl bg-blue-500/10 p-5 text-center border border-blue-500/30 space-y-2">
+            <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#245BDB] dark:text-[#2E90FA]" />
+            <p className="font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+              Check your phone for M-Pesa prompt
+            </p>
+            <p className="text-xs text-slate-600 dark:text-[#9CA3AF]">
+              Enter your secure PIN to complete authorization for KES {totalPrice.toLocaleString()}
+            </p>
+          </div>
+        )}
+
+        {paymentStatus === "success" && (
+          <div className="rounded-2xl bg-emerald-500/10 p-5 text-center border border-emerald-500/30 space-y-2">
+            <CheckCircle className="mx-auto h-8 w-8 text-emerald-500 dark:text-emerald-400 animate-bounce" />
+            <p className="font-bold text-sm sm:text-base text-emerald-600 dark:text-emerald-400">
+              Payment Successful!
+            </p>
+            <p className="text-xs text-slate-600 dark:text-[#9CA3AF]">
+              Allocating your proxy package credentials now... Redirecting to dashboard.
+            </p>
+          </div>
+        )}
+
+        {/* STEP 1: SELECT CATEGORY */}
+        {renderCategorySelector()}
+
+        {/* STEP 2: FULL-WIDTH MATRIX FOR RESIDENTIAL (IPS) & STATIC ISP (GBS) */}
+        <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <Label className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+              <span className="flex items-center justify-center h-5 w-5 rounded-full bg-blue-600 text-white text-[10px] font-bold">2</span>
+              {category === "residential"
+                ? "Select Premium Residential IP Package"
+                : "Select Static ISP Bandwidth Package"}
+            </Label>
+            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+              Instant Delivery Available
+            </span>
           </div>
 
-          {/* Guarantee Badges Card */}
-          <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
-            <div className="flex items-center gap-2.5">
-              <CheckCircle className="h-4 w-4 text-emerald-500 shrink-0" />
-              <span>Instant automated provisioning after payment</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <CheckCircle className="h-4 w-4 text-emerald-500 shrink-0" />
-              <span>Dedicated SOCKS5 &amp; HTTP/HTTPS credentials</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <CheckCircle className="h-4 w-4 text-emerald-500 shrink-0" />
-              <span>99.9% uptime SLA with active claim replacement</span>
-            </div>
+          <ProxyPackageMatrix
+            category={category as "residential" | "static_isp"}
+            packages={activeCategoryPackages}
+            selectedPackageId={selectedPkg?.packageId || null}
+            onSelectPackage={(pkg) => setSelectedPackageId(pkg.packageId)}
+            kesToUsdRate={kesToUsdRate}
+          />
+        </div>
+
+        {/* Below matrix: Step 3 (Payment Method) & Order Breakdown */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start pt-1">
+          <div className="lg:col-span-7 xl:col-span-8 space-y-4">
+            {renderPaymentMethodSelector()}
           </div>
+          <div className="lg:col-span-5 xl:col-span-4 space-y-4">
+            {renderOrderBreakdownCard()}
+          </div>
+        </div>
+
+        {/* M-Pesa Checkout Modal */}
+        <MpesaCheckoutModal
+          isOpen={isMpesaModalOpen}
+          onClose={() => setIsMpesaModalOpen(false)}
+          category={category}
+          categoryName={currentCat.name}
+          categoryColor={currentCat.color}
+          country={selectedPkg?.title || ""}
+          packageId={selectedPkg?.packageId}
+          packageName={selectedPkg?.title}
+          unitLabel={
+            selectedPkg
+              ? `${(selectedPkg.amount + (selectedPkg.bonusAmount || 0)).toLocaleString()} ${
+                  selectedPkg.unitType === "gb" ? "GB Data" : "Residential IPs"
+                }`
+              : undefined
+          }
+          totalPrice={totalPrice}
+          duration={
+            selectedPkg?.validityDays
+              ? `${selectedPkg.validityDays} Days`
+              : currentCat.defaultDuration
+          }
+        />
+      </form>
+    )
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="w-full">
+      {/* Responsive 2-Column Desktop Grid for FB Marketplace */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+        <div className="lg:col-span-7 xl:col-span-8 space-y-4 sm:space-y-5">
+          {error && (
+            <div className="rounded-xl bg-red-500/10 p-3.5 text-xs sm:text-sm font-semibold text-red-600 dark:text-red-300 flex items-center gap-2.5 border border-red-500/30">
+              <AlertCircle className="h-4 w-4 shrink-0 text-red-500 dark:text-red-400" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          {paymentStatus === "pending" && (
+            <div className="rounded-2xl bg-blue-500/10 p-5 text-center border border-blue-500/30 space-y-2">
+              <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#245BDB] dark:text-[#2E90FA]" />
+              <p className="font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+                Check your phone for M-Pesa prompt
+              </p>
+              <p className="text-xs text-slate-600 dark:text-[#9CA3AF]">
+                Enter your secure PIN to complete authorization for KES {totalPrice.toLocaleString()}
+              </p>
+            </div>
+          )}
+
+          {paymentStatus === "success" && (
+            <div className="rounded-2xl bg-emerald-500/10 p-5 text-center border border-emerald-500/30 space-y-2">
+              <CheckCircle className="mx-auto h-8 w-8 text-emerald-500 dark:text-emerald-400 animate-bounce" />
+              <p className="font-bold text-sm sm:text-base text-emerald-600 dark:text-emerald-400">
+                Payment Successful!
+              </p>
+              <p className="text-xs text-slate-600 dark:text-[#9CA3AF]">
+                Allocating your proxy IP credentials now... Redirecting to dashboard.
+              </p>
+            </div>
+          )}
+
+          {/* STEP 1: SELECT PROXY CATEGORY */}
+          {renderCategorySelector()}
+
+          {/* STEP 2: SELECT COUNTRY / REGION */}
+          {renderCountrySelector()}
+
+          {/* STEP 3: SELECT PAYMENT METHOD */}
+          {renderPaymentMethodSelector()}
+        </div>
+
+        {/* Right Column: Order Summary & Instant Checkout Card */}
+        <div className="lg:col-span-5 xl:col-span-4 space-y-4 lg:sticky lg:top-20">
+          {renderOrderBreakdownCard()}
         </div>
       </div>
 

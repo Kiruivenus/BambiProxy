@@ -33,6 +33,9 @@ interface MpesaCheckoutModalProps {
   country: string
   totalPrice: number
   duration: string
+  packageId?: string
+  packageName?: string
+  unitLabel?: string
 }
 
 const MpesaWhiteIcon = () => (
@@ -58,6 +61,9 @@ export function MpesaCheckoutModal({
   country,
   totalPrice,
   duration,
+  packageId,
+  packageName,
+  unitLabel,
 }: MpesaCheckoutModalProps) {
   const [phoneNumber, setPhoneNumber] = useState("")
   const [error, setError] = useState("")
@@ -113,8 +119,9 @@ export function MpesaCheckoutModal({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          country,
+          country: packageName || country,
           category,
+          packageId: packageId || undefined,
           quantity: 1,
           duration: category === "static_isp" ? "term" : "daily",
           phoneNumber: formattedPhone,
@@ -228,17 +235,19 @@ export function MpesaCheckoutModal({
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-slate-500 dark:text-[#8E95A2]">Country / Region:</span>
+            <span className="text-slate-500 dark:text-[#8E95A2]">
+              {packageName ? "Selected Package:" : "Country / Region:"}
+            </span>
             <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1">
-              <Globe className="h-3.5 w-3.5 text-slate-400" />
-              {country || "Global"}
+              {!packageName && <Globe className="h-3.5 w-3.5 text-slate-400" />}
+              {packageName || country || "Global"}
             </span>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-slate-500 dark:text-[#8E95A2]">Quantity &amp; Duration:</span>
+            <span className="text-slate-500 dark:text-[#8E95A2]">Allocation &amp; Duration:</span>
             <span className="font-medium text-slate-700 dark:text-slate-300">
-              1 Dedicated IP &bull; {duration}
+              {unitLabel ? `${unitLabel} • ${duration}` : `1 Dedicated IP • ${duration}`}
             </span>
           </div>
 

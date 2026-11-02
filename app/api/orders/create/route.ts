@@ -6,6 +6,12 @@ import { normalizeProxyCategory } from "@/lib/types"
 import { ObjectId } from "mongodb"
 import { findAvailableProxies, buildCategoryFilter } from "@/lib/fulfillment"
 import { sendTelegramAlert, checkAndNotifyLowStock } from "@/lib/telegram"
+import {
+  DEFAULT_RESIDENTIAL_IP_PACKAGES,
+  DEFAULT_STATIC_ISP_GB_PACKAGES,
+  type ProxyPackage,
+} from "@/lib/proxy-packages-data"
+import { getPlatformSettings } from "@/app/admin/platform-actions"
 
 export async function POST(request: NextRequest) {
   try {
@@ -16,6 +22,7 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json()
     const {
+      packageId,
       country,
       duration = "daily",
       phoneNumber,
@@ -25,6 +32,157 @@ export async function POST(request: NextRequest) {
       excludeUsed = true,
     } = body
 
+    const safeCategory: ProxyCategory = normalizeProxyCategory(category)
+    const db = await getDb()
+
+    // -------------------------------------------------------------
+    // PACKAGE ORDER FLOW (For Residential IPs or Static ISP GBs)
+    // -------------------------------------------------------------
+    if (packageId) {
+      if (paymentMethod === "mpesa" && !phoneNumber) {
+        return NextResponse.json({ error: "Phone number required for M-Pesa payment" }, { status: 400 })
+      }
+
+      const settings = await getPlatformSettings()
+      const rate = settings.kesToUsdRate || 130
+
+      let pkg: ProxyPackage | null = null
+      if (ObjectId.isValid(packageId)) {
+        pkg = await db.collection<ProxyPackage>("proxy_packages").findOne({ _id: new ObjectId(packageId) as any })
+      }
+      if (!pkg) {
+        pkg = await db.collection<ProxyPackage>("proxy_packages").findOne({ packageId })
+      }
+      if (!pkg) {
+        const fallback = [...DEFAULT_RESIDENTIAL_IP_PACKAGES, ...DEFAULT_STATIC_ISP_GB_PACKAGES]
+        pkg = fallback.find((p) => p.packageId === packageId) || null
+      }
+
+      if (!pkg) {
+        return NextResponse.json({ error: "Selected package is no longer available" }, { status: 400 })
+      }
+
+      const totalPrice = pkg.totalKes || Math.round(pkg.totalUsd * rate)
+      const packageDisplayName = `${pkg.title} (${safeCategory === "static_isp" ? "Static ISP" : "Residential"} Package)`
+      const totalUnits = (pkg.amount || 0) + (pkg.bonusAmount || 0)
+      const durationLabel = pkg.validityDays ? `${pkg.validityDays} Days` : "180 Days"
+
+      // Wallet payment for package
+      if (paymentMethod === "balance") {
+        const userFull = await db.collection<User>("users").findOne({ _id: user._id })
+
+        if (!userFull || (userFull.balance || 0) < totalPrice) {
+          return NextResponse.json({ error: "Insufficient wallet balance" }, { status: 400 })
+        }
+
+        const deductRes = await db.collection<User>("users").updateOne(
+          { _id: user._id, balance: { $gte: totalPrice } },
+          { $inc: { balance: -totalPrice } }
+        )
+
+        if (deductRes.modifiedCount === 0) {
+          return NextResponse.json({ error: "Insufficient wallet balance" }, { status: 400 })
+        }
+
+        const orderId = new ObjectId()
+        const order: Order = {
+          _id: orderId,
+          userId: user._id,
+          country: packageDisplayName,
+          category: safeCategory,
+          duration: durationLabel,
+          quantity: totalUnits,
+          price: totalPrice,
+          currency: "KES",
+          phoneNumber: phoneNumber || undefined,
+          paymentMethod: "balance",
+          status: "paid",
+          createdAt: new Date(),
+          paidAt: new Date(),
+        }
+        await db.collection<Order>("orders").insertOne(order)
+
+        const balanceBefore = userFull.balance || 0
+        const balanceAfter = balanceBefore - totalPrice
+        await db.collection<WalletLedger>("wallet_ledgers").insertOne({
+          _id: new ObjectId(),
+          userId: user._id,
+          amount: -totalPrice,
+          type: "purchase",
+          reference: `ORD-${orderId.toString().substring(18).toUpperCase()}`,
+          balanceBefore,
+          balanceAfter,
+          createdAt: new Date(),
+        })
+
+        await db.collection("notifications").insertOne({
+          _id: new ObjectId(),
+          userId: user._id,
+          title: "Proxy Package Activated",
+          message: `${packageDisplayName} successfully activated. Total: KES ${totalPrice.toLocaleString()}.`,
+          type: "success",
+          read: false,
+          createdAt: new Date(),
+        })
+
+        sendTelegramAlert(
+          `🛒 <b>Bambi Proxy — PACKAGE ORDER COMPLETED</b>\n\n` +
+            `<b>Customer:</b> ${user.email}\n` +
+            `<b>Package:</b> ${packageDisplayName}\n` +
+            `<b>Units:</b> ${totalUnits} ${pkg.unitType.toUpperCase()}\n` +
+            `<b>Total:</b> KES ${totalPrice.toLocaleString()} ($${pkg.totalUsd})`
+        ).catch(() => {})
+
+        return NextResponse.json({
+          success: true,
+          paid: true,
+          order: {
+            id: orderId.toString(),
+            price: totalPrice,
+            quantity: totalUnits,
+            country: packageDisplayName,
+            category: safeCategory,
+            duration: durationLabel,
+          },
+        })
+      }
+
+      // M-Pesa order creation for package
+      const orderId = new ObjectId()
+      const order: Order = {
+        _id: orderId,
+        userId: user._id,
+        country: packageDisplayName,
+        category: safeCategory,
+        duration: durationLabel,
+        quantity: totalUnits,
+        price: totalPrice,
+        currency: "KES",
+        phoneNumber,
+        paymentMethod: "mpesa",
+        status: "pending",
+        createdAt: new Date(),
+      }
+
+      await db.collection<Order>("orders").insertOne(order)
+
+      return NextResponse.json({
+        success: true,
+        paid: false,
+        order: {
+          id: orderId.toString(),
+          price: totalPrice,
+          quantity: totalUnits,
+          country: packageDisplayName,
+          category: safeCategory,
+          duration: durationLabel,
+        },
+      })
+    }
+
+    // -------------------------------------------------------------
+    // DEDICATED PER-COUNTRY IP ORDER FLOW (For FB Marketplace)
+    // -------------------------------------------------------------
     const quantity = Math.max(1, Math.min(50, Math.floor(Number(rawQty) || 1)))
 
     if (!country) {
@@ -35,8 +193,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Phone number required for M-Pesa payment" }, { status: 400 })
     }
 
-    const db = await getDb()
-    const safeCategory: ProxyCategory = normalizeProxyCategory(category)
     const categoryFilter = buildCategoryFilter(safeCategory)
 
     const cleanCountry = (country || "").trim()

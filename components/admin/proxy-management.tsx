@@ -76,7 +76,7 @@ export function ProxyManagement() {
     title: string
     description: string
     onConfirm: () => void
-  }>({ open: false, title: "", description: "", onConfirm: () => {} })
+  }>({ open: false, title: "", description: "", onConfirm: () => { } })
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -492,18 +492,17 @@ export function ProxyManagement() {
 
       {/* Action Header & Category Filter Tabs */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div className="flex flex-wrap rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black p-1 w-fit gap-1">
+        <div className="flex flex-wrap rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#0B0D12] p-1 w-fit gap-1">
           <button
             type="button"
             onClick={() => {
               setCategoryFilter("all")
               setPage(1)
             }}
-            className={`px-3 py-2 rounded-lg text-xs font-bold transition-colors ${
-              categoryFilter === "all"
-                ? "bg-[#245BDB] text-white"
-                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
+            className={`px-3 py-2 rounded-lg text-xs font-bold transition-colors ${categoryFilter === "all"
+              ? "bg-[#245BDB] text-white"
+              : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
+              }`}
           >
             All Inventory
           </button>
@@ -513,11 +512,10 @@ export function ProxyManagement() {
               setCategoryFilter("fb_marketplace")
               setPage(1)
             }}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-colors ${
-              categoryFilter === "fb_marketplace"
-                ? "bg-[#245BDB] text-white"
-                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-colors ${categoryFilter === "fb_marketplace"
+              ? "bg-[#245BDB] text-white"
+              : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
+              }`}
           >
             <Globe className="h-3.5 w-3.5" />
             FB Marketplace
@@ -528,11 +526,10 @@ export function ProxyManagement() {
               setCategoryFilter("residential")
               setPage(1)
             }}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-colors ${
-              categoryFilter === "residential"
-                ? "bg-[#245BDB] text-white"
-                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-colors ${categoryFilter === "residential"
+              ? "bg-[#245BDB] text-white"
+              : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
+              }`}
           >
             <Globe className="h-3.5 w-3.5" />
             Residential
@@ -543,11 +540,10 @@ export function ProxyManagement() {
               setCategoryFilter("static_isp")
               setPage(1)
             }}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-colors ${
-              categoryFilter === "static_isp"
-                ? "bg-[#245BDB] text-white"
-                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-colors ${categoryFilter === "static_isp"
+              ? "bg-[#245BDB] text-white"
+              : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
+              }`}
           >
             <ShieldCheck className="h-3.5 w-3.5" />
             Static ISP
@@ -582,7 +578,7 @@ export function ProxyManagement() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search IP, country, city..."
-            className="pl-9 bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] h-11 rounded-xl"
+            className="pl-9 bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] h-11 rounded-xl"
           />
         </div>
 
@@ -593,7 +589,7 @@ export function ProxyManagement() {
             setPage(1)
           }}
         >
-          <SelectTrigger className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] h-11 rounded-xl">
+          <SelectTrigger className="bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] h-11 rounded-xl">
             <SelectValue placeholder="All Statuses" />
           </SelectTrigger>
           <SelectContent>
@@ -611,7 +607,7 @@ export function ProxyManagement() {
             setPage(1)
           }}
         >
-          <SelectTrigger className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] h-11 rounded-xl">
+          <SelectTrigger className="bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] h-11 rounded-xl">
             <SelectValue placeholder="All Visibility" />
           </SelectTrigger>
           <SelectContent>
@@ -628,7 +624,7 @@ export function ProxyManagement() {
             setPage(1)
           }}
         >
-          <SelectTrigger className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] h-11 rounded-xl">
+          <SelectTrigger className="bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-[#181D29] h-11 rounded-xl">
             <SelectValue placeholder="50 rows per page" />
           </SelectTrigger>
           <SelectContent>
@@ -640,7 +636,7 @@ export function ProxyManagement() {
         </Select>
       </div>
 
-      <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
+      <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-[#11151D]">
         <CardHeader className="flex flex-row items-center justify-between gap-4 p-4 sm:p-6 pb-2 sm:pb-4">
           <CardTitle>Proxy Inventory ({total})</CardTitle>
           <SyncIndicator isRefreshing={isRefreshing} onRefresh={refresh} lastUpdated={lastUpdated} />
