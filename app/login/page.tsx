@@ -325,9 +325,9 @@ export default function LoginPage() {
       {/* Right Clean Auth Form Panel */}
       <div 
         ref={rightPanelRef}
-        className="flex-1 lg:w-1/2 lg:h-[calc(100vh-4rem)] flex justify-center px-6 py-8 sm:px-12 bg-white dark:bg-black overflow-y-auto"
+        className="flex-1 lg:w-1/2 lg:h-[calc(100vh-4rem)] flex justify-center px-4 sm:px-8 md:px-12 bg-white dark:bg-black overflow-y-auto"
       >
-        <div className="w-full max-w-[400px] my-auto py-6">
+        <div className="w-full max-w-[400px] pt-4 sm:pt-6 lg:pt-10 pb-8 sm:pb-12">
           {/* ========================================================================= */}
           {/* STEP 1: CREDENTIALS (EMAIL & PASSWORD)                                    */}
           {/* ========================================================================= */}

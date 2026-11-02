@@ -246,9 +246,9 @@ export default function RegisterPage() {
       {/* Right Clean Auth Form Panel: Scrollable on overflow */}
       <div 
         ref={rightPanelRef}
-        className="flex-1 lg:w-1/2 lg:h-[calc(100vh-4rem)] flex justify-center px-6 py-8 sm:px-12 bg-white dark:bg-black overflow-y-auto"
+        className="flex-1 lg:w-1/2 lg:h-[calc(100vh-4rem)] flex justify-center px-4 sm:px-8 md:px-12 bg-white dark:bg-black overflow-y-auto"
       >
-        <div className="w-full max-w-[400px] my-auto py-6">
+        <div className="w-full max-w-[400px] pt-4 sm:pt-6 lg:pt-10 pb-8 sm:pb-12">
           {/* Heading & Subtitle Link */}
           <div className="mb-7">
             <h2 className="text-[28px] sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
