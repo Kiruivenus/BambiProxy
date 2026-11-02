@@ -480,85 +480,100 @@ export function PricingManagement() {
                 Add Product Pricing
               </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="w-full max-w-lg max-h-[90vh] overflow-y-auto sm:rounded-2xl p-4 sm:p-6 bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
               <DialogHeader>
-                <DialogTitle>Add Proxy Product Pricing</DialogTitle>
-                <DialogDescription>Configure country pricing for Residential or Static ISP proxies.</DialogDescription>
+                <DialogTitle className="text-base sm:text-lg font-bold">Add Proxy Product Pricing</DialogTitle>
+                <DialogDescription className="text-xs">Configure country pricing for Residential or Static ISP proxies.</DialogDescription>
               </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>Category</Label>
-                    <Select
-                      value={newPricing.category}
-                      onValueChange={(v) =>
-                        setNewPricing({
-                          ...newPricing,
-                          category: v as "fb_marketplace" | "residential" | "static_isp",
-                          durationDays: v === "static_isp" ? "30" : "1",
-                        })
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="fb_marketplace">Section 1: FB Marketplace Residential</SelectItem>
-                        <SelectItem value="residential">Section 2: Premium Residential</SelectItem>
-                        <SelectItem value="static_isp">Section 3: Static Residential / ISP</SelectItem>
-                      </SelectContent>
-                    </Select>
+              <div className="space-y-4 py-3">
+                {/* 1. Category on full width for maximum readability */}
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Proxy Category</Label>
+                  <Select
+                    value={newPricing.category}
+                    onValueChange={(v) =>
+                      setNewPricing({
+                        ...newPricing,
+                        category: v as "fb_marketplace" | "residential" | "static_isp",
+                        durationDays: v === "static_isp" ? "30" : "1",
+                      })
+                    }
+                  >
+                    <SelectTrigger className="w-full h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
+                      <SelectItem value="fb_marketplace">Section 1: FB Marketplace Residential</SelectItem>
+                      <SelectItem value="residential">Section 2: Premium Residential</SelectItem>
+                      <SelectItem value="static_isp">Section 3: Static Residential / ISP</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* 2. Country & Country Code */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">Country Name</Label>
+                    <Input
+                      value={newPricing.country}
+                      onChange={(e) => setNewPricing({ ...newPricing, country: e.target.value })}
+                      placeholder="e.g. United States"
+                      className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
+                    />
                   </div>
-                  <div className="space-y-2">
-                    <Label>Duration (Days)</Label>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">Country Code (ISO)</Label>
+                    <Input
+                      value={newPricing.countryCode}
+                      onChange={(e) => setNewPricing({ ...newPricing, countryCode: e.target.value.toUpperCase() })}
+                      placeholder="e.g. US"
+                      maxLength={3}
+                      className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-mono uppercase"
+                    />
+                  </div>
+                </div>
+
+                {/* 3. Unit Price & Duration */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">Unit Price (KES)</Label>
+                    <Input
+                      type="number"
+                      value={newPricing.daily}
+                      onChange={(e) => setNewPricing({ ...newPricing, daily: e.target.value })}
+                      placeholder="90"
+                      className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">Duration (Days)</Label>
                     <Input
                       type="number"
                       min={1}
                       value={newPricing.durationDays}
                       onChange={(e) => setNewPricing({ ...newPricing, durationDays: e.target.value })}
                       placeholder="1"
+                      className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
                     />
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>Country</Label>
-                    <Input
-                      value={newPricing.country}
-                      onChange={(e) => setNewPricing({ ...newPricing, country: e.target.value })}
-                      placeholder="United States"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Country Code (ISO)</Label>
-                    <Input
-                      value={newPricing.countryCode}
-                      onChange={(e) => setNewPricing({ ...newPricing, countryCode: e.target.value })}
-                      placeholder="US"
-                    />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label>Unit Price (KES)</Label>
-                  <Input
-                    type="number"
-                    value={newPricing.daily}
-                    onChange={(e) => setNewPricing({ ...newPricing, daily: e.target.value })}
-                    placeholder="50"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Short Description (optional)</Label>
+
+                {/* 4. Description */}
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Short Description (optional)</Label>
                   <Input
                     value={newPricing.description}
                     onChange={(e) => setNewPricing({ ...newPricing, description: e.target.value })}
                     placeholder="High-speed residential pool with instant allocation"
+                    className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
                   />
                 </div>
-                <div className="flex items-center justify-between rounded-lg border p-3">
+
+                {/* 5. Featured Toggle */}
+                <div className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-[#181D29] bg-slate-50/50 dark:bg-black p-3.5">
                   <div>
-                    <Label className="font-semibold">Featured / Popular</Label>
-                    <p className="text-xs text-muted-foreground">Highlight this location on pricing pages</p>
+                    <Label className="text-xs font-bold text-slate-900 dark:text-white">Featured / Popular</Label>
+                    <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">Highlight this location on pricing pages</p>
                   </div>
                   <Switch
                     checked={newPricing.isPopular}
@@ -566,11 +581,11 @@ export function PricingManagement() {
                   />
                 </div>
               </div>
-              <DialogFooter>
+              <DialogFooter className="gap-2 sm:gap-0 pt-2">
                 <Button
                   onClick={handleAddPricing}
                   disabled={submitting || !newPricing.country || !newPricing.countryCode || !newPricing.daily}
-                  className="bg-[#245BDB] hover:bg-[#1677FF] text-white"
+                  className="w-full sm:w-auto h-10 px-5 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white font-bold text-xs sm:text-sm"
                 >
                   {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Save Pricing
@@ -664,22 +679,22 @@ export function PricingManagement() {
                 Add Email Domain Pricing
               </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="w-full max-w-md max-h-[90vh] overflow-y-auto sm:rounded-2xl p-4 sm:p-6 bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
               <DialogHeader>
-                <DialogTitle>Add Email Domain Pricing</DialogTitle>
-                <DialogDescription>Set price per email for a domain</DialogDescription>
+                <DialogTitle className="text-base sm:text-lg font-bold">Add Email Domain Pricing</DialogTitle>
+                <DialogDescription className="text-xs">Set price per email for a domain</DialogDescription>
               </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="space-y-2">
-                  <Label>Email Domain</Label>
+              <div className="space-y-4 py-3">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Email Domain</Label>
                   <Select
                     value={newEmailPricing.domainId}
                     onValueChange={(v) => setNewEmailPricing({ ...newEmailPricing, domainId: v })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger className="w-full h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm">
                       <SelectValue placeholder="Select domain..." />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
                       {emailDomains.map((domain) => (
                         <SelectItem key={domain._id} value={domain._id}>
                           {domain.domain}
@@ -688,18 +703,23 @@ export function PricingManagement() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-2">
-                  <Label>Price per Email (KES)</Label>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Price per Email (KES)</Label>
                   <Input
                     type="number"
                     value={newEmailPricing.pricePerEmail}
                     onChange={(e) => setNewEmailPricing({ ...newEmailPricing, pricePerEmail: e.target.value })}
                     placeholder="100"
+                    className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
                   />
                 </div>
               </div>
-              <DialogFooter>
-                <Button onClick={handleAddEmailPricing} disabled={submitting}>
+              <DialogFooter className="gap-2 sm:gap-0 pt-2">
+                <Button
+                  onClick={handleAddEmailPricing}
+                  disabled={submitting || !newEmailPricing.domainId || !newEmailPricing.pricePerEmail}
+                  className="w-full sm:w-auto h-10 px-5 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white font-bold text-xs sm:text-sm"
+                >
                   {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Add Pricing
                 </Button>
@@ -759,80 +779,95 @@ export function PricingManagement() {
       </Tabs>
 
       <Dialog open={editProxyPricingOpen} onOpenChange={setEditProxyPricingOpen}>
-        <DialogContent>
+        <DialogContent className="w-full max-w-lg max-h-[90vh] overflow-y-auto sm:rounded-2xl p-4 sm:p-6 bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
           <DialogHeader>
-            <DialogTitle>Edit Proxy Product Pricing</DialogTitle>
-            <DialogDescription>Update pricing configuration for {editingProxyPricing?.country}</DialogDescription>
+            <DialogTitle className="text-base sm:text-lg font-bold">Edit Proxy Product Pricing</DialogTitle>
+            <DialogDescription className="text-xs">Update pricing configuration for {editingProxyPricing?.country}</DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Category</Label>
-                <Select
-                  value={newPricing.category}
-                  onValueChange={(v) =>
-                    setNewPricing({
-                      ...newPricing,
-                      category: v as "fb_marketplace" | "residential" | "static_isp",
-                    })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="fb_marketplace">Section 1: FB Marketplace Residential</SelectItem>
-                    <SelectItem value="residential">Section 2: Premium Residential</SelectItem>
-                    <SelectItem value="static_isp">Section 3: Static Residential / ISP</SelectItem>
-                  </SelectContent>
-                </Select>
+          <div className="space-y-4 py-3">
+            {/* 1. Category on full width */}
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">Proxy Category</Label>
+              <Select
+                value={newPricing.category}
+                onValueChange={(v) =>
+                  setNewPricing({
+                    ...newPricing,
+                    category: v as "fb_marketplace" | "residential" | "static_isp",
+                  })
+                }
+              >
+                <SelectTrigger className="w-full h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
+                  <SelectItem value="fb_marketplace">Section 1: FB Marketplace Residential</SelectItem>
+                  <SelectItem value="residential">Section 2: Premium Residential</SelectItem>
+                  <SelectItem value="static_isp">Section 3: Static Residential / ISP</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* 2. Country & Country Code */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">Country Name</Label>
+                <Input
+                  value={newPricing.country}
+                  onChange={(e) => setNewPricing({ ...newPricing, country: e.target.value })}
+                  className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
+                />
               </div>
-              <div className="space-y-2">
-                <Label>Duration (Days)</Label>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">Country Code</Label>
+                <Input
+                  value={newPricing.countryCode}
+                  onChange={(e) => setNewPricing({ ...newPricing, countryCode: e.target.value.toUpperCase() })}
+                  maxLength={3}
+                  className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-mono uppercase"
+                />
+              </div>
+            </div>
+
+            {/* 3. Unit Price & Duration */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">Unit Price (KES)</Label>
+                <Input
+                  type="number"
+                  value={newPricing.daily}
+                  onChange={(e) => setNewPricing({ ...newPricing, daily: e.target.value })}
+                  placeholder="50"
+                  className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">Duration (Days)</Label>
                 <Input
                   type="number"
                   min={1}
                   value={newPricing.durationDays}
                   onChange={(e) => setNewPricing({ ...newPricing, durationDays: e.target.value })}
+                  className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
                 />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Country</Label>
-                <Input
-                  value={newPricing.country}
-                  onChange={(e) => setNewPricing({ ...newPricing, country: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>Country Code</Label>
-                <Input
-                  value={newPricing.countryCode}
-                  onChange={(e) => setNewPricing({ ...newPricing, countryCode: e.target.value })}
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label>Unit Price (KES)</Label>
-              <Input
-                type="number"
-                value={newPricing.daily}
-                onChange={(e) => setNewPricing({ ...newPricing, daily: e.target.value })}
-                placeholder="50"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Short Description (optional)</Label>
+
+            {/* 4. Description */}
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">Short Description (optional)</Label>
               <Input
                 value={newPricing.description}
                 onChange={(e) => setNewPricing({ ...newPricing, description: e.target.value })}
+                className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
               />
             </div>
-            <div className="flex items-center justify-between rounded-lg border p-3">
+
+            {/* 5. Featured Toggle */}
+            <div className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-[#181D29] bg-slate-50/50 dark:bg-black p-3.5">
               <div>
-                <Label className="font-semibold">Featured / Popular</Label>
-                <p className="text-xs text-muted-foreground">Highlight this location on pricing pages</p>
+                <Label className="text-xs font-bold text-slate-900 dark:text-white">Featured / Popular</Label>
+                <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">Highlight this location on pricing pages</p>
               </div>
               <Switch
                 checked={newPricing.isPopular}
@@ -840,11 +875,11 @@ export function PricingManagement() {
               />
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="gap-2 sm:gap-0 pt-2">
             <Button
               onClick={handleSaveEditProxyPricing}
               disabled={submitting}
-              className="bg-[#245BDB] hover:bg-[#1677FF] text-white"
+              className="w-full sm:w-auto h-10 px-5 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white font-bold text-xs sm:text-sm"
             >
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Save Changes
@@ -854,24 +889,29 @@ export function PricingManagement() {
       </Dialog>
 
       <Dialog open={editEmailPricingOpen} onOpenChange={setEditEmailPricingOpen}>
-        <DialogContent>
+        <DialogContent className="w-full max-w-md max-h-[90vh] overflow-y-auto sm:rounded-2xl p-4 sm:p-6 bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
           <DialogHeader>
-            <DialogTitle>Edit Email Pricing</DialogTitle>
-            <DialogDescription>Update price for {editingEmailPricing?.domain}</DialogDescription>
+            <DialogTitle className="text-base sm:text-lg font-bold">Edit Email Pricing</DialogTitle>
+            <DialogDescription className="text-xs">Update price for {editingEmailPricing?.domain}</DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="space-y-2">
-              <Label>Price Per Email (KES)</Label>
+          <div className="space-y-4 py-3">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">Price Per Email (KES)</Label>
               <Input
                 type="number"
                 value={newEmailPricing.pricePerEmail}
                 onChange={(e) => setNewEmailPricing({ ...newEmailPricing, pricePerEmail: e.target.value })}
                 placeholder="10"
+                className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
               />
             </div>
           </div>
-          <DialogFooter>
-            <Button onClick={handleSaveEditEmailPricing} disabled={submitting}>
+          <DialogFooter className="gap-2 sm:gap-0 pt-2">
+            <Button
+              onClick={handleSaveEditEmailPricing}
+              disabled={submitting || !newEmailPricing.pricePerEmail}
+              className="w-full sm:w-auto h-10 px-5 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white font-bold text-xs sm:text-sm"
+            >
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Save Changes
             </Button>

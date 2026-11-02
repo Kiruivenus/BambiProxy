@@ -110,37 +110,39 @@ export function BulkUploadModal({ pricing, onUpload, noPricingConfigured }: Bulk
           Bulk Import (.TXT / .CSV)
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="w-full max-w-xl max-h-[90vh] overflow-y-auto sm:rounded-2xl p-4 sm:p-6 bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
         <DialogHeader>
-          <DialogTitle>Bulk Proxy Inventory Upload</DialogTitle>
-          <DialogDescription>
+          <DialogTitle className="text-base sm:text-lg font-bold">Bulk Proxy Inventory Upload</DialogTitle>
+          <DialogDescription className="text-xs">
             Paste lines or upload a .TXT / .CSV file (`ip:port:user:pass` or `ip,port,user,pass`). Duplicate active IP:Port endpoints are skipped automatically.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-2">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="space-y-1.5">
-              <Label>Category</Label>
-              <Select value={category} onValueChange={(v) => setCategory(v as "fb_marketplace" | "residential" | "static_isp")}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="fb_marketplace">Section 1: FB Marketplace</SelectItem>
-                  <SelectItem value="residential">Section 2: Premium Residential</SelectItem>
-                  <SelectItem value="static_isp">Section 3: Static ISP</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+        <div className="space-y-4 py-3">
+          {/* 1. Category on full width */}
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold">Proxy Category</Label>
+            <Select value={category} onValueChange={(v) => setCategory(v as "fb_marketplace" | "residential" | "static_isp")}>
+              <SelectTrigger className="w-full h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
+                <SelectItem value="fb_marketplace">Section 1: FB Marketplace Residential</SelectItem>
+                <SelectItem value="residential">Section 2: Premium Residential</SelectItem>
+                <SelectItem value="static_isp">Section 3: Static Residential / ISP</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
+          {/* 2. Country & Protocol */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div className="space-y-1.5">
-              <Label>Country</Label>
+              <Label className="text-xs font-semibold">Country (from Pricing)</Label>
               <Select value={bulkCountry} onValueChange={setBulkCountry}>
-                <SelectTrigger>
+                <SelectTrigger className="w-full h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm">
                   <SelectValue placeholder="Select country" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
                   {displayPricing.map((p) => (
                     <SelectItem key={p.id} value={p.country}>
                       {p.country} ({p.countryCode})
@@ -151,43 +153,47 @@ export function BulkUploadModal({ pricing, onUpload, noPricingConfigured }: Bulk
             </div>
 
             <div className="space-y-1.5">
-              <Label>Protocol</Label>
+              <Label className="text-xs font-semibold">Supported Protocol</Label>
               <Select value={protocol} onValueChange={(v) => setProtocol(v as "http" | "socks5" | "both")}>
-                <SelectTrigger>
+                <SelectTrigger className="w-full h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
                   <SelectItem value="both">HTTP & SOCKS5</SelectItem>
-                  <SelectItem value="http">HTTP</SelectItem>
-                  <SelectItem value="socks5">SOCKS5</SelectItem>
+                  <SelectItem value="http">HTTP Only</SelectItem>
+                  <SelectItem value="socks5">SOCKS5 Only</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* 3. Default Max Usage & Expiry */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div className="space-y-1.5">
-              <Label>Default Max Usage</Label>
+              <Label className="text-xs font-semibold">Default Max Usage</Label>
               <Input
                 type="number"
                 value={defaultMaxUsage}
                 onChange={(e) => setDefaultMaxUsage(e.target.value)}
                 min={1}
+                className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Default Expiry Date</Label>
+              <Label className="text-xs font-semibold">Default Expiry Date</Label>
               <Input
                 type="datetime-local"
                 value={defaultExpiresAt}
                 onChange={(e) => setDefaultExpiresAt(e.target.value)}
+                className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
               />
             </div>
           </div>
 
+          {/* 4. Textarea */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label>Proxy List ({lineCount} lines detected)</Label>
+              <Label className="text-xs font-semibold">Proxy List ({lineCount} lines detected)</Label>
               <label className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3B82F6] hover:underline cursor-pointer">
                 <FileText className="h-3.5 w-3.5" />
                 <span>Load .TXT / .CSV File</span>
@@ -199,16 +205,16 @@ export function BulkUploadModal({ pricing, onUpload, noPricingConfigured }: Bulk
               onChange={(e) => setBulkData(e.target.value)}
               placeholder={"192.168.1.1:8080:username:password\n192.168.1.2:8080:username:password"}
               rows={8}
-              className="font-mono text-xs"
+              className="font-mono text-xs rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29]"
             />
           </div>
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="gap-2 sm:gap-0 pt-2">
           <Button
             onClick={handleSubmit}
             disabled={submitting || !bulkCountry || !bulkData.trim()}
-            className="bg-[#245BDB] hover:bg-[#1677FF] text-white"
+            className="w-full sm:w-auto h-10 px-5 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white font-bold text-xs sm:text-sm"
           >
             {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Upload {lineCount > 0 ? `${lineCount} Proxies` : "Inventory"}

@@ -360,45 +360,51 @@ export function EmailManagement() {
                 Add Email Domain
               </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="w-full max-w-md max-h-[90vh] overflow-y-auto sm:rounded-2xl p-4 sm:p-6 bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
               <DialogHeader>
-                <DialogTitle>Add Email Domain</DialogTitle>
-                <DialogDescription>Add a new email domain for users to purchase from</DialogDescription>
+                <DialogTitle className="text-base sm:text-lg font-bold">Add Email Domain</DialogTitle>
+                <DialogDescription className="text-xs">Add a new email domain for users to purchase from</DialogDescription>
               </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="space-y-2">
-                  <Label>Domain Name</Label>
+              <div className="space-y-4 py-3">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Domain Name</Label>
                   <Input
                     value={newDomain.domain}
                     onChange={(e) => setNewDomain({ ...newDomain, domain: e.target.value })}
                     placeholder="gmail.com or custom-domain.com"
+                    className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label>Type</Label>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Type</Label>
                   <Select value={newDomain.type} onValueChange={(v) => setNewDomain({ ...newDomain, type: v as "gmail" | "rayproxy" })}>
-                    <SelectTrigger>
+                    <SelectTrigger className="w-full h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
                       <SelectItem value="gmail">Gmail</SelectItem>
                       <SelectItem value="rayproxy">Bambi Proxy SMTP</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 {newDomain.type === "rayproxy" && (
-                  <div className="space-y-2">
-                    <Label>SMTP Server</Label>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">SMTP Server</Label>
                     <Input
                       value={newDomain.server}
                       onChange={(e) => setNewDomain({ ...newDomain, server: e.target.value })}
                       placeholder="smtp.example.com"
+                      className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
                     />
                   </div>
                 )}
               </div>
-              <DialogFooter>
-                <Button onClick={handleAddDomain} disabled={submitting}>
+              <DialogFooter className="gap-2 sm:gap-0 pt-2">
+                <Button
+                  onClick={handleAddDomain}
+                  disabled={submitting || !newDomain.domain}
+                  className="w-full sm:w-auto h-10 px-5 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white font-bold text-xs sm:text-sm"
+                >
                   {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Add Domain
                 </Button>
@@ -407,45 +413,51 @@ export function EmailManagement() {
           </Dialog>
 
           <Dialog open={editDomainOpen} onOpenChange={setEditDomainOpen}>
-            <DialogContent>
+            <DialogContent className="w-full max-w-md max-h-[90vh] overflow-y-auto sm:rounded-2xl p-4 sm:p-6 bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
               <DialogHeader>
-                <DialogTitle>Edit Email Domain</DialogTitle>
-                <DialogDescription>Update email domain details</DialogDescription>
+                <DialogTitle className="text-base sm:text-lg font-bold">Edit Email Domain</DialogTitle>
+                <DialogDescription className="text-xs">Update email domain details</DialogDescription>
               </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="space-y-2">
-                  <Label>Domain Name</Label>
+              <div className="space-y-4 py-3">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Domain Name</Label>
                   <Input
                     value={newDomain.domain}
                     onChange={(e) => setNewDomain({ ...newDomain, domain: e.target.value })}
                     placeholder="gmail.com or custom-domain.com"
+                    className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label>Type</Label>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Type</Label>
                   <Select value={newDomain.type} onValueChange={(v) => setNewDomain({ ...newDomain, type: v as "gmail" | "rayproxy" })}>
-                    <SelectTrigger>
+                    <SelectTrigger className="w-full h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
                       <SelectItem value="gmail">Gmail</SelectItem>
                       <SelectItem value="rayproxy">Bambi Proxy SMTP</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 {newDomain.type === "rayproxy" && (
-                  <div className="space-y-2">
-                    <Label>SMTP Server</Label>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">SMTP Server</Label>
                     <Input
                       value={newDomain.server}
                       onChange={(e) => setNewDomain({ ...newDomain, server: e.target.value })}
                       placeholder="smtp.example.com"
+                      className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
                     />
                   </div>
                 )}
               </div>
-              <DialogFooter>
-                <Button onClick={handleSaveEditDomain} disabled={submitting}>
+              <DialogFooter className="gap-2 sm:gap-0 pt-2">
+                <Button
+                  onClick={handleSaveEditDomain}
+                  disabled={submitting || !newDomain.domain}
+                  className="w-full sm:w-auto h-10 px-5 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white font-bold text-xs sm:text-sm"
+                >
                   {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Save Changes
                 </Button>
@@ -510,36 +522,38 @@ export function EmailManagement() {
                 Add Email Account
               </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="w-full max-w-md max-h-[90vh] overflow-y-auto sm:rounded-2xl p-4 sm:p-6 bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
               <DialogHeader>
-                <DialogTitle>Add Email Account</DialogTitle>
-                <DialogDescription>Add a new email account to sell to users</DialogDescription>
+                <DialogTitle className="text-base sm:text-lg font-bold">Add Email Account</DialogTitle>
+                <DialogDescription className="text-xs">Add a new email account to sell to users</DialogDescription>
               </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="space-y-2">
-                  <Label>Email Address</Label>
+              <div className="space-y-4 py-3">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Email Address</Label>
                   <Input
                     value={newEmail.emailAddress}
                     onChange={(e) => setNewEmail({ ...newEmail, emailAddress: e.target.value })}
                     placeholder="user@example.com"
+                    className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label>Password</Label>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Password</Label>
                   <Input
                     type="password"
                     value={newEmail.password}
                     onChange={(e) => setNewEmail({ ...newEmail, password: e.target.value })}
                     placeholder="••••••••"
+                    className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label>Domain</Label>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Domain</Label>
                   <Select value={newEmail.domainId} onValueChange={(v) => setNewEmail({ ...newEmail, domainId: v })}>
-                    <SelectTrigger>
+                    <SelectTrigger className="w-full h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm">
                       <SelectValue placeholder="Select domain..." />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
                       {domains.map((domain) => (
                         <SelectItem key={domain._id} value={domain._id}>
                           {domain.domain}
@@ -549,8 +563,12 @@ export function EmailManagement() {
                   </Select>
                 </div>
               </div>
-              <DialogFooter>
-                <Button onClick={handleAddEmail} disabled={submitting}>
+              <DialogFooter className="gap-2 sm:gap-0 pt-2">
+                <Button
+                  onClick={handleAddEmail}
+                  disabled={submitting || !newEmail.emailAddress || !newEmail.password || !newEmail.domainId}
+                  className="w-full sm:w-auto h-10 px-5 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white font-bold text-xs sm:text-sm"
+                >
                   {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Add Email
                 </Button>
@@ -559,34 +577,40 @@ export function EmailManagement() {
           </Dialog>
 
           <Dialog open={editEmailOpen} onOpenChange={setEditEmailOpen}>
-            <DialogContent>
+            <DialogContent className="w-full max-w-md max-h-[90vh] overflow-y-auto sm:rounded-2xl p-4 sm:p-6 bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
               <DialogHeader>
-                <DialogTitle>Edit Email Account</DialogTitle>
-                <DialogDescription>Update email account details</DialogDescription>
+                <DialogTitle className="text-base sm:text-lg font-bold">Edit Email Account</DialogTitle>
+                <DialogDescription className="text-xs">Update email account details</DialogDescription>
               </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="space-y-2">
-                  <Label>Email Address</Label>
+              <div className="space-y-4 py-3">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Email Address</Label>
                   <Input
                     value={newEmail.emailAddress}
                     onChange={(e) => setNewEmail({ ...newEmail, emailAddress: e.target.value })}
                     placeholder="user@example.com"
                     disabled
+                    className="h-10 rounded-xl bg-slate-100 dark:bg-zinc-900 border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
                   />
-                  <p className="text-xs text-muted-foreground">Email address cannot be changed</p>
+                  <p className="text-[11px] text-muted-foreground">Email address cannot be changed</p>
                 </div>
-                <div className="space-y-2">
-                  <Label>Password (leave empty to keep current)</Label>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Password (leave empty to keep current)</Label>
                   <Input
                     type="password"
                     value={newEmail.password}
                     onChange={(e) => setNewEmail({ ...newEmail, password: e.target.value })}
                     placeholder="••••••••"
+                    className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
                   />
                 </div>
               </div>
-              <DialogFooter>
-                <Button onClick={handleSaveEditEmail} disabled={submitting}>
+              <DialogFooter className="gap-2 sm:gap-0 pt-2">
+                <Button
+                  onClick={handleSaveEditEmail}
+                  disabled={submitting}
+                  className="w-full sm:w-auto h-10 px-5 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white font-bold text-xs sm:text-sm"
+                >
                   {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Save Changes
                 </Button>

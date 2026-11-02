@@ -101,124 +101,143 @@ export function EditProxyModal({ proxy, open, onOpenChange, onSave }: EditProxyM
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className="w-full max-w-lg max-h-[90vh] overflow-y-auto sm:rounded-2xl p-4 sm:p-6 bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
         <DialogHeader>
-          <DialogTitle>Edit Proxy</DialogTitle>
-          <DialogDescription>Update proxy endpoint, category, protocol, or expiration</DialogDescription>
+          <DialogTitle className="text-base sm:text-lg font-bold">Edit Proxy</DialogTitle>
+          <DialogDescription className="text-xs">Update proxy endpoint, category, protocol, or expiration</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Category</Label>
-              <Select
-                value={form.category}
-                onValueChange={(v) =>
-                  setForm((prev) => ({ ...prev, category: v as "fb_marketplace" | "residential" | "static_isp" }))
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="fb_marketplace">Section 1: FB Marketplace</SelectItem>
-                  <SelectItem value="residential">Section 2: Premium Residential</SelectItem>
-                  <SelectItem value="static_isp">Section 3: Static ISP</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>Protocol</Label>
+        <div className="space-y-4 py-3">
+          {/* 1. Category on full width */}
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold">Proxy Category</Label>
+            <Select
+              value={form.category}
+              onValueChange={(v) =>
+                setForm((prev) => ({ ...prev, category: v as "fb_marketplace" | "residential" | "static_isp" }))
+              }
+            >
+              <SelectTrigger className="w-full h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
+                <SelectItem value="fb_marketplace">Section 1: FB Marketplace Residential</SelectItem>
+                <SelectItem value="residential">Section 2: Premium Residential</SelectItem>
+                <SelectItem value="static_isp">Section 3: Static Residential / ISP</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* 2. Protocol & Max Usage */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">Protocol</Label>
               <Select
                 value={form.protocol}
                 onValueChange={(v) => setForm((prev) => ({ ...prev, protocol: v as "http" | "socks5" | "both" }))}
               >
-                <SelectTrigger>
+                <SelectTrigger className="w-full h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
                   <SelectItem value="both">HTTP & SOCKS5</SelectItem>
-                  <SelectItem value="http">HTTP</SelectItem>
-                  <SelectItem value="socks5">SOCKS5</SelectItem>
+                  <SelectItem value="http">HTTP Only</SelectItem>
+                  <SelectItem value="socks5">SOCKS5 Only</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>IP Address</Label>
-              <Input
-                value={form.ip}
-                onChange={(e) => setForm((prev) => ({ ...prev, ip: e.target.value }))}
-                placeholder="192.168.1.1"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Port</Label>
-              <Input
-                value={form.port}
-                onChange={(e) => setForm((prev) => ({ ...prev, port: e.target.value }))}
-                placeholder="8080"
-              />
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Username (optional)</Label>
-              <Input
-                value={form.username}
-                onChange={(e) => setForm((prev) => ({ ...prev, username: e.target.value }))}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Password (optional)</Label>
-              <Input
-                value={form.password}
-                onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))}
-              />
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>City (optional)</Label>
-              <Input
-                value={form.city}
-                onChange={(e) => setForm((prev) => ({ ...prev, city: e.target.value }))}
-                placeholder="New York"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>State / Region (optional)</Label>
-              <Input
-                value={form.state}
-                onChange={(e) => setForm((prev) => ({ ...prev, state: e.target.value }))}
-                placeholder="NY"
-              />
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Max Usage</Label>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">Max Usage</Label>
               <Input
                 type="number"
                 value={form.maxUsage}
                 onChange={(e) => setForm((prev) => ({ ...prev, maxUsage: e.target.value }))}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Expires At</Label>
-              <Input
-                type="datetime-local"
-                value={form.expiresAt}
-                onChange={(e) => setForm((prev) => ({ ...prev, expiresAt: e.target.value }))}
+                className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
               />
             </div>
           </div>
+
+          {/* 3. IP & Port */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">IP Address</Label>
+              <Input
+                value={form.ip}
+                onChange={(e) => setForm((prev) => ({ ...prev, ip: e.target.value }))}
+                placeholder="192.168.1.1"
+                className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-mono"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">Port</Label>
+              <Input
+                value={form.port}
+                onChange={(e) => setForm((prev) => ({ ...prev, port: e.target.value }))}
+                placeholder="8080"
+                className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-mono"
+              />
+            </div>
+          </div>
+
+          {/* 4. Username & Password */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">Username (Optional)</Label>
+              <Input
+                value={form.username}
+                onChange={(e) => setForm((prev) => ({ ...prev, username: e.target.value }))}
+                placeholder="Proxy username"
+                className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">Password (Optional)</Label>
+              <Input
+                value={form.password}
+                onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))}
+                placeholder="Proxy password"
+                className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
+              />
+            </div>
+          </div>
+
+          {/* 5. City & State */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">City (Optional)</Label>
+              <Input
+                value={form.city}
+                onChange={(e) => setForm((prev) => ({ ...prev, city: e.target.value }))}
+                placeholder="New York"
+                className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">State / Region (Optional)</Label>
+              <Input
+                value={form.state}
+                onChange={(e) => setForm((prev) => ({ ...prev, state: e.target.value }))}
+                placeholder="NY"
+                className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
+              />
+            </div>
+          </div>
+
+          {/* 6. Expiry */}
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold">Expires At</Label>
+            <Input
+              type="datetime-local"
+              value={form.expiresAt}
+              onChange={(e) => setForm((prev) => ({ ...prev, expiresAt: e.target.value }))}
+              className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
+            />
+          </div>
         </div>
-        <DialogFooter>
+        <DialogFooter className="gap-2 sm:gap-0 pt-2">
           <Button
             onClick={handleSubmit}
             disabled={submitting || !form.ip || !form.port}
-            className="bg-[#245BDB] hover:bg-[#1677FF] text-white"
+            className="w-full sm:w-auto h-10 px-5 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white font-bold text-xs sm:text-sm"
           >
             {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Save Changes
