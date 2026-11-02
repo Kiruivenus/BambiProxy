@@ -190,7 +190,7 @@ export function PartnersMarquee() {
       aria-label="Trusted Partners"
       className="py-12 sm:py-14 bg-white dark:bg-black border-b border-slate-200 dark:border-[#181D29] overflow-hidden transition-colors"
     >
-      <div className="container mx-auto px-4 max-w-6xl">
+      <div className="w-full mx-auto px-4 sm:px-6 md:px-10 lg:px-12">
         {/* Centered Header: Trusted by 50+ Partners ♡ */}
         <div className="flex items-center justify-center gap-2 mb-9 sm:mb-10">
           <span className="text-[14px] sm:text-[15px] font-medium text-slate-600 dark:text-[#B4B9C2] tracking-tight">

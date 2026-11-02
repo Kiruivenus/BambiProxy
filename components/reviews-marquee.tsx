@@ -265,7 +265,7 @@ export function ReviewsMarqueeSection({
         showBorderBottom ? "border-b border-slate-200 dark:border-[#181D29]" : ""
       }`}
     >
-      <div className="container mx-auto px-4 max-w-6xl">
+      <div className="w-full max-w-7xl xl:max-w-[1536px] mx-auto px-4 sm:px-6 md:px-10 lg:px-12">
         <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-14">
           <h2 className="text-3xl sm:text-4xl md:text-[42px] font-bold tracking-tight text-slate-900 dark:text-white">
             {heading}

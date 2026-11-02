@@ -96,15 +96,15 @@ export default async function HomePage() {
         <section className="relative pt-32 pb-20 md:pt-44 md:pb-32 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-[#245BDB]/10 dark:from-[#245BDB]/15 via-transparent to-transparent pointer-events-none" />
 
-          <div className="container relative z-10 mx-auto px-4 sm:px-6 max-w-5xl text-center">
-            <h1 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight leading-[1.1] mb-5 text-slate-900 dark:text-white uppercase">
+          <div className="relative z-10 mx-auto px-4 sm:px-6 md:px-10 lg:px-12 w-full max-w-7xl xl:max-w-[1536px] text-center">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight leading-[1.1] mb-5 text-slate-900 dark:text-white uppercase">
               Premium Residential Proxies <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#245BDB] via-[#1677FF] to-[#3B82F6]">
                 For Online Business.
               </span>
             </h1>
 
-            <p className="mx-auto max-w-2xl text-xs sm:text-sm md:text-base text-slate-600 dark:text-slate-400 mb-8 leading-relaxed font-normal">
+            <p className="mx-auto max-w-3xl text-xs sm:text-sm md:text-base lg:text-lg text-slate-600 dark:text-slate-400 mb-8 leading-relaxed font-normal">
               Reliable residential and static ISP proxy solutions with flexible geographic coverage, secure purchasing, and instant automated delivery.
             </p>
 
@@ -129,7 +129,7 @@ export default async function HomePage() {
               </Button>
             </div>
 
-            <div className="mt-16 pt-8 max-w-4xl mx-auto rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black p-4 sm:p-6 shadow-xl relative overflow-hidden">
+            <div className="mt-12 sm:mt-16 pt-6 sm:pt-8 w-full max-w-5xl lg:max-w-6xl xl:max-w-7xl mx-auto rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black p-4 sm:p-6 shadow-xl relative overflow-hidden">
               <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-[#181D29] text-xs text-slate-500 dark:text-slate-400 font-mono">
                 <div className="flex items-center gap-2">
                   <div className="h-2.5 w-2.5 rounded-full bg-red-500/80" />
@@ -141,21 +141,21 @@ export default async function HomePage() {
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 text-left">
-                <div className="p-3.5 rounded-lg bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
+                <div className="p-3.5 sm:p-4 rounded-lg bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
                   <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Protocols</div>
-                  <div className="text-sm font-bold text-slate-900 dark:text-white mt-1">HTTP / SOCKS5</div>
+                  <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-1">HTTP / SOCKS5</div>
                 </div>
                 <div className="p-3.5 rounded-lg bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
                   <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">IP Rotation</div>
-                  <div className="text-sm font-bold text-slate-900 dark:text-white mt-1">Sticky & Dynamic</div>
+                  <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-1">Sticky & Dynamic</div>
                 </div>
                 <div className="p-3.5 rounded-lg bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
                   <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Targeting</div>
-                  <div className="text-sm font-bold text-slate-900 dark:text-white mt-1">Country / State / City</div>
+                  <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-1">Country / State / City</div>
                 </div>
                 <div className="p-3.5 rounded-lg bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
                   <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Fulfillment</div>
-                  <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-1">Instant Automated</div>
+                  <div className="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400 mt-1">Instant Automated</div>
                 </div>
               </div>
             </div>
@@ -164,7 +164,7 @@ export default async function HomePage() {
 
         {/* TRUST INDICATORS */}
         <section className="py-12 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
-          <div className="container mx-auto px-4 max-w-6xl">
+          <div className="w-full max-w-7xl xl:max-w-[1536px] mx-auto px-4 sm:px-6 md:px-10 lg:px-12">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 text-center">
               <div className="p-4">
                 <div className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
@@ -207,17 +207,17 @@ export default async function HomePage() {
 
         {/* PRODUCT CATEGORIES */}
         <section id="products" className="py-20 md:py-28 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
-          <div className="container mx-auto px-4 max-w-6xl">
-            <div className="text-center max-w-2xl mx-auto mb-16">
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          <div className="w-full max-w-7xl xl:max-w-[1536px] mx-auto px-4 sm:px-6 md:px-10 lg:px-12">
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <h2 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 Two Purpose-Built Proxy Solutions
               </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
                 Separate inventory, dedicated pricing rules, and automatic provisioning for both residential and dedicated ISP workloads.
               </p>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-8">
+            <div className="grid md:grid-cols-2 gap-8 lg:gap-10">
               <div className="rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black p-8 flex flex-col justify-between hover:border-[#245BDB]/50 transition-all duration-300">
                 <div>
                   <div className="flex items-center justify-between mb-6">
@@ -330,17 +330,17 @@ export default async function HomePage() {
 
         {/* WHY CHOOSE Bambi Proxy */}
         <section className="py-20 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
-          <div className="container mx-auto px-4 max-w-6xl">
-            <div className="text-center max-w-2xl mx-auto mb-16">
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          <div className="w-full max-w-7xl xl:max-w-[1536px] mx-auto px-4 sm:px-6 md:px-10 lg:px-12">
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <h2 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 Engineered for Enterprise Stability
               </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
                 Why developers, data teams, and automation engineers trust the Bambi Proxy infrastructure.
               </p>
             </div>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
               {[
                 {
                   icon: Smartphone,
@@ -393,14 +393,14 @@ export default async function HomePage() {
 
         {/* HOW IT WORKS */}
         <section className="py-20 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
-          <div className="container mx-auto px-4 max-w-5xl">
-            <div className="text-center max-w-2xl mx-auto mb-16">
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          <div className="w-full max-w-7xl xl:max-w-[1536px] mx-auto px-4 sm:px-6 md:px-10 lg:px-12">
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <h2 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 How to Get Started in 3 Steps
               </h2>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-8">
+            <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
               <div className="p-6 rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black text-center">
                 <div className="h-12 w-12 rounded-full bg-[#245BDB] text-white font-black text-lg flex items-center justify-center mx-auto mb-5 shadow-lg shadow-blue-600/30">
                   1
@@ -437,7 +437,7 @@ export default async function HomePage() {
         {/* SUPPORTED LOCATIONS */}
         {pricingPackages.length > 0 && (
           <section className="py-20 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
-            <div className="container mx-auto px-4 max-w-6xl">
+            <div className="w-full max-w-7xl xl:max-w-[1536px] mx-auto px-4 sm:px-6 md:px-10 lg:px-12">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-12">
                 <div>
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
@@ -460,7 +460,7 @@ export default async function HomePage() {
                 </Button>
               </div>
 
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
                 {pricingPackages.map((pkg) => (
                   <div
                     key={pkg._id.toString()}
@@ -501,7 +501,7 @@ export default async function HomePage() {
 
         {/* FREQUENTLY ASKED QUESTIONS */}
         <section className="py-20 border-b border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
-          <div className="container mx-auto px-4 max-w-4xl">
+          <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12">
             <div className="text-center max-w-xl mx-auto mb-14">
               <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 Frequently Asked Questions
@@ -532,7 +532,7 @@ export default async function HomePage() {
 
         {/* FINAL PURCHASE CTA */}
         <section className="py-20 bg-white dark:bg-black border-b border-slate-200 dark:border-[#181D29]">
-          <div className="container mx-auto px-4 max-w-4xl text-center">
+          <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 text-center">
             <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight uppercase mb-4">
               Ready to Upgrade Your Proxy Infrastructure?
             </h2>
@@ -565,7 +565,7 @@ export default async function HomePage() {
 
       {/* PROFESSIONAL ENTERPRISE FOOTER */}
       <footer className="bg-white dark:bg-black border-t border-slate-200 dark:border-[#181D29] py-14 text-slate-600 dark:text-slate-400 text-xs">
-        <div className="container mx-auto px-4 max-w-6xl">
+        <div className="w-full max-w-7xl xl:max-w-[1536px] mx-auto px-4 sm:px-6 md:px-10 lg:px-12">
           <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
             <div className="col-span-2">
               <BrandLogo size="md" className="mb-4" />
