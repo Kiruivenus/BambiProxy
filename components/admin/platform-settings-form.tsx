@@ -31,13 +31,6 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
   const [savingBranding, setSavingBranding] = useState(false)
   const [brandingName, setBrandingName] = useState(initialSettings.companyName || "Bambi Proxy")
 
-  const [savingSmtp, setSavingSmtp] = useState(false)
-  const [smtpHost, setSmtpHost] = useState(initialSettings.smtpHost || "")
-  const [smtpPort, setSmtpPort] = useState(initialSettings.smtpPort || 587)
-  const [smtpUser, setSmtpUser] = useState(initialSettings.smtpUser || "")
-  const [smtpPass, setSmtpPass] = useState(initialSettings.smtpPass || "")
-  const [smtpSender, setSmtpSender] = useState(initialSettings.smtpSender || "")
-
   const [savingLtc, setSavingLtc] = useState(false)
   const [ltcAddress, setLtcAddress] = useState(initialSettings.ltcAddress || "")
   const [kesToUsdRate, setKesToUsdRate] = useState(initialSettings.kesToUsdRate || 130)
@@ -139,35 +132,6 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
     }
   }
 
-  const handleSaveSmtp = async () => {
-    setSavingSmtp(true)
-    try {
-      const result = await updatePlatformSettings({
-        smtpHost,
-        smtpPort: Number(smtpPort),
-        smtpUser,
-        smtpPass,
-        smtpSender,
-      })
-      if (result.success) {
-        setSettings((s) => ({
-          ...s,
-          smtpHost,
-          smtpPort: Number(smtpPort),
-          smtpUser,
-          smtpPass,
-          smtpSender,
-        }))
-        toast({ title: "SMTP Settings Saved", description: result.message })
-      } else {
-        toast({ variant: "destructive", title: "Error", description: result.error })
-      }
-    } catch {
-      toast({ variant: "destructive", title: "Error", description: "Failed to save SMTP settings." })
-    } finally {
-      setSavingSmtp(false)
-    }
-  }
 
   const handleSaveWhatsapp = async () => {
     setSavingWhatsapp(true)
@@ -503,101 +467,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
         </div>
       </div>
 
-      {/* Card 4: SMTP Settings */}
-      <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-4 sm:p-6 md:p-8">
-        <div className="border-b border-slate-100 dark:border-[#181D29] pb-4 mb-6">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">SMTP Email Server Settings</h2>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
-            Configure your SMTP server to send transactional emails such as password reset verification codes.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <Label htmlFor="smtpHost" className="text-sm font-bold text-slate-700 dark:text-zinc-300">
-              SMTP Host
-            </Label>
-            <Input
-              id="smtpHost"
-              value={smtpHost}
-              onChange={(e) => setSmtpHost(e.target.value)}
-              placeholder="e.g. smtp.gmail.com or mail.bambiproxy.com"
-              className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="smtpPort" className="text-sm font-bold text-slate-700 dark:text-zinc-300">
-              SMTP Port
-            </Label>
-            <Input
-              id="smtpPort"
-              type="number"
-              value={smtpPort}
-              onChange={(e) => setSmtpPort(Number(e.target.value))}
-              placeholder="587"
-              className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="smtpUser" className="text-sm font-bold text-slate-700 dark:text-zinc-300">
-              SMTP Username
-            </Label>
-            <Input
-              id="smtpUser"
-              value={smtpUser}
-              onChange={(e) => setSmtpUser(e.target.value)}
-              placeholder="support@bambiproxy.com"
-              className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="smtpPass" className="text-sm font-bold text-slate-700 dark:text-zinc-300">
-              SMTP Password
-            </Label>
-            <Input
-              id="smtpPass"
-              type="password"
-              value={smtpPass}
-              onChange={(e) => setSmtpPass(e.target.value)}
-              placeholder="••••••••••••••••"
-              className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
-            />
-          </div>
-
-          <div className="space-y-2 md:col-span-2">
-            <Label htmlFor="smtpSender" className="text-sm font-bold text-slate-700 dark:text-zinc-300">
-              SMTP Sender Email (From)
-            </Label>
-            <Input
-              id="smtpSender"
-              value={smtpSender}
-              onChange={(e) => setSmtpSender(e.target.value)}
-              placeholder="noreply@bambiproxy.com"
-              className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
-            />
-          </div>
-        </div>
-
-        <Button
-          onClick={handleSaveSmtp}
-          disabled={savingSmtp}
-          className="bg-[#245BDB] hover:bg-[#1677FF] text-white font-semibold rounded-xl px-6 h-11 w-full mt-6 cursor-pointer"
-        >
-          {savingSmtp ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Saving SMTP Settings...
-            </>
-          ) : (
-            "Save SMTP Settings"
-          )}
-        </Button>
-      </div>
-
-      {/* Card 5: WhatsApp Modal Settings */}
+      {/* Card 4: WhatsApp Modal Settings */}
       <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-4 sm:p-6 md:p-8">
         <div className="border-b border-slate-100 dark:border-[#181D29] pb-4 mb-6">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">

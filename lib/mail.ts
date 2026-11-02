@@ -8,7 +8,14 @@ interface SendEmailOptions {
 }
 
 export async function sendEmail({ to, subject, html }: SendEmailOptions) {
-    // 1. Fetch dynamic settings from database
+    // 1. Fetch environment variables (primary source of truth)
+    const envHost = process.env.SMTP_HOST
+    const envPort = process.env.SMTP_PORT ? Number(process.env.SMTP_PORT) : undefined
+    const envUser = process.env.SMTP_USER || process.env.GMAIL_USER
+    const envPass = process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD
+    const envSender = process.env.SMTP_SENDER || process.env.SMTP_FROM
+
+    // 2. Fallback to database website_settings if any variable is missing
     let smtpSettings: any = null
     try {
         const db = await getDb()
@@ -17,17 +24,18 @@ export async function sendEmail({ to, subject, html }: SendEmailOptions) {
         console.error("Failed to fetch SMTP settings from DB:", e)
     }
 
-    const host = smtpSettings?.smtpHost || (process.env.GMAIL_USER ? "smtp.gmail.com" : "")
-    const user = smtpSettings?.smtpUser || process.env.GMAIL_USER
-    const pass = smtpSettings?.smtpPass || process.env.GMAIL_APP_PASSWORD
-    const port = smtpSettings?.smtpPort ? Number(smtpSettings.smtpPort) : 587
-    const sender = smtpSettings?.smtpSender || user || "noreply@bambiproxy.com"
-    const companyName = smtpSettings?.companyName || "Bambi Proxy"
+    const host = envHost || smtpSettings?.smtpHost || (process.env.GMAIL_USER ? "smtp.gmail.com" : "smtp.resend.com")
+    const port = envPort || (smtpSettings?.smtpPort ? Number(smtpSettings.smtpPort) : (host.includes("resend") ? 465 : 587))
+    const user = envUser || smtpSettings?.smtpUser || "resend"
+    const pass = envPass || smtpSettings?.smtpPass || ""
+    const sender = envSender || smtpSettings?.smtpSender || user || "noreply@proxiva.co.ke"
+    const companyName = process.env.COMPANY_NAME || smtpSettings?.companyName || "Bambi Proxy"
+    const isSecure = port === 465 || process.env.SMTP_SECURE === "true"
 
-    // 2. Fallback to debug log if no credentials are set
+    // 3. Fallback to debug log if credentials are fully missing
     if (!user || !pass) {
         console.log("\n=========================================")
-        console.log("[SMTP DEBUG FALLBACK] Credentials missing in DB and .env")
+        console.log("[SMTP DEBUG FALLBACK] Credentials missing in .env and DB")
         console.log(`To: ${to}`)
         console.log(`Subject: ${subject}`)
         console.log("HTML Content:")
@@ -36,15 +44,15 @@ export async function sendEmail({ to, subject, html }: SendEmailOptions) {
         return true
     }
 
-    // 3. Create dynamic transporter
+    // 4. Create transporter
     try {
         const dynamicTransporter = nodemailer.createTransport({
-            host: host || "smtp.gmail.com",
-            port: port,
-            secure: port === 465,
+            host,
+            port,
+            secure: isSecure,
             auth: {
-                user: user,
-                pass: pass,
+                user,
+                pass,
             },
         })
 
