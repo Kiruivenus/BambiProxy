@@ -1,67 +1,103 @@
-import { getSession } from "@/lib/auth"
+import { getSession, type User } from "@/lib/auth"
+import { getDb } from "@/lib/mongodb"
 import { redirect } from "next/navigation"
 import { DashboardLayoutClient } from "@/components/dashboard-layout-client"
 import { SettingsProfileForm } from "@/components/settings-profile-form"
-import { SettingsSocks5Form } from "@/components/settings-socks5-form"
+import { SettingsTwoFactorForm } from "@/components/settings-two-factor-form"
 import { SettingsPasswordForm } from "@/components/settings-password-form"
-import { CircleUser, ShieldCheck, Wallet, ReceiptText, LifeBuoy, ArrowUpRight, CheckCircle2 } from "lucide-react"
+import { ShieldCheck, ShieldAlert, Wallet, ReceiptText, LifeBuoy, ArrowUpRight, CheckCircle2, Phone, Globe } from "lucide-react"
 import Link from "next/link"
 
 export const metadata = {
   title: "Account Settings — Bambi Proxy",
-  description: "Manage your personal information, SOCKS5 Login:Password, and security preferences.",
+  description: "Manage your personal information, two-factor authentication, and security preferences.",
+}
+
+function getInitials(name?: string, email?: string): string {
+  const cleanName = (name || "").trim()
+  if (cleanName) {
+    const parts = cleanName.split(/\s+/).filter(Boolean)
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase()
+    }
+    return cleanName.slice(0, 2).toUpperCase()
+  }
+  if (email) {
+    const localPart = email.split("@")[0].replace(/[^a-zA-Z0-9]/g, "")
+    return localPart.slice(0, 2).toUpperCase() || "U"
+  }
+  return "U"
 }
 
 export default async function SettingsPage() {
-  const session = await getSession()
+  let session = null
+  try {
+    session = await getSession()
+  } catch (err: any) {
+    if (
+      err &&
+      typeof err === "object" &&
+      "digest" in err &&
+      (err.digest === "DYNAMIC_SERVER_USAGE" || err.digest?.startsWith?.("NEXT_"))
+    ) {
+      throw err
+    }
+    console.error("Settings session error:", err)
+  }
 
   if (!session) {
     redirect("/login")
   }
 
-  const user = {
-    email: session.user.email,
-    name: session.user.name || "",
-    role: session.user.role,
+  // Fetch fresh user data from DB for phone, country, and twoFactorEnabled
+  let dbUser: User | null = null
+  try {
+    const db = await getDb()
+    dbUser = await db.collection<User>("users").findOne({ _id: session.user._id })
+  } catch (err: any) {
+    if (
+      err &&
+      typeof err === "object" &&
+      "digest" in err &&
+      (err.digest === "DYNAMIC_SERVER_USAGE" || err.digest?.startsWith?.("NEXT_"))
+    ) {
+      throw err
+    }
+    console.error("Error fetching db user in settings:", err)
   }
 
-  const initial = (user.name || user.email || "U").charAt(0).toUpperCase()
+  const user = {
+    email: session.user.email,
+    name: dbUser?.name || session.user.name || "",
+    role: dbUser?.role || session.user.role,
+    phone: dbUser?.phone || "",
+    country: dbUser?.country || "",
+    twoFactorEnabled: !!dbUser?.twoFactorEnabled,
+  }
+
+  const initials = getInitials(user.name, user.email)
   const isAdmin = user.role === "admin" || user.role === "superadmin"
 
   return (
-    <DashboardLayoutClient user={user}>
-      <div className="space-y-4 sm:space-y-6 w-full max-w-7xl mx-auto">
-        {/* Dashboard-Style Header Card */}
-        <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 transition-all shadow-xs">
-          <div className="flex items-center gap-3.5 sm:gap-4">
-            <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-gradient-to-br from-[#2E90FA] via-[#1D74F2] to-[#155EEF] text-white flex items-center justify-center shrink-0 shadow-sm shadow-blue-500/25 select-none">
-              <CircleUser className="h-5.5 w-5.5 sm:h-6 sm:w-6" />
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <h1 className="text-base sm:text-lg md:text-xl font-black text-slate-900 dark:text-white tracking-tight leading-snug uppercase">
-                Profile &amp; Account Settings
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9CA3AF] mt-0.5 leading-relaxed">
-                Manage your user profile, configure dedicated SOCKS5 proxy authentication, and update security credentials.
-              </p>
-            </div>
-          </div>
-        </div>
-
+    <DashboardLayoutClient user={{ email: user.email, name: user.name, role: user.role }}>
+      <div className="space-y-4 sm:space-y-5 w-full">
         {/* 2-Column Responsive Desktop Grid / 1-Column Smartphone Stack */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
           {/* Left Column: Account Profile Overview & Shortcuts (lg: 4 cols) */}
           <div className="lg:col-span-4 xl:col-span-4 space-y-4 lg:sticky lg:top-20">
-            {/* Identity Card */}
+            {/* Identity Card with Circular Avatar */}
             <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-5 sm:p-6 text-center space-y-4 shadow-xs">
-              <div className="relative mx-auto w-20 h-20 rounded-2xl bg-gradient-to-tr from-[#245BDB] via-[#2E90FA] to-emerald-400 p-0.5 shadow-md shadow-blue-500/20">
-                <div className="w-full h-full rounded-[14px] bg-white dark:bg-black flex items-center justify-center">
-                  <span className="text-2xl font-black text-slate-900 dark:text-white">
-                    {initial}
+              {/* Circular Avatar with Name Initials */}
+              <div className="relative mx-auto w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-[#245BDB] via-[#1D74F2] to-[#155EEF] p-1 shadow-lg shadow-blue-500/20 select-none">
+                <div className="w-full h-full rounded-full bg-white dark:bg-black flex items-center justify-center">
+                  <span className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-wider">
+                    {initials}
                   </span>
                 </div>
-                <div className="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-emerald-500 border-2 border-white dark:border-black flex items-center justify-center text-white">
+                <div
+                  className="absolute bottom-0 right-0 h-6 w-6 rounded-full bg-emerald-500 border-2 border-white dark:border-black flex items-center justify-center text-white shadow-sm"
+                  title="Active Account"
+                >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                 </div>
               </div>
@@ -75,33 +111,71 @@ export default async function SettingsPage() {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold ${
-                  isAdmin
-                    ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20"
-                    : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                }`}>
+              {/* Badges: Admin / Verified + 2FA Status */}
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5">
+                <span
+                  className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold ${
+                    isAdmin
+                      ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20"
+                      : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+                  }`}
+                >
                   {isAdmin ? "Administrator" : "Verified Customer"}
                 </span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
-                  <ShieldCheck className="h-3 w-3" />
-                  SOCKS5 Ready
-                </span>
+
+                {user.twoFactorEnabled ? (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-[#4ADE80] border border-emerald-500/20">
+                    <ShieldCheck className="h-3 w-3" />
+                    <span>2FA Active</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-zinc-900 text-slate-500 dark:text-zinc-400 border border-slate-200 dark:border-zinc-800">
+                    <ShieldAlert className="h-3 w-3" />
+                    <span>2FA Off</span>
+                  </span>
+                )}
               </div>
 
-              <div className="border-t border-slate-100 dark:border-[#22252C] pt-4 space-y-2 text-xs text-left">
+              {/* Account Details Table */}
+              <div className="border-t border-slate-100 dark:border-[#22252C] pt-4 space-y-2.5 text-xs text-left">
                 <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
                   <span className="text-slate-500 dark:text-[#8E95A2]">Account ID:</span>
                   <span className="font-mono font-bold text-[11px] text-slate-900 dark:text-white truncate max-w-[150px]">
                     {session.user._id.toString()}
                   </span>
                 </div>
+
+                {user.phone ? (
+                  <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
+                    <span className="text-slate-500 dark:text-[#8E95A2] flex items-center gap-1">
+                      <Phone className="h-3 w-3" />
+                      Phone:
+                    </span>
+                    <span className="font-semibold text-slate-900 dark:text-white truncate max-w-[150px]">
+                      {user.phone}
+                    </span>
+                  </div>
+                ) : null}
+
+                {user.country ? (
+                  <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
+                    <span className="text-slate-500 dark:text-[#8E95A2] flex items-center gap-1">
+                      <Globe className="h-3 w-3" />
+                      Country:
+                    </span>
+                    <span className="font-semibold text-slate-900 dark:text-white truncate max-w-[150px]">
+                      {user.country}
+                    </span>
+                  </div>
+                ) : null}
+
                 <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
                   <span className="text-slate-500 dark:text-[#8E95A2]">Auth Type:</span>
                   <span className="font-bold text-slate-900 dark:text-white">
                     {session.user.googleId ? "Google & Password" : "Email & Password"}
                   </span>
                 </div>
+
                 <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
                   <span className="text-slate-500 dark:text-[#8E95A2]">Status:</span>
                   <span className="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
@@ -154,10 +228,22 @@ export default async function SettingsPage() {
             </div>
           </div>
 
-          {/* Right Column: Settings Forms (lg: 8 cols) */}
-          <div className="lg:col-span-8 xl:col-span-8 space-y-5">
-            <SettingsProfileForm user={{ email: user.email, name: user.name }} />
-            <SettingsSocks5Form />
+          {/* Right Column: Settings Forms (Personal Info, 2FA, Password) */}
+          <div className="lg:col-span-8 xl:col-span-8 space-y-4 sm:space-y-5">
+            <SettingsProfileForm
+              user={{
+                email: user.email,
+                name: user.name,
+                phone: user.phone,
+                country: user.country,
+              }}
+            />
+            <SettingsTwoFactorForm
+              user={{
+                email: user.email,
+                twoFactorEnabled: user.twoFactorEnabled,
+              }}
+            />
             <SettingsPasswordForm />
           </div>
         </div>

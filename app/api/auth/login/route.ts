@@ -33,6 +33,36 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: SUBSCRIPTION_ERROR }, { status: 403 })
     }
 
+    // 2FA check: when activated, send code to email and require verification
+    if (user.twoFactorEnabled) {
+      const code = Math.floor(100000 + Math.random() * 900000).toString()
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000) // 10 minutes
+
+      await db.collection<User>("users").updateOne(
+        { _id: user._id },
+        {
+          $set: {
+            twoFactorCode: code,
+            twoFactorExpires: expiresAt,
+          },
+        }
+      )
+
+      try {
+        const { sendTwoFactorCodeEmail } = await import("@/lib/mail")
+        await sendTwoFactorCodeEmail(user.email, code, user.name)
+      } catch (mailErr) {
+        console.error("Failed to send 2FA verification email:", mailErr)
+      }
+
+      return NextResponse.json({
+        requires2FA: true,
+        email: user.email,
+        message: "A 6-digit verification code has been sent to your email.",
+      })
+    }
+
+    // When 2FA is deactivated, just login directly
     await createSession(user._id)
 
     return NextResponse.json({

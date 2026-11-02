@@ -5,14 +5,40 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { updateProfile } from "@/app/dashboard/settings/actions"
-import { Loader2, User, Mail, Lock, CheckCircle2 } from "lucide-react"
+import { Loader2, User, Mail, Lock, Phone, Globe } from "lucide-react"
 import { useToast } from "@/components/ui/use-toast"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 
+const COUNTRIES = [
+  "Kenya",
+  "United States",
+  "United Kingdom",
+  "Canada",
+  "Germany",
+  "France",
+  "Netherlands",
+  "South Africa",
+  "Nigeria",
+  "Ghana",
+  "Uganda",
+  "Tanzania",
+  "Rwanda",
+  "India",
+  "Australia",
+  "United Arab Emirates",
+  "Brazil",
+  "China",
+  "Japan",
+  "Singapore",
+  "Other",
+]
+
 const profileSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters").max(50, "Name must be less than 50 characters"),
+  phone: z.string().max(40, "Phone number is too long").optional(),
+  country: z.string().max(80, "Country name is too long").optional(),
 })
 
 type ProfileFormValues = z.infer<typeof profileSchema>
@@ -21,6 +47,8 @@ interface SettingsProfileFormProps {
   user: {
     email: string
     name: string
+    phone?: string
+    country?: string
   }
 }
 
@@ -32,13 +60,19 @@ export function SettingsProfileForm({ user }: SettingsProfileFormProps) {
     resolver: zodResolver(profileSchema),
     defaultValues: {
       name: user.name || "",
+      phone: user.phone || "",
+      country: user.country || "Kenya",
     },
   })
 
   async function onSubmit(data: ProfileFormValues) {
     setIsPending(true)
     try {
-      const result = await updateProfile(data)
+      const result = await updateProfile({
+        name: data.name,
+        phone: data.phone || "",
+        country: data.country || "",
+      })
       if (result.success) {
         toast({
           title: "Profile Updated",
@@ -71,7 +105,7 @@ export function SettingsProfileForm({ user }: SettingsProfileFormProps) {
             <span>Personal Information</span>
           </h2>
           <p className="text-xs text-slate-500 dark:text-[#8E95A2] mt-0.5">
-            Update your public profile display name and account details.
+            Update your public profile display name, phone number, and account details.
           </p>
         </div>
       </div>
@@ -113,6 +147,45 @@ export function SettingsProfileForm({ user }: SettingsProfileFormProps) {
             />
             {form.formState.errors.name && (
               <p className="text-xs text-destructive font-medium">{form.formState.errors.name.message}</p>
+            )}
+          </div>
+
+          {/* Phone Number */}
+          <div className="space-y-1.5">
+            <Label htmlFor="phone" className="text-xs font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-1.5">
+              <Phone className="h-3.5 w-3.5 text-slate-400" />
+              Phone Number
+            </Label>
+            <Input
+              id="phone"
+              {...form.register("phone")}
+              placeholder="e.g. +254 712 345 678"
+              className="w-full h-10 sm:h-11 bg-white dark:bg-black border border-slate-200 dark:border-[#262934] rounded-xl px-3.5 text-xs sm:text-sm text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-blue-500/20"
+            />
+            {form.formState.errors.phone && (
+              <p className="text-xs text-destructive font-medium">{form.formState.errors.phone.message}</p>
+            )}
+          </div>
+
+          {/* Country */}
+          <div className="space-y-1.5">
+            <Label htmlFor="country" className="text-xs font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-1.5">
+              <Globe className="h-3.5 w-3.5 text-slate-400" />
+              Country
+            </Label>
+            <select
+              id="country"
+              {...form.register("country")}
+              className="w-full h-10 sm:h-11 bg-white dark:bg-black border border-slate-200 dark:border-[#262934] rounded-xl px-3.5 text-xs sm:text-sm text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer"
+            >
+              {COUNTRIES.map((c) => (
+                <option key={c} value={c} className="bg-white dark:bg-zinc-950 text-slate-900 dark:text-white">
+                  {c}
+                </option>
+              ))}
+            </select>
+            {form.formState.errors.country && (
+              <p className="text-xs text-destructive font-medium">{form.formState.errors.country.message}</p>
             )}
           </div>
         </div>

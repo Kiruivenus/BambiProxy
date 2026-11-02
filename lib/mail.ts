@@ -340,3 +340,39 @@ export async function sendDepositFailedEmail(email: string, name: string, amount
         html,
     })
 }
+
+export async function sendTwoFactorCodeEmail(email: string, code: string, name?: string): Promise<boolean> {
+    let companyName = "Bambi Proxy"
+    let companyLogoUrl = ""
+    try {
+        const db = await getDb()
+        const settings = await db.collection("website_settings").findOne({})
+        if (settings) {
+            companyName = settings.companyName || "Bambi Proxy"
+            companyLogoUrl = settings.companyLogoUrl || ""
+        }
+    } catch (e) {
+        console.error("Failed to query settings for 2FA email:", e)
+    }
+
+    const content = `
+        <div style="text-align: center; margin-bottom: 20px;">
+            <div style="display: inline-flex; align-items: center; justify-content: center; height: 50px; width: 50px; border-radius: 50%; color: #ffffff; font-size: 24px; font-weight: bold; margin-bottom: 10px; background-color: #2563eb;">🔒</div>
+        </div>
+        <h2>Two-Factor Verification Code</h2>
+        <p>Hi ${name || "there"},</p>
+        <p>A login request was received for your ${companyName} account. Please use the verification code below to complete your login:</p>
+        <div class="code-box">
+            <div class="code">${code}</div>
+        </div>
+        <p style="color: #64748b; font-size: 13px; line-height: 1.5;">This verification code is valid for <strong>10 minutes</strong>. Never share this code with anyone. If you did not attempt to log in, please reset your password immediately to protect your account.</p>
+    `
+    const footerText = "Security notification from Bambi Proxy."
+    const html = getStyledEmailTemplate("Your Login Verification Code", content, footerText, companyName, companyLogoUrl)
+
+    return await sendEmail({
+        to: email,
+        subject: `${code} is your ${companyName} verification code`,
+        html,
+    })
+}

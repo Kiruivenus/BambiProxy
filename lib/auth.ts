@@ -10,6 +10,11 @@ export interface User {
   password: string
   name: string
   googleId?: string
+  phone?: string
+  country?: string
+  twoFactorEnabled?: boolean
+  twoFactorCode?: string
+  twoFactorExpires?: Date
   socks5Username?: string
   socks5Password?: string
   acceptedPoliciesAt?: Date

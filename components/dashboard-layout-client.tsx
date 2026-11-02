@@ -41,6 +41,7 @@ export function DashboardLayoutClient({ user, children }: DashboardLayoutClientP
   }, [menuOpen])
 
   const isWalletOrTopup = pathname === "/topup" || pathname?.startsWith("/dashboard/wallet")
+  const isSettings = pathname === "/dashboard/settings" || pathname === "/settings"
 
   return (
     <div className="min-h-screen bg-white dark:bg-black transition-colors duration-300">
@@ -86,7 +87,9 @@ export function DashboardLayoutClient({ user, children }: DashboardLayoutClientP
                 ? "p-2 sm:p-2.5"
                 : isWalletOrTopup
                   ? "p-0"
-                  : "p-4 sm:p-6"
+                  : isSettings
+                    ? "p-2 sm:p-3 md:p-4"
+                    : "p-4 sm:p-6"
             }`}
           >
             {children}
