@@ -627,7 +627,6 @@ export function DashboardTabs() {
         {/* Selected Category: Active Proxies View */}
         {secondaryView === "proxies" && categoryAction === "active" && (
           <div>
-            {renderExportToolbar(currentActiveProxies, selectedCategory)}
             {currentActiveProxies.length === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-200 dark:border-[#272A34] bg-slate-50/50 dark:bg-black p-7 sm:p-8 text-center space-y-2.5">
                 <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">

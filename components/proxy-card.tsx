@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
@@ -11,9 +11,7 @@ import {
   Clock,
   Eye,
   EyeOff,
-  Server,
   Globe,
-  ShoppingBag,
   StickyNote,
   RotateCcw,
   AlertTriangle,
@@ -71,18 +69,96 @@ function formatDurationRemaining(ms: number) {
   return h > 0 ? `${h}h ${m}m` : `${m}m`
 }
 
+// Country to 2-letter ISO code lookup for Flag CDN
+const COUNTRY_TO_ISO: Record<string, string> = {
+  "united states": "us",
+  "usa": "us",
+  "us": "us",
+  "united kingdom": "gb",
+  "uk": "gb",
+  "great britain": "gb",
+  "gb": "gb",
+  "canada": "ca",
+  "ca": "ca",
+  "australia": "au",
+  "au": "au",
+  "new zealand": "nz",
+  "newzealand": "nz",
+  "nz": "nz",
+  "kenya": "ke",
+  "ke": "ke",
+  "germany": "de",
+  "de": "de",
+  "france": "fr",
+  "fr": "fr",
+  "netherlands": "nl",
+  "nl": "nl",
+  "south africa": "za",
+  "za": "za",
+  "nigeria": "ng",
+  "ng": "ng",
+  "india": "in",
+  "in": "in",
+  "japan": "jp",
+  "jp": "jp",
+  "brazil": "br",
+  "br": "br",
+  "singapore": "sg",
+  "sg": "sg",
+  "ireland": "ie",
+  "ie": "ie",
+  "italy": "it",
+  "it": "it",
+  "spain": "es",
+  "es": "es",
+  "sweden": "se",
+  "se": "se",
+  "norway": "no",
+  "no": "no",
+  "switzerland": "ch",
+  "ch": "ch",
+  "united arab emirates": "ae",
+  "uae": "ae",
+  "ae": "ae",
+  "china": "cn",
+  "cn": "cn",
+  "hong kong": "hk",
+  "hk": "hk",
+}
+
+function resolveCountryIso(country?: string, countryCode?: string): string | null {
+  if (countryCode) {
+    const code = countryCode.trim().toLowerCase()
+    if (COUNTRY_TO_ISO[code]) return COUNTRY_TO_ISO[code]
+    if (code.length === 2 && /^[a-z]{2}$/.test(code)) return code
+    if (code === "usa") return "us"
+    if (code === "gbr" || code === "uk") return "gb"
+  }
+  if (country) {
+    const norm = country.trim().toLowerCase()
+    if (COUNTRY_TO_ISO[norm]) return COUNTRY_TO_ISO[norm]
+    for (const [name, iso] of Object.entries(COUNTRY_TO_ISO)) {
+      if (norm.startsWith(name) || norm.includes(name)) {
+        return iso
+      }
+    }
+  }
+  return null
+}
+
 export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }: ProxyCardProps) {
-  const [copiedFormat, setCopiedFormat] = useState<"url" | "colon" | null>(null)
+  const [copied, setCopied] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [flagError, setFlagError] = useState(false)
   const [nowMs, setNowMs] = useState<number>(() => Date.now())
 
-  // Note state (Section 15 Q6)
+  // Note state
   const [note, setNote] = useState(proxy.note || "")
   const [editingNote, setEditingNote] = useState(false)
   const [noteDraft, setNoteDraft] = useState(proxy.note || "")
   const [savingNote, setSavingNote] = useState(false)
 
-  // Automatic 2-hour offline refund state (Section 4)
+  // Automatic refund state
   const [refundLoading, setRefundLoading] = useState(false)
   const [refundFeedback, setRefundFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null)
 
@@ -111,26 +187,21 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
   const fbReplacementEligible = !isStatic && !isExpired && !isRefunded && elapsedMs >= threeHoursMs
   const fbReplacementRemainingMs = threeHoursMs - elapsedMs
 
-  const urlFormat =
+  // Desired format: 0c64:0c64@34.68.187.1:61555 (user:pass@ip:port)
+  const standardCopyString =
     proxy.username && proxy.password
       ? `${proxy.username}:${proxy.password}@${proxy.ip}:${proxy.port}`
       : `${proxy.ip}:${proxy.port}`
 
-  const colonFormat =
+  const displayString =
     proxy.username && proxy.password
-      ? `${proxy.ip}:${proxy.port}:${proxy.username}:${proxy.password}`
+      ? `${proxy.username}:${showPassword ? proxy.password : "••••••••"}@${proxy.ip}:${proxy.port}`
       : `${proxy.ip}:${proxy.port}`
 
-  const maskedString =
-    proxy.username && proxy.password
-      ? `${proxy.ip}:${proxy.port}:${proxy.username}:${showPassword ? proxy.password : "••••••••"}`
-      : `${proxy.ip}:${proxy.port}`
-
-  const copyFormat = async (type: "url" | "colon") => {
-    const text = type === "url" ? urlFormat : colonFormat
-    await navigator.clipboard.writeText(text)
-    setCopiedFormat(type)
-    setTimeout(() => setCopiedFormat(null), 2000)
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(standardCopyString)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
   }
 
   const handleSaveNote = async () => {
@@ -147,7 +218,6 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
         setEditingNote(false)
       }
     } catch {
-      // Keep editor open on network error
     } finally {
       setSavingNote(false)
     }
@@ -195,291 +265,264 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
         ? "Expired"
         : "Active"
 
+  const isoCode = resolveCountryIso(proxy.country, proxy.countryCode)
+
   return (
     <Card
-      className={`overflow-hidden bg-white dark:bg-black border border-slate-200 dark:border-[#22252C] rounded-2xl transition-all hover:border-[#245BDB]/50 ${
+      className={`overflow-hidden bg-white dark:bg-black border border-slate-200 dark:border-[#22252C] rounded-xl transition-all hover:border-[#245BDB]/50 p-3 sm:p-3.5 space-y-2.5 ${
         isExpired || proxy.status === "dead" || isRefunded ? "opacity-75" : ""
       }`}
     >
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-        <div className="min-w-0 space-y-1">
-          <CardTitle className="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-            {isStatic ? (
-              <Server className="h-4 w-4 text-amber-500 dark:text-amber-400 shrink-0" />
-            ) : isFb ? (
-              <ShoppingBag className="h-4 w-4 text-[#2E90FA] shrink-0" />
-            ) : (
-              <Globe className="h-4 w-4 text-emerald-500 dark:text-emerald-400 shrink-0" />
-            )}
-            <span className="truncate">{proxy.country}</span>
-            {proxy.city && <span className="text-xs font-normal text-slate-400">({proxy.city})</span>}
-          </CardTitle>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span
-              className={`text-[10px] sm:text-[11px] font-bold uppercase px-2 py-0.5 rounded border ${
-                isStatic
-                  ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
-                  : isFb
-                    ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20"
-                    : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-              }`}
-            >
-              {isStatic ? "Static ISP" : isFb ? "FB Marketplace" : "Premium Residential"}
-            </span>
-            <span className="text-[10px] sm:text-[11px] font-semibold uppercase px-1.5 py-0.5 rounded bg-slate-100 dark:bg-black text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-[#262934]">
-              {(proxy.protocol || "SOCKS5/HTTPS").toUpperCase()}
-            </span>
-          </div>
+      {/* Top Header: Flag + Country + Category Pill + Status */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          {/* Country Flag Image with reliable fallback */}
+          {isoCode && !flagError ? (
+            <img
+              src={`https://flagcdn.com/w40/${isoCode}.png`}
+              alt={proxy.country}
+              className="h-3.5 w-5 rounded-[2px] object-cover shrink-0 shadow-xs border border-slate-200/80 dark:border-zinc-700"
+              onError={() => setFlagError(true)}
+              loading="lazy"
+            />
+          ) : (
+            <Globe className="h-4 w-4 text-blue-500 shrink-0" />
+          )}
+
+          <span className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate">
+            {proxy.country}
+          </span>
+
+          <span
+            className={`text-[9px] sm:text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border shrink-0 ${
+              isStatic
+                ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
+                : isFb
+                  ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20"
+                  : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+            }`}
+          >
+            {isStatic ? "Static ISP" : isFb ? "FB Market" : "Residential"}
+          </span>
+
+          <span className="text-[9px] font-semibold uppercase px-1 py-0.5 rounded bg-slate-100 dark:bg-[#15171C] text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-[#22252C] shrink-0 hidden sm:inline-block">
+            {(proxy.protocol || "HTTP").toUpperCase()}
+          </span>
         </div>
 
         <Badge
           variant={isExpired || proxy.status === "dead" || isRefunded ? "destructive" : "default"}
-          className={
+          className={`text-[10px] px-2 py-0.5 font-bold shrink-0 ${
             isRefunded
-              ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 hover:bg-amber-500/20"
+              ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30"
               : !isExpired && proxy.status !== "dead"
-                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20"
+                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
                 : ""
-          }
+          }`}
         >
           {statusLabel}
         </Badge>
-      </CardHeader>
+      </div>
 
-      <CardContent className="space-y-3">
-        {/* Masked Credential Box */}
-        <div className="rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-[#22252C] p-3 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              IP : Port : User : Pass
-            </span>
-            {proxy.password && (
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors"
-                title={showPassword ? "Hide password" : "Show password"}
-              >
-                {showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-              </button>
-            )}
-          </div>
-          <code className="block font-mono text-xs sm:text-[13px] font-semibold break-all text-slate-800 dark:text-slate-200">
-            {maskedString}
-          </code>
-
-          {!isExpired && !isRefunded && (
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => copyFormat("colon")}
-                className="h-8 text-xs font-bold bg-white dark:bg-black border-slate-200 dark:border-[#262934] hover:border-[#245BDB]"
-              >
-                {copiedFormat === "colon" ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 mr-1 text-emerald-500" />
-                    Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5 mr-1" />
-                    IP:Port:U:P
-                  </>
-                )}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => copyFormat("url")}
-                className="h-8 text-xs font-bold bg-white dark:bg-black border-slate-200 dark:border-[#262934] hover:border-[#245BDB]"
-              >
-                {copiedFormat === "url" ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 mr-1 text-emerald-500" />
-                    Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5 mr-1" />
-                    U:P@IP:Port
-                  </>
-                )}
-              </Button>
-            </div>
-          )}
-        </div>
-
-        {/* Section 1: FB Marketplace 3-Hour Replacement Eligibility Tracker (Residential Proxies) */}
-        {!isStatic && !isExpired && !isRefunded && !Number.isNaN(purchasedAtMs) && (
-          <div
-            className={`rounded-xl border px-3 py-2 flex items-center justify-between gap-2 text-xs ${
-              fbReplacementEligible
-                ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-300"
-                : "bg-blue-500/5 border-blue-500/20 text-slate-600 dark:text-slate-300"
-            }`}
+      {/* Compact Monospace Credential Box + Single Standard Copy Button (0c64:0c64@34.68.187.1:61555) */}
+      <div className="flex items-center justify-between gap-1.5 bg-slate-50 dark:bg-[#0E1015] border border-slate-200/90 dark:border-[#22252C] rounded-lg px-2.5 py-1.5">
+        <div className="flex items-center gap-1.5 min-w-0 flex-1">
+          <code
+            className="font-mono text-xs font-semibold text-slate-800 dark:text-zinc-200 truncate select-all"
+            title={standardCopyString}
           >
-            <div className="flex items-center gap-1.5 min-w-0">
-              {fbReplacementEligible ? (
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-              ) : (
-                <Clock className="h-3.5 w-3.5 text-[#3B82F6] shrink-0" />
-              )}
-              <span className="font-semibold truncate">
-                {fbReplacementEligible
-                  ? "FB Marketplace Replacement Eligible (3h+)"
-                  : `FB Marketplace Replacement in ${formatDurationRemaining(fbReplacementRemainingMs)}`}
-              </span>
-            </div>
-            {fbReplacementEligible && onClaimProxy && (
-              <button
-                type="button"
-                onClick={() => onClaimProxy(proxy, "replacement")}
-                className="shrink-0 font-bold text-[#245BDB] dark:text-[#3B82F6] hover:underline inline-flex items-center gap-1"
-              >
-                <RefreshCw className="h-3 w-3" />
-                <span>Replace</span>
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* Section 15 Q6: Proxy Note Section */}
-        <div className="rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black px-3 py-2 space-y-2">
-          {!editingNote ? (
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-start gap-1.5 min-w-0 text-xs">
-                <StickyNote className="h-3.5 w-3.5 text-slate-400 shrink-0 mt-0.5" />
-                {note ? (
-                  <p className="text-slate-700 dark:text-slate-300 break-words leading-snug">{note}</p>
-                ) : (
-                  <span className="text-slate-400 italic text-[11px]">No note added</span>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setNoteDraft(note)
-                  setEditingNote(true)
-                }}
-                className="shrink-0 text-[11px] font-bold text-[#245BDB] dark:text-[#3B82F6] hover:underline"
-              >
-                {note ? "Edit Note" : "Add Note"}
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <Input
-                value={noteDraft}
-                onChange={(e) => setNoteDraft(e.target.value)}
-                maxLength={500}
-                placeholder="Add a custom note for this proxy..."
-                className="h-8 text-xs bg-white dark:bg-black border-slate-200 dark:border-[#262934] rounded-lg"
-              />
-              <div className="flex items-center justify-end gap-1.5">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setEditingNote(false)}
-                  className="h-7 px-2.5 text-xs rounded-lg"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={savingNote}
-                  onClick={handleSaveNote}
-                  className="h-7 px-3 text-xs font-bold bg-[#245BDB] hover:bg-[#1677FF] text-white rounded-lg"
-                >
-                  {savingNote ? <Loader2 className="h-3 w-3 animate-spin" /> : "Save Note"}
-                </Button>
-              </div>
-            </div>
+            {displayString}
+          </code>
+          {proxy.password && (
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors shrink-0 p-0.5"
+              title={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+            </button>
           )}
         </div>
 
-        {/* Section 4 & Section 5: Automatic Refund (<= 2h) & Claim Bad Proxy (<= 5h) */}
-        {!isRefunded && (withinTwoHours || withinFiveHours || proxy.hasRefundTicket) && (
-          <div className="space-y-2 pt-0.5">
-            {refundFeedback && (
-              <div
-                className={`rounded-xl border px-3 py-2 text-xs leading-relaxed ${
-                  refundFeedback.type === "success"
-                    ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
-                    : "bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-300"
-                }`}
-              >
-                {refundFeedback.text}
-              </div>
-            )}
+        {/* Single Copy Button */}
+        <Button
+          type="button"
+          size="sm"
+          onClick={handleCopy}
+          className={`h-7 px-2.5 text-xs font-bold shrink-0 rounded-md transition-all ${
+            copied
+              ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+              : "bg-[#245BDB] hover:bg-[#1d4bb8] text-white shadow-xs"
+          }`}
+          title="Copy proxy as user:pass@ip:port"
+        >
+          {copied ? (
+            <>
+              <Check className="h-3.5 w-3.5 mr-1" />
+              Copied
+            </>
+          ) : (
+            <>
+              <Copy className="h-3.5 w-3.5 mr-1" />
+              Copy
+            </>
+          )}
+        </Button>
+      </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              {!isExpired && withinTwoHours && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={refundLoading}
-                  onClick={handleAutoRefund}
-                  className="h-8 text-xs font-bold border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 bg-white dark:bg-black rounded-lg"
-                  title="Automatically verifies if the proxy went offline within 2 hours of purchase and credits your wallet balance"
-                >
-                  {refundLoading ? (
-                    <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                  ) : (
-                    <RotateCcw className="h-3 w-3 mr-1" />
-                  )}
-                  Refund
-                </Button>
-              )}
-
-              {withinFiveHours && !proxy.hasRefundTicket && onClaimProxy && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onClaimProxy(proxy, "refund")}
-                  className="h-8 text-xs font-bold border-rose-500/35 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 bg-white dark:bg-black rounded-lg"
-                  title="Create an official Refund support ticket within 5 hours of purchase"
-                >
-                  <AlertTriangle className="h-3 w-3 mr-1" />
-                  Claim Bad Proxy
-                </Button>
-              )}
-
-              {proxy.hasRefundTicket && (
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                  Refund Ticket Submitted
-                </span>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Purchase & Expiration Timestamps Footer */}
-        <div className="pt-1.5 border-t border-slate-100 dark:border-[#22252C] space-y-1 text-xs">
-          <div className="flex items-center justify-between">
-            {proxy.uniqueCode ? (
-              <span className="font-mono font-bold text-[#3B82F6] bg-blue-500/10 px-2 py-0.5 rounded text-[11px]">
-                #{proxy.uniqueCode}
-              </span>
+      {/* Replacement Strip (FB Marketplace) */}
+      {!isStatic && !isExpired && !isRefunded && !Number.isNaN(purchasedAtMs) && (
+        <div
+          className={`rounded-lg border px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px] ${
+            fbReplacementEligible
+              ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-300"
+              : "bg-blue-500/5 border-blue-500/20 text-slate-600 dark:text-slate-300"
+          }`}
+        >
+          <div className="flex items-center gap-1.5 min-w-0">
+            {fbReplacementEligible ? (
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
             ) : (
-              <span className="text-slate-400 font-medium text-xs">Proxy Record</span>
+              <Clock className="h-3.5 w-3.5 text-[#3B82F6] shrink-0" />
             )}
-            <span className="text-slate-500 dark:text-slate-400 font-medium text-xs">
-              Purchased: {formatUtcTimestamp(proxy.purchasedAt)}
+            <span className="font-semibold truncate">
+              {fbReplacementEligible
+                ? "FB Replacement Eligible (3h+)"
+                : `FB Replacement in ${formatDurationRemaining(fbReplacementRemainingMs)}`}
             </span>
           </div>
-          <div className="flex items-center justify-end gap-1 font-semibold text-slate-500 dark:text-slate-400 text-xs">
-            <Clock className="h-3.5 w-3.5" />
-            <span>Expires: {formatUtcTimestamp(proxy.expiresAt)}</span>
+          {fbReplacementEligible && onClaimProxy && (
+            <button
+              type="button"
+              onClick={() => onClaimProxy(proxy, "replacement")}
+              className="shrink-0 font-bold text-[#245BDB] dark:text-[#3B82F6] hover:underline inline-flex items-center gap-1 text-[11px]"
+            >
+              <RefreshCw className="h-3 w-3" />
+              <span>Replace</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Note Section (Compact inline) */}
+      <div className="text-[11px]">
+        {!editingNote ? (
+          <div className="flex items-center justify-between gap-2 text-slate-500 dark:text-slate-400">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <StickyNote className="h-3 w-3 shrink-0 text-slate-400" />
+              <span className="truncate italic">
+                {note ? note : "No note added"}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setNoteDraft(note)
+                setEditingNote(true)
+              }}
+              className="shrink-0 font-semibold text-[#245BDB] dark:text-[#3B82F6] hover:underline text-[11px]"
+            >
+              {note ? "Edit" : "+ Note"}
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center gap-1.5 pt-0.5">
+            <Input
+              value={noteDraft}
+              onChange={(e) => setNoteDraft(e.target.value)}
+              maxLength={500}
+              placeholder="Add note..."
+              className="h-7 text-xs bg-white dark:bg-black border-slate-200 dark:border-[#262934] rounded-md flex-1"
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setEditingNote(false)}
+              className="h-7 px-2 text-[11px]"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={savingNote}
+              onClick={handleSaveNote}
+              className="h-7 px-2.5 text-[11px] font-bold bg-[#245BDB] text-white"
+            >
+              {savingNote ? <Loader2 className="h-3 w-3 animate-spin" /> : "Save"}
+            </Button>
+          </div>
+        )}
+      </div>
+
+      {/* Refund & Claim Actions (Only when eligible) */}
+      {!isRefunded && (withinTwoHours || withinFiveHours || proxy.hasRefundTicket) && (
+        <div className="pt-0.5 space-y-1">
+          {refundFeedback && (
+            <div
+              className={`rounded-md border px-2 py-1 text-[11px] leading-tight ${
+                refundFeedback.type === "success"
+                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+                  : "bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400"
+              }`}
+            >
+              {refundFeedback.text}
+            </div>
+          )}
+
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {!isExpired && withinTwoHours && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={refundLoading}
+                onClick={handleAutoRefund}
+                className="h-7 px-2 text-[11px] font-bold border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 bg-transparent rounded-md"
+              >
+                {refundLoading ? (
+                  <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                ) : (
+                  <RotateCcw className="h-3 w-3 mr-1" />
+                )}
+                Refund
+              </Button>
+            )}
+
+            {withinFiveHours && !proxy.hasRefundTicket && onClaimProxy && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => onClaimProxy(proxy, "refund")}
+                className="h-7 px-2 text-[11px] font-bold border-rose-500/35 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 bg-transparent rounded-md"
+              >
+                <AlertTriangle className="h-3 w-3 mr-1" />
+                Claim Bad Proxy
+              </Button>
+            )}
+
+            {proxy.hasRefundTicket && (
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                Refund Ticket Pending
+              </span>
+            )}
           </div>
         </div>
-      </CardContent>
+      )}
+
+      {/* Footer: Compact Record ID + Expiry Timestamp */}
+      <div className="pt-1.5 border-t border-slate-100 dark:border-[#1E222A] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+        <span className="font-mono font-bold text-[#3B82F6] bg-blue-500/10 px-1.5 py-0.5 rounded text-[10px]">
+          #{proxy.uniqueCode || proxy.id.slice(-4)}
+        </span>
+        <span className="flex items-center gap-1 font-medium">
+          <Clock className="h-3 w-3 text-slate-400" />
+          Expires: {formatUtcTimestamp(proxy.expiresAt)}
+        </span>
+      </div>
     </Card>
   )
 }
