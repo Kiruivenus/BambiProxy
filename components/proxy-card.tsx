@@ -250,7 +250,7 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
     } catch {
       setRefundFeedback({
         type: "error",
-        text: "Network error verifying proxy status. Please try again.",
+        text: "Network error processing refund. Please try again.",
       })
     } finally {
       setRefundLoading(false)
@@ -260,7 +260,7 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
   const statusLabel = isRefunded
     ? `Refunded${proxy.refundAmount ? ` (KES ${proxy.refundAmount})` : ""}`
     : proxy.status === "dead"
-      ? "Offline"
+      ? "Dead"
       : isExpired
         ? "Expired"
         : "Active"
@@ -315,9 +315,11 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
           className={`text-[10px] px-2 py-0.5 font-bold shrink-0 ${
             isRefunded
               ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30"
-              : !isExpired && proxy.status !== "dead"
-                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
-                : ""
+              : proxy.status === "dead"
+                ? "bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30"
+                : !isExpired
+                  ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
+                  : ""
           }`}
         >
           {statusLabel}
@@ -458,7 +460,7 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
       </div>
 
       {/* Refund & Claim Actions (Only when eligible) */}
-      {!isRefunded && (withinTwoHours || withinFiveHours || proxy.hasRefundTicket) && (
+      {!isRefunded && (withinTwoHours || withinFiveHours || proxy.hasRefundTicket || proxy.status === "dead") && (
         <div className="pt-0.5 space-y-1">
           {refundFeedback && (
             <div
@@ -473,14 +475,18 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
           )}
 
           <div className="flex items-center gap-1.5 flex-wrap">
-            {!isExpired && withinTwoHours && (
+            {!isExpired && (withinTwoHours || proxy.status === "dead") && (
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 disabled={refundLoading}
                 onClick={handleAutoRefund}
-                className="h-7 px-2 text-[11px] font-bold border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 bg-transparent rounded-md"
+                className={`h-7 px-2 text-[11px] font-bold rounded-md ${
+                  proxy.status === "dead"
+                    ? "border-red-500/50 text-red-600 dark:text-red-400 hover:bg-red-500/10 bg-transparent"
+                    : "border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 bg-transparent"
+                }`}
               >
                 {refundLoading ? (
                   <Loader2 className="h-3 w-3 mr-1 animate-spin" />

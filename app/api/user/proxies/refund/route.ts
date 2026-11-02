@@ -1,37 +1,9 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { ObjectId } from "mongodb"
-import net from "net"
 import { getDb } from "@/lib/mongodb"
 import { requireAuth, type User } from "@/lib/auth"
 import type { Order, Pricing, ProxyPurchase, WalletLedger } from "@/lib/types"
 import { sendTelegramAlert } from "@/lib/telegram"
-
-function verifyTcpPortOnline(host: string, port: number, timeoutMs = 4500): Promise<boolean> {
-  return new Promise((resolve) => {
-    const socket = new net.Socket()
-    let settled = false
-
-    const finish = (online: boolean) => {
-      if (settled) return
-      settled = true
-      try {
-        socket.destroy()
-      } catch {}
-      resolve(online)
-    }
-
-    socket.setTimeout(timeoutMs)
-    socket.once("connect", () => finish(true))
-    socket.once("timeout", () => finish(false))
-    socket.once("error", () => finish(false))
-
-    try {
-      socket.connect(port, host)
-    } catch {
-      finish(false)
-    }
-  })
-}
 
 export async function POST(request: NextRequest) {
   try {
@@ -60,36 +32,29 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const now = new Date()
-    const purchasedAt = new Date(purchase.purchasedAt)
-    const elapsedMs = now.getTime() - purchasedAt.getTime()
-    const twoHoursMs = 2 * 60 * 60 * 1000
-
-    if (elapsedMs > twoHoursMs) {
-      return NextResponse.json(
-        {
-          error:
-            "Automatic offline refunds are available within two (2) hours of purchase. If within five (5) hours of purchase, please click Claim Bad Proxy to submit a Refund ticket.",
-        },
-        { status: 400 }
-      )
+    // Check proxy status in DB (status is strictly controlled by admin)
+    let linkedProxy: any = null
+    if (purchase.proxyId) {
+      try {
+        const pId = typeof purchase.proxyId === "string" ? new ObjectId(purchase.proxyId) : purchase.proxyId
+        linkedProxy = await db.collection("proxies").findOne({ _id: pId })
+      } catch {}
+    }
+    if (!linkedProxy && purchase.proxy?.ip && purchase.proxy?.port) {
+      linkedProxy = await db.collection("proxies").findOne({
+        ip: purchase.proxy.ip,
+        port: Number(purchase.proxy.port),
+      })
     }
 
-    // Check proxy status in DB + live TCP reachability check
-    const linkedProxy = purchase.proxyId
-      ? await db.collection("proxies").findOne({ _id: purchase.proxyId })
-      : null
+    const isDead = linkedProxy?.status === "dead" || (purchase as any).status === "dead"
 
-    const markedDead = linkedProxy?.status === "dead"
-    const isPortOnline = markedDead
-      ? false
-      : await verifyTcpPortOnline(purchase.proxy.ip, Number(purchase.proxy.port))
-
-    if (isPortOnline) {
+    // If proxy is still active (not marked as dead by admin), decline refund without changing status
+    if (!isDead) {
       return NextResponse.json(
         {
           error:
-            "Automatic verification confirmed this proxy port is online. If the proxy is not working properly, click Claim Bad Proxy (within 5 hours of purchase) to submit a manual Refund ticket.",
+            "This proxy is currently Active. Refunds can only be processed if an admin has verified and marked the proxy as Dead. If your proxy is not working, please click 'Claim Bad Proxy' to submit a refund claim for admin review.",
         },
         { status: 400 }
       )
@@ -114,10 +79,12 @@ export async function POST(request: NextRequest) {
 
     if (refundAmount <= 0) {
       return NextResponse.json(
-        { error: "Unable to determine order price for automatic refund. Please submit a Refund ticket." },
+        { error: "Unable to determine order price for refund. Please submit a support ticket." },
         { status: 400 }
       )
     }
+
+    const now = new Date()
 
     // Atomic guard so concurrent requests can never double-refund
     const markRes = await db.collection<ProxyPurchase>("purchases").updateOne(
@@ -139,12 +106,8 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    if (purchase.proxyId) {
-      await db.collection("proxies").updateOne(
-        { _id: purchase.proxyId },
-        { $set: { status: "dead", isActive: false } }
-      )
-    }
+    // NOTE: Proxy status in the "proxies" collection is NOT mutated here.
+    // As per policy, proxy status can only be modified by an administrator.
 
     const freshUser = await db.collection<User>("users").findOne({ _id: user._id })
     const balanceBefore = freshUser?.balance || 0
@@ -170,17 +133,18 @@ export async function POST(request: NextRequest) {
     await db.collection("notifications").insertOne({
       _id: new ObjectId(),
       userId: user._id,
-      title: "Automatic Offline Proxy Refund Credited",
-      message: `Proxy #${purchase.uniqueCode || ""} (${purchase.proxy.ip}:${purchase.proxy.port}) was confirmed offline within 2 hours of purchase. KES ${refundAmount.toLocaleString()} has been credited to your Bambi Proxy balance.`,
+      title: "Proxy Refund Processed",
+      message: `Proxy #${purchase.uniqueCode || ""} (${purchase.proxy.ip}:${purchase.proxy.port}) was confirmed Dead by admin. KES ${refundAmount.toLocaleString()} has been credited to your Bambi Proxy balance.`,
       type: "success",
       read: false,
       createdAt: now,
     })
 
     sendTelegramAlert(
-      `💸 <b>Bambi Proxy — AUTO OFFLINE REFUND</b>\n\n` +
+      `💸 <b>Bambi Proxy — PROXY REFUND PROCESSED</b>\n\n` +
         `<b>Customer:</b> ${user.email}\n` +
         `<b>Proxy:</b> ${purchase.proxy.ip}:${purchase.proxy.port} (#${purchase.uniqueCode || "N/A"})\n` +
+        `<b>Status:</b> Confirmed Dead by Admin\n` +
         `<b>Credited to Balance:</b> KES ${refundAmount.toLocaleString()}`
     ).catch(() => {})
 
@@ -188,14 +152,13 @@ export async function POST(request: NextRequest) {
       success: true,
       refundAmount,
       newBalance: balanceAfter,
-      message: `Proxy confirmed offline. KES ${refundAmount.toLocaleString()} has been credited to your account balance.`,
+      message: `Proxy confirmed dead by admin. KES ${refundAmount.toLocaleString()} has been credited to your account balance.`,
     })
   } catch (error: any) {
     if (error.message === "Unauthorized") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
-    console.error("[Auto Proxy Refund] Error:", error)
-    return NextResponse.json({ error: "Failed to process automatic refund" }, { status: 500 })
+    console.error("[Proxy Refund] Error:", error)
+    return NextResponse.json({ error: "Failed to process refund" }, { status: 500 })
   }
 }
-

@@ -109,11 +109,14 @@ export async function POST(request: NextRequest) {
       updatedAt: new Date(),
     }
 
+    const ltcRef = `LTC-${ltcPaymentId.toString().slice(-8).toUpperCase()}`
+
     const txRecord: Transaction = {
       _id: new ObjectId(),
       userId: user._id,
       transactionId: cleanTxId,
-      reference: `LTC-${ltcPaymentId.toString().substring(18).toUpperCase()}`,
+      receiptNumber: cleanTxId,
+      reference: ltcRef,
       amount: parsedKes,
       currency: "KES",
       provider: "Litecoin",

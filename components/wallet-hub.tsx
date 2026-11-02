@@ -40,6 +40,7 @@ interface TransactionItem {
   status: string
   paymentMethod: string
   receiptNumber: string
+  transactionId?: string
   resultDescription: string
   type: string
   createdAt: string
@@ -158,39 +159,114 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
     fetchData()
   }, [])
 
-  // Combined Deposits List (combines PalPluss STK deposits + submitted LTC payments)
+  // Combined Deposits List (PalPluss STK deposits + submitted LTC payments with strict deduplication)
   const allDepositRecords = useMemo(() => {
     const list: TransactionItem[] = []
+    const seenRefs = new Set<string>()
+    const seenTxIds = new Set<string>()
 
-    // 1. Transactions with type === "deposit"
+    // Index LTC payments by txId, full id, and id suffixes for instant matching
+    const ltcByTxId = new Map<string, LtcPaymentRecord>()
+    const ltcById = new Map<string, LtcPaymentRecord>()
+    const ltcBySuffix = new Map<string, LtcPaymentRecord>()
+
+    ltcPayments.forEach((ltc) => {
+      const cleanTx = (ltc.customerTxId || "").trim().toLowerCase()
+      if (cleanTx) ltcByTxId.set(cleanTx, ltc)
+      ltcById.set(ltc.id.toLowerCase(), ltc)
+      // Match both 6-char and 8-char ObjectId suffixes (e.g., 25EE4F and CE25EE4F)
+      ltcBySuffix.set(ltc.id.slice(-6).toUpperCase(), ltc)
+      ltcBySuffix.set(ltc.id.slice(-8).toUpperCase(), ltc)
+    })
+
+    const matchedLtcIds = new Set<string>()
+
+    // 1. Process all ledger transactions with type === "deposit"
     transactions
       .filter((t) => t.type === "deposit")
       .forEach((t) => {
-        list.push(t)
+        const isLtc =
+          t.paymentMethod?.toLowerCase() === "ltc" ||
+          t.provider?.toLowerCase() === "litecoin" ||
+          t.reference?.toUpperCase().startsWith("LTC-")
+
+        if (isLtc) {
+          const rawRefCode = t.reference.replace(/^LTC-/i, "").toUpperCase()
+          const matchedLtc =
+            (t.receiptNumber && ltcByTxId.get(t.receiptNumber.trim().toLowerCase())) ||
+            (t.transactionId && ltcByTxId.get(t.transactionId.trim().toLowerCase())) ||
+            ltcById.get(t.id.toLowerCase()) ||
+            ltcBySuffix.get(rawRefCode)
+
+          if (matchedLtc) {
+            matchedLtcIds.add(matchedLtc.id)
+            const standardRef = `LTC-${matchedLtc.id.slice(-8).toUpperCase()}`
+            const dedupKey = standardRef.toUpperCase()
+
+            if (!seenRefs.has(dedupKey)) {
+              seenRefs.add(dedupKey)
+              if (matchedLtc.customerTxId) seenTxIds.add(matchedLtc.customerTxId.toLowerCase())
+              list.push({
+                ...t,
+                reference: standardRef,
+                amountUsdt: matchedLtc.amountUsd,
+                amountLtc: matchedLtc.amountLtc,
+                receiptNumber: matchedLtc.customerTxId || t.receiptNumber,
+                resultDescription:
+                  matchedLtc.adminNotes || t.resultDescription || "Litecoin Blockchain Deposit",
+                status:
+                  matchedLtc.status === "approved"
+                    ? "SUCCESS"
+                    : matchedLtc.status === "rejected"
+                      ? "FAILED"
+                      : "PENDING",
+              })
+            }
+            return
+          }
+        }
+
+        // M-Pesa or general deposit deduplication
+        const dedupKey = t.reference.toUpperCase()
+        if (!seenRefs.has(dedupKey)) {
+          seenRefs.add(dedupKey)
+          list.push(t)
+        }
       })
 
-    // 2. LTC payments that might not be in transactions yet or are pending verification
+    // 2. Add LTC payments only if NOT already present in ledger transactions
     ltcPayments.forEach((ltc) => {
-      const alreadyIncluded = list.some(
-        (t) => t.receiptNumber === ltc.customerTxId || t.reference.includes(ltc.id)
-      )
-      if (!alreadyIncluded) {
-        list.push({
-          id: ltc.id,
-          reference: `LTC-${ltc.id.slice(-8).toUpperCase()}`,
-          amount: ltc.amountKes,
-          currency: "KES",
-          provider: "litecoin",
-          status: ltc.status === "approved" ? "SUCCESS" : ltc.status === "rejected" ? "FAILED" : "PENDING",
-          paymentMethod: "ltc",
-          receiptNumber: ltc.customerTxId,
-          resultDescription: ltc.adminNotes || "Litecoin Blockchain Deposit",
-          type: "deposit",
-          createdAt: ltc.createdAt,
-          amountUsdt: ltc.amountUsd,
-          amountLtc: ltc.amountLtc,
-        })
+      if (matchedLtcIds.has(ltc.id)) return
+      const standardRef = `LTC-${ltc.id.slice(-8).toUpperCase()}`
+      const cleanTx = (ltc.customerTxId || "").trim().toLowerCase()
+
+      if (seenRefs.has(standardRef.toUpperCase()) || (cleanTx && seenTxIds.has(cleanTx))) {
+        return
       }
+
+      seenRefs.add(standardRef.toUpperCase())
+      if (cleanTx) seenTxIds.add(cleanTx)
+
+      list.push({
+        id: ltc.id,
+        reference: standardRef,
+        amount: ltc.amountKes,
+        currency: "KES",
+        provider: "litecoin",
+        status:
+          ltc.status === "approved"
+            ? "SUCCESS"
+            : ltc.status === "rejected"
+              ? "FAILED"
+              : "PENDING",
+        paymentMethod: "ltc",
+        receiptNumber: ltc.customerTxId,
+        resultDescription: ltc.adminNotes || "Litecoin Blockchain Deposit",
+        type: "deposit",
+        createdAt: ltc.createdAt,
+        amountUsdt: ltc.amountUsd,
+        amountLtc: ltc.amountLtc,
+      })
     })
 
     // Sort newest first

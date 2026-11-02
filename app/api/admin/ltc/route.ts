@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
         userId: payment.userId,
         amount: finalKes,
         type: "deposit",
-        reference: `LTC-${payment._id.toString().substring(18).toUpperCase()}`,
+        reference: `LTC-${payment._id.toString().slice(-8).toUpperCase()}`,
         balanceBefore,
         balanceAfter,
         createdAt: new Date(),
@@ -128,7 +128,8 @@ export async function POST(request: NextRequest) {
               $set: {
                 status: "SUCCESS",
                 amount: finalKes,
-                receiptNumber: payment.customerTxId.substring(0, 16),
+                receiptNumber: payment.customerTxId,
+                transactionId: payment.customerTxId,
                 resultDescription: "Litecoin deposit verified",
                 processedAt: new Date(),
                 updatedAt: new Date(),
