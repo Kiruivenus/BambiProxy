@@ -3,6 +3,11 @@ import { PublicNavBar } from "@/components/public-navbar"
 import { BrandLogo } from "@/components/brand-logo"
 import { PricingView } from "./pricing-view"
 import type { Pricing } from "@/lib/types"
+import {
+  DEFAULT_RESIDENTIAL_IP_PACKAGES,
+  DEFAULT_STATIC_ISP_GB_PACKAGES,
+  type ProxyPackage,
+} from "@/lib/proxy-packages-data"
 import Link from "next/link"
 
 export const dynamic = "force-dynamic"
@@ -10,16 +15,26 @@ export const dynamic = "force-dynamic"
 export const metadata = {
   title: "Pricing Plans & Packages | Bambi Proxy",
   description:
-    "Transparent pricing for Premium Residential Proxies and Static ISP Proxies. Instant automated delivery via M-Pesa, Wallet Balance, and Litecoin.",
+    "Official Pricing Dashboard for Bambi Proxy. Premium Residential Proxies and Static ISP Proxies. Instant automated delivery via M-Pesa, Wallet Balance, and Litecoin.",
 }
 
 export default async function PricingPage() {
   let pricingPackages: Pricing[] = []
+  let packages: ProxyPackage[] = []
   let kesToUsdRate = 130
 
   try {
     const db = await getDb()
-    const rawPricing = await db.collection("pricing").find({}).sort({ priceKES: 1 }).toArray()
+    const [rawPricing, rawPackages, settings] = await Promise.all([
+      db.collection("pricing").find({ isEnabled: { $ne: false } }).sort({ priceKES: 1 }).toArray(),
+      db.collection("proxy_packages").find({ isEnabled: { $ne: false } }).sort({ sortOrder: 1, totalUsd: 1 }).toArray(),
+      db.collection("website_settings").findOne({}),
+    ])
+
+    if (settings?.kesToUsdRate) {
+      kesToUsdRate = settings.kesToUsdRate
+    }
+
     pricingPackages = rawPricing.map((p) => ({
       _id: p._id.toString(),
       country: p.country,
@@ -37,36 +52,52 @@ export default async function PricingPage() {
       updatedAt: p.updatedAt ? new Date(p.updatedAt) : new Date(),
     }))
 
-    const settings = await db.collection("website_settings").findOne({})
-    if (settings?.kesToUsdRate) {
-      kesToUsdRate = settings.kesToUsdRate
+    if (rawPackages.length > 0) {
+      packages = rawPackages.map((p) => ({
+        ...p,
+        packageId: p.packageId || (p._id ? String(p._id) : ""),
+        totalKes: p.totalKes || Math.round((p.totalUsd || 0) * kesToUsdRate),
+      })) as ProxyPackage[]
+    } else {
+      packages = [
+        ...DEFAULT_RESIDENTIAL_IP_PACKAGES,
+        ...DEFAULT_STATIC_ISP_GB_PACKAGES,
+      ]
     }
   } catch (err) {
     console.error("Error loading pricing page data:", err)
+    packages = [
+      ...DEFAULT_RESIDENTIAL_IP_PACKAGES,
+      ...DEFAULT_STATIC_ISP_GB_PACKAGES,
+    ]
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-black text-slate-900 dark:text-white flex flex-col selection:bg-[#245BDB] selection:text-white">
+    <div className="min-h-screen bg-black text-white flex flex-col selection:bg-[#245BDB] selection:text-white">
       <PublicNavBar mode="landing" />
 
       <main className="flex-1 pt-24 pb-20 px-4 sm:px-6 md:px-12 lg:px-20">
-        <div className="max-w-6xl mx-auto space-y-12">
-          <div className="text-center space-y-4 max-w-3xl mx-auto">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#245BDB] dark:text-[#1677FF] px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20">
-              Transparent & Flexible
+        <div className="max-w-7xl mx-auto space-y-10">
+          <div className="text-center space-y-3 max-w-3xl mx-auto">
+            <span className="text-xs font-black uppercase tracking-widest text-[#00E5FF] px-3.5 py-1 rounded-full bg-[#00E5FF]/10 border border-[#00E5FF]/20 shadow-[0_0_15px_rgba(0,229,255,0.2)]">
+              Official Pricing Dashboard
             </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-sans text-slate-900 dark:text-white">
-              Simple, Predictable{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#245BDB] via-[#1677FF] to-[#3B82F6]">
-                Proxy Pricing
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight font-sans text-white">
+              BAMBI PROXY{" "}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#245BDB] via-[#1677FF] to-[#00E5FF]">
+                PRICING
               </span>
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-              No hidden fees, no complicated bandwidth metering traps. Purchase daily access or dedicated monthly IP rentals.
+            <p className="text-xs sm:text-sm text-slate-400">
+              Select your preferred package, compare rates, and proceed to instant automated provisioning.
             </p>
           </div>
 
-          <PricingView initialPricings={pricingPackages} kesToUsdRate={kesToUsdRate} />
+          <PricingView
+            initialPricings={pricingPackages}
+            packages={packages}
+            kesToUsdRate={kesToUsdRate}
+          />
         </div>
       </main>
 

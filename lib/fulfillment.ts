@@ -168,7 +168,12 @@ export async function fulfillPaidProxyOrder(
   const requestedQty = Math.max(1, order.quantity || 1)
   const unitPrice = Math.round((order.price / requestedQty) * 100) / 100
 
-  const candidates = await findAvailableProxies(db, order.country, order.userId, category, requestedQty)
+  const isPackage =
+    !order.country ||
+    order.country.startsWith("PACKAGE") ||
+    order.country.toLowerCase().includes("package")
+  const targetCountry = isPackage ? "" : order.country
+  const candidates = await findAvailableProxies(db, targetCountry, order.userId, category, requestedQty)
   const allocatedPurchases: ProxyPurchase[] = []
 
   for (const candidate of candidates) {

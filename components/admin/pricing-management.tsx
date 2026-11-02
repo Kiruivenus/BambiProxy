@@ -842,9 +842,9 @@ export function PricingManagement() {
                             <span>
                               {pkg.amount.toLocaleString()} {pkg.unitType === "gb" ? "GB" : "IPs"}
                             </span>
-                            {pkg.bonusAmount > 0 && (
+                            {Boolean(pkg.bonusAmount && pkg.bonusAmount > 0) && (
                               <span className="text-[11px] text-blue-500 font-bold block">
-                                +{pkg.bonusAmount.toLocaleString()} bonus
+                                +{pkg.bonusAmount?.toLocaleString()} bonus
                               </span>
                             )}
                           </TableCell>

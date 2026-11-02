@@ -20,7 +20,9 @@ export const metadata = {
 }
 
 interface BuyPageProps {
-  searchParams?: Promise<{ category?: string; country?: string }> | { category?: string; country?: string }
+  searchParams?:
+    | Promise<{ category?: string; country?: string; packageId?: string }>
+    | { category?: string; country?: string; packageId?: string }
 }
 
 export default async function BuyPage(props: BuyPageProps) {
@@ -48,8 +50,9 @@ export default async function BuyPage(props: BuyPageProps) {
   const resolvedParams = props.searchParams instanceof Promise ? await props.searchParams : props.searchParams || {}
   const initialCategory: ProxyCategory = resolvedParams.category
     ? normalizeProxyCategory(resolvedParams.category)
-    : "fb_marketplace"
+    : "residential"
   const initialCountry = resolvedParams.country || ""
+  const initialPackageId = resolvedParams.packageId || ""
 
   const [pricingDocs, rawPackageDocs] = await Promise.all([
     db.collection<Pricing>("pricing").find({ isEnabled: { $ne: false } }).toArray(),
@@ -106,6 +109,7 @@ export default async function BuyPage(props: BuyPageProps) {
               userId={session.user._id.toString()}
               initialCategory={initialCategory}
               initialCountry={initialCountry}
+              initialPackageId={initialPackageId}
               kesToUsdRate={platformSettings.kesToUsdRate || 130}
             />
           )}

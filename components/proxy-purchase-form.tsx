@@ -56,6 +56,7 @@ interface ProxyPurchaseFormProps {
   userId?: string
   initialCategory?: ProxyCategory
   initialCountry?: string
+  initialPackageId?: string
   ltcAddress?: string
   kesToUsdRate?: number
 }
@@ -72,8 +73,9 @@ export function ProxyPurchaseForm({
   pricing,
   initialPackages = [],
   userId,
-  initialCategory = "fb_marketplace",
+  initialCategory = "residential",
   initialCountry = "",
+  initialPackageId = "",
   ltcAddress = "",
   kesToUsdRate = 130,
 }: ProxyPurchaseFormProps) {
@@ -83,7 +85,7 @@ export function ProxyPurchaseForm({
   const [country, setCountry] = useState(initialCountry)
   const quantity = 1
   const [packages, setPackages] = useState<ProxyPackage[]>(initialPackages)
-  const [selectedPackageId, setSelectedPackageId] = useState<string>("")
+  const [selectedPackageId, setSelectedPackageId] = useState<string>(initialPackageId || "")
   const [paymentMethod, setPaymentMethod] = useState<"mpesa" | "balance">("mpesa")
   const [manualOverride, setManualOverride] = useState<"mpesa" | "balance" | null>(null)
   const [isMpesaModalOpen, setIsMpesaModalOpen] = useState(false)
@@ -207,14 +209,14 @@ export function ProxyPurchaseForm({
             url.searchParams.set("category", saved)
             window.history.replaceState(null, "", url.toString())
           } else {
-            // First time visit without saved category: default to fb_marketplace
-            setCategory("fb_marketplace")
+            // First time visit without saved category: default to residential
+            setCategory("residential")
             const url = new URL(window.location.href)
-            url.searchParams.set("category", "fb_marketplace")
+            url.searchParams.set("category", "residential")
             window.history.replaceState(null, "", url.toString())
           }
         } catch {
-          setCategory("fb_marketplace")
+          setCategory("residential")
         }
       }
     }
@@ -402,6 +404,24 @@ export function ProxyPurchaseForm({
   }
 
   const categoryDetails = {
+    residential: {
+      name: "Premium Residential Proxies",
+      tag: "21 IP Packages",
+      color: "#245BDB",
+      bgColor: "bg-[#245BDB]/10 text-[#00E5FF] border-[#245BDB]/30",
+      activeRing: "border-[#245BDB] ring-2 ring-[#00E5FF]/40 bg-[#12151F] text-white shadow-lg shadow-blue-900/20",
+      icon: Globe,
+      defaultDuration: "24 Hours (Daily)",
+    },
+    static_isp: {
+      name: "Static Residential / ISP Proxies",
+      tag: "Dedicated Datacenter",
+      color: "#00E5FF",
+      bgColor: "bg-[#00E5FF]/10 text-[#00E5FF] border-[#00E5FF]/30",
+      activeRing: "border-[#00E5FF] ring-2 ring-[#00E5FF]/40 bg-[#12151F] text-white shadow-lg shadow-cyan-900/20",
+      icon: Server,
+      defaultDuration: "30 Days (Dedicated)",
+    },
     fb_marketplace: {
       name: "Facebook Marketplace Proxies",
       tag: "Social & Marketplace",
@@ -410,24 +430,6 @@ export function ProxyPurchaseForm({
       activeRing: "border-[#1877F2] ring-2 ring-[#1877F2]/30 bg-blue-50/50 dark:bg-black",
       icon: FacebookIcon,
       defaultDuration: "24 Hours (Daily)",
-    },
-    residential: {
-      name: "Premium Residential Proxies",
-      tag: "Clean Residential Pool",
-      color: "#16A34A",
-      bgColor: "bg-emerald-500/10 text-emerald-600 dark:text-[#4ADE80] border-emerald-500/30",
-      activeRing: "border-[#16A34A] ring-2 ring-[#16A34A]/30 bg-emerald-50/50 dark:bg-black",
-      icon: Globe,
-      defaultDuration: "24 Hours (Daily)",
-    },
-    static_isp: {
-      name: "Static Residential / ISP Proxies",
-      tag: "Dedicated 30-Day IP",
-      color: "#D97706",
-      bgColor: "bg-amber-500/10 text-amber-600 dark:text-[#F59E0B] border-amber-500/30",
-      activeRing: "border-[#D97706] ring-2 ring-[#D97706]/30 bg-amber-50/50 dark:bg-black",
-      icon: Server,
-      defaultDuration: "30 Days (Dedicated)",
     },
   }
 
@@ -458,7 +460,63 @@ export function ProxyPurchaseForm({
       </div>
 
       <div className="grid grid-cols-3 gap-2 sm:gap-2.5 w-full">
-        {/* Option 1: Facebook Marketplace */}
+        {/* Option 1: Premium Residential */}
+        <button
+          type="button"
+          onClick={() => handleCategorySelect("residential")}
+          className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${
+            category === "residential"
+              ? categoryDetails.residential.activeRing
+              : "bg-slate-50/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-slate-700"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-1">
+            <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-[#245BDB]/20 text-[#00E5FF] flex items-center justify-center shrink-0 border border-[#245BDB]/40 shadow-xs shadow-blue-500/20">
+              <Globe className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#00E5FF]" />
+            </div>
+            <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-[#245BDB]/20 text-[#00E5FF] border border-[#245BDB]/30 shrink-0">
+              21 Packages
+            </span>
+          </div>
+          <div className="min-w-0">
+            <h4 className="text-[11px] sm:text-xs md:text-sm font-black text-slate-900 dark:text-white leading-tight truncate">
+              Residential Proxies
+            </h4>
+            <p className="text-[9px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
+              Clean residential pool
+            </p>
+          </div>
+        </button>
+
+        {/* Option 2: Static ISP */}
+        <button
+          type="button"
+          onClick={() => handleCategorySelect("static_isp")}
+          className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${
+            category === "static_isp"
+              ? categoryDetails.static_isp.activeRing
+              : "bg-slate-50/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-slate-700"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-1">
+            <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-[#00E5FF]/15 text-[#00E5FF] flex items-center justify-center shrink-0 border border-[#00E5FF]/30 shadow-xs shadow-cyan-500/20">
+              <Server className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            </div>
+            <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-[#00E5FF]/10 text-[#00E5FF] border border-[#00E5FF]/20 shrink-0">
+              30-Day ISP
+            </span>
+          </div>
+          <div className="min-w-0">
+            <h4 className="text-[11px] sm:text-xs md:text-sm font-black text-slate-900 dark:text-white leading-tight truncate">
+              Static ISP Proxies
+            </h4>
+            <p className="text-[9px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
+              Dedicated ISP datacenter
+            </p>
+          </div>
+        </button>
+
+        {/* Option 3: Facebook Marketplace */}
         <button
           type="button"
           onClick={() => handleCategorySelect("fb_marketplace")}
@@ -482,62 +540,6 @@ export function ProxyPurchaseForm({
             </h4>
             <p className="text-[9px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
               Residential for Facebook
-            </p>
-          </div>
-        </button>
-
-        {/* Option 2: Premium Residential */}
-        <button
-          type="button"
-          onClick={() => handleCategorySelect("residential")}
-          className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${
-            category === "residential"
-              ? categoryDetails.residential.activeRing
-              : "bg-slate-50/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-slate-700"
-          }`}
-        >
-          <div className="flex items-center justify-between gap-1">
-            <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-emerald-500/15 text-[#16A34A] dark:text-[#4ADE80] flex items-center justify-center shrink-0">
-              <Globe className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            </div>
-            <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-[#16A34A] dark:text-[#4ADE80] shrink-0">
-              Clean IP
-            </span>
-          </div>
-          <div className="min-w-0">
-            <h4 className="text-[11px] sm:text-xs md:text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
-              Residential Proxies
-            </h4>
-            <p className="text-[9px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
-              Rotating residential pool
-            </p>
-          </div>
-        </button>
-
-        {/* Option 3: Static ISP */}
-        <button
-          type="button"
-          onClick={() => handleCategorySelect("static_isp")}
-          className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${
-            category === "static_isp"
-              ? categoryDetails.static_isp.activeRing
-              : "bg-slate-50/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-slate-700"
-          }`}
-        >
-          <div className="flex items-center justify-between gap-1">
-            <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-amber-500/15 text-[#D97706] dark:text-[#F59E0B] flex items-center justify-center shrink-0">
-              <Server className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            </div>
-            <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-amber-500/10 text-[#D97706] dark:text-[#F59E0B] shrink-0">
-              30-Day
-            </span>
-          </div>
-          <div className="min-w-0">
-            <h4 className="text-[11px] sm:text-xs md:text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
-              Static ISP Proxies
-            </h4>
-            <p className="text-[9px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
-              Dedicated ISP datacenter
             </p>
           </div>
         </button>
@@ -773,42 +775,37 @@ export function ProxyPurchaseForm({
             {isPackageMode ? (
               <>
                 <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
-                  <span className="text-slate-500 dark:text-[#8E95A2]">Plan / Tier:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">
-                    {selectedPkg?.title || "—"}
+                  <span className="text-slate-500 dark:text-[#8E95A2]">Selected Plan:</span>
+                  <span className="font-black text-slate-900 dark:text-white">
+                    {selectedPkg?.title} {selectedPkg?.displayQuantity || `<${selectedPkg?.amount} IPs>`}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
-                  <span className="text-slate-500 dark:text-[#8E95A2]">Allocation:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">
-                    {selectedPkg
-                      ? `${(selectedPkg.amount + (selectedPkg.bonusAmount || 0)).toLocaleString()} ${
-                          selectedPkg.unitType === "gb" ? "GB Data" : "Residential IPs"
-                        }`
-                      : "—"}
+                  <span className="text-slate-500 dark:text-[#8E95A2]">IP Quantity:</span>
+                  <span className="font-bold text-white">
+                    {selectedPkg ? `${selectedPkg.amount} ${selectedPkg.unitType === "gb" ? "GB Data" : "Dedicated IPs"}` : "—"}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
-                  <span className="text-slate-500 dark:text-[#8E95A2]">Duration:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">
-                    {selectedPkg?.validityDays ? `${selectedPkg.validityDays} Days` : currentCat.defaultDuration}
+                  <span className="text-slate-500 dark:text-[#8E95A2]">Rate:</span>
+                  <span className="font-bold text-white">
+                    ${selectedPkg?.unitPriceUsd?.toFixed(2)} per {selectedPkg?.unitType === "gb" ? "GB" : "IP"}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
-                  <span className="text-slate-500 dark:text-[#8E95A2]">Unit Rate:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">
-                    ${selectedPkg?.unitPriceUsd?.toFixed(3).replace(/\.?0+$/, "") || 0} /{" "}
-                    {selectedPkg?.unitType === "gb" ? "GB" : "IP"}
+                  <span className="text-slate-500 dark:text-[#8E95A2]">Package Price:</span>
+                  <span className="font-black text-[#00E5FF] text-sm">
+                    ${selectedPkg?.totalUsd?.toFixed(2)} USD
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between py-1">
-                  <span className="text-slate-500 dark:text-[#8E95A2]">Est. USD:</span>
-                  <span className="font-medium text-slate-500 dark:text-[#8E95A2]">
-                    ${selectedPkg?.totalUsd || 0} USD
+                  <span className="text-slate-500 dark:text-[#8E95A2]">Delivery:</span>
+                  <span className="font-bold text-emerald-500 dark:text-emerald-400">
+                    Instant Automated
                   </span>
                 </div>
               </>
@@ -853,17 +850,24 @@ export function ProxyPurchaseForm({
           </div>
 
           {/* Big Price Display */}
-          <div className="rounded-xl p-3.5 bg-slate-50 dark:bg-black border border-slate-200 dark:border-[#22252C] flex items-center justify-between">
+          <div className="rounded-xl p-3.5 bg-slate-50 dark:bg-[#12151F] border border-slate-200 dark:border-[#1E2433] flex items-center justify-between">
             <div>
               <p className="text-[10px] font-bold text-slate-500 dark:text-[#8E95A2] uppercase">
                 Total Due
               </p>
-              <p className="text-xl sm:text-2xl font-black text-[#245BDB] dark:text-[#2E90FA] tracking-tight">
-                KES {totalPrice.toLocaleString()}
-              </p>
+              <div className="flex items-baseline gap-2">
+                <p className="text-xl sm:text-2xl font-black text-[#245BDB] dark:text-[#2E90FA] tracking-tight">
+                  KES {totalPrice.toLocaleString()}
+                </p>
+                {isPackageMode && selectedPkg && (
+                  <span className="text-sm font-black text-[#00E5FF] drop-shadow-[0_0_8px_rgba(0,229,255,0.4)]">
+                    (${selectedPkg.totalUsd.toFixed(2)})
+                  </span>
+                )}
+              </div>
             </div>
             <div className="text-right text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-              <Zap className="h-3.5 w-3.5 fill-current" />
+              <Zap className="h-3.5 w-3.5 fill-current text-[#00E5FF]" />
               Instant Delivery
             </div>
           </div>

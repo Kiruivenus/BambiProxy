@@ -4,39 +4,50 @@ import { useState } from "react"
 import Link from "next/link"
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Check, ArrowRight, Globe, Server, ShoppingBag } from "lucide-react"
+import { Check, ArrowRight, Globe, Server, ShoppingBag, ShieldCheck, Zap, Sparkles } from "lucide-react"
 import type { Pricing } from "@/lib/types"
+import { ProxyPackageMatrix } from "@/components/proxy-package-matrix"
+import {
+  DEFAULT_RESIDENTIAL_IP_PACKAGES,
+  DEFAULT_STATIC_ISP_GB_PACKAGES,
+  type ProxyPackage,
+} from "@/lib/proxy-packages-data"
 
 interface PricingViewProps {
   initialPricings: Pricing[]
+  packages?: ProxyPackage[]
   kesToUsdRate?: number
 }
 
-export function PricingView({ initialPricings, kesToUsdRate = 130 }: PricingViewProps) {
-  const [selectedCategory, setSelectedCategory] = useState<"all" | "fb_marketplace" | "residential" | "static_isp">("all")
-  const [currency, setCurrency] = useState<"KES" | "USD">("KES")
+export function PricingView({
+  initialPricings,
+  packages = [],
+  kesToUsdRate = 130,
+}: PricingViewProps) {
+  const [selectedCategory, setSelectedCategory] = useState<
+    "residential" | "static_isp" | "fb_marketplace"
+  >("residential")
 
-  const filteredPricings = initialPricings.filter((p) => {
-    if (selectedCategory === "all") return true
-    if (selectedCategory === "fb_marketplace") return p.category === "fb_marketplace"
-    if (selectedCategory === "residential") return !p.category || p.category === "residential"
-    if (selectedCategory === "static_isp") return p.category === "static_isp"
-    return true
-  })
+  // Fallback to defaults if no DB packages returned
+  const residentialPackages =
+    packages.filter((p) => !p.category || p.category === "residential").length > 0
+      ? packages.filter((p) => !p.category || p.category === "residential")
+      : DEFAULT_RESIDENTIAL_IP_PACKAGES
 
-  const formatPrice = (kes: number) => {
-    if (currency === "USD") {
-      const usd = (kes / kesToUsdRate).toFixed(2)
-      return `$${usd}`
-    }
-    return `KES ${kes.toLocaleString()}`
-  }
+  const staticIspPackages =
+    packages.filter((p) => p.category === "static_isp").length > 0
+      ? packages.filter((p) => p.category === "static_isp")
+      : DEFAULT_STATIC_ISP_GB_PACKAGES
+
+  const fbPricings = initialPricings.filter((p) => p.category === "fb_marketplace")
 
   const comparisonFeatures = [
-    { name: "IP Type", residential: "Dynamic / Rotating Peer", staticIsp: "Fixed Dedicated ISP" },
+    { name: "IP Type", residential: "Dynamic / Rotating Peer Pool", staticIsp: "Fixed Dedicated ISP Datacenter" },
+    { name: "Package Metric", residential: "Individual IP Quotas (5 to 200 IPs)", staticIsp: "Dedicated High-Speed IPs" },
+    { name: "Base Price", residential: "$2.00 per IP Flat Across Packages", staticIsp: "From $1.50 per Dedicated IP" },
     { name: "ASN Trust Score", residential: "Real Residential (Tier 1)", staticIsp: "Datacenter/ISP Carrier" },
-    { name: "Session Longevity", residential: "Up to 24 hours sticky", staticIsp: "Permanent (24/7 dedicated)" },
-    { name: "Protocols", residential: "HTTP / HTTPS / SOCKS5", staticIsp: "HTTP / HTTPS / SOCKS5" },
+    { name: "Session Longevity", residential: "Up to 24 hours sticky", staticIsp: "Permanent (24/7 dedicated 30 days)" },
+    { name: "Protocols", residential: "HTTP / HTTPS / SOCKS5 Dual", staticIsp: "HTTP / HTTPS / SOCKS5 Dual" },
     { name: "Bandwidth Quota", residential: "Unmetered standard", staticIsp: "Unlimited 1 Gbps port" },
     { name: "Subnet Diversity", residential: "Millions of global IPs", staticIsp: "Dedicated clean subnets" },
     { name: "Anti-Detect Browser Ready", residential: "Yes (All profiles)", staticIsp: "Yes (High durability)" },
@@ -44,227 +55,207 @@ export function PricingView({ initialPricings, kesToUsdRate = 130 }: PricingView
   ]
 
   return (
-    <div className="space-y-16">
-      {/* Category & Currency Controls */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-3 rounded-2xl bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] max-w-3xl mx-auto">
-        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] w-full md:w-auto">
+    <div className="space-y-12">
+      {/* 3. PACKAGE CATEGORY SELECTOR */}
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-2 sm:p-2.5 rounded-2xl bg-[#0D1017] border border-[#1E2433] max-w-2xl mx-auto shadow-md">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 w-full">
+          {/* CATEGORY 1: PREMIUM RESIDENTIAL PROXY */}
           <button
-            onClick={() => setSelectedCategory("all")}
-            className={`flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-              selectedCategory === "all"
-                ? "bg-[#245BDB] text-white shadow-md shadow-blue-600/30"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
-          >
-            All Products
-          </button>
-          <button
-            onClick={() => setSelectedCategory("fb_marketplace")}
-            className={`flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-              selectedCategory === "fb_marketplace"
-                ? "bg-[#245BDB] text-white shadow-md shadow-blue-600/30"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
-          >
-            FB Marketplace
-          </button>
-          <button
+            type="button"
             onClick={() => setSelectedCategory("residential")}
-            className={`flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`px-3 sm:px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 select-none ${
               selectedCategory === "residential"
-                ? "bg-[#16A34A] text-white shadow-md shadow-emerald-600/30"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                ? "bg-[#245BDB] text-white shadow-lg shadow-blue-600/30 ring-2 ring-[#00E5FF]/40"
+                : "text-slate-400 hover:text-white hover:bg-[#141824]"
             }`}
           >
-            Premium Residential
+            <Globe className="h-3.5 w-3.5" />
+            <span className="truncate">Premium Residential</span>
           </button>
-          <button
-            onClick={() => setSelectedCategory("static_isp")}
-            className={`flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-              selectedCategory === "static_isp"
-                ? "bg-[#D97706] text-white shadow-md shadow-amber-600/30"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
-          >
-            Static ISP
-          </button>
-        </div>
 
-        <div className="flex items-center gap-2 self-end sm:self-auto px-2">
-          <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">Currency:</span>
-          <div className="flex items-center bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] rounded-lg p-0.5">
-            <button
-              onClick={() => setCurrency("KES")}
-              className={`px-3 py-1 rounded-md text-xs font-bold transition-all ${
-                currency === "KES"
-                  ? "bg-[#245BDB] text-white"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              KES
-            </button>
-            <button
-              onClick={() => setCurrency("USD")}
-              className={`px-3 py-1 rounded-md text-xs font-bold transition-all ${
-                currency === "USD"
-                  ? "bg-[#245BDB] text-white"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              USD
-            </button>
-          </div>
+          {/* CATEGORY 2: STATIC RESIDENTIAL / ISP PROXY */}
+          <button
+            type="button"
+            onClick={() => setSelectedCategory("static_isp")}
+            className={`px-3 sm:px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 select-none ${
+              selectedCategory === "static_isp"
+                ? "bg-[#00E5FF] text-black shadow-lg shadow-cyan-500/30 ring-2 ring-[#00E5FF]"
+                : "text-slate-400 hover:text-white hover:bg-[#141824]"
+            }`}
+          >
+            <Server className="h-3.5 w-3.5" />
+            <span className="truncate">Static ISP</span>
+          </button>
+
+          {/* CATEGORY 3: FB MARKETPLACE */}
+          <button
+            type="button"
+            onClick={() => setSelectedCategory("fb_marketplace")}
+            className={`col-span-2 sm:col-span-1 px-3 sm:px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 select-none ${
+              selectedCategory === "fb_marketplace"
+                ? "bg-[#1877F2] text-white shadow-lg shadow-blue-500/30"
+                : "text-slate-400 hover:text-white hover:bg-[#141824]"
+            }`}
+          >
+            <ShoppingBag className="h-3.5 w-3.5" />
+            <span className="truncate">FB Marketplace</span>
+          </button>
         </div>
       </div>
 
-      {/* Pricing Cards Grid */}
-      {filteredPricings.length === 0 ? (
-        <div className="p-12 rounded-2xl bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] text-center max-w-lg mx-auto text-slate-500 dark:text-slate-400">
-          <p>No pricing plans found for the selected category. Please check back shortly.</p>
+      {/* 4. PREMIUM RESIDENTIAL PROXY — 21 PRICING CARDS */}
+      {selectedCategory === "residential" && (
+        <div className="space-y-4">
+          <ProxyPackageMatrix
+            category="residential"
+            packages={residentialPackages}
+            kesToUsdRate={kesToUsdRate}
+            ctaMode="link"
+          />
         </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-          {filteredPricings.map((pkg) => {
-            const isStatic = pkg.category === "static_isp"
-            const isFb = pkg.category === "fb_marketplace"
-            const catParam = isStatic ? "static_isp" : isFb ? "fb_marketplace" : "residential"
-            return (
+      )}
+
+      {/* 8. STATIC RESIDENTIAL / ISP PROXY CATEGORY — MATCHING CARDS */}
+      {selectedCategory === "static_isp" && (
+        <div className="space-y-4">
+          <ProxyPackageMatrix
+            category="static_isp"
+            packages={staticIspPackages}
+            kesToUsdRate={kesToUsdRate}
+            ctaMode="link"
+          />
+        </div>
+      )}
+
+      {/* FB MARKETPLACE PROXIES */}
+      {selectedCategory === "fb_marketplace" && (
+        <div className="space-y-6">
+          <div className="bg-[#11141D] border border-[#1D2230] rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#1877F2] animate-pulse" />
+                <h2 className="text-sm sm:text-base font-black tracking-wider uppercase text-white">
+                  FACEBOOK MARKETPLACE DEDICATED PROXIES
+                </h2>
+              </div>
+              <p className="text-xs text-slate-400 mt-1 max-w-2xl leading-relaxed">
+                Clean unused residential proxies dedicated for Facebook Marketplace posting and outreach. State & city targeting.
+              </p>
+            </div>
+            <Link href="/buy?category=fb_marketplace">
+              <Button className="bg-[#1877F2] hover:bg-[#166FE5] text-white text-xs font-black uppercase px-4 h-9 rounded-xl">
+                Browse Marketplace Proxies
+              </Button>
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {fbPricings.map((pkg) => (
               <Card
                 key={String(pkg._id)}
-                className={`bg-white dark:bg-black border text-slate-900 dark:text-white relative flex flex-col justify-between transition-all hover:scale-[1.01] ${
-                  pkg.isPopular
-                    ? "border-[#245BDB] shadow-xl shadow-blue-600/10 ring-1 ring-[#245BDB]/50"
-                    : "border-slate-200 dark:border-[#181D29] hover:border-slate-300 dark:hover:border-slate-700"
-                }`}
+                className="bg-[#11141C] border border-[#1E2433] hover:border-[#1877F2] text-white rounded-2xl transition-all shadow-sm flex flex-col justify-between"
               >
-                {pkg.isPopular && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#245BDB] text-white text-[10px] font-extrabold uppercase px-3 py-0.5 rounded-full tracking-wider shadow">
-                    Most Popular
-                  </div>
-                )}
-                <CardHeader className="pt-6">
+                <CardHeader className="p-5">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div className="h-8 w-8 rounded-lg bg-blue-500/10 dark:bg-black border border-blue-500/20 dark:border-[#181D29] flex items-center justify-center text-[#245BDB] dark:text-[#3B82F6] shrink-0">
-                        {isStatic ? (
-                          <Server className="h-4 w-4 text-amber-500" />
-                        ) : isFb ? (
-                          <ShoppingBag className="h-4 w-4 text-[#2E90FA]" />
-                        ) : (
-                          <Globe className="h-4 w-4 text-emerald-500" />
-                        )}
-                      </div>
-                      <CardTitle className="text-base font-bold truncate">{pkg.country}</CardTitle>
-                    </div>
-                    <span
-                      className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded shrink-0 border ${
-                        isStatic
-                          ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
-                          : isFb
-                            ? "bg-blue-500/10 text-[#245BDB] dark:text-blue-400 border-blue-500/20"
-                            : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-                      }`}
-                    >
-                      {isStatic ? "Static ISP" : isFb ? "FB Marketplace" : "Residential"}
+                    <CardTitle className="text-base font-black text-white">{pkg.country}</CardTitle>
+                    <span className="text-[10px] uppercase font-black px-2 py-0.5 rounded bg-[#1877F2]/20 text-[#1877F2] border border-[#1877F2]/30">
+                      Marketplace
                     </span>
                   </div>
-
-                  <CardDescription className="text-xs text-slate-600 dark:text-slate-400 mt-2 line-clamp-2">
-                    {pkg.description ||
-                      (isStatic
-                        ? "Dedicated static ISP IP address with state & city targeting."
-                        : isFb
-                          ? "Reliable residential proxy solution for Facebook Marketplace listing activities."
-                          : "Premium high-speed residential proxy IP for remote work & business.")}
+                  <CardDescription className="text-xs text-slate-400 mt-2">
+                    {pkg.description || "Clean unused residential IP for Facebook Marketplace listing activities."}
                   </CardDescription>
 
-                  <div className="mt-4 pt-4 border-t border-slate-200 dark:border-[#181D29]">
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 uppercase font-semibold">Starting Price</p>
-                    <div className="flex items-baseline gap-1 mt-1">
-                      <span className="text-2xl font-bold text-slate-900 dark:text-white">
-                        {formatPrice(pkg.priceKES ?? pkg.daily)}
-                      </span>
-                      <span className="text-xs text-slate-500 dark:text-slate-400">
-                        {isStatic ? `/ ${pkg.durationDays || 30} days` : "/ day"}
-                      </span>
+                  <div className="mt-4 pt-3 border-t border-[#1C2230] flex items-baseline justify-between">
+                    <div>
+                      <p className="text-[10px] text-slate-500 uppercase font-bold">Price</p>
+                      <div className="text-2xl font-black text-[#00E5FF]">
+                        KES {(pkg.daily || pkg.priceKES || 0).toLocaleString()}
+                        <span className="text-xs text-slate-400 font-normal"> / IP</span>
+                      </div>
+                    </div>
+                    <div className="text-xs font-bold text-slate-400">
+                      ≈ ${((pkg.daily || pkg.priceKES || 0) / kesToUsdRate).toFixed(2)} USD
                     </div>
                   </div>
                 </CardHeader>
-
-                <CardContent className="space-y-6">
-                  <div className="space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
-                    {pkg.features && pkg.features.length > 0 ? (
-                      pkg.features.map((feat: string, idx: number) => (
-                        <div key={idx} className="flex items-center gap-2">
-                          <Check className="h-3.5 w-3.5 text-[#245BDB] dark:text-blue-400 shrink-0" />
-                          <span>{feat}</span>
-                        </div>
-                      ))
-                    ) : (
-                      <>
-                        <div className="flex items-center gap-2">
-                          <Check className="h-3.5 w-3.5 text-[#245BDB] dark:text-blue-400 shrink-0" />
-                          <span>
-                            {isStatic
-                              ? "Fixed Dedicated IP (Unlimited sessions)"
-                              : isFb
-                                ? "Clean Unused IP for Marketplace Listings"
-                                : "High-Speed Non-Blacklisted Residential ASN"}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Check className="h-3.5 w-3.5 text-[#245BDB] dark:text-blue-400 shrink-0" />
-                          <span>HTTP & SOCKS5 Dual Protocols</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Check className="h-3.5 w-3.5 text-[#245BDB] dark:text-blue-400 shrink-0" />
-                          <span>Automated Instant Allocation</span>
-                        </div>
-                      </>
-                    )}
-                  </div>
-
+                <CardContent className="p-5 pt-0">
                   <Link
-                    href={`/buy?category=${catParam}&country=${encodeURIComponent(pkg.country)}`}
+                    href={`/buy?category=fb_marketplace&country=${encodeURIComponent(pkg.country)}`}
                     className="block"
                   >
-                    <Button className="w-full h-11 text-xs font-bold bg-[#16A34A] hover:bg-[#15803D] text-white rounded-xl shadow-md shadow-emerald-600/20">
-                      <span>BUY NOW</span>
-                      <ArrowRight className="h-3.5 w-3.5 ml-1" />
+                    <Button className="w-full h-10 text-xs font-black uppercase tracking-wider bg-[#1877F2] hover:bg-[#166FE5] text-white rounded-xl shadow-md">
+                      <span>ORDER NOW</span>
+                      <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
                     </Button>
                   </Link>
                 </CardContent>
               </Card>
-            )
-          })}
+            ))}
+          </div>
         </div>
       )}
 
-      {/* Product Comparison Matrix */}
-      <div className="max-w-4xl mx-auto pt-10 space-y-6">
-        <div className="text-center space-y-2">
-          <h3 className="text-2xl font-bold font-sans text-slate-900 dark:text-white">Feature Comparison</h3>
-          <p className="text-xs text-slate-600 dark:text-slate-400">
+      {/* Trust & Guarantee Banner */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4">
+        <div className="bg-[#11141C] border border-[#1E2433] rounded-2xl p-4 flex items-center gap-3">
+          <div className="h-10 w-10 rounded-xl bg-[#245BDB]/20 text-[#00E5FF] flex items-center justify-center shrink-0 border border-[#245BDB]/40">
+            <Zap className="h-5 w-5" />
+          </div>
+          <div>
+            <h4 className="text-xs font-black uppercase tracking-wider text-white">Instant Automated Delivery</h4>
+            <p className="text-[11px] text-slate-400 mt-0.5">Provisioned in seconds via M-Pesa, Wallet, or Crypto.</p>
+          </div>
+        </div>
+
+        <div className="bg-[#11141C] border border-[#1E2433] rounded-2xl p-4 flex items-center gap-3">
+          <div className="h-10 w-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/40">
+            <ShieldCheck className="h-5 w-5" />
+          </div>
+          <div>
+            <h4 className="text-xs font-black uppercase tracking-wider text-white">99.9% Uptime SLA</h4>
+            <p className="text-[11px] text-slate-400 mt-0.5">High success connection rates across all pool endpoints.</p>
+          </div>
+        </div>
+
+        <div className="bg-[#11141C] border border-[#1E2433] rounded-2xl p-4 flex items-center gap-3">
+          <div className="h-10 w-10 rounded-xl bg-[#00E5FF]/20 text-[#00E5FF] flex items-center justify-center shrink-0 border border-[#00E5FF]/40">
+            <Sparkles className="h-5 w-5" />
+          </div>
+          <div>
+            <h4 className="text-xs font-black uppercase tracking-wider text-white">Dedicated Replacement</h4>
+            <p className="text-[11px] text-slate-400 mt-0.5">Admin-backed replacement guarantee on verified bad proxies.</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Feature Comparison Matrix */}
+      <div className="max-w-4xl mx-auto pt-8 space-y-4">
+        <div className="text-center space-y-1.5">
+          <h3 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white">
+            Feature Comparison
+          </h3>
+          <p className="text-xs text-slate-400">
             Compare Premium Residential vs Dedicated Static ISP Proxies
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] overflow-hidden">
+        <div className="rounded-2xl bg-[#11141C] border border-[#1E2433] overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-white dark:bg-black border-b border-slate-200 dark:border-[#181D29] text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider">
+              <thead className="bg-[#141824] border-b border-[#1E2433] text-slate-300 font-black uppercase tracking-wider">
                 <tr>
-                  <th className="p-4">Capability</th>
-                  <th className="p-4 text-[#245BDB] dark:text-blue-400">Residential Proxies</th>
-                  <th className="p-4 text-emerald-600 dark:text-emerald-400">Static ISP Proxies</th>
+                  <th className="p-3.5 sm:p-4">Capability</th>
+                  <th className="p-3.5 sm:p-4 text-[#00E5FF]">Residential Proxies</th>
+                  <th className="p-3.5 sm:p-4 text-[#245BDB]">Static ISP Proxies</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-[#181D29] text-slate-700 dark:text-slate-300">
+              <tbody className="divide-y divide-[#1B212E] text-slate-300">
                 {comparisonFeatures.map((row) => (
-                  <tr key={row.name} className="hover:bg-slate-50 dark:hover:bg-zinc-900/50 transition-colors">
-                    <td className="p-4 font-semibold text-slate-900 dark:text-white">{row.name}</td>
-                    <td className="p-4">{row.residential}</td>
-                    <td className="p-4">{row.staticIsp}</td>
+                  <tr key={row.name} className="hover:bg-[#161B29] transition-colors">
+                    <td className="p-3.5 sm:p-4 font-bold text-white">{row.name}</td>
+                    <td className="p-3.5 sm:p-4 font-medium">{row.residential}</td>
+                    <td className="p-3.5 sm:p-4 font-medium">{row.staticIsp}</td>
                   </tr>
                 ))}
               </tbody>

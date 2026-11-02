@@ -4,7 +4,7 @@ import { requireAuth, type User } from "@/lib/auth"
 import type { Order, Pricing, Proxy, ProxyPurchase, ProxyCategory, WalletLedger } from "@/lib/types"
 import { normalizeProxyCategory } from "@/lib/types"
 import { ObjectId } from "mongodb"
-import { findAvailableProxies, buildCategoryFilter } from "@/lib/fulfillment"
+import { findAvailableProxies, buildCategoryFilter, fulfillPaidProxyOrder } from "@/lib/fulfillment"
 import { sendTelegramAlert, checkAndNotifyLowStock } from "@/lib/telegram"
 import {
   DEFAULT_RESIDENTIAL_IP_PACKAGES,
@@ -101,6 +101,11 @@ export async function POST(request: NextRequest) {
           paidAt: new Date(),
         }
         await db.collection<Order>("orders").insertOne(order)
+
+        // Allocate matching proxies from the category pool immediately
+        fulfillPaidProxyOrder(db, order).catch((err) =>
+          console.error("[Orders] Package fulfillment allocation error:", err)
+        )
 
         const balanceBefore = userFull.balance || 0
         const balanceAfter = balanceBefore - totalPrice
