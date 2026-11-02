@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { useToast } from "@/components/ui/use-toast"
 import {
   Loader2,
   CheckCircle,
@@ -17,9 +18,6 @@ import {
   Globe,
   Server,
   ShoppingBag,
-  Copy,
-  Check,
-  Coins,
   ShieldCheck,
   Receipt,
   Zap,
@@ -71,11 +69,13 @@ export function ProxyPurchaseForm({
   kesToUsdRate = 130,
 }: ProxyPurchaseFormProps) {
   const router = useRouter()
+  const { toast } = useToast()
   const [category, setCategory] = useState<ProxyCategory>(initialCategory)
   const [country, setCountry] = useState(initialCountry)
   const [quantity, setQuantity] = useState<number>(1)
   const [phoneNumber, setPhoneNumber] = useState("")
-  const [paymentMethod, setPaymentMethod] = useState<"mpesa" | "balance" | "ltc">("mpesa")
+  const [paymentMethod, setPaymentMethod] = useState<"mpesa" | "balance">("mpesa")
+  const [manualOverride, setManualOverride] = useState<"mpesa" | "balance" | null>(null)
   const [loading, setLoading] = useState(false)
   const [checking, setChecking] = useState(false)
   const [available, setAvailable] = useState<boolean | null>(null)
@@ -85,7 +85,6 @@ export function ProxyPurchaseForm({
   const [paymentStatus, setPaymentStatus] = useState<"idle" | "pending" | "success" | "failed">("idle")
   const [balance, setBalance] = useState<number>(0)
   const [balanceLoading, setBalanceLoading] = useState(true)
-  const [copiedLtc, setCopiedLtc] = useState(false)
   const [excludeUsed, setExcludeUsed] = useState(true)
 
   // Filter pricing options strictly by the active category
@@ -99,7 +98,37 @@ export function ProxyPurchaseForm({
   const selectedPricing = filteredPricing.find((p) => p.country === country) || null
   const unitPrice = selectedPricing ? selectedPricing.daily : 0
   const totalPrice = unitPrice * quantity
-  const hasEnoughBalance = balance >= totalPrice
+  const hasEnoughBalance = !balanceLoading && totalPrice > 0 && balance >= totalPrice
+
+  // Smart Payment Method Auto-Selection & Switching
+  useEffect(() => {
+    if (balanceLoading) return
+
+    // If user has manually switched:
+    if (manualOverride === "mpesa") {
+      setPaymentMethod("mpesa")
+      return
+    }
+
+    if (manualOverride === "balance") {
+      // If user had manually selected wallet but total price exceeds balance, fallback to mpesa
+      if (totalPrice > 0 && balance < totalPrice) {
+        setManualOverride(null)
+        setPaymentMethod("mpesa")
+        return
+      }
+      setPaymentMethod("balance")
+      return
+    }
+
+    // Default smart auto-selection:
+    // If balance is enough, auto-select wallet; otherwise auto-select mpesa
+    if (totalPrice > 0 && balance >= totalPrice) {
+      setPaymentMethod("balance")
+    } else {
+      setPaymentMethod("mpesa")
+    }
+  }, [balance, totalPrice, balanceLoading, manualOverride])
 
   // Reset country when category changes if country isn't in new category
   useEffect(() => {
@@ -171,25 +200,11 @@ export function ProxyPurchaseForm({
     }
   }
 
-  const handleCopyLtc = () => {
-    if (ltcAddress) {
-      navigator.clipboard.writeText(ltcAddress)
-      setCopiedLtc(true)
-      setTimeout(() => setCopiedLtc(false), 2000)
-    }
-  }
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError("")
     setLoading(true)
     setPaymentStatus("idle")
-
-    if (paymentMethod === "ltc") {
-      router.push("/topup?method=ltc")
-      setLoading(false)
-      return
-    }
 
     let formattedPhone = ""
     if (paymentMethod === "mpesa") {
@@ -611,7 +626,7 @@ export function ProxyPurchaseForm({
             </div>
           </label>
 
-          {/* STEP 5: SELECT PAYMENT METHOD */}
+          {/* STEP 4: SELECT PAYMENT METHOD */}
           <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 space-y-3">
             <Label className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
               <span className="flex items-center justify-center h-5 w-5 rounded-full bg-blue-600 text-white text-[10px] font-bold">4</span>
@@ -620,14 +635,22 @@ export function ProxyPurchaseForm({
 
             <RadioGroup
               value={paymentMethod}
-              onValueChange={(v) => setPaymentMethod(v as "mpesa" | "balance" | "ltc")}
-              className="grid grid-cols-1 sm:grid-cols-3 gap-2.5"
+              onValueChange={(v) => {
+                const method = v as "mpesa" | "balance"
+                setManualOverride(method)
+                setPaymentMethod(method)
+              }}
+              className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
             >
               {/* Option 1: M-Pesa */}
               <div>
                 <RadioGroupItem value="mpesa" id="mpesa" className="peer sr-only" />
                 <Label
                   htmlFor="mpesa"
+                  onClick={() => {
+                    setManualOverride("mpesa")
+                    setPaymentMethod("mpesa")
+                  }}
                   className="flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-3.5 hover:bg-slate-50 dark:hover:bg-zinc-900 peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:ring-2 peer-data-[state=checked]:ring-[#245BDB]/20 peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-slate-900 dark:peer-data-[state=checked]:text-white text-slate-600 dark:text-slate-300 transition-all text-center h-full select-none"
                 >
                   <div className="h-8 w-8 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-[#4ADE80] flex items-center justify-center mb-1.5">
@@ -638,8 +661,18 @@ export function ProxyPurchaseForm({
                 </Label>
               </div>
 
-              {/* Option 2: Wallet */}
-              <div>
+              {/* Option 2: Proxy Wallet */}
+              <div
+                onClick={() => {
+                  if (!hasEnoughBalance && totalPrice > 0) {
+                    toast({
+                      title: "Insufficient Wallet Balance",
+                      description: `Your balance is KES ${balance.toLocaleString()}, but this order requires KES ${totalPrice.toLocaleString()}. Please top up your wallet or pay directly with M-Pesa.`,
+                      variant: "destructive",
+                    })
+                  }
+                }}
+              >
                 <RadioGroupItem
                   value="balance"
                   id="balance"
@@ -648,6 +681,12 @@ export function ProxyPurchaseForm({
                 />
                 <Label
                   htmlFor="balance"
+                  onClick={() => {
+                    if (hasEnoughBalance) {
+                      setManualOverride("balance")
+                      setPaymentMethod("balance")
+                    }
+                  }}
                   className={`flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-3.5 hover:bg-slate-50 dark:hover:bg-zinc-900 peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:ring-2 peer-data-[state=checked]:ring-[#245BDB]/20 peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-slate-900 dark:peer-data-[state=checked]:text-white text-slate-600 dark:text-slate-300 transition-all text-center h-full select-none ${
                     !hasEnoughBalance && totalPrice > 0 ? "opacity-50 cursor-not-allowed" : ""
                   }`}
@@ -657,26 +696,32 @@ export function ProxyPurchaseForm({
                   </div>
                   <span className="text-xs font-bold text-slate-900 dark:text-white">Proxy Wallet</span>
                   <span className="text-[10px] text-slate-500 dark:text-[#8E95A2] mt-0.5">
-                    KES {balance.toLocaleString()}
+                    {balanceLoading ? (
+                      <span className="inline-block h-3 w-12 bg-slate-200 dark:bg-slate-800 animate-pulse rounded" />
+                    ) : (
+                      <>KES {balance.toLocaleString()} {!hasEnoughBalance && totalPrice > 0 ? "(Insufficient)" : ""}</>
+                    )}
                   </span>
                 </Label>
               </div>
-
-              {/* Option 3: Litecoin */}
-              <div>
-                <RadioGroupItem value="ltc" id="ltc" className="peer sr-only" />
-                <Label
-                  htmlFor="ltc"
-                  className="flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-3.5 hover:bg-slate-50 dark:hover:bg-zinc-900 peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:ring-2 peer-data-[state=checked]:ring-[#245BDB]/20 peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-slate-900 dark:peer-data-[state=checked]:text-white text-slate-600 dark:text-slate-300 transition-all text-center h-full select-none"
-                >
-                  <div className="h-8 w-8 rounded-lg bg-amber-500/15 text-amber-500 dark:text-[#F59E0B] flex items-center justify-center mb-1.5">
-                    <Coins className="h-4 w-4" />
-                  </div>
-                  <span className="text-xs font-bold text-slate-900 dark:text-white">Litecoin (LTC)</span>
-                  <span className="text-[10px] text-slate-500 dark:text-[#8E95A2] mt-0.5">Instant Crypto Deposit</span>
-                </Label>
-              </div>
             </RadioGroup>
+
+            {/* Smart payment hint / status */}
+            {!hasEnoughBalance && totalPrice > 0 && paymentMethod === "mpesa" && (
+              <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium pt-1">
+                M-Pesa auto-selected: your wallet balance (KES {balance.toLocaleString()}) is less than the order total (KES {totalPrice.toLocaleString()}).
+              </p>
+            )}
+            {hasEnoughBalance && totalPrice > 0 && paymentMethod === "balance" && (
+              <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium pt-1">
+                Wallet balance auto-selected (KES {balance.toLocaleString()} available). You can switch to M-Pesa anytime if you prefer to preserve your balance.
+              </p>
+            )}
+            {hasEnoughBalance && totalPrice > 0 && paymentMethod === "mpesa" && (
+              <p className="text-[11px] text-blue-600 dark:text-[#2E90FA] font-medium pt-1">
+                Paying via M-Pesa. You can switch to Proxy Wallet anytime to use your available balance (KES {balance.toLocaleString()}).
+              </p>
+            )}
 
             {/* M-Pesa Input */}
             {paymentMethod === "mpesa" && (
@@ -696,33 +741,6 @@ export function ProxyPurchaseForm({
                 <p className="text-[11px] text-slate-500 dark:text-[#8E95A2]">
                   A Safaricom STK prompt will appear on this handset asking for your M-Pesa PIN.
                 </p>
-              </div>
-            )}
-
-            {/* Litecoin Info */}
-            {paymentMethod === "ltc" && (
-              <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2 text-xs animate-in fade-in">
-                <p className="font-bold text-amber-600 dark:text-amber-400 text-xs sm:text-sm">
-                  Crypto / Litecoin Checkout:
-                </p>
-                <p className="text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
-                  Clicking proceed will redirect you to the crypto wallet deposit manager where you can send LTC and have it automatically credited to your order.
-                </p>
-                {ltcAddress && (
-                  <div className="flex items-center gap-2 p-2.5 rounded-lg bg-white dark:bg-black border border-slate-200 dark:border-[#22252C]">
-                    <span className="font-mono text-xs text-slate-700 dark:text-slate-300 truncate flex-1">
-                      {ltcAddress}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleCopyLtc}
-                      className="p-1.5 text-slate-500 dark:text-[#8E95A2] hover:text-slate-900 dark:hover:text-white cursor-pointer"
-                      title="Copy LTC Address"
-                    >
-                      {copiedLtc ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
-                    </button>
-                  </div>
-                )}
               </div>
             )}
           </div>
@@ -847,11 +865,6 @@ export function ProxyPurchaseForm({
                     <>
                       <Wallet className="h-4 w-4" />
                       <span>Pay KES {totalPrice.toLocaleString()} from Wallet</span>
-                    </>
-                  ) : paymentMethod === "ltc" ? (
-                    <>
-                      <Coins className="h-4 w-4" />
-                      <span>Proceed to Crypto Checkout &rarr;</span>
                     </>
                   ) : (
                     <>
