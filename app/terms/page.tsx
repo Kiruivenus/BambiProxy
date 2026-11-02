@@ -2,7 +2,6 @@ import Link from "next/link"
 import { getSession } from "@/lib/auth"
 import { DashboardLayoutClient } from "@/components/dashboard-layout-client"
 import { PublicNavBar } from "@/components/public-navbar"
-import { FileText } from "lucide-react"
 
 export const metadata = {
   title: "Terms & Conditions and Account Policy | Bambi Proxy",
@@ -213,28 +212,6 @@ export default async function TermsPage() {
     return (
       <DashboardLayoutClient user={user}>
         <div className="space-y-4 sm:space-y-5 w-full">
-          {/* Dashboard-Style Header Card */}
-          <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 transition-all shadow-xs">
-            <div className="flex items-center gap-3.5 sm:gap-4">
-              <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-gradient-to-br from-purple-600 via-indigo-600 to-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-purple-500/20">
-                <FileText className="h-5.5 w-5.5 sm:h-6 sm:w-6" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/20 shrink-0">
-                    Official Agreement
-                  </span>
-                  <h1 className="text-base sm:text-lg md:text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight leading-snug">
-                    Terms &amp; Conditions and Account Policy
-                  </h1>
-                </div>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9CA3AF] mt-0.5 leading-relaxed">
-                  Prohibited activities, single-IP thread rules, account ownership, and service policies.
-                </p>
-              </div>
-            </div>
-          </div>
-
           {termsSections}
         </div>
       </DashboardLayoutClient>

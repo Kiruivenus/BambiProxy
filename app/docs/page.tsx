@@ -273,23 +273,6 @@ print(response.json())`}
     return (
       <DashboardLayoutClient user={user}>
         <div className="space-y-4 sm:space-y-5 w-full">
-          {/* Dashboard-Style Header Card */}
-          <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 transition-all shadow-xs">
-            <div className="flex items-center gap-3.5 sm:gap-4">
-              <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-blue-500/25">
-                <BookOpen className="h-5.5 w-5.5 sm:h-6 sm:w-6" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <h1 className="text-base sm:text-lg md:text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight leading-snug">
-                  Documentation &amp; Integration Hub
-                </h1>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9CA3AF] mt-0.5 leading-relaxed">
-                  SOCKS5 authentication setup, protocol specifications (SOCKS4/SOCKS5/HTTPS), and quick integration snippets.
-                </p>
-              </div>
-            </div>
-          </div>
-
           {mainContent}
         </div>
       </DashboardLayoutClient>

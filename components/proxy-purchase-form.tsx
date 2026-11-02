@@ -491,12 +491,13 @@ export function ProxyPurchaseForm({
               {!checking && available === true && (
                 <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
-                  {stockCount} in stock
+                  Available
                 </span>
               )}
               {!checking && available === false && (
-                <span className="text-xs font-bold text-rose-600 dark:text-rose-400">
-                  Sold out
+                <span className="text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-rose-500 dark:bg-rose-400" />
+                  Not Available
                 </span>
               )}
             </div>

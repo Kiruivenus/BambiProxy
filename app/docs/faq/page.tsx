@@ -1,7 +1,7 @@
 import { getSession } from "@/lib/auth"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ExternalLink, Send, HelpCircle } from "lucide-react"
+import { ExternalLink, Send } from "lucide-react"
 import Link from "next/link"
 import { DashboardLayoutClient } from "@/components/dashboard-layout-client"
 import { PublicNavBar } from "@/components/public-navbar"
@@ -163,28 +163,6 @@ export default async function FAQPage() {
     return (
       <DashboardLayoutClient user={user}>
         <div className="space-y-4 sm:space-y-5 w-full">
-          {/* Dashboard-Style Header Card */}
-          <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-4.5 transition-all">
-            <div className="flex items-center gap-3 sm:gap-3.5">
-              <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-                <HelpCircle className="h-5 w-5 sm:h-6 sm:w-6" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">
-                    Bambi Proxy
-                  </span>
-                  <h1 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight leading-snug">
-                    Frequently Asked Questions
-                  </h1>
-                </div>
-                <p className="text-[11px] sm:text-xs text-slate-600 dark:text-[#9CA3AF] mt-0.5 leading-relaxed truncate sm:whitespace-normal">
-                  Official technical answers, SOCKS5 setup rules, and refund guidelines for Bambi Proxy.
-                </p>
-              </div>
-            </div>
-          </div>
-
           {mainContent}
         </div>
       </DashboardLayoutClient>
