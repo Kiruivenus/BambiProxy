@@ -1,5 +1,7 @@
 "use client"
 
+import { useState, useEffect } from "react"
+import Link from "next/link"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ProxyManagement } from "@/components/admin/proxy-management"
 import { PricingManagement } from "@/components/admin/pricing-management"
@@ -24,6 +26,7 @@ import {
   CreditCard,
   Coins,
   LifeBuoy,
+  LayoutDashboard,
 } from "lucide-react"
 import type { PlatformSettings } from "@/app/admin/platform-actions"
 
@@ -32,101 +35,163 @@ interface AdminDashboardProps {
 }
 
 const triggerClass =
-  "shrink-0 sm:shrink flex-none sm:flex-1 min-w-fit sm:min-w-[105px] gap-1.5 sm:gap-2 py-2 sm:py-2.5 px-3 text-xs font-bold rounded-xl data-[state=active]:bg-[#245BDB] data-[state=active]:text-white transition-all text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white cursor-pointer whitespace-nowrap select-none"
+  "shrink-0 flex items-center gap-1.5 py-1.5 px-2.5 sm:py-2 sm:px-3 text-xs font-semibold sm:font-bold rounded-lg sm:rounded-xl transition-all select-none cursor-pointer border border-slate-200/80 dark:border-[#22252C] bg-slate-100 hover:bg-slate-200 dark:bg-[#121418] dark:hover:bg-[#1A1D24] text-slate-700 dark:text-zinc-300 data-[state=active]:bg-[#245BDB] data-[state=active]:text-white data-[state=active]:border-[#245BDB] dark:data-[state=active]:bg-[#245BDB] dark:data-[state=active]:text-white dark:data-[state=active]:border-[#245BDB] data-[state=active]:hover:bg-[#1d4bb8] dark:data-[state=active]:hover:bg-[#1d4bb8] data-[state=active]:shadow-sm focus-visible:outline-none"
 
 export function AdminDashboard({ platformSettings }: AdminDashboardProps) {
+  const [activeTab, setActiveTab] = useState<string>("analytics")
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const hash = window.location.hash.replace("#", "")
+      const validTabs = [
+        "analytics",
+        "proxies",
+        "pricing",
+        "orders",
+        "payments",
+        "ltc",
+        "tickets",
+        "users",
+        "emails",
+        "support",
+        "platform",
+      ]
+      if (hash && validTabs.includes(hash)) {
+        setActiveTab(hash)
+        return
+      }
+      const saved = localStorage.getItem("bambi_admin_tab")
+      if (saved && validTabs.includes(saved)) {
+        setActiveTab(saved)
+      }
+    }
+  }, [])
+
+  const handleTabChange = (val: string) => {
+    setActiveTab(val)
+    try {
+      localStorage.setItem("bambi_admin_tab", val)
+      if (typeof window !== "undefined") {
+        window.history.replaceState(null, "", `#${val}`)
+      }
+    } catch {}
+  }
+
   return (
-    <Tabs defaultValue="analytics" className="w-full">
-      <TabsList className="flex items-center lg:flex-wrap overflow-x-auto no-scrollbar scrollbar-none h-auto w-full justify-start gap-1 bg-white dark:bg-black border border-slate-200 dark:border-[#181D29] p-1.5 rounded-2xl mb-6 sm:mb-8">
-        <TabsTrigger value="analytics" className={triggerClass}>
-          <BarChart3 className="h-4 w-4" />
-          <span>Analytics</span>
-        </TabsTrigger>
-        <TabsTrigger value="proxies" className={triggerClass}>
-          <Server className="h-4 w-4" />
-          <span>Proxies</span>
-        </TabsTrigger>
-        <TabsTrigger value="pricing" className={triggerClass}>
-          <DollarSign className="h-4 w-4" />
-          <span>Pricing</span>
-        </TabsTrigger>
-        <TabsTrigger value="orders" className={triggerClass}>
-          <Receipt className="h-4 w-4" />
-          <span>Orders</span>
-        </TabsTrigger>
-        <TabsTrigger value="payments" className={triggerClass}>
-          <CreditCard className="h-4 w-4" />
-          <span>M-Pesa</span>
-        </TabsTrigger>
-        <TabsTrigger value="ltc" className={triggerClass}>
-          <Coins className="h-4 w-4" />
-          <span>LTC Crypto</span>
-        </TabsTrigger>
-        <TabsTrigger value="tickets" className={triggerClass}>
-          <LifeBuoy className="h-4 w-4" />
-          <span>Tickets</span>
-        </TabsTrigger>
-        <TabsTrigger value="users" className={triggerClass}>
-          <Users className="h-4 w-4" />
-          <span>Users</span>
-        </TabsTrigger>
-        <TabsTrigger value="emails" className={triggerClass}>
-          <Mail className="h-4 w-4" />
-          <span>Emails</span>
-        </TabsTrigger>
-        <TabsTrigger value="support" className={triggerClass}>
-          <MessageCircle className="h-4 w-4" />
-          <span>Contacts</span>
-        </TabsTrigger>
-        <TabsTrigger value="platform" className={triggerClass}>
-          <Settings className="h-4 w-4" />
-          <span>Settings</span>
-        </TabsTrigger>
-      </TabsList>
+    <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full gap-0">
+      {/* Sticky Admin Sub-Navigation attached directly below the fixed header */}
+      <div className="sticky top-16 z-30 w-full bg-white/95 dark:bg-black/95 backdrop-blur-md border-b border-slate-200 dark:border-[#22252B] px-3 sm:px-5 md:px-6 py-2 sm:py-2.5 transition-colors">
+        <TabsList className="flex flex-wrap items-center gap-1.5 sm:gap-2 h-auto w-full bg-transparent p-0 border-0 justify-start">
+          <TabsTrigger value="analytics" className={triggerClass}>
+            <BarChart3 className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+            <span>Analytics</span>
+          </TabsTrigger>
+          <TabsTrigger value="proxies" className={triggerClass}>
+            <Server className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+            <span>Proxies</span>
+          </TabsTrigger>
+          <TabsTrigger value="pricing" className={triggerClass}>
+            <DollarSign className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+            <span>Pricing</span>
+          </TabsTrigger>
+          <TabsTrigger value="orders" className={triggerClass}>
+            <Receipt className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+            <span>Orders</span>
+          </TabsTrigger>
+          <TabsTrigger value="payments" className={triggerClass}>
+            <CreditCard className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+            <span>M-Pesa</span>
+          </TabsTrigger>
+          <TabsTrigger value="ltc" className={triggerClass}>
+            <Coins className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+            <span>LTC Crypto</span>
+          </TabsTrigger>
+          <TabsTrigger value="tickets" className={triggerClass}>
+            <LifeBuoy className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+            <span>Tickets</span>
+          </TabsTrigger>
+          <TabsTrigger value="users" className={triggerClass}>
+            <Users className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+            <span>Users</span>
+          </TabsTrigger>
+          <TabsTrigger value="emails" className={triggerClass}>
+            <Mail className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+            <span>Emails</span>
+          </TabsTrigger>
+          <TabsTrigger value="support" className={triggerClass}>
+            <MessageCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+            <span>Contacts</span>
+          </TabsTrigger>
+          <TabsTrigger value="platform" className={triggerClass}>
+            <Settings className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+            <span>Settings</span>
+          </TabsTrigger>
+        </TabsList>
+      </div>
 
-      <TabsContent value="analytics" className="mt-6">
-        <Analytics />
-      </TabsContent>
+      <main className="w-full px-3 sm:px-5 md:px-6 pt-5 sm:pt-6 pb-12 transition-all">
+        <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+          <div>
+            <h1 className="font-sans font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white tracking-tight">
+              Bambi Proxy — Admin Console
+            </h1>
+            <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
+              Manage Residential & Static ISP inventory, pricing, M-Pesa & Litecoin payments, tickets, and platform controls.
+            </p>
+          </div>
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center justify-center gap-2 border border-slate-300 dark:border-[#181D29] bg-white dark:bg-black hover:bg-slate-100 dark:hover:bg-zinc-900 text-slate-700 dark:text-zinc-300 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors w-fit shrink-0 cursor-pointer"
+          >
+            <LayoutDashboard className="h-4 w-4" />
+            <span>Customer Workspace</span>
+          </Link>
+        </div>
 
-      <TabsContent value="proxies" className="mt-6">
-        <ProxyManagement />
-      </TabsContent>
+        <TabsContent value="analytics" className="mt-0 focus-visible:outline-none">
+          <Analytics />
+        </TabsContent>
 
-      <TabsContent value="pricing" className="mt-6">
-        <PricingManagement />
-      </TabsContent>
+        <TabsContent value="proxies" className="mt-0 focus-visible:outline-none">
+          <ProxyManagement />
+        </TabsContent>
 
-      <TabsContent value="orders" className="mt-6">
-        <OrderManagement />
-      </TabsContent>
+        <TabsContent value="pricing" className="mt-0 focus-visible:outline-none">
+          <PricingManagement />
+        </TabsContent>
 
-      <TabsContent value="payments" className="mt-6">
-        <PaymentManagement />
-      </TabsContent>
+        <TabsContent value="orders" className="mt-0 focus-visible:outline-none">
+          <OrderManagement />
+        </TabsContent>
 
-      <TabsContent value="ltc" className="mt-6">
-        <LtcManagement />
-      </TabsContent>
+        <TabsContent value="payments" className="mt-0 focus-visible:outline-none">
+          <PaymentManagement />
+        </TabsContent>
 
-      <TabsContent value="tickets" className="mt-6">
-        <TicketManagement />
-      </TabsContent>
+        <TabsContent value="ltc" className="mt-0 focus-visible:outline-none">
+          <LtcManagement />
+        </TabsContent>
 
-      <TabsContent value="users" className="mt-6">
-        <UserManagement />
-      </TabsContent>
+        <TabsContent value="tickets" className="mt-0 focus-visible:outline-none">
+          <TicketManagement />
+        </TabsContent>
 
-      <TabsContent value="emails" className="mt-6">
-        <EmailManagement />
-      </TabsContent>
+        <TabsContent value="users" className="mt-0 focus-visible:outline-none">
+          <UserManagement />
+        </TabsContent>
 
-      <TabsContent value="support" className="mt-6">
-        <SupportSettings />
-      </TabsContent>
+        <TabsContent value="emails" className="mt-0 focus-visible:outline-none">
+          <EmailManagement />
+        </TabsContent>
 
-      <TabsContent value="platform" className="mt-6">
-        <PlatformSettingsForm initialSettings={platformSettings} />
-      </TabsContent>
+        <TabsContent value="support" className="mt-0 focus-visible:outline-none">
+          <SupportSettings />
+        </TabsContent>
+
+        <TabsContent value="platform" className="mt-0 focus-visible:outline-none">
+          <PlatformSettingsForm initialSettings={platformSettings} />
+        </TabsContent>
+      </main>
     </Tabs>
   )
 }
