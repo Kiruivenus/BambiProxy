@@ -84,7 +84,41 @@ export function Analytics() {
 
     return (
         <div className="space-y-4 sm:space-y-6">
-            {/* Horizontal Card 1: User Registrations (Total, Today, This Week) */}
+            {/* Top Metrics Row: Proxies Sold Today, Profit Today, Lifetime Profit */}
+            <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+                <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 pb-2">
+                        <CardTitle className="text-xs sm:text-sm font-medium">Proxies Sold Today</CardTitle>
+                        <ShoppingCart className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent className="p-4 pt-0">
+                        <div className="text-xl sm:text-2xl font-bold">{data.summary.proxiesSoldToday}</div>
+                        <p className="text-[11px] sm:text-xs text-muted-foreground">Completed paid orders today</p>
+                    </CardContent>
+                </Card>
+                <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 pb-2">
+                        <CardTitle className="text-xs sm:text-sm font-medium">Profit Today</CardTitle>
+                        <DollarSign className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent className="p-4 pt-0">
+                        <div className="text-xl sm:text-2xl font-bold">KES {data.summary.revenueToday.toLocaleString()}</div>
+                        <p className="text-[11px] sm:text-xs text-muted-foreground">Combined proxy & email revenue</p>
+                    </CardContent>
+                </Card>
+                <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black sm:col-span-2 lg:col-span-1">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 pb-2">
+                        <CardTitle className="text-xs sm:text-sm font-medium">Total Lifetime Profit</CardTitle>
+                        <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent className="p-4 pt-0">
+                        <div className="text-xl sm:text-2xl font-bold">KES {data.summary.totalRevenue.toLocaleString()}</div>
+                        <p className="text-[11px] sm:text-xs text-muted-foreground">Total platform revenue</p>
+                    </CardContent>
+                </Card>
+            </div>
+
+            {/* Horizontal Card 1: User Registrations (Total, Today, This Week) - Placed below top cards */}
             <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black overflow-hidden shadow-sm">
                 <div className="px-4 py-3 sm:px-6 sm:py-3.5 border-b border-slate-100 dark:border-[#181D29] flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -142,7 +176,7 @@ export function Analytics() {
                 </div>
             </Card>
 
-            {/* Horizontal Card 2: Order Activity (Total Orders Made, Today's Orders, This Week's Orders) */}
+            {/* Horizontal Card 2: Order Activity (Total Orders Made, Today's Orders, This Week's Orders) - Placed below top cards */}
             <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black overflow-hidden shadow-sm">
                 <div className="px-4 py-3 sm:px-6 sm:py-3.5 border-b border-slate-100 dark:border-[#181D29] flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -200,41 +234,7 @@ export function Analytics() {
                 </div>
             </Card>
 
-            {/* Existing Revenue Metrics Row */}
-            <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-                <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 pb-2">
-                        <CardTitle className="text-xs sm:text-sm font-medium">Proxies Sold Today</CardTitle>
-                        <ShoppingCart className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent className="p-4 pt-0">
-                        <div className="text-xl sm:text-2xl font-bold">{data.summary.proxiesSoldToday}</div>
-                        <p className="text-[11px] sm:text-xs text-muted-foreground">Completed paid orders today</p>
-                    </CardContent>
-                </Card>
-                <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 pb-2">
-                        <CardTitle className="text-xs sm:text-sm font-medium">Profit Today</CardTitle>
-                        <DollarSign className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent className="p-4 pt-0">
-                        <div className="text-xl sm:text-2xl font-bold">KES {data.summary.revenueToday.toLocaleString()}</div>
-                        <p className="text-[11px] sm:text-xs text-muted-foreground">Combined proxy & email revenue</p>
-                    </CardContent>
-                </Card>
-                <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black sm:col-span-2 lg:col-span-1">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 pb-2">
-                        <CardTitle className="text-xs sm:text-sm font-medium">Total Lifetime Profit</CardTitle>
-                        <TrendingUp className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent className="p-4 pt-0">
-                        <div className="text-xl sm:text-2xl font-bold">KES {data.summary.totalRevenue.toLocaleString()}</div>
-                        <p className="text-[11px] sm:text-xs text-muted-foreground">Total platform revenue</p>
-                    </CardContent>
-                </Card>
-            </div>
-
-            {/* Sales Trend & Top Selling Areas */}
+            {/* Sales Trend & Top Selling Areas Charts */}
             <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2">
                 <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
                     <CardHeader className="p-4 sm:p-6 pb-2">
