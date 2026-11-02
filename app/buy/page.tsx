@@ -41,7 +41,9 @@ export default async function BuyPage(props: BuyPageProps) {
 
   // Handle promise searchParams in Next.js 15+ safely
   const resolvedParams = props.searchParams instanceof Promise ? await props.searchParams : props.searchParams || {}
-  const initialCategory: ProxyCategory = normalizeProxyCategory(resolvedParams.category)
+  const initialCategory: ProxyCategory = resolvedParams.category
+    ? normalizeProxyCategory(resolvedParams.category)
+    : "fb_marketplace"
   const initialCountry = resolvedParams.country || ""
 
   const pricingDocs = await db.collection<Pricing>("pricing").find({ isEnabled: { $ne: false } }).toArray()

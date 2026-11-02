@@ -60,7 +60,7 @@ const MpesaWhiteIcon = () => (
 export function ProxyPurchaseForm({
   pricing,
   userId,
-  initialCategory = "residential",
+  initialCategory = "fb_marketplace",
   initialCountry = "",
   ltcAddress = "",
   kesToUsdRate = 130,
@@ -125,6 +125,49 @@ export function ProxyPurchaseForm({
       setPaymentMethod("mpesa")
     }
   }, [balance, totalPrice, balanceLoading, manualOverride])
+
+  // Helper to switch category and persist in localStorage + URL for refresh preservation
+  const handleCategorySelect = (newCat: ProxyCategory) => {
+    setCategory(newCat)
+    try {
+      localStorage.setItem("bambi_proxy_category", newCat)
+      const url = new URL(window.location.href)
+      url.searchParams.set("category", newCat)
+      window.history.replaceState(null, "", url.toString())
+    } catch {}
+  }
+
+  // Restore previous category on page refresh / initial load
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search)
+      const catParam = params.get("category")
+      if (catParam === "fb_marketplace" || catParam === "residential" || catParam === "static_isp") {
+        setCategory(catParam)
+        try {
+          localStorage.setItem("bambi_proxy_category", catParam)
+        } catch {}
+      } else {
+        try {
+          const saved = localStorage.getItem("bambi_proxy_category") as ProxyCategory | null
+          if (saved === "fb_marketplace" || saved === "residential" || saved === "static_isp") {
+            setCategory(saved)
+            const url = new URL(window.location.href)
+            url.searchParams.set("category", saved)
+            window.history.replaceState(null, "", url.toString())
+          } else {
+            // First time visit without saved category: default to fb_marketplace
+            setCategory("fb_marketplace")
+            const url = new URL(window.location.href)
+            url.searchParams.set("category", "fb_marketplace")
+            window.history.replaceState(null, "", url.toString())
+          }
+        } catch {
+          setCategory("fb_marketplace")
+        }
+      }
+    }
+  }, [])
 
   // Reset country when category changes if country isn't in new category
   useEffect(() => {
@@ -349,7 +392,7 @@ export function ProxyPurchaseForm({
               {/* Option 1: Facebook Marketplace */}
               <button
                 type="button"
-                onClick={() => setCategory("fb_marketplace")}
+                onClick={() => handleCategorySelect("fb_marketplace")}
                 className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${
                   category === "fb_marketplace"
                     ? categoryDetails.fb_marketplace.activeRing
@@ -377,7 +420,7 @@ export function ProxyPurchaseForm({
               {/* Option 2: Premium Residential */}
               <button
                 type="button"
-                onClick={() => setCategory("residential")}
+                onClick={() => handleCategorySelect("residential")}
                 className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${
                   category === "residential"
                     ? categoryDetails.residential.activeRing
@@ -405,7 +448,7 @@ export function ProxyPurchaseForm({
               {/* Option 3: Static ISP */}
               <button
                 type="button"
-                onClick={() => setCategory("static_isp")}
+                onClick={() => handleCategorySelect("static_isp")}
                 className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${
                   category === "static_isp"
                     ? categoryDetails.static_isp.activeRing
@@ -471,7 +514,7 @@ export function ProxyPurchaseForm({
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => setCategory("residential")}
+                  onClick={() => handleCategorySelect("residential")}
                   className="h-8 text-xs font-bold border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20"
                 >
                   Switch to Premium Residential Proxies &rarr;
