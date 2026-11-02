@@ -11,6 +11,12 @@ interface SendEmailOptions {
   text?: string
 }
 
+export interface SendEmailResult {
+  success: boolean
+  messageId?: string
+  error?: string
+}
+
 /**
  * Converts HTML content into clean plain text for spam-free multipart/alternative delivery.
  */
@@ -34,15 +40,21 @@ function htmlToPlainText(html: string): string {
     .trim()
 }
 
-export async function sendEmail({ to, subject, html, text }: SendEmailOptions): Promise<boolean> {
-  // 1. Fetch environment variables (primary source of truth)
+/**
+ * Sends transactional email using Resend REST API (fastest, most reliable)
+ * with automatic fallback to Nodemailer SMTP.
+ */
+export async function sendEmailDetailed({ to, subject, html, text }: SendEmailOptions): Promise<SendEmailResult> {
+  // 1. Fetch environment variables
   const envHost = process.env.SMTP_HOST
   const envPort = process.env.SMTP_PORT ? Number(process.env.SMTP_PORT) : undefined
-  const envUser = process.env.SMTP_USER || process.env.GMAIL_USER
-  const envPass = process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD
-  const envSender = process.env.SMTP_SENDER || process.env.SMTP_FROM
+  const envUser = process.env.SMTP_USER
+  const envPass = process.env.SMTP_PASS
+  const envSender = process.env.SMTP_SENDER
+  const envApiKey = process.env.RESEND_API_KEY
+  const envCompanyName = process.env.COMPANY_NAME
 
-  // 2. Fallback to database website_settings if any variable is missing
+  // 2. Fetch database website_settings
   let smtpSettings: any = null
   try {
     const db = await getDb()
@@ -51,27 +63,92 @@ export async function sendEmail({ to, subject, html, text }: SendEmailOptions): 
     console.error("Failed to fetch SMTP settings from DB:", e)
   }
 
-  // Use Truehost credentials as defaults
-  const host = envHost || smtpSettings?.smtpHost || "das131.truehost.cloud"
+  // Resolve configuration
+  const host = (envHost || smtpSettings?.smtpHost || "smtp.resend.com").trim()
   const port = envPort || (smtpSettings?.smtpPort ? Number(smtpSettings.smtpPort) : 465)
-  const user = envUser || smtpSettings?.smtpUser || "notifications@bambiproxy.com"
-  const pass = envPass || smtpSettings?.smtpPass || ""
-  const sender = envSender || smtpSettings?.smtpSender || user || "notifications@bambiproxy.com"
-  const companyName = process.env.COMPANY_NAME || smtpSettings?.companyName || "Bambi Proxy"
+  const user = (envUser || smtpSettings?.smtpUser || "resend").trim()
+  const pass = (envPass || smtpSettings?.smtpPass || "").trim()
+  const sender = (envSender || smtpSettings?.smtpSender || "notifications@bambiproxy.com").trim()
+  const companyName = (envCompanyName || smtpSettings?.companyName || "Bambi Proxy").trim()
   const isSecure = port === 465 || process.env.SMTP_SECURE === "true"
 
-  // 3. Fallback to debug log if password is fully missing
-  if (!pass) {
-    console.warn("\n=========================================")
-    console.warn(`[SMTP WARNING] SMTP_PASS is missing in .env for user "${user}".`)
-    console.warn("Please add your Truehost email password in .env (SMTP_PASS=...) to send live emails.")
-    console.warn(`To: ${to}`)
-    console.warn(`Subject: ${subject}`)
-    console.warn("=========================================\n")
-    return false
+  const plainTextBody = text || htmlToPlainText(html)
+
+  // Resend API key resolution
+  const resendApiKey = (
+    envApiKey ||
+    (pass.startsWith("re_") ? pass : "") ||
+    (smtpSettings?.resendApiKey || "")
+  ).trim()
+
+  const isResend =
+    host.toLowerCase().includes("resend.com") ||
+    user.toLowerCase() === "resend" ||
+    resendApiKey.startsWith("re_")
+
+  // -------------------------------------------------------------
+  // STRATEGY 1: DIRECT RESEND REST API
+  // -------------------------------------------------------------
+  if (isResend && resendApiKey) {
+    try {
+      console.log(`[RESEND API] Sending email to ${to} from "${companyName} <${sender}>"...`)
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: `"${companyName}" <${sender}>`,
+          to: [to],
+          reply_to: sender,
+          subject: subject,
+          html: html,
+          text: plainTextBody,
+        }),
+      })
+
+      const data = await res.json().catch(() => ({}))
+
+      if (res.ok && data?.id) {
+        console.log(`[RESEND API SUCCESS] Email delivered to ${to} (Message-ID: ${data.id})`)
+        return { success: true, messageId: data.id }
+      }
+
+      const errorMessage = data?.message || `HTTP ${res.status} error from Resend`
+      console.error(`[RESEND API ERROR] ${errorMessage}`)
+
+      if (errorMessage.includes("not authorized to send emails from")) {
+        console.error(
+          `\n============================================================\n` +
+          `[RESEND AUTHORIZATION ERROR]\n` +
+          `Your Resend API key is not authorized to send from "${sender}".\n` +
+          `To fix this:\n` +
+          `1. Open https://resend.com/api-keys\n` +
+          `2. Create an API key with "Full access" (or permission for domain "${sender.split("@")[1]}").\n` +
+          `3. Save the new API key in .env (RESEND_API_KEY=...) or Admin Console Settings.\n` +
+          `============================================================\n`
+        )
+      }
+
+      // If Resend API explicitly failed with 403 or 401 or 422, return error directly
+      if (res.status === 403 || res.status === 401 || res.status === 422) {
+        return { success: false, error: errorMessage }
+      }
+    } catch (apiErr: any) {
+      console.warn(`[RESEND API EXCEPTION] ${apiErr?.message}. Falling back to SMTP relay...`)
+    }
   }
 
-  // 4. Create transporter with Truehost SSL/TLS settings
+  // -------------------------------------------------------------
+  // STRATEGY 2: NODEMAILER SMTP (Resend SMTP or Traditional SMTP)
+  // -------------------------------------------------------------
+  if (!pass) {
+    const errorMsg = `No SMTP password or Resend API key configured for sender "${sender}".`
+    console.warn(`\n[EMAIL WARNING] ${errorMsg}\n`)
+    return { success: false, error: errorMsg }
+  }
+
   try {
     const dynamicTransporter = nodemailer.createTransport({
       host,
@@ -82,14 +159,13 @@ export async function sendEmail({ to, subject, html, text }: SendEmailOptions): 
         pass,
       },
       tls: {
-        rejectUnauthorized: false, // Ensures reliable SSL handshaking on cPanel/Truehost mail servers
+        rejectUnauthorized: false,
       },
       connectionTimeout: 12000,
       greetingTimeout: 10000,
       socketTimeout: 15000,
     })
 
-    // Inline CID logo attachment so the logo loads instantly without requiring users to click "show images"
     const logoPath = path.join(process.cwd(), "public", "email-logo.png")
     const hasLogo = fs.existsSync(logoPath)
 
@@ -104,11 +180,8 @@ export async function sendEmail({ to, subject, html, text }: SendEmailOptions): 
         ]
       : []
 
-    // Aligned sender domain for RFC 5322 Message-ID to ensure maximum spam-free deliverability
     const senderDomain = sender.includes("@") ? sender.split("@")[1] : "bambiproxy.com"
     const messageId = `<${Date.now()}.${crypto.randomBytes(6).toString("hex")}@${senderDomain}>`
-
-    const plainTextBody = text || htmlToPlainText(html)
 
     const mailOptions: nodemailer.SendMailOptions = {
       from: `"${companyName}" <${sender}>`,
@@ -130,11 +203,20 @@ export async function sendEmail({ to, subject, html, text }: SendEmailOptions): 
 
     const info = await dynamicTransporter.sendMail(mailOptions)
     console.log(`[SMTP SUCCESS] Email sent to ${to} (Message-ID: ${info.messageId})`)
-    return true
+    return { success: true, messageId: info.messageId }
   } catch (error: any) {
-    console.error(`[SMTP ERROR] Failed to send email to ${to}:`, error?.message || error)
-    return false
+    const errorMsg = error?.message || String(error)
+    console.error(`[SMTP ERROR] Failed to send email to ${to}:`, errorMsg)
+    return { success: false, error: errorMsg }
   }
+}
+
+/**
+ * Convenience wrapper returning boolean for backward compatibility across all existing endpoints.
+ */
+export async function sendEmail(options: SendEmailOptions): Promise<boolean> {
+  const result = await sendEmailDetailed(options)
+  return result.success
 }
 
 export function getStyledEmailTemplate(
@@ -190,13 +272,6 @@ export function getStyledEmailTemplate(
       max-width: 170px;
       width: 170px;
       height: auto;
-    }
-    .brand-fallback {
-      font-size: 20px;
-      font-weight: 800;
-      color: #FFFFFF;
-      letter-spacing: -0.5px;
-      margin-top: 4px;
     }
     .content {
       padding: 32px 28px 24px 28px;
@@ -262,8 +337,8 @@ export function getStyledEmailTemplate(
   <div class="wrapper">
     <div class="card">
       <div class="header-banner">
-        <!-- Embedded CID logo renders immediately without remote image blocking -->
-        <img src="cid:bambi-logo" alt="${companyName}" class="logo-img" />
+        <!-- Remote absolute CDN URL with fallback to ensure instantaneous image rendering -->
+        <img src="https://www.bambiproxy.com/email-logo.png" alt="${companyName}" class="logo-img" style="display: block; margin: 0 auto; max-width: 170px; width: 170px; height: auto;" />
       </div>
       <div class="content">
         ${content}

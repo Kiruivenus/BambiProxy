@@ -5,7 +5,11 @@ import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { updatePlatformSettings, type PlatformSettings } from "@/app/admin/platform-actions"
+import {
+  updatePlatformSettings,
+  sendTestEmailAction,
+  type PlatformSettings,
+} from "@/app/admin/platform-actions"
 import { useToast } from "@/components/ui/use-toast"
 import {
   ShieldAlert,
@@ -18,6 +22,10 @@ import {
   MessageCircle,
   Coins,
   Send,
+  Eye,
+  EyeOff,
+  KeyRound,
+  CheckCircle2,
 } from "lucide-react"
 
 interface PlatformSettingsFormProps {
@@ -45,6 +53,20 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
   const [savingWhatsapp, setSavingWhatsapp] = useState(false)
   const [showWhatsapp, setShowWhatsapp] = useState(initialSettings.showWhatsappModal || false)
   const [whatsappUrl, setWhatsappUrl] = useState(initialSettings.whatsappGroupUrl || "")
+
+  // Email / Resend settings state
+  const [savingEmail, setSavingEmail] = useState(false)
+  const [showApiKey, setShowApiKey] = useState(false)
+  const [resendApiKey, setResendApiKey] = useState(
+    initialSettings.resendApiKey || initialSettings.smtpPass || ""
+  )
+  const [smtpSender, setSmtpSender] = useState(
+    initialSettings.smtpSender || "notifications@bambiproxy.com"
+  )
+  const [smtpHost, setSmtpHost] = useState(initialSettings.smtpHost || "smtp.resend.com")
+  const [smtpPort, setSmtpPort] = useState(initialSettings.smtpPort || 465)
+  const [testingEmail, setTestingEmail] = useState(false)
+  const [testEmailAddress, setTestEmailAddress] = useState("patrickkirui413@gmail.com")
 
   const handleToggle = async (key: keyof PlatformSettings, value: boolean) => {
     const prev = settings[key]
@@ -132,7 +154,6 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
     }
   }
 
-
   const handleSaveWhatsapp = async () => {
     setSavingWhatsapp(true)
     try {
@@ -154,6 +175,71 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
       toast({ variant: "destructive", title: "Error", description: "Failed to save WhatsApp settings." })
     } finally {
       setSavingWhatsapp(false)
+    }
+  }
+
+  const handleSaveEmail = async () => {
+    setSavingEmail(true)
+    try {
+      const cleanKey = resendApiKey.trim()
+      const cleanSender = smtpSender.trim() || "notifications@bambiproxy.com"
+      const result = await updatePlatformSettings({
+        resendApiKey: cleanKey,
+        smtpPass: cleanKey,
+        smtpSender: cleanSender,
+        smtpHost: smtpHost.trim() || "smtp.resend.com",
+        smtpPort: Number(smtpPort) || 465,
+        smtpUser: "resend",
+      })
+      if (result.success) {
+        setSettings((s) => ({
+          ...s,
+          resendApiKey: cleanKey,
+          smtpPass: cleanKey,
+          smtpSender: cleanSender,
+          smtpHost: smtpHost.trim() || "smtp.resend.com",
+          smtpPort: Number(smtpPort) || 465,
+          smtpUser: "resend",
+        }))
+        toast({ title: "Email Settings Saved", description: result.message })
+      } else {
+        toast({ variant: "destructive", title: "Error", description: result.error })
+      }
+    } catch {
+      toast({ variant: "destructive", title: "Error", description: "Failed to save email settings." })
+    } finally {
+      setSavingEmail(false)
+    }
+  }
+
+  const handleSendTestEmail = async () => {
+    if (!testEmailAddress.trim()) {
+      toast({ variant: "destructive", title: "Email Required", description: "Please enter a test recipient email address." })
+      return
+    }
+    setTestingEmail(true)
+    try {
+      const res = await sendTestEmailAction(testEmailAddress.trim())
+      if (res.success) {
+        toast({
+          title: "Test Email Sent Successfully!",
+          description: res.message || `Verification test email delivered to ${testEmailAddress}.`,
+        })
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Delivery Failed",
+          description: res.error || "Failed to send test email.",
+        })
+      }
+    } catch (err: any) {
+      toast({
+        variant: "destructive",
+        title: "Test Error",
+        description: err.message || "Failed to trigger test email.",
+      })
+    } finally {
+      setTestingEmail(false)
     }
   }
 
@@ -197,6 +283,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
 
   return (
     <div className="space-y-6">
+      {/* Row 1: Platform Controls & Branding */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Card 1: Platform Toggles */}
         <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-4 sm:p-6 md:p-8">
@@ -330,7 +417,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
         </div>
       </div>
 
-      {/* Card 3: Litecoin (LTC) & Currency Settings + Telegram Notifications */}
+      {/* Row 2: Litecoin (LTC) & Telegram */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-4 sm:p-6 md:p-8">
           <div className="border-b border-slate-100 dark:border-[#181D29] pb-4 mb-6">
@@ -467,59 +554,190 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
         </div>
       </div>
 
-      {/* Card 4: WhatsApp Modal Settings */}
-      <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-4 sm:p-6 md:p-8">
-        <div className="border-b border-slate-100 dark:border-[#181D29] pb-4 mb-6">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <MessageCircle className="h-5 w-5 text-emerald-500" />
-            Community Announcement Modal
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
-            Optionally display an invitation modal inside the customer workspace for community stock updates.
-          </p>
-        </div>
+      {/* Row 3: Resend Email Configuration & Community Modal */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Card 5: Resend Email & Verification Codes */}
+        <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-4 sm:p-6 md:p-8">
+          <div className="border-b border-slate-100 dark:border-[#181D29] pb-4 mb-6">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <Mail className="h-5 w-5 text-[#245BDB]" />
+              Resend Email & Verification Codes
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+              Send registration verification codes, password resets, 2FA logins, and deposit receipts via Resend.
+            </p>
+          </div>
 
-        <div className="space-y-6">
-          <div className="flex items-center justify-between gap-4 p-4 rounded-xl border bg-slate-50 dark:bg-black border-slate-100 dark:border-[#181D29]">
-            <div className="flex flex-col">
-              <Label htmlFor="showWhatsapp" className="text-sm font-bold text-slate-800 dark:text-zinc-200 cursor-pointer">
-                Enable Community Modal
-              </Label>
-              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-                Show the popup invitation to users in their dashboard.
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="resendApiKey" className="text-sm font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-1.5">
+                  <KeyRound className="h-4 w-4 text-slate-400" />
+                  Resend API Key
+                </Label>
+                <button
+                  type="button"
+                  onClick={() => setShowApiKey(!showApiKey)}
+                  className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center gap-1 cursor-pointer"
+                >
+                  {showApiKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                  {showApiKey ? "Hide" : "Show"}
+                </button>
+              </div>
+              <Input
+                id="resendApiKey"
+                type={showApiKey ? "text" : "password"}
+                value={resendApiKey}
+                onChange={(e) => setResendApiKey(e.target.value)}
+                placeholder="re_..."
+                className="h-11 font-mono text-xs bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
+              />
+              <p className="text-[11px] text-slate-500 dark:text-zinc-500">
+                Created at <a href="https://resend.com/api-keys" target="_blank" rel="noreferrer" className="text-[#245BDB] underline">resend.com/api-keys</a> with <strong>Full Access</strong> (or sending permission for bambiproxy.com).
               </p>
             </div>
-            <Switch id="showWhatsapp" checked={showWhatsapp} onCheckedChange={setShowWhatsapp} />
-          </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="whatsappUrl" className="text-sm font-bold text-slate-700 dark:text-zinc-300">
-              Community Group Invite URL
-            </Label>
-            <Input
-              id="whatsappUrl"
-              value={whatsappUrl}
-              onChange={(e) => setWhatsappUrl(e.target.value)}
-              placeholder="https://chat.whatsapp.com/..."
-              className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
-            />
+            <div className="space-y-2">
+              <Label htmlFor="smtpSender" className="text-sm font-bold text-slate-700 dark:text-zinc-300">
+                Sender Email (From Address)
+              </Label>
+              <Input
+                id="smtpSender"
+                value={smtpSender}
+                onChange={(e) => setSmtpSender(e.target.value)}
+                placeholder="notifications@bambiproxy.com"
+                className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4 font-mono text-xs"
+              />
+              <p className="text-[11px] text-slate-500 dark:text-zinc-500">
+                Transactional emails show <strong>Bambi Proxy &lt;{smtpSender || "notifications@bambiproxy.com"}&gt;</strong> as the sender.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs text-slate-500 dark:text-zinc-400">SMTP Host</Label>
+                <Input
+                  value={smtpHost}
+                  onChange={(e) => setSmtpHost(e.target.value)}
+                  placeholder="smtp.resend.com"
+                  className="h-9 text-xs bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-[#181D29] rounded-lg"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs text-slate-500 dark:text-zinc-400">SMTP Port</Label>
+                <Input
+                  type="number"
+                  value={smtpPort}
+                  onChange={(e) => setSmtpPort(Number(e.target.value))}
+                  placeholder="465"
+                  className="h-9 text-xs bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-[#181D29] rounded-lg"
+                />
+              </div>
+            </div>
+
+            <Button
+              onClick={handleSaveEmail}
+              disabled={savingEmail}
+              className="bg-[#245BDB] hover:bg-[#1677FF] text-white font-semibold rounded-xl px-6 h-11 w-full mt-2 cursor-pointer"
+            >
+              {savingEmail ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Saving Email Settings...
+                </>
+              ) : (
+                "Save Email Settings"
+              )}
+            </Button>
+
+            {/* Test Email Section */}
+            <div className="mt-4 pt-4 border-t border-slate-100 dark:border-[#181D29] space-y-3">
+              <Label htmlFor="testEmailAddress" className="text-xs font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-1.5">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                Live Verification Test
+              </Label>
+              <div className="flex gap-2">
+                <Input
+                  id="testEmailAddress"
+                  value={testEmailAddress}
+                  onChange={(e) => setTestEmailAddress(e.target.value)}
+                  placeholder="your-email@example.com"
+                  className="h-10 text-xs bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-3"
+                />
+                <Button
+                  onClick={handleSendTestEmail}
+                  disabled={testingEmail}
+                  variant="outline"
+                  className="h-10 px-4 text-xs font-semibold rounded-xl border-[#245BDB] text-[#245BDB] hover:bg-blue-50 dark:hover:bg-blue-950/30 flex-shrink-0 cursor-pointer"
+                >
+                  {testingEmail ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    "Send Test Email"
+                  )}
+                </Button>
+              </div>
+              <p className="text-[11px] text-slate-500 dark:text-zinc-500">
+                Dispatches a real branded Bambi Proxy verification email to verify that Resend delivers to your inbox.
+              </p>
+            </div>
           </div>
         </div>
 
-        <Button
-          onClick={handleSaveWhatsapp}
-          disabled={savingWhatsapp}
-          className="bg-[#245BDB] hover:bg-[#1677FF] text-white font-semibold rounded-xl px-6 h-11 w-full mt-6 cursor-pointer"
-        >
-          {savingWhatsapp ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Saving Community Settings...
-            </>
-          ) : (
-            "Save Community Settings"
-          )}
-        </Button>
+        {/* Card 6: WhatsApp Modal Settings */}
+        <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-4 sm:p-6 md:p-8">
+          <div className="border-b border-slate-100 dark:border-[#181D29] pb-4 mb-6">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <MessageCircle className="h-5 w-5 text-emerald-500" />
+              Community Announcement Modal
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+              Optionally display an invitation modal inside the customer workspace for community stock updates.
+            </p>
+          </div>
+
+          <div className="space-y-6">
+            <div className="flex items-center justify-between gap-4 p-4 rounded-xl border bg-slate-50 dark:bg-black border-slate-100 dark:border-[#181D29]">
+              <div className="flex flex-col">
+                <Label htmlFor="showWhatsapp" className="text-sm font-bold text-slate-800 dark:text-zinc-200 cursor-pointer">
+                  Enable Community Modal
+                </Label>
+                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                  Show the popup invitation to users in their dashboard.
+                </p>
+              </div>
+              <Switch id="showWhatsapp" checked={showWhatsapp} onCheckedChange={setShowWhatsapp} />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="whatsappUrl" className="text-sm font-bold text-slate-700 dark:text-zinc-300">
+                Community Group Invite URL
+              </Label>
+              <Input
+                id="whatsappUrl"
+                value={whatsappUrl}
+                onChange={(e) => setWhatsappUrl(e.target.value)}
+                placeholder="https://chat.whatsapp.com/..."
+                className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
+              />
+            </div>
+          </div>
+
+          <Button
+            onClick={handleSaveWhatsapp}
+            disabled={savingWhatsapp}
+            className="bg-[#245BDB] hover:bg-[#1677FF] text-white font-semibold rounded-xl px-6 h-11 w-full mt-6 cursor-pointer"
+          >
+            {savingWhatsapp ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Saving Community Settings...
+              </>
+            ) : (
+              "Save Community Settings"
+            )}
+          </Button>
+        </div>
       </div>
     </div>
   )

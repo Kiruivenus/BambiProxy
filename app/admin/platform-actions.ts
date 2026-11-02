@@ -16,6 +16,7 @@ export interface PlatformSettings {
   smtpUser?: string
   smtpPass?: string
   smtpSender?: string
+  resendApiKey?: string
   showWhatsappModal?: boolean
   whatsappGroupUrl?: string
   telegramBotToken?: string
@@ -33,11 +34,12 @@ const DEFAULT_SETTINGS: PlatformSettings = {
   maintenanceMode: false,
   companyName: "Bambi Proxy",
   companyLogoUrl: "/logo-light.png",
-  smtpHost: "",
-  smtpPort: 587,
-  smtpUser: "",
+  smtpHost: "smtp.resend.com",
+  smtpPort: 465,
+  smtpUser: "resend",
   smtpPass: "",
-  smtpSender: "",
+  smtpSender: "notifications@bambiproxy.com",
+  resendApiKey: "",
   showWhatsappModal: false,
   whatsappGroupUrl: "",
   telegramBotToken: "",
@@ -62,6 +64,9 @@ export async function getPlatformSettings(): Promise<PlatformSettings> {
         ? "Bambi Proxy"
         : rawCompanyName
 
+    const smtpPass = doc.smtpPass ?? ""
+    const resendApiKey = doc.resendApiKey || (smtpPass.startsWith("re_") ? smtpPass : "")
+
     return {
       disableProxyPurchase: doc.disableProxyPurchase ?? false,
       disableMpesaDeposits: doc.disableMpesaDeposits ?? false,
@@ -70,11 +75,12 @@ export async function getPlatformSettings(): Promise<PlatformSettings> {
       maintenanceMode: doc.maintenanceMode ?? false,
       companyName: normalizedCompanyName,
       companyLogoUrl: "/logo-light.png",
-      smtpHost: doc.smtpHost ?? "",
-      smtpPort: doc.smtpPort ?? 587,
-      smtpUser: doc.smtpUser ?? "",
-      smtpPass: doc.smtpPass ?? "",
-      smtpSender: doc.smtpSender ?? "",
+      smtpHost: doc.smtpHost ?? "smtp.resend.com",
+      smtpPort: doc.smtpPort ?? 465,
+      smtpUser: doc.smtpUser ?? "resend",
+      smtpPass,
+      smtpSender: doc.smtpSender ?? "notifications@bambiproxy.com",
+      resendApiKey,
       showWhatsappModal: doc.showWhatsappModal ?? false,
       whatsappGroupUrl: doc.whatsappGroupUrl ?? "",
       telegramBotToken: doc.telegramBotToken ?? "",
@@ -93,6 +99,14 @@ export async function updatePlatformSettings(data: Partial<PlatformSettings>) {
     await requireAdmin()
     // Logo is fixed to the built-in horizontal rectangular brand logo and cannot be overridden via admin
     const { companyLogoUrl: _ignoredLogo, ...safeData } = data
+
+    // If resendApiKey is updated, keep smtpPass in sync if it's Resend
+    if (safeData.resendApiKey) {
+      if (!safeData.smtpPass || safeData.smtpPass.startsWith("re_")) {
+        safeData.smtpPass = safeData.resendApiKey
+      }
+    }
+
     const db = await getDb()
     await db.collection("website_settings").updateOne(
       {},
@@ -105,5 +119,43 @@ export async function updatePlatformSettings(data: Partial<PlatformSettings>) {
       return { success: false, error: "You are not authorized to change these settings." }
     }
     return { success: false, error: "Failed to save settings" }
+  }
+}
+
+export async function sendTestEmailAction(targetEmail: string) {
+  try {
+    await requireAdmin()
+    const { sendEmailDetailed, getStyledEmailTemplate } = await import("@/lib/mail")
+    const testCode = Math.floor(100000 + Math.random() * 900000).toString()
+    const content = `
+      <div style="text-align: center; margin-bottom: 18px;">
+        <div style="display: inline-block; width: 48px; height: 48px; line-height: 48px; border-radius: 50%; color: #FFFFFF; font-size: 22px; font-weight: bold; background-color: #245BDB; text-align: center;">✉</div>
+      </div>
+      <h2>Resend Configuration Test</h2>
+      <p>Hi Admin,</p>
+      <p>This verification email confirms that your <strong>Bambi Proxy</strong> email dispatch system is operational and delivering properly via Resend.</p>
+      <div class="code-box">
+        <div class="code">${testCode}</div>
+        <div class="code-subtitle">Sample Verification Code</div>
+      </div>
+      <p style="color: #64748B; font-size: 13px; line-height: 1.5;">Transactional emails (account verification, password reset codes, 2FA logins, and deposit confirmations) will be delivered smoothly to your users.</p>
+    `
+    const html = getStyledEmailTemplate("Resend Email Test", content, "Official Bambi Proxy Notification System", "Bambi Proxy")
+    const result = await sendEmailDetailed({
+      to: targetEmail,
+      subject: `${testCode} is your Bambi Proxy test verification code`,
+      html,
+    })
+
+    if (result.success) {
+      return { success: true, message: `Test email successfully delivered to ${targetEmail}!` }
+    } else {
+      return {
+        success: false,
+        error: result.error || "Email delivery failed. Please verify your Resend API Key permissions."
+      }
+    }
+  } catch (err: any) {
+    return { success: false, error: err.message || "Failed to send test email" }
   }
 }
