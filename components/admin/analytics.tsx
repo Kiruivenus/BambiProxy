@@ -1,10 +1,12 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from "recharts"
 import { DollarSign, ShoppingCart, TrendingUp, Globe, Users, UserCheck, Clock, PackageCheck } from "lucide-react"
 import { PageLoader } from "@/components/ui/infusion-spinner"
+import { useAdminPolling } from "@/lib/use-admin-polling"
+import { SyncIndicator } from "@/components/admin/sync-indicator"
 
 interface AnalyticsData {
     summary: {
@@ -38,27 +40,39 @@ export function Analytics() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
-    useEffect(() => {
-        fetch("/api/admin/analytics")
-            .then(async (res) => {
-                const data = await res.json()
-                if (!res.ok) {
-                    throw new Error(data.error || "Failed to fetch analytics")
-                }
-                return data
-            })
-            .then((data) => {
-                setData(data)
-                setLoading(false)
-            })
-            .catch((err) => {
-                console.error("Analytics fetch error:", err)
+    const fetchAnalytics = useCallback(async (silent = false) => {
+        if (!silent && !data) {
+            setLoading(true)
+        }
+        try {
+            const res = await fetch("/api/admin/analytics")
+            const json = await res.json()
+            if (!res.ok) {
+                throw new Error(json.error || "Failed to fetch analytics")
+            }
+            setData(json)
+            setError(null)
+        } catch (err: any) {
+            console.error("Analytics fetch error:", err)
+            // Only show full error screen if there is no cached data to display
+            if (!data) {
                 setError(err.message)
-                setLoading(false)
-            })
+            }
+        } finally {
+            setLoading(false)
+        }
+    }, [data])
+
+    useEffect(() => {
+        fetchAnalytics(false)
     }, [])
 
-    if (loading) {
+    const { isRefreshing, lastUpdated, refresh } = useAdminPolling(fetchAnalytics, {
+        intervalMs: 20000,
+        enabled: true,
+    })
+
+    if (loading && !data) {
         return (
             <div className="flex h-[350px] items-center justify-center">
                 <PageLoader message="Calculating real-time analytics..." size="md" variant="brand" className="min-h-0 py-0" />
@@ -66,7 +80,7 @@ export function Analytics() {
         )
     }
 
-    if (error) {
+    if (error && !data) {
         return (
             <div className="flex h-[400px] flex-col items-center justify-center gap-4 text-center">
                 <div className="rounded-full bg-destructive/10 p-4">
@@ -84,6 +98,19 @@ export function Analytics() {
 
     return (
         <div className="space-y-4 sm:space-y-6">
+            {/* Header Status Bar with Live Sync Indicator */}
+            <div className="flex items-center justify-between pb-1">
+                <div>
+                    <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Platform Analytics</h2>
+                    <p className="text-xs text-muted-foreground">Live real-time revenue, registration, and order metrics</p>
+                </div>
+                <SyncIndicator
+                    isRefreshing={isRefreshing}
+                    onRefresh={refresh}
+                    lastUpdated={lastUpdated}
+                />
+            </div>
+
             {/* 1. Top Metrics Row: Proxies Sold Today, Profit Today, Lifetime Profit */}
             <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
                 <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">

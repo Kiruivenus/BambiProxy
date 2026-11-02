@@ -57,6 +57,8 @@ import {
 } from "lucide-react"
 import { PageLoader } from "@/components/ui/infusion-spinner"
 import { useToast } from "@/components/ui/use-toast"
+import { useAdminPolling } from "@/lib/use-admin-polling"
+import { SyncIndicator } from "@/components/admin/sync-indicator"
 
 interface User {
   id: string
@@ -127,22 +129,45 @@ export function UserManagement() {
   const [transactions, setTransactions] = useState<any[]>([])
   const [loadingTransactions, setLoadingTransactions] = useState(false)
 
-  useEffect(() => {
-    fetchUsers()
-  }, [])
-
-  const fetchUsers = async () => {
+  const fetchUsers = async (silent = false) => {
+    if (!silent && users.length === 0) {
+      setLoading(true)
+    }
     try {
       const res = await fetch("/api/admin/users")
       const data = await res.json()
       setUsers(data.users || [])
     } catch (error) {
       console.error("Failed to fetch users:", error)
-      toast({ variant: "destructive", title: "Error", description: "Failed to load user accounts." })
+      if (!silent) {
+        toast({ variant: "destructive", title: "Error", description: "Failed to load user accounts." })
+      }
     } finally {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    fetchUsers(false)
+  }, [])
+
+  const isModalOpen =
+    confirmDialog.open ||
+    balanceModal.open ||
+    roleModal.open ||
+    historyModal.open ||
+    actionLoading !== null
+
+  const { isRefreshing, lastUpdated, refresh } = useAdminPolling(
+    async (silent = true) => {
+      await fetchUsers(silent)
+    },
+    {
+      intervalMs: 20000,
+      enabled: true,
+      isPaused: isModalOpen,
+    }
+  )
 
   const fetchTransactions = async (userId: string) => {
     setLoadingTransactions(true)
@@ -347,7 +372,7 @@ export function UserManagement() {
     return current
   }
 
-  if (loading) {
+  if (loading && users.length === 0) {
     return (
       <div className="flex items-center justify-center py-12">
         <PageLoader message="Loading accounts..." size="md" variant="brand" className="min-h-0 py-0" />
@@ -357,6 +382,15 @@ export function UserManagement() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
+      {/* Header with Title and Live Sync */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">User Accounts & Access Management</h2>
+          <p className="text-xs text-muted-foreground">Monitor real-time user balances, roles, suspension statuses, and transaction histories</p>
+        </div>
+        <SyncIndicator isRefreshing={isRefreshing} onRefresh={refresh} lastUpdated={lastUpdated} />
+      </div>
+
       {/* 5-Card High-Level Overview */}
       <div className="grid gap-2.5 sm:gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
         <Card

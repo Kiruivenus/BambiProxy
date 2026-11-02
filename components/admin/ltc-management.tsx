@@ -9,6 +9,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { PageLoader } from "@/components/ui/infusion-spinner"
 import { Loader2, CheckCircle2, XCircle, Coins, ExternalLink, RefreshCw } from "lucide-react"
 import { useToast } from "@/components/ui/use-toast"
+import { useAdminPolling } from "@/lib/use-admin-polling"
+import { SyncIndicator } from "@/components/admin/sync-indicator"
 
 interface LtcItem {
   id: string
@@ -32,12 +34,10 @@ export function LtcManagement() {
   const [processingId, setProcessingId] = useState<string | null>(null)
   const [notesMap, setNotesMap] = useState<Record<string, string>>({})
 
-  useEffect(() => {
-    fetchPayments()
-  }, [])
-
-  const fetchPayments = async () => {
-    setLoading(true)
+  const fetchPayments = async (silent = false) => {
+    if (!silent && payments.length === 0) {
+      setLoading(true)
+    }
     try {
       const res = await fetch("/api/admin/ltc")
       const data = await res.json()
@@ -53,6 +53,21 @@ export function LtcManagement() {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    fetchPayments(false)
+  }, [])
+
+  const { isRefreshing, lastUpdated, refresh } = useAdminPolling(
+    async (silent = true) => {
+      await fetchPayments(silent)
+    },
+    {
+      intervalMs: 15000,
+      enabled: true,
+      isPaused: processingId !== null,
+    }
+  )
 
   const handleReview = async (paymentId: string, action: "approve" | "reject") => {
     setProcessingId(paymentId)
@@ -103,10 +118,7 @@ export function LtcManagement() {
             Verify Litecoin blockchain transaction hashes before crediting customer wallets.
           </CardDescription>
         </div>
-        <Button variant="outline" size="sm" onClick={fetchPayments} className="gap-1.5 text-xs">
-          <RefreshCw className="h-3.5 w-3.5" />
-          Refresh
-        </Button>
+        <SyncIndicator isRefreshing={isRefreshing} onRefresh={refresh} lastUpdated={lastUpdated} />
       </CardHeader>
       <CardContent className="p-0 sm:p-6">
         {loading ? (

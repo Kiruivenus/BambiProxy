@@ -27,6 +27,8 @@ import { Loader2, Plus, Trash2, Mail, Edit2 } from "lucide-react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { useToast } from "@/components/ui/use-toast"
+import { useAdminPolling } from "@/lib/use-admin-polling"
+import { SyncIndicator } from "@/components/admin/sync-indicator"
 
 interface EmailDomain {
   _id: string
@@ -75,11 +77,10 @@ export function EmailManagement() {
     domainId: "",
   })
 
-  useEffect(() => {
-    fetchData()
-  }, [])
-
-  const fetchData = async () => {
+  const fetchData = async (silent = false) => {
+    if (!silent && domains.length === 0 && emails.length === 0) {
+      setLoading(true)
+    }
     try {
       const [domainsRes, emailsRes] = await Promise.all([
         fetch("/api/admin/emails/domains"),
@@ -94,13 +95,37 @@ export function EmailManagement() {
 
       setDomains(domainsData.domains || [])
       setEmails(emailsData.emails || [])
+      setError(null)
     } catch (error: any) {
-      console.error("Failed to fetch data:", error)
-      setError(error.message)
+      console.error("Failed to fetch email data:", error)
+      if (!silent) setError(error.message)
     } finally {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    fetchData(false)
+  }, [])
+
+  const isModalOpen =
+    addDomainOpen ||
+    editDomainOpen ||
+    addEmailOpen ||
+    editEmailOpen ||
+    confirmDialog.open ||
+    submitting
+
+  const { isRefreshing, lastUpdated, refresh } = useAdminPolling(
+    async (silent = true) => {
+      await fetchData(silent)
+    },
+    {
+      intervalMs: 25000,
+      enabled: true,
+      isPaused: isModalOpen,
+    }
+  )
 
   const handleAddDomain = async () => {
     setSubmitting(true)
@@ -346,6 +371,14 @@ export function EmailManagement() {
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Email Inventory & Domain Management</h2>
+          <p className="text-xs text-muted-foreground">Manage custom email domains, stock inventory, and account statuses</p>
+        </div>
+        <SyncIndicator isRefreshing={isRefreshing} onRefresh={refresh} lastUpdated={lastUpdated} />
+      </div>
+
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="domains">Email Domains</TabsTrigger>

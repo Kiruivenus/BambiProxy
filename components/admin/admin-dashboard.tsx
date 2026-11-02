@@ -38,6 +38,7 @@ const triggerClass =
 export function AdminDashboard({ platformSettings }: AdminDashboardProps) {
   const [activeTab, setActiveTab] = useState<string>("analytics")
   const [pendingLtcCount, setPendingLtcCount] = useState<number>(0)
+  const [openTicketsCount, setOpenTicketsCount] = useState<number>(0)
 
   const fetchPendingLtc = async () => {
     try {
@@ -56,14 +57,38 @@ export function AdminDashboard({ platformSettings }: AdminDashboardProps) {
     } catch {}
   }
 
+  const fetchOpenTickets = async () => {
+    try {
+      const res = await fetch("/api/admin/tickets")
+      if (res.ok) {
+        const data = await res.json()
+        if (Array.isArray(data.tickets)) {
+          const count = data.tickets.filter(
+            (t: any) => t.status === "open" || t.status === "in_progress"
+          ).length
+          setOpenTicketsCount(count)
+        }
+      }
+    } catch {}
+  }
+
   useEffect(() => {
     fetchPendingLtc()
-    const interval = setInterval(fetchPendingLtc, 30000)
-    const handleUpdate = () => fetchPendingLtc()
-    window.addEventListener("ltc-updated", handleUpdate)
+    fetchOpenTickets()
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return
+      fetchPendingLtc()
+      fetchOpenTickets()
+    }, 20000)
+
+    const handleLtcUpdate = () => fetchPendingLtc()
+    const handleTicketUpdate = () => fetchOpenTickets()
+    window.addEventListener("ltc-updated", handleLtcUpdate)
+    window.addEventListener("tickets-updated", handleTicketUpdate)
     return () => {
       clearInterval(interval)
-      window.removeEventListener("ltc-updated", handleUpdate)
+      window.removeEventListener("ltc-updated", handleLtcUpdate)
+      window.removeEventListener("tickets-updated", handleTicketUpdate)
     }
   }, [])
 
@@ -141,6 +166,11 @@ export function AdminDashboard({ platformSettings }: AdminDashboardProps) {
           <TabsTrigger value="tickets" className={triggerClass}>
             <LifeBuoy className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
             <span>Tickets</span>
+            {openTicketsCount > 0 && (
+              <span className="ml-1 inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-black bg-blue-500 text-white rounded-full min-w-[18px] h-[18px] animate-pulse shadow-sm">
+                {openTicketsCount}
+              </span>
+            )}
           </TabsTrigger>
           <TabsTrigger value="users" className={triggerClass}>
             <Users className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />

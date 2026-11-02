@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input"
 import { PageLoader } from "@/components/ui/infusion-spinner"
 import { Copy, Check, Search, Clock, Smartphone, Wallet, RefreshCw, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useAdminPolling } from "@/lib/use-admin-polling"
+import { SyncIndicator } from "@/components/admin/sync-indicator"
 
 interface Order {
   id: string
@@ -34,13 +36,11 @@ export function OrderManagement() {
   const [statusFilter, setStatusFilter] = useState("all")
   const [updatingId, setUpdatingId] = useState<string | null>(null)
 
-  useEffect(() => {
-    fetchOrders()
-  }, [])
-
-  const fetchOrders = async () => {
-    try {
+  const fetchOrders = async (silent = false) => {
+    if (!silent && orders.length === 0) {
       setLoading(true)
+    }
+    try {
       const res = await fetch("/api/admin/orders")
       const data = await res.json()
       setOrders(data.orders || [])
@@ -50,6 +50,21 @@ export function OrderManagement() {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    fetchOrders(false)
+  }, [])
+
+  const { isRefreshing, lastUpdated, refresh } = useAdminPolling(
+    async (silent = true) => {
+      await fetchOrders(silent)
+    },
+    {
+      intervalMs: 15000,
+      enabled: true,
+      isPaused: updatingId !== null,
+    }
+  )
 
   const handleStatusChange = async (id: string, status: string) => {
     setUpdatingId(id)
@@ -140,15 +155,12 @@ export function OrderManagement() {
               Review order placement timestamps, payment methods, M-Pesa phone numbers, and fulfillment status.
             </CardDescription>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={fetchOrders}
-            className="w-fit self-start sm:self-auto gap-1.5 text-xs border-slate-200 dark:border-[#22252B]"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Refresh
-          </Button>
+          <SyncIndicator
+            isRefreshing={isRefreshing}
+            onRefresh={refresh}
+            lastUpdated={lastUpdated}
+            className="w-fit self-start sm:self-auto"
+          />
         </div>
 
         {/* Filter and Search Bar */}

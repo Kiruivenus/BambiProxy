@@ -16,6 +16,8 @@ import { AddProxyModal } from "./add-proxy-modal"
 import { EditProxyModal } from "./edit-proxy-modal"
 import { BulkUploadModal, type BulkUploadConfig } from "./bulk-upload-modal"
 import { parseProxyString } from "@/lib/proxy-parser"
+import { useAdminPolling } from "@/lib/use-admin-polling"
+import { SyncIndicator } from "@/components/admin/sync-indicator"
 
 interface Proxy {
   id: string
@@ -92,9 +94,10 @@ export function ProxyManagement() {
       currentSearch: string,
       currentCategory: string,
       currentStatus: string,
-      currentActive: string
+      currentActive: string,
+      silent = false
     ) => {
-      setLoading(true)
+      if (!silent) setLoading(true)
       try {
         const url = new URL("/api/admin/proxies", window.location.origin)
         url.searchParams.set("page", currentPage.toString())
@@ -117,9 +120,10 @@ export function ProxyManagement() {
         setProxies(data.proxies || [])
         setTotalPages(data.pagination?.totalPages || 1)
         setTotal(data.pagination?.total || 0)
+        setError(null)
       } catch (err: any) {
         console.error("Failed to fetch proxies:", err)
-        setError(err.message)
+        if (!silent) setError(err.message)
       } finally {
         setLoading(false)
       }
@@ -142,8 +146,24 @@ export function ProxyManagement() {
   }, [])
 
   useEffect(() => {
-    fetchProxies(page, limit, debouncedSearch, categoryFilter, statusFilter, activeFilter)
+    fetchProxies(page, limit, debouncedSearch, categoryFilter, statusFilter, activeFilter, false)
   }, [page, limit, debouncedSearch, categoryFilter, statusFilter, activeFilter, fetchProxies])
+
+  // Silent background data sync
+  const isPaused = editOpen || confirmDialog.open || submitting
+  const { isRefreshing, lastUpdated, refresh } = useAdminPolling(
+    useCallback(
+      async (silent = true) => {
+        await fetchProxies(page, limit, debouncedSearch, categoryFilter, statusFilter, activeFilter, silent)
+      },
+      [page, limit, debouncedSearch, categoryFilter, statusFilter, activeFilter, fetchProxies]
+    ),
+    {
+      intervalMs: 20000,
+      enabled: true,
+      isPaused,
+    }
+  )
 
   const handleAddProxy = async (proxyData: any) => {
     try {
@@ -621,8 +641,9 @@ export function ProxyManagement() {
       </div>
 
       <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between gap-4 p-4 sm:p-6 pb-2 sm:pb-4">
           <CardTitle>Proxy Inventory ({total})</CardTitle>
+          <SyncIndicator isRefreshing={isRefreshing} onRefresh={refresh} lastUpdated={lastUpdated} />
         </CardHeader>
         <CardContent className="p-0 sm:p-6 overflow-hidden">
           {loading ? (

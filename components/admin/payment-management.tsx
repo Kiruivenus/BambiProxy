@@ -22,6 +22,8 @@ import {
   Check
 } from "lucide-react"
 import { PageLoader } from "@/components/ui/infusion-spinner"
+import { useAdminPolling } from "@/lib/use-admin-polling"
+import { SyncIndicator } from "@/components/admin/sync-indicator"
 
 interface Transaction {
   id: string
@@ -113,12 +115,10 @@ export function PaymentManagement() {
     return p.uniqueCode.toLowerCase().includes(searchUniqueCode.toLowerCase())
   })
 
-  useEffect(() => {
-    fetchPaymentsData()
-  }, [])
-
-  const fetchPaymentsData = async () => {
-    setLoading(true)
+  const fetchPaymentsData = async (silent = false) => {
+    if (!silent && transactions.length === 0) {
+      setLoading(true)
+    }
     try {
       const res = await fetch("/api/admin/payments")
       const data = await res.json()
@@ -134,6 +134,21 @@ export function PaymentManagement() {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    fetchPaymentsData(false)
+  }, [])
+
+  const { isRefreshing, lastUpdated, refresh } = useAdminPolling(
+    async (silent = true) => {
+      await fetchPaymentsData(silent)
+    },
+    {
+      intervalMs: 15000,
+      enabled: true,
+      isPaused: selectedPayload !== null || retryingLogId !== null,
+    }
+  )
 
   const handleRetryWebhook = async (logId: string) => {
     setRetryingLogId(logId)
@@ -238,6 +253,15 @@ export function PaymentManagement() {
 
   return (
     <div className="space-y-6">
+      {/* Header with Title and Live Sync */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">M-Pesa Payment Management</h2>
+          <p className="text-xs text-muted-foreground">Live transaction ledger, incoming webhook events, and deposit stats</p>
+        </div>
+        <SyncIndicator isRefreshing={isRefreshing} onRefresh={refresh} lastUpdated={lastUpdated} />
+      </div>
+
       {/* Admin Payment KPI Cards Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
         {/* KPI 1: Revenue Generated */}
@@ -409,7 +433,7 @@ export function PaymentManagement() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={fetchPaymentsData}
+                onClick={() => fetchPaymentsData(false)}
                 className="h-8 gap-1.5 text-xs font-bold"
                 disabled={loading}
               >
@@ -430,7 +454,7 @@ export function PaymentManagement() {
           </div>
 
           {/* Table list */}
-          {loading ? (
+          {loading && transactions.length === 0 ? (
             <div className="flex items-center justify-center py-16">
               <PageLoader message="Loading payment transactions..." size="md" variant="brand" className="min-h-0 py-0" />
             </div>
@@ -511,13 +535,13 @@ export function PaymentManagement() {
               <h3 className="text-base font-bold text-slate-900 dark:text-white"> PalPluss Callback Event Streams</h3>
               <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium">Verify incoming API payload signals and triggers</p>
             </div>
-            <Button variant="outline" size="sm" onClick={fetchPaymentsData} className="h-8 gap-1.5 text-xs font-bold">
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            <Button variant="outline" size="sm" onClick={() => fetchPaymentsData(false)} className="h-8 gap-1.5 text-xs font-bold">
+              <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
               Sync Stream
             </Button>
           </div>
 
-          {loading ? (
+          {loading && webhookLogs.length === 0 ? (
             <div className="flex items-center justify-center py-16">
               <PageLoader message="Loading webhook stream..." size="md" variant="brand" className="min-h-0 py-0" />
             </div>
@@ -631,14 +655,14 @@ export function PaymentManagement() {
                   className="w-full h-8 pl-8 pr-3 rounded-lg border border-slate-200 dark:border-zinc-850 bg-slate-50/50 dark:bg-black text-[11px] text-slate-800 dark:text-zinc-200 placeholder:text-slate-450 focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 transition-all font-semibold"
                 />
               </div>
-              <Button variant="outline" size="sm" onClick={fetchPaymentsData} className="h-8 gap-1.5 text-xs font-bold">
-                <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+              <Button variant="outline" size="sm" onClick={() => fetchPaymentsData(false)} className="h-8 gap-1.5 text-xs font-bold">
+                <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
                 Sync List
               </Button>
             </div>
           </div>
 
-          {loading ? (
+          {loading && purchases.length === 0 ? (
             <div className="flex items-center justify-center py-16">
               <PageLoader message="Searching purchases..." size="md" variant="brand" className="min-h-0 py-0" />
             </div>

@@ -10,6 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { PageLoader } from "@/components/ui/infusion-spinner"
 import { Loader2, Ticket, Send, ArrowLeft, RefreshCw, Wallet, CheckCircle2 } from "lucide-react"
 import { useToast } from "@/components/ui/use-toast"
+import { useAdminPolling } from "@/lib/use-admin-polling"
+import { SyncIndicator } from "@/components/admin/sync-indicator"
 
 interface TicketMsg {
   id: string
@@ -47,17 +49,18 @@ export function TicketManagement() {
   const [sending, setSending] = useState(false)
   const [approvingRefund, setApprovingRefund] = useState(false)
 
-  useEffect(() => {
-    fetchTickets()
-  }, [])
-
-  const fetchTickets = async () => {
-    setLoading(true)
+  const fetchTickets = async (silent = false) => {
+    if (!silent && tickets.length === 0) {
+      setLoading(true)
+    }
     try {
       const res = await fetch("/api/admin/tickets")
       const data = await res.json()
       if (data.success) {
         setTickets(data.tickets || [])
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("tickets-updated"))
+        }
       }
     } catch (err) {
       console.error("Failed to fetch admin tickets:", err)
@@ -65,6 +68,21 @@ export function TicketManagement() {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    fetchTickets(false)
+  }, [])
+
+  const { isRefreshing, lastUpdated, refresh } = useAdminPolling(
+    async (silent = true) => {
+      await fetchTickets(silent)
+    },
+    {
+      intervalMs: 15000,
+      enabled: true,
+      isPaused: sending || approvingRefund,
+    }
+  )
 
   const handleStatusChange = async (ticketId: string, status: string) => {
     try {
@@ -212,6 +230,7 @@ export function TicketManagement() {
                 <SelectItem value="closed">Closed</SelectItem>
               </SelectContent>
             </Select>
+            <SyncIndicator isRefreshing={isRefreshing} onRefresh={refresh} lastUpdated={lastUpdated} />
           </div>
         </CardHeader>
 
@@ -285,10 +304,7 @@ export function TicketManagement() {
               <SelectItem value="closed">Closed</SelectItem>
             </SelectContent>
           </Select>
-          <Button variant="outline" size="sm" onClick={fetchTickets} className="h-9 text-xs gap-1.5">
-            <RefreshCw className="h-3.5 w-3.5" />
-            Refresh
-          </Button>
+          <SyncIndicator isRefreshing={isRefreshing} onRefresh={refresh} lastUpdated={lastUpdated} />
         </div>
       </CardHeader>
 

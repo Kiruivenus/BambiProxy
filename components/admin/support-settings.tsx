@@ -8,11 +8,14 @@ import { Label } from "@/components/ui/label"
 import { Loader2, Save } from "lucide-react"
 import { PageLoader } from "@/components/ui/infusion-spinner"
 import { useToast } from "@/components/ui/use-toast"
+import { useAdminPolling } from "@/lib/use-admin-polling"
+import { SyncIndicator } from "@/components/admin/sync-indicator"
 
 export function SupportSettings() {
   const { toast } = useToast()
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
+  const [isDirty, setIsDirty] = useState(false)
   const [settings, setSettings] = useState({
     whatsappNumber: "",
     whatsappGroup: "",
@@ -22,23 +25,40 @@ export function SupportSettings() {
 
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    fetchSettings()
-  }, [])
-
-  const fetchSettings = async () => {
+  const fetchSettings = async (silent = false) => {
+    if (!silent && !settings.whatsappNumber && !settings.telegramAgent) {
+      setLoading(true)
+    }
     try {
       const res = await fetch("/api/admin/support/config")
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Failed to fetch support settings")
-      setSettings(data.config || settings)
+      if (!isDirty || !silent) {
+        setSettings(data.config || settings)
+      }
+      setError(null)
     } catch (error: any) {
       console.error("Failed to fetch support settings:", error)
-      setError(error.message)
+      if (!silent) setError(error.message)
     } finally {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    fetchSettings(false)
+  }, [])
+
+  const { isRefreshing, lastUpdated, refresh } = useAdminPolling(
+    async (silent = true) => {
+      await fetchSettings(silent)
+    },
+    {
+      intervalMs: 25000,
+      enabled: true,
+      isPaused: isDirty || submitting,
+    }
+  )
 
   const handleSave = async () => {
     setSubmitting(true)
@@ -50,6 +70,7 @@ export function SupportSettings() {
       })
 
       if (res.ok) {
+        setIsDirty(false)
         toast({
           title: "Success",
           description: "Support settings updated successfully",
@@ -85,7 +106,7 @@ export function SupportSettings() {
       </div>
     )
   }
-  if (loading) {
+  if (loading && !settings.whatsappNumber && !settings.telegramAgent) {
     return (
       <div className="flex items-center justify-center py-12">
         <PageLoader message="Loading support settings..." size="md" variant="brand" className="min-h-0 py-0" />
@@ -96,8 +117,12 @@ export function SupportSettings() {
   return (
     <div className="space-y-4 sm:space-y-6">
       <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
-        <CardHeader className="p-4 sm:p-6 pb-2">
-          <CardTitle className="text-base sm:text-lg">Support Contact Information</CardTitle>
+        <CardHeader className="flex flex-row items-center justify-between p-4 sm:p-6 pb-2">
+          <div>
+            <CardTitle className="text-base sm:text-lg">Support Contact Information</CardTitle>
+            <p className="text-xs text-muted-foreground mt-0.5">Live WhatsApp and Telegram contact details for customer tickets & widgets</p>
+          </div>
+          <SyncIndicator isRefreshing={isRefreshing} onRefresh={refresh} lastUpdated={lastUpdated} />
         </CardHeader>
         <CardContent className="p-4 sm:p-6 space-y-4 sm:space-y-6">
           <div className="grid gap-6 md:grid-cols-2">
@@ -107,7 +132,10 @@ export function SupportSettings() {
                 id="whatsapp"
                 placeholder="254712345678"
                 value={settings.whatsappNumber}
-                onChange={(e) => setSettings({ ...settings, whatsappNumber: e.target.value })}
+                onChange={(e) => {
+                  setIsDirty(true)
+                  setSettings({ ...settings, whatsappNumber: e.target.value })
+                }}
               />
               <p className="text-xs text-muted-foreground">Format: country code + phone number (e.g., 254712345678)</p>
             </div>
@@ -118,7 +146,10 @@ export function SupportSettings() {
                 id="whatsapp-group"
                 placeholder="https://chat.whatsapp.com/..."
                 value={settings.whatsappGroup}
-                onChange={(e) => setSettings({ ...settings, whatsappGroup: e.target.value })}
+                onChange={(e) => {
+                  setIsDirty(true)
+                  setSettings({ ...settings, whatsappGroup: e.target.value })
+                }}
               />
               <p className="text-xs text-muted-foreground">Paste the full WhatsApp group invitation link</p>
             </div>
@@ -129,7 +160,10 @@ export function SupportSettings() {
                 id="telegram"
                 placeholder="your_telegram_handle"
                 value={settings.telegramAgent}
-                onChange={(e) => setSettings({ ...settings, telegramAgent: e.target.value })}
+                onChange={(e) => {
+                  setIsDirty(true)
+                  setSettings({ ...settings, telegramAgent: e.target.value })
+                }}
               />
               <p className="text-xs text-muted-foreground">Username without @</p>
             </div>
@@ -140,7 +174,10 @@ export function SupportSettings() {
                 id="telegram-group"
                 placeholder="https://t.me/your_group"
                 value={settings.telegramGroup}
-                onChange={(e) => setSettings({ ...settings, telegramGroup: e.target.value })}
+                onChange={(e) => {
+                  setIsDirty(true)
+                  setSettings({ ...settings, telegramGroup: e.target.value })
+                }}
               />
               <p className="text-xs text-muted-foreground">Full Telegram group/channel link</p>
             </div>

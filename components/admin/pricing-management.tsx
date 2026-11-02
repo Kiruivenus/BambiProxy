@@ -29,6 +29,8 @@ import { Loader2, Plus, Trash2, Mail, Edit2 } from "lucide-react"
 import { PageLoader } from "@/components/ui/infusion-spinner"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { useToast } from "@/components/ui/use-toast"
+import { useAdminPolling } from "@/lib/use-admin-polling"
+import { SyncIndicator } from "@/components/admin/sync-indicator"
 
 interface PricingItem {
   id: string
@@ -92,11 +94,10 @@ export function PricingManagement() {
     pricePerEmail: "",
   })
 
-  useEffect(() => {
-    fetchData()
-  }, [])
-
-  const fetchData = async () => {
+  const fetchData = async (silent = false) => {
+    if (!silent && pricing.length === 0 && emailPricing.length === 0) {
+      setLoading(true)
+    }
     try {
       const [pricingRes, domainsRes, emailPricingRes] = await Promise.all([
         fetch("/api/admin/pricing"),
@@ -117,13 +118,37 @@ export function PricingManagement() {
       setPricing(pricingData.pricing || [])
       setEmailDomains(domainsData.domains || [])
       setEmailPricing(emailPricingData.pricing || [])
+      setError(null)
     } catch (err: any) {
-      console.error("Failed to fetch data:", err)
-      setError(err.message)
+      console.error("Failed to fetch pricing data:", err)
+      if (!silent) setError(err.message)
     } finally {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    fetchData(false)
+  }, [])
+
+  const isModalOpen =
+    addOpen ||
+    editProxyPricingOpen ||
+    addEmailPricingOpen ||
+    editEmailPricingOpen ||
+    confirmDialog.open ||
+    submitting
+
+  const { isRefreshing, lastUpdated, refresh } = useAdminPolling(
+    async (silent = true) => {
+      await fetchData(silent)
+    },
+    {
+      intervalMs: 25000,
+      enabled: true,
+      isPaused: isModalOpen,
+    }
+  )
 
   const resetPricingForm = () => {
     setNewPricing({
@@ -460,6 +485,14 @@ export function PricingManagement() {
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Pricing & Rate Management</h2>
+          <p className="text-xs text-muted-foreground">Proxy location rates, durations, and email domain pricing</p>
+        </div>
+        <SyncIndicator isRefreshing={isRefreshing} onRefresh={refresh} lastUpdated={lastUpdated} />
+      </div>
+
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="proxy">Proxy Product Pricing</TabsTrigger>

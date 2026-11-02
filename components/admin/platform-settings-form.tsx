@@ -11,6 +11,8 @@ import {
   type PlatformSettings,
 } from "@/app/admin/platform-actions"
 import { useToast } from "@/components/ui/use-toast"
+import { useAdminPolling } from "@/lib/use-admin-polling"
+import { SyncIndicator } from "@/components/admin/sync-indicator"
 import {
   ShieldAlert,
   ShoppingCart,
@@ -67,6 +69,36 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
   const [smtpPort, setSmtpPort] = useState(initialSettings.smtpPort || 465)
   const [testingEmail, setTestingEmail] = useState(false)
   const [testEmailAddress, setTestEmailAddress] = useState("patrickkirui413@gmail.com")
+
+  const fetchSettings = async () => {
+    try {
+      const res = await fetch("/api/admin/settings")
+      const data = await res.json()
+      if (res.ok && data.settings) {
+        setSettings((prev) => ({
+          ...prev,
+          ...data.settings,
+        }))
+      }
+    } catch (err) {
+      console.error("Failed to sync admin settings:", err)
+    }
+  }
+
+  const isSaving =
+    savingToggles !== null ||
+    savingBranding ||
+    savingLtc ||
+    savingTelegram ||
+    savingWhatsapp ||
+    savingEmail ||
+    testingEmail
+
+  const { isRefreshing, lastUpdated, refresh } = useAdminPolling(fetchSettings, {
+    intervalMs: 25000,
+    enabled: true,
+    isPaused: isSaving,
+  })
 
   const handleToggle = async (key: keyof PlatformSettings, value: boolean) => {
     const prev = settings[key]
@@ -283,6 +315,14 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Platform Settings & Control Center</h2>
+          <p className="text-xs text-muted-foreground">Emergency toggles, branding, exchange rates, Telegram alerts, and Resend SMTP credentials</p>
+        </div>
+        <SyncIndicator isRefreshing={isRefreshing} onRefresh={refresh} lastUpdated={lastUpdated} />
+      </div>
+
       {/* Row 1: Platform Controls & Branding */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Card 1: Platform Toggles */}
