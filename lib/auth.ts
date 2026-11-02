@@ -12,6 +12,7 @@ export interface User {
   googleId?: string
   phone?: string
   country?: string
+  emailVerified?: boolean
   twoFactorEnabled?: boolean
   twoFactorCode?: string
   twoFactorExpires?: Date

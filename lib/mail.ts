@@ -376,3 +376,39 @@ export async function sendTwoFactorCodeEmail(email: string, code: string, name?:
         html,
     })
 }
+
+export async function sendRegistrationVerificationEmail(email: string, code: string, name?: string): Promise<boolean> {
+    let companyName = "Bambi Proxy"
+    let companyLogoUrl = ""
+    try {
+        const db = await getDb()
+        const settings = await db.collection("website_settings").findOne({})
+        if (settings) {
+            companyName = settings.companyName || "Bambi Proxy"
+            companyLogoUrl = settings.companyLogoUrl || ""
+        }
+    } catch (e) {
+        console.error("Failed to query settings for registration verification email:", e)
+    }
+
+    const content = `
+        <div style="text-align: center; margin-bottom: 20px;">
+            <div style="display: inline-flex; align-items: center; justify-content: center; height: 50px; width: 50px; border-radius: 50%; color: #ffffff; font-size: 24px; font-weight: bold; margin-bottom: 10px; background-color: #2563eb;">✉</div>
+        </div>
+        <h2>Verify Your Email Address</h2>
+        <p>Hi ${name || "there"},</p>
+        <p>Thank you for creating an account with ${companyName}. Please enter or paste the 6-digit verification code below to confirm your email and activate your account:</p>
+        <div class="code-box">
+            <div class="code">${code}</div>
+        </div>
+        <p style="color: #64748b; font-size: 13px; line-height: 1.5;">This verification code is valid for <strong>10 minutes</strong>. Never share this code with anyone. If you did not request to create an account, you can safely ignore this email.</p>
+    `
+    const footerText = "Security notification from Bambi Proxy."
+    const html = getStyledEmailTemplate("Verify Your Email Address", content, footerText, companyName, companyLogoUrl)
+
+    return await sendEmail({
+        to: email,
+        subject: `${code} is your ${companyName} verification code`,
+        html,
+    })
+}

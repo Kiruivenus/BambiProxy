@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label"
 import { Loader2, ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react"
 import { PublicNavBar } from "@/components/public-navbar"
 import { BrandLogo } from "@/components/brand-logo"
+import { AuthCodeModal } from "@/components/auth-code-modal"
 
 function GoogleMark() {
   return (
@@ -37,6 +38,7 @@ function GoogleMark() {
 export default function RegisterPage() {
   const router = useRouter()
   const rightPanelRef = useRef<HTMLDivElement>(null)
+  const emailInputRef = useRef<HTMLInputElement>(null)
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -46,6 +48,13 @@ export default function RegisterPage() {
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
+
+  // Verification code modal state
+  const [showCodeModal, setShowCodeModal] = useState(false)
+  const [modalLoading, setModalLoading] = useState(false)
+  const [modalResending, setModalResending] = useState(false)
+  const [modalError, setModalError] = useState("")
+  const [modalInfoMessage, setModalInfoMessage] = useState("")
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -105,13 +114,84 @@ export default function RegisterPage() {
         return
       }
 
+      // If server requires email verification code, open popup modal
+      if (data.requiresVerification) {
+        setShowCodeModal(true)
+        setModalInfoMessage(data.message || "A 6-digit verification code has been sent to your email.")
+        setModalError("")
+        return
+      }
+
       router.push("/dashboard")
       router.refresh()
     } catch {
-      setError("Something went wrong")
+      setError("Something went wrong. Please try again.")
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleVerifyCode = async (code: string) => {
+    setModalLoading(true)
+    setModalError("")
+    try {
+      const res = await fetch("/api/auth/register/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email.toLowerCase().trim(),
+          code,
+        }),
+      })
+
+      const data = await res.json()
+      if (!res.ok) {
+        setModalError(data.error || "Verification failed. Please check the code.")
+        return
+      }
+
+      router.push("/dashboard")
+      router.refresh()
+    } catch {
+      setModalError("Verification failed. Please try again.")
+    } finally {
+      setModalLoading(false)
+    }
+  }
+
+  const handleResendCode = async () => {
+    setModalResending(true)
+    setModalError("")
+    try {
+      const res = await fetch("/api/auth/register/resend", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email.toLowerCase().trim(),
+        }),
+      })
+
+      const data = await res.json()
+      if (!res.ok) {
+        setModalError(data.error || "Failed to resend code.")
+        return
+      }
+
+      setModalInfoMessage("A new verification code has been sent to your email.")
+    } catch {
+      setModalError("Failed to resend code. Please try again.")
+    } finally {
+      setModalResending(false)
+    }
+  }
+
+  const handleCancelModal = () => {
+    setShowCodeModal(false)
+    setModalError("")
+    setModalInfoMessage("")
+    setTimeout(() => {
+      emailInputRef.current?.focus()
+    }, 150)
   }
 
   return (
@@ -236,6 +316,7 @@ export default function RegisterPage() {
                 Email
               </Label>
               <Input
+                ref={emailInputRef}
                 id="email"
                 type="email"
                 placeholder="you@example.com"
@@ -356,6 +437,24 @@ export default function RegisterPage() {
           </p>
         </div>
       </div>
+
+      {/* Email Verification Modal */}
+      <AuthCodeModal
+        isOpen={showCodeModal}
+        onClose={handleCancelModal}
+        email={email}
+        mode="register"
+        title="Verify Your Email"
+        subtitle="Enter the 6-digit code sent to your email to activate your account."
+        verifyButtonText="Verify & Activate Account"
+        onVerify={handleVerifyCode}
+        onResend={handleResendCode}
+        onCancel={handleCancelModal}
+        loading={modalLoading}
+        resending={modalResending}
+        error={modalError}
+        infoMessage={modalInfoMessage}
+      />
     </div>
   )
 }

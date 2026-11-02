@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label"
 import { Loader2, ArrowLeft, ArrowRight, Eye, EyeOff, ShieldCheck, MailCheck, RotateCw } from "lucide-react"
 import { PublicNavBar } from "@/components/public-navbar"
 import { BrandLogo } from "@/components/brand-logo"
+import { AuthCodeModal } from "@/components/auth-code-modal"
 
 function GoogleMark() {
   return (
@@ -45,6 +46,7 @@ export default function LoginPage() {
   const router = useRouter()
   const rightPanelRef = useRef<HTMLDivElement>(null)
   const codeInputRef = useRef<HTMLInputElement>(null)
+  const emailInputRef = useRef<HTMLInputElement>(null)
 
   const [step, setStep] = useState<"credentials" | "2fa">("credentials")
   const [email, setEmail] = useState("")
@@ -54,6 +56,13 @@ export default function LoginPage() {
   const [twoFactorCode, setTwoFactorCode] = useState("")
   const [resendCountdown, setResendCountdown] = useState(60)
   const [resending, setResending] = useState(false)
+
+  // 2FA Popup Modal State
+  const [show2FAModal, setShow2FAModal] = useState(false)
+  const [modal2FALoading, setModal2FALoading] = useState(false)
+  const [modal2FAResending, setModal2FAResending] = useState(false)
+  const [modal2FAError, setModal2FAError] = useState("")
+  const [modal2FAInfo, setModal2FAInfo] = useState("")
 
   const [error, setError] = useState("")
   const [infoMessage, setInfoMessage] = useState("")
@@ -69,7 +78,7 @@ export default function LoginPage() {
     }
   }, [])
 
-  // 2FA countdown timer
+  // 2FA countdown timer for inline view
   useEffect(() => {
     if (step !== "2fa" || resendCountdown <= 0) return
     const timer = setInterval(() => {
@@ -78,7 +87,7 @@ export default function LoginPage() {
     return () => clearInterval(timer)
   }, [step, resendCountdown])
 
-  // Auto-focus code input when switching to 2FA
+  // Auto-focus code input when switching to 2FA inline
   useEffect(() => {
     if (step === "2fa") {
       setTimeout(() => {
@@ -113,12 +122,11 @@ export default function LoginPage() {
         return
       }
 
-      // If 2FA is activated on the user's account, move to code verification step
+      // If 2FA is activated on the user's account, pop up the 2FA modal
       if (data.requires2FA) {
-        setStep("2fa")
-        setTwoFactorCode("")
-        setResendCountdown(60)
-        setInfoMessage(data.message || "A 6-digit verification code has been sent to your email.")
+        setShow2FAModal(true)
+        setModal2FAInfo(data.message || "A 6-digit verification code has been sent to your email.")
+        setModal2FAError("")
         return
       }
 
@@ -134,6 +142,71 @@ export default function LoginPage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleModalVerify2FA = async (code: string) => {
+    setModal2FALoading(true)
+    setModal2FAError("")
+
+    try {
+      const res = await fetch("/api/auth/verify-2fa", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email.toLowerCase().trim(),
+          code,
+        }),
+      })
+
+      const data = await res.json()
+
+      if (!res.ok) {
+        setModal2FAError(data.error || "Verification failed")
+        return
+      }
+
+      if (data.user?.role === "admin" || data.user?.role === "superadmin") {
+        router.push("/admin")
+      } else {
+        router.push("/dashboard")
+      }
+      router.refresh()
+    } catch {
+      setModal2FAError("Failed to verify code. Please try again.")
+    } finally {
+      setModal2FALoading(false)
+    }
+  }
+
+  const handleModalResend2FA = async () => {
+    setModal2FAResending(true)
+    setModal2FAError("")
+    try {
+      const res = await fetch("/api/auth/resend-2fa", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.toLowerCase().trim() }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setModal2FAError(data.error || "Failed to resend code")
+        return
+      }
+      setModal2FAInfo("A new verification code has been sent to your email.")
+    } catch {
+      setModal2FAError("Failed to resend code. Please try again.")
+    } finally {
+      setModal2FAResending(false)
+    }
+  }
+
+  const handleCancel2FAModal = () => {
+    setShow2FAModal(false)
+    setModal2FAError("")
+    setModal2FAInfo("")
+    setTimeout(() => {
+      emailInputRef.current?.focus()
+    }, 150)
   }
 
   const handleVerify2FA = async (e: React.FormEvent) => {
@@ -309,6 +382,7 @@ export default function LoginPage() {
                     Email
                   </Label>
                   <Input
+                    ref={emailInputRef}
                     id="email"
                     type="email"
                     placeholder="you@example.com"
@@ -495,6 +569,24 @@ export default function LoginPage() {
           )}
         </div>
       </div>
+
+      {/* Two-Factor Verification Popup Modal */}
+      <AuthCodeModal
+        isOpen={show2FAModal}
+        onClose={handleCancel2FAModal}
+        email={email}
+        mode="2fa"
+        title="Two-Factor Verification"
+        subtitle="Enter the 6-digit security code sent to your email to complete login."
+        verifyButtonText="Verify & Log In"
+        onVerify={handleModalVerify2FA}
+        onResend={handleModalResend2FA}
+        onCancel={handleCancel2FAModal}
+        loading={modal2FALoading}
+        resending={modal2FAResending}
+        error={modal2FAError}
+        infoMessage={modal2FAInfo}
+      />
     </div>
   )
 }
