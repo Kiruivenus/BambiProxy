@@ -4,11 +4,11 @@ import type React from "react"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { useToast } from "@/components/ui/use-toast"
+import { MpesaCheckoutModal } from "@/components/mpesa-checkout-modal"
 import {
   Loader2,
   CheckCircle,
@@ -70,9 +70,9 @@ export function ProxyPurchaseForm({
   const [category, setCategory] = useState<ProxyCategory>(initialCategory)
   const [country, setCountry] = useState(initialCountry)
   const quantity = 1
-  const [phoneNumber, setPhoneNumber] = useState("")
   const [paymentMethod, setPaymentMethod] = useState<"mpesa" | "balance">("mpesa")
   const [manualOverride, setManualOverride] = useState<"mpesa" | "balance" | null>(null)
+  const [isMpesaModalOpen, setIsMpesaModalOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [checking, setChecking] = useState(false)
   const [available, setAvailable] = useState<boolean | null>(null)
@@ -199,24 +199,22 @@ export function ProxyPurchaseForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError("")
-    setLoading(true)
-    setPaymentStatus("idle")
 
-    let formattedPhone = ""
     if (paymentMethod === "mpesa") {
-      const cleanPhone = phoneNumber.replace(/\D/g, "")
-      if (!cleanPhone.match(/^(254|0)?[17]\d{8}$/)) {
-        setError("Please enter a valid M-Pesa phone number (e.g. 0712345678 or 254712345678)")
-        setLoading(false)
+      if (!country) {
+        setError("Please select a country / region first")
         return
       }
-
-      formattedPhone = cleanPhone.startsWith("254")
-        ? cleanPhone
-        : cleanPhone.startsWith("0")
-          ? `254${cleanPhone.slice(1)}`
-          : `254${cleanPhone}`
+      if (available === false) {
+        setError("No proxies available in this region currently")
+        return
+      }
+      setIsMpesaModalOpen(true)
+      return
     }
+
+    setLoading(true)
+    setPaymentStatus("idle")
 
     try {
       const orderRes = await fetch("/api/orders/create", {
@@ -227,8 +225,7 @@ export function ProxyPurchaseForm({
           category,
           quantity: 1,
           duration: category === "static_isp" ? "term" : "daily",
-          phoneNumber: formattedPhone,
-          paymentMethod,
+          paymentMethod: "balance",
           excludeUsed: true,
         }),
       })
@@ -249,49 +246,6 @@ export function ProxyPurchaseForm({
         }, 1500)
         return
       }
-
-      // Initiate STK Push for M-Pesa
-      setPaymentStatus("pending")
-      const stkRes = await fetch("/api/palpluss/stk-push", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId: orderData.order.id }),
-      })
-
-      const stkData = await stkRes.json()
-
-      if (!stkRes.ok) {
-        setError(stkData.error || "Failed to initiate payment")
-        setPaymentStatus("failed")
-        setLoading(false)
-        return
-      }
-
-      // Poll payment status
-      const pollInterval = setInterval(async () => {
-        try {
-          const statusRes = await fetch(
-            `/api/palpluss/query-status?checkoutRequestId=${stkData.checkoutRequestId}`,
-            { cache: "no-store" }
-          )
-          const statusData = await statusRes.json()
-
-          if (statusData.status === "paid" || statusData.status === "completed") {
-            clearInterval(pollInterval)
-            setPaymentStatus("success")
-            setTimeout(() => {
-              window.location.href = `/dashboard?section=${category}`
-            }, 2000)
-          } else if (statusData.status === "failed") {
-            clearInterval(pollInterval)
-            setPaymentStatus("failed")
-            setError(statusData.error || "Payment was rejected or cancelled.")
-            setLoading(false)
-          }
-        } catch {
-          // Continue polling
-        }
-      }, 2000)
     } catch {
       setError("An unexpected network error occurred")
       setPaymentStatus("failed")
@@ -651,27 +605,6 @@ export function ProxyPurchaseForm({
                 Paying via M-Pesa. You can switch to Proxy Wallet anytime to use your available balance (KES {balance.toLocaleString()}).
               </p>
             )}
-
-            {/* M-Pesa Input */}
-            {paymentMethod === "mpesa" && (
-              <div className="space-y-1.5 pt-2 animate-in fade-in">
-                <Label htmlFor="phone" className="text-xs font-bold text-slate-700 dark:text-zinc-300 block">
-                  Safaricom Phone Number
-                </Label>
-                <Input
-                  id="phone"
-                  type="tel"
-                  placeholder="0712 345 678 or 254712345678"
-                  value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
-                  required
-                  className="h-11 bg-white dark:bg-black border-slate-200 dark:border-[#262934] text-slate-900 dark:text-white text-sm font-semibold rounded-xl"
-                />
-                <p className="text-[11px] text-slate-500 dark:text-[#8E95A2]">
-                  A Safaricom STK prompt will appear on this handset asking for your M-Pesa PIN.
-                </p>
-              </div>
-            )}
           </div>
         </div>
 
@@ -774,34 +707,51 @@ export function ProxyPurchaseForm({
 
               {/* Checkout Action Button */}
               {paymentStatus !== "success" && (
-                <Button
-                  type="submit"
-                  className="w-full h-11 bg-[#245BDB] hover:bg-[#1D74F2] text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 transition-all disabled:opacity-50 cursor-pointer"
-                  disabled={
-                    loading ||
-                    !country ||
-                    available === false ||
-                    (paymentMethod === "mpesa" && !phoneNumber) ||
-                    (paymentMethod === "balance" && !hasEnoughBalance)
-                  }
-                >
-                  {loading ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin text-white" />
-                      <span>Processing Order...</span>
-                    </>
-                  ) : paymentMethod === "balance" ? (
-                    <>
-                      <Wallet className="h-4 w-4" />
-                      <span>Pay KES {totalPrice.toLocaleString()} from Wallet</span>
-                    </>
-                  ) : (
-                    <>
-                      <MpesaWhiteIcon />
-                      <span>Pay KES {totalPrice.toLocaleString()} via M-Pesa</span>
-                    </>
-                  )}
-                </Button>
+                paymentMethod === "mpesa" ? (
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      if (!country) {
+                        setError("Please select a country / region first")
+                        return
+                      }
+                      if (available === false) {
+                        setError("No proxies available in this region currently")
+                        return
+                      }
+                      setError("")
+                      setIsMpesaModalOpen(true)
+                    }}
+                    className="w-full h-11 bg-[#245BDB] hover:bg-[#1D74F2] text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 transition-all disabled:opacity-50 cursor-pointer"
+                    disabled={loading || !country || available === false}
+                  >
+                    <MpesaWhiteIcon />
+                    <span>Pay KES {totalPrice.toLocaleString()} via M-Pesa</span>
+                  </Button>
+                ) : (
+                  <Button
+                    type="submit"
+                    className="w-full h-11 bg-[#245BDB] hover:bg-[#1D74F2] text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 transition-all disabled:opacity-50 cursor-pointer"
+                    disabled={
+                      loading ||
+                      !country ||
+                      available === false ||
+                      !hasEnoughBalance
+                    }
+                  >
+                    {loading ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin text-white" />
+                        <span>Processing Order...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Wallet className="h-4 w-4" />
+                        <span>Pay KES {totalPrice.toLocaleString()} from Wallet</span>
+                      </>
+                    )}
+                  </Button>
+                )
               )}
             </div>
           </div>
@@ -823,6 +773,18 @@ export function ProxyPurchaseForm({
           </div>
         </div>
       </div>
+
+      {/* M-Pesa Checkout Modal */}
+      <MpesaCheckoutModal
+        isOpen={isMpesaModalOpen}
+        onClose={() => setIsMpesaModalOpen(false)}
+        category={category}
+        categoryName={currentCat.name}
+        categoryColor={currentCat.color}
+        country={country}
+        totalPrice={totalPrice}
+        duration={currentCat.defaultDuration}
+      />
     </form>
   )
 }
