@@ -39,9 +39,17 @@ export async function POST(request: NextRequest) {
     const safeCategory: ProxyCategory = normalizeProxyCategory(category)
     const categoryFilter = buildCategoryFilter(safeCategory)
 
+    const cleanCountry = (country || "").trim()
+    const countryQuery = {
+      $or: [
+        { country: cleanCountry },
+        { country: { $regex: new RegExp(`^${cleanCountry.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") } },
+      ],
+    }
+
     // Server-side pricing lookup
     const pricing = await db.collection<Pricing>("pricing").findOne({
-      country,
+      ...countryQuery,
       isEnabled: { $ne: false },
       ...categoryFilter,
     } as any)

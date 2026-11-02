@@ -1,6 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/mongodb"
-import type { Proxy, ProxyCategory } from "@/lib/types"
+import { normalizeProxyCategory, type ProxyCategory } from "@/lib/types"
+import { findAvailableProxies } from "@/lib/fulfillment"
+import { ObjectId } from "mongodb"
 
 export async function GET(request: NextRequest) {
   try {
@@ -19,122 +21,42 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Country is required" }, { status: 400 })
     }
 
-    const categoryCondition: any =
-      categoryParam === "static_isp"
-        ? { category: "static_isp" }
-        : categoryParam === "fb_marketplace"
-        ? { category: "fb_marketplace" }
-        : {
-            $or: [
-              { category: "residential" },
-              { category: { $exists: false } },
-              { category: null },
-            ],
-          }
-
-    // If userId is provided, get the actual proxy that would be selected for this user
-    let selectedProxy = null
+    const safeCategory = normalizeProxyCategory(categoryParam)
+    let userObjId: ObjectId | null = null
     if (userIdParam) {
-      const { ObjectId } = await import("mongodb")
-      const userId = new ObjectId(userIdParam)
-
-      const userPurchases = await database
-        .collection("purchases")
-        .find(
-          excludeUsed
-            ? { userId }
-            : {
-                userId,
-                expiresAt: { $gt: new Date() },
-              }
-        )
-        .toArray()
-
-      const purchasedProxyIds = userPurchases.map((p: any) => p.proxyId).filter(Boolean)
-      const usedIps = excludeUsed
-        ? Array.from(new Set(userPurchases.map((p: any) => p.proxy?.ip).filter(Boolean)))
-        : []
-
-      const now = new Date()
-      const sixHoursFromNow = new Date(now.getTime() + 6 * 60 * 60 * 1000)
-
-      // First try to find a proxy with more than 6 hours until expiry (sorted by expiry desc - freshest first)
-      const freshProxy = await database
-        .collection<Proxy>("proxies")
-        .find({
-          country,
-          ...categoryCondition,
-          isActive: true,
-          status: { $nin: ["expired", "dead"] },
-          expiresAt: { $gt: sixHoursFromNow },
-          $expr: { $lt: ["$currentUsage", "$maxUsage"] },
-          _id: { $nin: purchasedProxyIds },
-          ...(usedIps.length > 0 ? { ip: { $nin: usedIps } } : {}),
-        })
-        .sort({ expiresAt: -1 })
-        .limit(1)
-        .toArray()
-
-      if (freshProxy.length > 0) {
-        selectedProxy = freshProxy[0]
-      } else {
-        // Fallback: If no fresh proxies, get any available proxy
-        const anyProxy = await database
-          .collection<Proxy>("proxies")
-          .find({
-            country,
-            ...categoryCondition,
-            isActive: true,
-            status: { $nin: ["expired", "dead"] },
-            expiresAt: { $gt: now },
-            $expr: { $lt: ["$currentUsage", "$maxUsage"] },
-            _id: { $nin: purchasedProxyIds },
-          ...(usedIps.length > 0 ? { ip: { $nin: usedIps } } : {}),
-          })
-          .sort({ expiresAt: -1 })
-          .limit(1)
-          .toArray()
-
-        if (anyProxy.length > 0) {
-          selectedProxy = anyProxy[0]
-        }
-      }
-    } else {
-      // If no userId, just get the first available proxy
-      const baseQuery: any = {
-        country,
-        ...categoryCondition,
-        isActive: true,
-        status: { $nin: ["expired", "dead"] },
-        expiresAt: { $gt: new Date() },
-        $expr: { $lt: ["$currentUsage", "$maxUsage"] },
-      }
-
-      selectedProxy = await database.collection<Proxy>("proxies").findOne(baseQuery)
+      try {
+        userObjId = new ObjectId(userIdParam)
+      } catch {}
     }
 
-    const query: any = {
+    // Retrieve unpurchased available proxies for this user (up to 100 for count)
+    const availableList = await findAvailableProxies(
+      database,
       country,
-      ...categoryCondition,
-      isActive: true,
-      status: { $nin: ["expired", "dead"] },
-      expiresAt: { $gt: new Date() },
-      $expr: { $lt: ["$currentUsage", "$maxUsage"] },
-    }
+      userObjId || new ObjectId(),
+      safeCategory,
+      userObjId ? 100 : 1,
+      excludeUsed && Boolean(userObjId)
+    )
 
-    const availableCount = await database.collection<Proxy>("proxies").countDocuments(query)
+    const availableCount = availableList.length
+    const selectedProxy = availableList.length > 0 ? availableList[0] : null
 
     let proxy = null
     if (selectedProxy) {
       proxy = {
         id: selectedProxy._id.toString(),
         country: selectedProxy.country,
-        category: selectedProxy.category || "residential",
+        category: selectedProxy.category || safeCategory,
         expiresAt: selectedProxy.expiresAt.toISOString(),
       }
     }
 
-    return NextResponse.json({ available: availableCount > 0, count: availableCount, proxy })
+    return NextResponse.json({
+      available: availableCount > 0,
+      count: availableCount,
+      proxy,
+    })
   } catch (error) {
     console.error("Availability check error:", error)
     return NextResponse.json({ error: "Failed to check availability" }, { status: 500 })

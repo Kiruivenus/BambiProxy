@@ -3,8 +3,10 @@ import type { ObjectId } from "mongodb"
 export type ProxyCategory = "fb_marketplace" | "residential" | "static_isp"
 
 export function normalizeProxyCategory(category?: string | null): ProxyCategory {
-  if (category === "static_isp") return "static_isp"
-  if (category === "fb_marketplace") return "fb_marketplace"
+  if (!category) return "residential"
+  const c = category.toLowerCase().trim().replace(/[-\s]/g, "_")
+  if (c === "static_isp" || c === "static" || c.includes("static")) return "static_isp"
+  if (c === "fb_marketplace" || c === "fb" || c.includes("facebook") || c.includes("marketplace")) return "fb_marketplace"
   return "residential"
 }
 

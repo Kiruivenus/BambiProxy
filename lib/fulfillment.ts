@@ -5,13 +5,33 @@ import { sendTelegramAlert, checkAndNotifyLowStock } from "./telegram"
 
 export function buildCategoryFilter(category: ProxyCategory = "residential"): any {
   if (category === "static_isp") {
-    return { category: "static_isp" }
+    return {
+      $or: [
+        { category: "static_isp" },
+        { category: "static-isp" },
+        { category: "static" },
+        { category: { $regex: /static/i } },
+      ],
+    }
   }
   if (category === "fb_marketplace") {
-    return { category: "fb_marketplace" }
+    return {
+      $or: [
+        { category: "fb_marketplace" },
+        { category: "fb-marketplace" },
+        { category: "fb" },
+        { category: { $regex: /marketplace|facebook/i } },
+      ],
+    }
   }
   return {
-    $or: [{ category: "residential" }, { category: { $exists: false } }, { category: null }],
+    $or: [
+      { category: "residential" },
+      { category: { $regex: /^residential/i } },
+      { category: { $exists: false } },
+      { category: null },
+      { category: "" },
+    ],
   }
 }
 
@@ -23,70 +43,115 @@ export async function findAvailableProxies(
   quantity: number = 1,
   excludeUsed: boolean = true
 ): Promise<Proxy[]> {
-  const purchaseFilter: any = { userId }
-  if (!excludeUsed) {
-    purchaseFilter.expiresAt = { $gt: new Date() }
+  const cleanCountry = (country || "").trim()
+  const countryQuery = cleanCountry
+    ? {
+        $or: [
+          { country: cleanCountry },
+          { country: { $regex: new RegExp(`^${cleanCountry.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") } },
+        ],
+      }
+    : {}
+
+  // 1. Fetch user's previous purchases to ensure anti-duplicate enforcement
+  let purchasedProxyIds: ObjectId[] = []
+  const purchasedEndpointKeys = new Set<string>()
+
+  if (userId && excludeUsed) {
+    const userPurchases = await db
+      .collection<ProxyPurchase>("purchases")
+      .find({ userId })
+      .toArray()
+
+    purchasedProxyIds = userPurchases.map((p) => p.proxyId).filter(Boolean) as ObjectId[]
+    for (const p of userPurchases) {
+      if (p.proxy?.ip && p.proxy?.port) {
+        purchasedEndpointKeys.add(`${p.proxy.ip.trim()}:${p.proxy.port}`)
+      }
+    }
   }
 
-  const userPurchases = await db
-    .collection<ProxyPurchase>("purchases")
-    .find(purchaseFilter)
-    .toArray()
-
-  const purchasedProxyIds = userPurchases.map((p: ProxyPurchase) => p.proxyId).filter(Boolean)
-  const usedIps = excludeUsed
-    ? Array.from(new Set(userPurchases.map((p: ProxyPurchase) => p.proxy?.ip).filter(Boolean)))
-    : []
   const categoryFilter = buildCategoryFilter(category)
-  const exclusionFilter: any = {
-    _id: { $nin: purchasedProxyIds },
-    ...(usedIps.length > 0 ? { ip: { $nin: usedIps } } : {}),
-  }
-
   const now = new Date()
   const sixHoursFromNow = new Date(now.getTime() + 6 * 60 * 60 * 1000)
 
+  // Exclusion filter: proxy ID must not be previously purchased by this user
+  const exclusionFilter: any = purchasedProxyIds.length > 0
+    ? { _id: { $nin: purchasedProxyIds } }
+    : {}
+
+  // Helper to filter out any candidate proxy matching a previously purchased endpoint (ip:port)
+  // and ensuring uniqueness within the returned batch
+  const filterUnusedCandidates = (candidates: Proxy[], alreadySelected: Proxy[]): Proxy[] => {
+    const selectedKeys = new Set(alreadySelected.map((p) => `${p.ip.trim()}:${p.port}`))
+    const result: Proxy[] = []
+
+    for (const cand of candidates) {
+      if (!cand.ip || !cand.port) continue
+      const key = `${cand.ip.trim()}:${cand.port}`
+
+      // Check if user already purchased this exact proxy endpoint before
+      if (excludeUsed && purchasedEndpointKeys.has(key)) {
+        continue
+      }
+      // Check if already selected in the current batch
+      if (selectedKeys.has(key)) {
+        continue
+      }
+
+      selectedKeys.add(key)
+      result.push(cand)
+      if (alreadySelected.length + result.length >= quantity) {
+        break
+      }
+    }
+
+    return result
+  }
+
   // First try fresh proxies (> 6 hours left)
-  const freshProxies = await db
+  const freshCandidatePool = await db
     .collection<Proxy>("proxies")
     .find({
-      country,
+      ...countryQuery,
       ...categoryFilter,
       isActive: true,
-      status: { $nin: ["expired", "dead"] },
+      status: { $nin: ["expired", "dead", "disabled", "sold"] },
       expiresAt: { $gt: sixHoursFromNow },
       $expr: { $lt: ["$currentUsage", "$maxUsage"] },
       ...exclusionFilter,
     } as any)
     .sort({ expiresAt: -1 })
-    .limit(quantity)
+    .limit(quantity * 4 + 20)
     .toArray()
 
-  if (freshProxies.length >= quantity) {
-    return freshProxies
+  const selectedFresh = filterUnusedCandidates(freshCandidatePool, [])
+
+  if (selectedFresh.length >= quantity) {
+    return selectedFresh.slice(0, quantity)
   }
 
-  // Fallback to include any valid unexpired proxies not already in freshProxies
-  const alreadyPickedIds = [...purchasedProxyIds, ...freshProxies.map((p) => p._id)]
-  const remainingNeeded = quantity - freshProxies.length
-
-  const extraProxies = await db
+  // Fallback: search for any unexpired valid proxies (> now)
+  const pickedIds = [...purchasedProxyIds, ...selectedFresh.map((p) => p._id)]
+  const fallbackCandidatePool = await db
     .collection<Proxy>("proxies")
     .find({
-      country,
+      ...countryQuery,
       ...categoryFilter,
       isActive: true,
-      status: { $nin: ["expired", "dead"] },
+      status: { $nin: ["expired", "dead", "disabled", "sold"] },
       expiresAt: { $gt: now },
       $expr: { $lt: ["$currentUsage", "$maxUsage"] },
-      _id: { $nin: alreadyPickedIds },
-      ...(usedIps.length > 0 ? { ip: { $nin: usedIps } } : {}),
+      _id: { $nin: pickedIds },
     } as any)
     .sort({ expiresAt: -1 })
-    .limit(remainingNeeded)
+    .limit(quantity * 4 + 20)
     .toArray()
 
-  return [...freshProxies, ...extraProxies]
+  const selectedExtra = filterUnusedCandidates(fallbackCandidatePool, selectedFresh)
+  const finalProxies = [...selectedFresh, ...selectedExtra]
+
+  return finalProxies.slice(0, quantity)
 }
 
 /**
@@ -193,64 +258,35 @@ export async function fulfillPaidProxyOrder(
       $set: {
         status: finalStatus,
         ...(failureReason ? { failureReason } : {}),
-        ...(receiptNumber ? { mpesaReceiptNumber: receiptNumber } : {}),
         paidAt: new Date(),
+        ...(receiptNumber ? { mpesaReceiptNumber: receiptNumber } : {}),
       },
     }
   )
 
-  const categoryLabel =
-    category === "static_isp"
-      ? "Static ISP"
-      : category === "fb_marketplace"
-        ? "FB Marketplace"
-        : "Premium Residential"
-
-  // Create customer notification
-  if (allocatedCount === requestedQty) {
+  if (allocatedCount > 0) {
+    const codes = allocatedPurchases.map((p) => `#${p.uniqueCode}`).join(", ")
     await db.collection("notifications").insertOne({
       _id: new ObjectId(),
       userId: order.userId,
-      title: "Proxy Order Fulfilled",
-      message: `${allocatedCount} ${categoryLabel} proxy(s) for ${order.country} activated and ready in your dashboard.`,
+      title: "Proxy Order Activated",
+      message: `${allocatedCount} ${category === "static_isp" ? "Static ISP" : "Residential"} proxy(s) for ${order.country} delivered (${codes}).`,
       type: "success",
       read: false,
       createdAt: new Date(),
     })
-  } else if (allocatedCount > 0) {
-    await db.collection("notifications").insertOne({
-      _id: new ObjectId(),
-      userId: order.userId,
-      title: "Partial Order Fulfillment & Wallet Refund",
-      message: `${allocatedCount} of ${requestedQty} proxy(s) delivered. KES ${refundedAmount.toLocaleString()} for the remaining ${unfulfilledCount} proxy(s) was credited to your wallet.`,
-      type: "warning",
-      read: false,
-      createdAt: new Date(),
-    })
-  } else {
-    await db.collection("notifications").insertOne({
-      _id: new ObjectId(),
-      userId: order.userId,
-      title: "Stock Out — Automatic Wallet Credit",
-      message: `Your payment of KES ${refundedAmount.toLocaleString()} was received, but ${order.country} proxies sold out. Full KES ${refundedAmount.toLocaleString()} has been credited to your Bambi Proxy wallet.`,
-      type: "warning",
-      read: false,
-      createdAt: new Date(),
-    })
+
+    const userDoc = await db.collection("users").findOne({ _id: order.userId })
+    sendTelegramAlert(
+      `🛒 <b>Bambi Proxy — M-PESA ORDER FULFILLED</b>\n\n` +
+        `<b>Customer:</b> ${userDoc?.email || "Unknown"}\n` +
+        `<b>Product:</b> ${category === "static_isp" ? "Static ISP" : "Residential"} (${order.country})\n` +
+        `<b>Quantity:</b> ${allocatedCount}\n` +
+        `<b>Receipt:</b> ${receiptNumber || "N/A"}`
+    ).catch(() => {})
+
+    checkAndNotifyLowStock(order.country, category).catch(() => {})
   }
-
-  // Async Telegram alerts
-  sendTelegramAlert(
-    `✅ <b>Bambi Proxy — ORDER PAYMENT PROCESSED</b>\n\n` +
-      `<b>Country:</b> ${order.country} (${categoryLabel})\n` +
-      `<b>Quantity:</b> ${allocatedCount}/${requestedQty}\n` +
-      `<b>Amount:</b> KES ${order.price.toLocaleString()}\n` +
-      `<b>Receipt:</b> ${receiptNumber || "Wallet/Auto"}\n` +
-      (refundedAmount > 0 ? `<b>Auto-Refunded to Wallet:</b> KES ${refundedAmount}\n` : "")
-  ).catch(() => {})
-
-  checkAndNotifyLowStock(order.country, category).catch(() => {})
 
   return { allocatedCount, refundedAmount }
 }
-
