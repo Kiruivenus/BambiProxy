@@ -17,7 +17,6 @@ import {
   Smartphone,
   Globe,
   Server,
-  ShoppingBag,
   Receipt,
   Zap,
   ArrowRight,
@@ -25,7 +24,15 @@ import {
 } from "lucide-react"
 import type { ProxyCategory } from "@/lib/types"
 
-export interface PricingItem {
+export function FacebookIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M13.397 20.997v-8.196h2.765l.411-3.209h-3.176V7.548c0-.926.258-1.56 1.587-1.56h1.684V3.127A22.336 22.336 0 0 0 14.201 3c-2.444 0-4.122 1.492-4.122 4.231v2.355H7.332v3.209h2.753v8.202h3.312z" />
+    </svg>
+  )
+}
+
+interface PricingItem {
   country: string
   countryCode: string
   daily: number
@@ -300,10 +307,10 @@ export function ProxyPurchaseForm({
     fb_marketplace: {
       name: "Facebook Marketplace Proxies",
       tag: "Social & Marketplace",
-      color: "#2E90FA",
-      bgColor: "bg-blue-500/10 text-blue-600 dark:text-[#2E90FA] border-blue-500/30",
-      activeRing: "border-[#2E90FA] ring-2 ring-[#2E90FA]/30 bg-blue-50/50 dark:bg-black",
-      icon: ShoppingBag,
+      color: "#1877F2",
+      bgColor: "bg-[#1877F2]/10 text-[#1877F2] border-[#1877F2]/30",
+      activeRing: "border-[#1877F2] ring-2 ring-[#1877F2]/30 bg-blue-50/50 dark:bg-black",
+      icon: FacebookIcon,
       defaultDuration: "24 Hours (Daily)",
     },
     residential: {
@@ -400,10 +407,10 @@ export function ProxyPurchaseForm({
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
-                  <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-blue-500/15 text-[#2E90FA] flex items-center justify-center shrink-0">
-                    <ShoppingBag className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                  <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-[#1877F2] text-white flex items-center justify-center shrink-0 shadow-xs shadow-[#1877F2]/30">
+                    <FacebookIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </div>
-                  <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-blue-500/10 text-[#2E90FA] shrink-0">
+                  <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-[#1877F2]/10 text-[#1877F2] shrink-0">
                     Social
                   </span>
                 </div>
