@@ -15,10 +15,11 @@ export async function GET(
         const userId = new ObjectId(id)
 
         // Fetch all types of transactions
-        const [orders, emailOrders, topups] = await Promise.all([
+        const [orders, emailOrders, topups, adjustments] = await Promise.all([
             db.collection("orders").find({ userId, status: { $in: ["paid", "failed", "cancelled"] } }).toArray(),
             db.collection("emailOrders").find({ userId, status: { $in: ["paid", "failed", "cancelled"] } }).toArray(),
             db.collection("topups").find({ userId, status: { $in: ["completed", "failed"] } }).toArray(),
+            db.collection("adjustments").find({ userId }).toArray(),
         ])
 
         // Normalize transactions
@@ -50,6 +51,16 @@ export async function GET(
                 date: t.createdAt,
                 isNegative: false,
                 mpesaCode: t.mpesaReceiptNumber,
+            })),
+            ...adjustments.map((a) => ({
+                id: a._id.toString(),
+                type: "adjustment",
+                description: a.note || `Admin Balance Adjustment (${a.amount >= 0 ? "+" : "-"}KES ${Math.abs(a.amount).toLocaleString()})`,
+                amount: Math.abs(a.amount),
+                status: "completed",
+                date: a.createdAt,
+                isNegative: a.amount < 0,
+                mpesaCode: a.reference || "ADMIN",
             })),
         ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
 

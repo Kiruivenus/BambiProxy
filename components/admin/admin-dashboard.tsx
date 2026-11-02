@@ -128,12 +128,6 @@ export function AdminDashboard({ platformSettings }: AdminDashboardProps) {
       </div>
 
       <main className="w-full px-3 sm:px-5 md:px-6 pt-5 sm:pt-6 pb-12 transition-all">
-        <div className="mb-4 sm:mb-6">
-          <h1 className="font-sans font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white tracking-tight">
-            Bambi Proxy — Admin Console
-          </h1>
-        </div>
-
         <TabsContent value="analytics" className="mt-0 focus-visible:outline-none">
           <Analytics />
         </TabsContent>

@@ -22,6 +22,7 @@ export interface User {
   role: "user" | "admin" | "superadmin"
   balance: number
   isBanned: boolean
+  isSuspended?: boolean
   createdAt: Date
 }
 
@@ -91,7 +92,7 @@ export async function getSession(): Promise<{ user: User; session: Session } | n
     if (!session) return null
 
     const user = await db.collection<User>("users").findOne({ _id: session.userId })
-    if (!user) return null
+    if (!user || user.isBanned || user.isSuspended) return null
 
     return { user, session }
   } catch (err: any) {

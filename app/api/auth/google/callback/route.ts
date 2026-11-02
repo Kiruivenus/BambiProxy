@@ -153,7 +153,10 @@ export async function GET(request: NextRequest) {
 
     if (user) {
       if (user.isBanned) {
-        return redirectWithError("Your account has been suspended. Please contact support.")
+        return redirectWithError("Your account has been banned. Please contact support.")
+      }
+      if (user.isSuspended) {
+        return redirectWithError("Your account has been temporarily suspended. Please contact support.")
       }
 
       if (!isActive && user.role !== "superadmin") {

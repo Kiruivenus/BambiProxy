@@ -18,7 +18,11 @@ export async function POST(request: NextRequest) {
     }
 
     if (user.isBanned) {
-      return NextResponse.json({ error: "Your account has been suspended. Please contact support." }, { status: 403 })
+      return NextResponse.json({ error: "Your account has been banned. Please contact support." }, { status: 403 })
+    }
+
+    if (user.isSuspended) {
+      return NextResponse.json({ error: "Your account has been temporarily suspended. Please contact support." }, { status: 403 })
     }
 
     const isValid = await verifyPassword(password, user.password)
