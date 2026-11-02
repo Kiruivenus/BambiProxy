@@ -36,7 +36,7 @@ export default async function NotificationsPage() {
 
   return (
     <DashboardLayoutClient user={user}>
-      <div className="w-full max-w-5xl mx-auto py-2 sm:py-4">
+      <div className="w-full py-1 sm:py-2">
         <NotificationsManager />
       </div>
     </DashboardLayoutClient>

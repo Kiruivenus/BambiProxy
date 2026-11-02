@@ -105,6 +105,11 @@ export function Header({
     if (pathname === "/dashboard/notifications") return "Notifications"
     if (pathname === "/settings") return "Settings"
     if (pathname === "/support") return "Help & Support"
+    if (pathname === "/docs/faq") return "FAQ & Rules"
+    if (pathname === "/refund-policy") return "Refund Policy"
+    if (pathname === "/terms") return "Terms & Policies"
+    if (pathname === "/privacy") return "Privacy Policy"
+    if (pathname === "/replacement-policy") return "Replacement Policy"
     if (pathname.startsWith("/docs")) return "Documentation"
     if (pathname.startsWith("/admin")) return "Admin Console"
 
@@ -290,7 +295,7 @@ export function Header({
                 <DropdownMenuItem asChild className="rounded-xl text-xs font-semibold cursor-pointer py-2">
                   <Link href="/dashboard/settings" className="flex items-center gap-2">
                     <Settings className="h-3.5 w-3.5 text-slate-400" />
-                    <span>Account &amp; SOCKS5 Settings</span>
+                    <span>Account Settings</span>
                   </Link>
                 </DropdownMenuItem>
 

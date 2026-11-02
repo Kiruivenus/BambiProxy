@@ -87,9 +87,7 @@ export function DashboardLayoutClient({ user, children }: DashboardLayoutClientP
                 ? "p-2 sm:p-2.5"
                 : isWalletOrTopup
                   ? "p-0"
-                  : isSettings
-                    ? "p-2 sm:p-3 md:p-4"
-                    : "p-4 sm:p-6"
+                  : "p-2.5 sm:p-3.5 md:p-4"
             }`}
           >
             {children}

@@ -16,7 +16,7 @@ export default async function SMTPSetupGuidePage() {
   if (user) {
     return (
       <DashboardLayoutClient user={user}>
-        <div className="space-y-4 sm:space-y-5 max-w-4xl mx-auto">
+        <div className="space-y-4 sm:space-y-5 w-full">
           {/* Dashboard-Style Header Card */}
           <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-4.5 transition-all">
             <div className="flex items-center gap-3 sm:gap-3.5">

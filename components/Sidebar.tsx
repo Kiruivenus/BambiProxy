@@ -20,6 +20,8 @@ import {
   Bell,
   ChevronUp,
   X,
+  HelpCircle,
+  FileText,
 } from "lucide-react"
 
 interface SidebarProps {
@@ -140,6 +142,9 @@ export function Sidebar({
   ]
 
   const otherItems = [
+    { label: "FAQ & Rules", href: "/docs/faq", icon: HelpCircle },
+    { label: "Refund Policy", href: "/refund-policy", icon: Shield },
+    { label: "Terms & Policies", href: "/terms", icon: FileText },
     { label: "Documentation", href: "/docs", icon: BookOpen },
     { label: "Support Center", href: "/support", icon: LifeBuoy },
   ]
@@ -228,7 +233,9 @@ export function Sidebar({
 
           {/* Other Section Icons */}
           {otherItems.map((item) => {
-            const isActive = pathname === item.href || pathname?.startsWith(`${item.href}/`)
+            const isActive =
+              pathname === item.href ||
+              (item.href !== "/docs" && pathname?.startsWith(`${item.href}/`))
             return (
               <Link
                 key={item.href}
@@ -384,14 +391,16 @@ export function Sidebar({
           </nav>
         </div>
 
-        {/* OTHER Section */}
+        {/* POLICIES & DOCS Section */}
         <div className="space-y-1">
           <h4 className="text-[10px] font-bold tracking-wider text-slate-400 dark:text-[#7E8490] uppercase px-2.5">
-            OTHER
+            POLICIES &amp; DOCS
           </h4>
           <nav className="space-y-0.5">
             {otherItems.map((item) => {
-              const isActive = pathname === item.href || pathname?.startsWith(`${item.href}/`)
+              const isActive =
+                pathname === item.href ||
+                (item.href !== "/docs" && pathname?.startsWith(`${item.href}/`))
               return (
                 <Link
                   key={item.href}
