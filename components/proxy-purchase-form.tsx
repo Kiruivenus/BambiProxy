@@ -18,13 +18,10 @@ import {
   Globe,
   Server,
   ShoppingBag,
-  ShieldCheck,
   Receipt,
   Zap,
   ArrowRight,
-  RefreshCw,
-  Plus,
-  Minus
+  RefreshCw
 } from "lucide-react"
 import type { ProxyCategory } from "@/lib/types"
 
@@ -72,7 +69,7 @@ export function ProxyPurchaseForm({
   const { toast } = useToast()
   const [category, setCategory] = useState<ProxyCategory>(initialCategory)
   const [country, setCountry] = useState(initialCountry)
-  const [quantity, setQuantity] = useState<number>(1)
+  const quantity = 1
   const [phoneNumber, setPhoneNumber] = useState("")
   const [paymentMethod, setPaymentMethod] = useState<"mpesa" | "balance">("mpesa")
   const [manualOverride, setManualOverride] = useState<"mpesa" | "balance" | null>(null)
@@ -85,7 +82,6 @@ export function ProxyPurchaseForm({
   const [paymentStatus, setPaymentStatus] = useState<"idle" | "pending" | "success" | "failed">("idle")
   const [balance, setBalance] = useState<number>(0)
   const [balanceLoading, setBalanceLoading] = useState(true)
-  const [excludeUsed, setExcludeUsed] = useState(true)
 
   // Filter pricing options strictly by the active category
   const filteredPricing = pricing.filter((p) => {
@@ -156,7 +152,7 @@ export function ProxyPurchaseForm({
       setStockCount(0)
       setAvailableProxy(null)
     }
-  }, [country, category, excludeUsed])
+  }, [country, category])
 
   const fetchBalance = async () => {
     try {
@@ -178,7 +174,7 @@ export function ProxyPurchaseForm({
       const url = new URL("/api/proxies/available", window.location.origin)
       url.searchParams.set("country", country)
       url.searchParams.set("category", category)
-      url.searchParams.set("excludeUsed", String(excludeUsed))
+      url.searchParams.set("excludeUsed", "true")
       if (userId) {
         url.searchParams.set("userId", userId)
       }
@@ -229,11 +225,11 @@ export function ProxyPurchaseForm({
         body: JSON.stringify({
           country,
           category,
-          quantity,
+          quantity: 1,
           duration: category === "static_isp" ? "term" : "daily",
           phoneNumber: formattedPhone,
           paymentMethod,
-          excludeUsed,
+          excludeUsed: true,
         }),
       })
 
@@ -395,30 +391,30 @@ export function ProxyPurchaseForm({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-3 gap-2 sm:gap-2.5 w-full">
               {/* Option 1: Facebook Marketplace */}
               <button
                 type="button"
                 onClick={() => setCategory("fb_marketplace")}
-                className={`p-3 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2.5 select-none ${
+                className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${
                   category === "fb_marketplace"
                     ? categoryDetails.fb_marketplace.activeRing
                     : "bg-slate-50/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-slate-700"
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <div className="h-8 w-8 rounded-lg bg-blue-500/15 text-[#2E90FA] flex items-center justify-center shrink-0">
-                    <ShoppingBag className="h-4 w-4" />
+                <div className="flex items-center justify-between gap-1">
+                  <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-blue-500/15 text-[#2E90FA] flex items-center justify-center shrink-0">
+                    <ShoppingBag className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-500/10 text-[#2E90FA]">
+                  <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-blue-500/10 text-[#2E90FA] shrink-0">
                     Social
                   </span>
                 </div>
-                <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">
+                <div className="min-w-0">
+                  <h4 className="text-[11px] sm:text-xs md:text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
                     FB Marketplace
                   </h4>
-                  <p className="text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5">
+                  <p className="text-[9px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
                     Residential for Facebook
                   </p>
                 </div>
@@ -428,25 +424,25 @@ export function ProxyPurchaseForm({
               <button
                 type="button"
                 onClick={() => setCategory("residential")}
-                className={`p-3 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2.5 select-none ${
+                className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${
                   category === "residential"
                     ? categoryDetails.residential.activeRing
                     : "bg-slate-50/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-slate-700"
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <div className="h-8 w-8 rounded-lg bg-emerald-500/15 text-[#16A34A] dark:text-[#4ADE80] flex items-center justify-center shrink-0">
-                    <Globe className="h-4 w-4" />
+                <div className="flex items-center justify-between gap-1">
+                  <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-emerald-500/15 text-[#16A34A] dark:text-[#4ADE80] flex items-center justify-center shrink-0">
+                    <Globe className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-500/10 text-[#16A34A] dark:text-[#4ADE80]">
+                  <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-[#16A34A] dark:text-[#4ADE80] shrink-0">
                     Clean IP
                   </span>
                 </div>
-                <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">
+                <div className="min-w-0">
+                  <h4 className="text-[11px] sm:text-xs md:text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
                     Residential Proxies
                   </h4>
-                  <p className="text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5">
+                  <p className="text-[9px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
                     Rotating residential pool
                   </p>
                 </div>
@@ -456,25 +452,25 @@ export function ProxyPurchaseForm({
               <button
                 type="button"
                 onClick={() => setCategory("static_isp")}
-                className={`p-3 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2.5 select-none ${
+                className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${
                   category === "static_isp"
                     ? categoryDetails.static_isp.activeRing
                     : "bg-slate-50/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-slate-700"
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <div className="h-8 w-8 rounded-lg bg-amber-500/15 text-[#D97706] dark:text-[#F59E0B] flex items-center justify-center shrink-0">
-                    <Server className="h-4 w-4" />
+                <div className="flex items-center justify-between gap-1">
+                  <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-amber-500/15 text-[#D97706] dark:text-[#F59E0B] flex items-center justify-center shrink-0">
+                    <Server className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-500/10 text-[#D97706] dark:text-[#F59E0B]">
+                  <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-amber-500/10 text-[#D97706] dark:text-[#F59E0B] shrink-0">
                     30-Day
                   </span>
                 </div>
-                <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">
+                <div className="min-w-0">
+                  <h4 className="text-[11px] sm:text-xs md:text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
                     Static ISP Proxies
                   </h4>
-                  <p className="text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5">
+                  <p className="text-[9px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate">
                     Dedicated ISP datacenter
                   </p>
                 </div>
@@ -552,84 +548,10 @@ export function ProxyPurchaseForm({
             )}
           </div>
 
-          {/* STEP 3: QUANTITY SELECTOR */}
-          <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <Label className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-                <span className="flex items-center justify-center h-5 w-5 rounded-full bg-blue-600 text-white text-[10px] font-bold">3</span>
-                Quantity of Proxies
-              </Label>
-              <span className="text-xs font-bold text-[#245BDB] dark:text-[#2E90FA]">
-                {quantity} {quantity === 1 ? "Dedicated IP" : "Dedicated IPs"}
-              </span>
-            </div>
-
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-2.5">
-              {[1, 2, 5, 10].map((qty) => (
-                <button
-                  key={qty}
-                  type="button"
-                  onClick={() => setQuantity(qty)}
-                  className={`flex-1 min-w-[70px] h-10 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
-                    quantity === qty
-                      ? "bg-[#245BDB] border-[#245BDB] text-white shadow-sm"
-                      : "bg-white dark:bg-black border-slate-200 dark:border-[#262934] text-slate-700 dark:text-[#9CA3AF] hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-600"
-                  }`}
-                >
-                  {qty} {qty === 1 ? "IP" : "IPs"}
-                </button>
-              ))}
-
-              {/* Custom Quantity Stepper */}
-              <div className="flex items-center border border-slate-200 dark:border-[#262934] rounded-xl bg-slate-50 dark:bg-black h-10 px-1 shrink-0 w-full sm:w-auto">
-                <button
-                  type="button"
-                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="h-8 w-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-zinc-900 transition-colors"
-                >
-                  <Minus className="h-3.5 w-3.5" />
-                </button>
-                <span className="w-12 text-center text-xs font-bold text-slate-900 dark:text-white">
-                  {quantity}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setQuantity(quantity + 1)}
-                  className="h-8 w-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-zinc-900 transition-colors"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* STEP 4: EXCLUDE USED PROXIES TOGGLE */}
-          <label
-            htmlFor="excludeUsed"
-            className="flex items-start gap-3.5 rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 cursor-pointer select-none hover:border-[#245BDB]/50 transition-colors"
-          >
-            <input
-              id="excludeUsed"
-              type="checkbox"
-              checked={excludeUsed}
-              onChange={(e) => setExcludeUsed(e.target.checked)}
-              className="mt-1 h-4 w-4 rounded border-slate-300 dark:border-[#262934] accent-[#245BDB] cursor-pointer"
-            />
-            <div className="space-y-0.5 flex-1">
-              <span className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-emerald-500" />
-                Exclude Previously Used Proxies
-              </span>
-              <span className="text-xs text-slate-500 dark:text-[#9CA3AF] block leading-relaxed">
-                Guarantees you will never receive an IP that you previously purchased, claimed, or reported issues with.
-              </span>
-            </div>
-          </label>
-
-          {/* STEP 4: SELECT PAYMENT METHOD */}
+          {/* STEP 3: SELECT PAYMENT METHOD */}
           <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 space-y-3">
             <Label className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-              <span className="flex items-center justify-center h-5 w-5 rounded-full bg-blue-600 text-white text-[10px] font-bold">4</span>
+              <span className="flex items-center justify-center h-5 w-5 rounded-full bg-blue-600 text-white text-[10px] font-bold">3</span>
               Select Payment Method
             </Label>
 
@@ -640,10 +562,10 @@ export function ProxyPurchaseForm({
                 setManualOverride(method)
                 setPaymentMethod(method)
               }}
-              className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+              className="grid grid-cols-2 gap-2 sm:gap-2.5 w-full"
             >
               {/* Option 1: M-Pesa */}
-              <div>
+              <div className="min-w-0">
                 <RadioGroupItem value="mpesa" id="mpesa" className="peer sr-only" />
                 <Label
                   htmlFor="mpesa"
@@ -651,18 +573,23 @@ export function ProxyPurchaseForm({
                     setManualOverride("mpesa")
                     setPaymentMethod("mpesa")
                   }}
-                  className="flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-3.5 hover:bg-slate-50 dark:hover:bg-zinc-900 peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:ring-2 peer-data-[state=checked]:ring-[#245BDB]/20 peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-slate-900 dark:peer-data-[state=checked]:text-white text-slate-600 dark:text-slate-300 transition-all text-center h-full select-none"
+                  className="flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-3 sm:p-3.5 hover:bg-slate-50 dark:hover:bg-zinc-900 peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:ring-2 peer-data-[state=checked]:ring-[#245BDB]/20 peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-slate-900 dark:peer-data-[state=checked]:text-white text-slate-600 dark:text-slate-300 transition-all text-center h-full select-none min-w-0"
                 >
-                  <div className="h-8 w-8 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-[#4ADE80] flex items-center justify-center mb-1.5">
-                    <Smartphone className="h-4 w-4" />
+                  <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-[#4ADE80] flex items-center justify-center mb-1.5 shrink-0">
+                    <Smartphone className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </div>
-                  <span className="text-xs font-bold text-slate-900 dark:text-white">M-Pesa STK</span>
-                  <span className="text-[10px] text-slate-500 dark:text-[#8E95A2] mt-0.5">Instant Mobile Push</span>
+                  <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate max-w-full">
+                    M-Pesa STK
+                  </span>
+                  <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate max-w-full">
+                    Instant Mobile Push
+                  </span>
                 </Label>
               </div>
 
               {/* Option 2: Proxy Wallet */}
               <div
+                className="min-w-0"
                 onClick={() => {
                   if (!hasEnoughBalance && totalPrice > 0) {
                     toast({
@@ -687,19 +614,21 @@ export function ProxyPurchaseForm({
                       setPaymentMethod("balance")
                     }
                   }}
-                  className={`flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-3.5 hover:bg-slate-50 dark:hover:bg-zinc-900 peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:ring-2 peer-data-[state=checked]:ring-[#245BDB]/20 peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-slate-900 dark:peer-data-[state=checked]:text-white text-slate-600 dark:text-slate-300 transition-all text-center h-full select-none ${
+                  className={`flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-3 sm:p-3.5 hover:bg-slate-50 dark:hover:bg-zinc-900 peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:ring-2 peer-data-[state=checked]:ring-[#245BDB]/20 peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-slate-900 dark:peer-data-[state=checked]:text-white text-slate-600 dark:text-slate-300 transition-all text-center h-full select-none min-w-0 ${
                     !hasEnoughBalance && totalPrice > 0 ? "opacity-50 cursor-not-allowed" : ""
                   }`}
                 >
-                  <div className="h-8 w-8 rounded-lg bg-blue-500/15 text-[#245BDB] dark:text-[#2E90FA] flex items-center justify-center mb-1.5">
-                    <Wallet className="h-4 w-4" />
+                  <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-blue-500/15 text-[#245BDB] dark:text-[#2E90FA] flex items-center justify-center mb-1.5 shrink-0">
+                    <Wallet className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </div>
-                  <span className="text-xs font-bold text-slate-900 dark:text-white">Proxy Wallet</span>
-                  <span className="text-[10px] text-slate-500 dark:text-[#8E95A2] mt-0.5">
+                  <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate max-w-full">
+                    Proxy Wallet
+                  </span>
+                  <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate max-w-full">
                     {balanceLoading ? (
                       <span className="inline-block h-3 w-12 bg-slate-200 dark:bg-slate-800 animate-pulse rounded" />
                     ) : (
-                      <>KES {balance.toLocaleString()} {!hasEnoughBalance && totalPrice > 0 ? "(Insufficient)" : ""}</>
+                      <>KES {balance.toLocaleString()} {!hasEnoughBalance && totalPrice > 0 ? "(Low)" : ""}</>
                     )}
                   </span>
                 </Label>
@@ -801,7 +730,7 @@ export function ProxyPurchaseForm({
                 <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
                   <span className="text-slate-500 dark:text-[#8E95A2]">Quantity:</span>
                   <span className="font-bold text-slate-900 dark:text-white">
-                    {quantity} {quantity === 1 ? "Dedicated IP" : "Dedicated IPs"}
+                    1 Dedicated IP
                   </span>
                 </div>
 
