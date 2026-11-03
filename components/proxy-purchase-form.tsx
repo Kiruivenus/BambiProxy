@@ -22,7 +22,8 @@ import {
   ArrowRight,
   ArrowLeft,
   RefreshCw,
-  Sparkles
+  Sparkles,
+  Check
 } from "lucide-react"
 import type { ProxyCategory } from "@/lib/types"
 import { ProxyPackageMatrix } from "@/components/proxy-package-matrix"
@@ -781,187 +782,63 @@ export function ProxyPurchaseForm({
     )
   }
 
-  // Helper: Detailed Proxy Package Overview Card for Checkout Step
-  const renderSelectedPackageOverviewCard = () => {
-    if (!selectedPkg) return null
-
-    const isGb = selectedPkg.unitType === "gb"
-    const totalAmount = selectedPkg.amount + (selectedPkg.bonusAmount || 0)
-    const displayQty = isGb
-      ? `${totalAmount} GB High-Speed Data`
-      : selectedPkg.category === "fb_marketplace"
-      ? selectedPkg.displayQuantity || `${selectedPkg.amount} IP`
-      : `${totalAmount.toLocaleString()} Dedicated Residential IPs`
-
-    const rateText =
-      selectedPkg.unitPriceLabel ||
-      `$${selectedPkg.unitPriceUsd < 0.1 ? selectedPkg.unitPriceUsd.toFixed(3) : selectedPkg.unitPriceUsd.toFixed(2)} per ${
-        isGb ? "GB" : "IP"
-      }`
-
-    return (
-      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#0D0F16] p-4 sm:p-5 space-y-4 shadow-sm">
-        {/* Header with Title and Change Button */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: currentCat.color }}
-              />
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#8E95A2]">
-                {currentCat.name}
-              </span>
-              {selectedPkg.isPopular && (
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
-                  <Sparkles className="h-2.5 w-2.5" />
-                  Most Popular
-                </span>
-              )}
-            </div>
-            <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-              {selectedPkg.displayQuantity || selectedPkg.title}
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {displayQty} · {rateText}
-            </p>
-          </div>
-
-          <Button
-            variant="outline"
-            size="sm"
-            type="button"
-            onClick={() => {
-              setPurchaseStep("package")
-              try {
-                window.scrollTo({ top: 0, behavior: "smooth" })
-              } catch {}
-            }}
-            className="text-xs font-bold border-slate-200 dark:border-[#262934] bg-white dark:bg-[#12151F] text-[#245BDB] dark:text-[#00E5FF] hover:bg-slate-50 dark:hover:bg-zinc-900 px-3 h-8 rounded-xl shrink-0 cursor-pointer"
-          >
-            <RefreshCw className="h-3 w-3 mr-1.5" />
-            Change Plan
-          </Button>
-        </div>
-
-        {/* Highlighted Specs Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
-          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#121520] border border-slate-200 dark:border-[#1C202F]">
-            <span className="text-[10px] font-semibold text-slate-400 block uppercase tracking-wider">
-              {isGb ? "Allocated Bandwidth" : "Allocated IPs"}
-            </span>
-            <span className="font-bold text-slate-900 dark:text-white mt-0.5 block truncate">
-              {isGb ? `${totalAmount} GB` : `${totalAmount.toLocaleString()} IPs`}
-            </span>
-          </div>
-
-          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#121520] border border-slate-200 dark:border-[#1C202F]">
-            <span className="text-[10px] font-semibold text-slate-400 block uppercase tracking-wider">
-              Unit Rate
-            </span>
-            <span className="font-bold text-[#00E5FF] mt-0.5 block truncate">
-              {rateText}
-            </span>
-          </div>
-
-          <div className="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-slate-50 dark:bg-[#121520] border border-slate-200 dark:border-[#1C202F]">
-            <span className="text-[10px] font-semibold text-slate-400 block uppercase tracking-wider">
-              Validity
-            </span>
-            <span className="font-bold text-slate-900 dark:text-white mt-0.5 block truncate">
-              {selectedPkg.validityDays ? `${selectedPkg.validityDays} Days` : "180 Days"}
-            </span>
-          </div>
-        </div>
-
-        {/* Special Offer / Extra Bonus Banner if present */}
-        {selectedPkg.extraBonusLabel &&
-          selectedPkg.extraBonusLabel !== "-" &&
-          selectedPkg.extraBonusLabel !== "--" && (
-            <div className="px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-between text-xs text-amber-300">
-              <span className="flex items-center gap-1.5 font-semibold">
-                <Sparkles className="h-3.5 w-3.5 text-amber-400 shrink-0" />
-                Extra Bonus Included
-              </span>
-              <span className="font-black text-amber-400">
-                {selectedPkg.extraBonusLabel.toLowerCase().includes("free")
-                  ? selectedPkg.extraBonusLabel
-                  : `Free ${selectedPkg.extraBonusLabel}`}
-              </span>
-            </div>
-          )}
-
-        {/* Feature Checkpoints */}
-        <div className="pt-2 border-t border-slate-100 dark:border-[#1C202F] space-y-2">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            Package Features &amp; SLA
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-300">
-            <div className="flex items-center gap-2">
-              <CheckCircle className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-              <span>HTTP / HTTPS / SOCKS5 Protocols</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <CheckCircle className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-              <span>Avg. 99.5% Connection Success Rate</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <CheckCircle className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-              <span>Instant Automated Provisioning</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <CheckCircle className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-              <span>Dedicated High-Speed ASN Pools</span>
-            </div>
-          </div>
-        </div>
+  // Helper 3: Payment Method Selector
+  const renderPaymentMethodSelector = (stepNumber = "2") => (
+    <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 space-y-3.5">
+      <div className="flex items-center justify-between">
+        <Label className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+          <span className="flex items-center justify-center h-5 w-5 rounded-full bg-blue-600 text-white text-[10px] font-bold">
+            {stepNumber}
+          </span>
+          Select Payment Method
+        </Label>
+        <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+          {paymentMethod === "mpesa" ? "M-Pesa STK Active" : "Proxy Wallet Active"}
+        </span>
       </div>
-    )
-  }
 
-  // Helper 3: Payment Method Selector (Step 3)
-  const renderPaymentMethodSelector = () => (
-    <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 space-y-3">
-      <Label className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-        <span className="flex items-center justify-center h-5 w-5 rounded-full bg-blue-600 text-white text-[10px] font-bold">3</span>
-        Select Payment Method
-      </Label>
-
-      <RadioGroup
-        value={paymentMethod}
-        onValueChange={(v) => {
-          const method = v as "mpesa" | "balance"
-          setManualOverride(method)
-          setPaymentMethod(method)
-        }}
-        className="grid grid-cols-2 gap-2 sm:gap-2.5 w-full"
-      >
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
         {/* Option 1: M-Pesa */}
-        <div className="min-w-0">
-          <RadioGroupItem value="mpesa" id="mpesa" className="peer sr-only" />
-          <Label
-            htmlFor="mpesa"
-            onClick={() => {
-              setManualOverride("mpesa")
-              setPaymentMethod("mpesa")
-            }}
-            className="flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-3 sm:p-3.5 hover:bg-slate-50 dark:hover:bg-zinc-900 peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:ring-2 peer-data-[state=checked]:ring-[#245BDB]/20 peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-slate-900 dark:peer-data-[state=checked]:text-white text-slate-600 dark:text-slate-300 transition-all text-center h-full select-none min-w-0"
-          >
-            <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-[#4ADE80] flex items-center justify-center mb-1.5 shrink-0">
-              <Smartphone className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            </div>
-            <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate max-w-full">
-              M-Pesa STK
-            </span>
-            <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate max-w-full">
-              Instant Mobile Push
-            </span>
-          </Label>
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setManualOverride("mpesa")
+            setPaymentMethod("mpesa")
+          }}
+          className={`flex flex-col items-center justify-between rounded-xl border p-3.5 sm:p-4 text-center transition-all cursor-pointer select-none min-w-0 ${
+            paymentMethod === "mpesa"
+              ? "border-[#245BDB] ring-2 ring-[#245BDB]/40 bg-[#245BDB]/10 dark:bg-[#0E1A30] shadow-md shadow-blue-500/10"
+              : "border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#0D0F16] hover:border-slate-300 dark:hover:border-[#2D3345]"
+          }`}
+        >
+          <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-[#4ADE80] flex items-center justify-center mb-1.5 shrink-0">
+            <Smartphone className="h-4 w-4" />
+          </div>
+          <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate max-w-full">
+            M-Pesa STK
+          </span>
+          <span className="text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate max-w-full">
+            Instant Mobile Push
+          </span>
+
+          {/* Select Button Indicator */}
+          <div className="w-full mt-3">
+            {paymentMethod === "mpesa" ? (
+              <div className="w-full py-1.5 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-[#245BDB] text-white shadow-sm shadow-blue-600/30">
+                <Check className="h-3.5 w-3.5 stroke-[3]" />
+                <span>Selected</span>
+              </div>
+            ) : (
+              <div className="w-full py-1.5 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 border border-slate-300 dark:border-[#2D3345] text-slate-700 dark:text-slate-300 hover:border-[#245BDB] hover:text-[#245BDB] dark:hover:text-white transition-all">
+                <span>Select</span>
+              </div>
+            )}
+          </div>
+        </button>
 
         {/* Option 2: Proxy Wallet */}
-        <div
-          className="min-w-0"
+        <button
+          type="button"
           onClick={() => {
             if (!hasEnoughBalance && totalPrice > 0) {
               toast({
@@ -969,42 +846,53 @@ export function ProxyPurchaseForm({
                 description: `Your balance is KES ${balance.toLocaleString()}, but this order requires KES ${totalPrice.toLocaleString()}. Please top up your wallet or pay directly with M-Pesa.`,
                 variant: "destructive",
               })
+              return
             }
+            setManualOverride("balance")
+            setPaymentMethod("balance")
           }}
+          disabled={!hasEnoughBalance && totalPrice > 0}
+          className={`flex flex-col items-center justify-between rounded-xl border p-3.5 sm:p-4 text-center transition-all cursor-pointer select-none min-w-0 ${
+            !hasEnoughBalance && totalPrice > 0
+              ? "opacity-55 cursor-not-allowed border-slate-200 dark:border-[#22252C] bg-slate-50 dark:bg-[#0B0D13]"
+              : paymentMethod === "balance"
+              ? "border-[#245BDB] ring-2 ring-[#245BDB]/40 bg-[#245BDB]/10 dark:bg-[#0E1A30] shadow-md shadow-blue-500/10"
+              : "border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#0D0F16] hover:border-slate-300 dark:hover:border-[#2D3345]"
+          }`}
         >
-          <RadioGroupItem
-            value="balance"
-            id="balance"
-            className="peer sr-only"
-            disabled={!hasEnoughBalance && totalPrice > 0}
-          />
-          <Label
-            htmlFor="balance"
-            onClick={() => {
-              if (hasEnoughBalance) {
-                setManualOverride("balance")
-                setPaymentMethod("balance")
-              }
-            }}
-            className={`flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-3 sm:p-3.5 hover:bg-slate-50 dark:hover:bg-zinc-900 peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:ring-2 peer-data-[state=checked]:ring-[#245BDB]/20 peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-slate-900 dark:peer-data-[state=checked]:text-white text-slate-600 dark:text-slate-300 transition-all text-center h-full select-none min-w-0 ${!hasEnoughBalance && totalPrice > 0 ? "opacity-50 cursor-not-allowed" : ""
-              }`}
-          >
-            <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-blue-500/15 text-[#245BDB] dark:text-[#2E90FA] flex items-center justify-center mb-1.5 shrink-0">
-              <Wallet className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            </div>
-            <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate max-w-full">
-              Proxy Wallet
-            </span>
-            <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate max-w-full">
-              {balanceLoading ? (
-                <span className="inline-block h-3 w-12 bg-slate-200 dark:bg-slate-800 animate-pulse rounded" />
-              ) : (
-                <>KES ${balance.toLocaleString()} {!hasEnoughBalance && totalPrice > 0 ? "(Low)" : ""}</>
-              )}
-            </span>
-          </Label>
-        </div>
-      </RadioGroup>
+          <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg bg-blue-500/15 text-[#245BDB] dark:text-[#2E90FA] flex items-center justify-center mb-1.5 shrink-0">
+            <Wallet className="h-4 w-4" />
+          </div>
+          <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate max-w-full">
+            Proxy Wallet
+          </span>
+          <span className="text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate max-w-full">
+            {balanceLoading ? (
+              <span className="inline-block h-3 w-12 bg-slate-200 dark:bg-slate-800 animate-pulse rounded" />
+            ) : (
+              <>KES {balance.toLocaleString()} {!hasEnoughBalance && totalPrice > 0 ? "(Low)" : ""}</>
+            )}
+          </span>
+
+          {/* Select Button Indicator */}
+          <div className="w-full mt-3">
+            {!hasEnoughBalance && totalPrice > 0 ? (
+              <div className="w-full py-1.5 px-3 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1 border border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500">
+                <span>Low Balance</span>
+              </div>
+            ) : paymentMethod === "balance" ? (
+              <div className="w-full py-1.5 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-[#245BDB] text-white shadow-sm shadow-blue-600/30">
+                <Check className="h-3.5 w-3.5 stroke-[3]" />
+                <span>Selected</span>
+              </div>
+            ) : (
+              <div className="w-full py-1.5 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 border border-slate-300 dark:border-[#2D3345] text-slate-700 dark:text-slate-300 hover:border-[#245BDB] hover:text-[#245BDB] dark:hover:text-white transition-all">
+                <span>Select</span>
+              </div>
+            )}
+          </div>
+        </button>
+      </div>
 
       {/* Smart payment hint / status */}
       {!hasEnoughBalance && totalPrice > 0 && paymentMethod === "mpesa" && (
@@ -1422,11 +1310,10 @@ export function ProxyPurchaseForm({
 
             {/* Next step: Balanced 2-Column Grid for Desktop and Mobile */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-              {/* Left Column: Selected Proxy Package Details, Location, and Payment Method */}
+              {/* Left Column: Location, and Payment Method */}
               <div className="lg:col-span-7 xl:col-span-7 space-y-4">
-                {renderSelectedPackageOverviewCard()}
-                {renderCountrySelector("2")}
-                {renderPaymentMethodSelector()}
+                {renderCountrySelector("1")}
+                {renderPaymentMethodSelector("2")}
               </div>
 
               {/* Right Column: Wallet Balance & Order Breakdown with Pay Button (sticky on desktop) */}
@@ -1508,10 +1395,10 @@ export function ProxyPurchaseForm({
           {renderCategorySelector()}
 
           {/* STEP 2: SELECT COUNTRY / REGION */}
-          {renderCountrySelector()}
+          {renderCountrySelector("2")}
 
           {/* STEP 3: SELECT PAYMENT METHOD */}
-          {renderPaymentMethodSelector()}
+          {renderPaymentMethodSelector("3")}
         </div>
 
         {/* Right Column: Order Summary & Instant Checkout Card */}
