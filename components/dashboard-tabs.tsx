@@ -25,6 +25,8 @@ import {
 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { ConnectWithBambiSection } from "@/components/connect-with-bambi-section"
+import type { CommunityLinks } from "@/components/connect-with-bambi-cards"
 
 interface PurchasedEmail {
   id: string
@@ -109,7 +111,14 @@ function CategoryIcon({
   )
 }
 
-export function DashboardTabs() {
+interface DashboardTabsProps {
+  communitySettings?: {
+    enabled?: boolean
+    links?: CommunityLinks
+  }
+}
+
+export function DashboardTabs({ communitySettings }: DashboardTabsProps = {}) {
   const [activeProxies, setActiveProxies] = useState<DashboardProxyItem[]>([])
   const [expiredProxies, setExpiredProxies] = useState<DashboardProxyItem[]>([])
   const [purchasedEmails, setPurchasedEmails] = useState<PurchasedEmail[]>([])
@@ -701,6 +710,12 @@ export function DashboardTabs() {
           </div>
         )}
       </div>
+
+      {/* 4. PERMANENT MARKETING & SOCIAL MEDIA SECTION (CLIENT DASHBOARD ONLY) */}
+      <ConnectWithBambiSection
+        initialLinks={communitySettings?.links}
+        enabled={communitySettings?.enabled !== false}
+      />
     </div>
   )
 }

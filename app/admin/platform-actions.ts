@@ -19,6 +19,9 @@ export interface PlatformSettings {
   resendApiKey?: string
   showWhatsappModal?: boolean
   whatsappGroupUrl?: string
+  telegramChannelUrl?: string
+  facebookPageUrl?: string
+  instagramProfileUrl?: string
   telegramBotToken?: string
   telegramChatId?: string
   telegramSupportUrl?: string
@@ -42,6 +45,9 @@ const DEFAULT_SETTINGS: PlatformSettings = {
   resendApiKey: "",
   showWhatsappModal: false,
   whatsappGroupUrl: "",
+  telegramChannelUrl: "https://t.me/bambiproxy",
+  facebookPageUrl: "https://facebook.com/bambiproxy",
+  instagramProfileUrl: "https://instagram.com/bambiproxy",
   telegramBotToken: "",
   telegramChatId: "",
   telegramSupportUrl: "https://t.me/bambiproxy",
@@ -83,6 +89,9 @@ export async function getPlatformSettings(): Promise<PlatformSettings> {
       resendApiKey,
       showWhatsappModal: doc.showWhatsappModal ?? false,
       whatsappGroupUrl: doc.whatsappGroupUrl ?? "",
+      telegramChannelUrl: doc.telegramChannelUrl || "https://t.me/bambiproxy",
+      facebookPageUrl: doc.facebookPageUrl || "https://facebook.com/bambiproxy",
+      instagramProfileUrl: doc.instagramProfileUrl || "https://instagram.com/bambiproxy",
       telegramBotToken: doc.telegramBotToken ?? "",
       telegramChatId: doc.telegramChatId ?? "",
       telegramSupportUrl: doc.telegramSupportUrl || "https://t.me/bambiproxy",

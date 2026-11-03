@@ -3,7 +3,7 @@ import { redirect } from "next/navigation"
 import { DashboardLayoutClient } from "@/components/dashboard-layout-client"
 import { DashboardTabs } from "@/components/dashboard-tabs"
 import { getPlatformSettings } from "@/app/admin/platform-actions"
-import { WhatsappModal } from "@/components/whatsapp-modal"
+import { ConnectWithBambiModal } from "@/components/connect-with-bambi-modal"
 
 export default async function DashboardPage() {
   let session = null
@@ -48,6 +48,9 @@ export default async function DashboardPage() {
       companyLogoUrl: "/logo-light.png",
       showWhatsappModal: false,
       whatsappGroupUrl: "",
+      telegramChannelUrl: "https://t.me/bambiproxy",
+      facebookPageUrl: "https://facebook.com/bambiproxy",
+      instagramProfileUrl: "https://instagram.com/bambiproxy",
     }
   }
 
@@ -60,14 +63,26 @@ export default async function DashboardPage() {
     redirect("/maintenance")
   }
 
+  const communityLinks = {
+    whatsapp: platformSettings.whatsappGroupUrl || "",
+    telegram: platformSettings.telegramChannelUrl || "https://t.me/bambiproxy",
+    facebook: platformSettings.facebookPageUrl || "https://facebook.com/bambiproxy",
+    instagram: platformSettings.instagramProfileUrl || "https://instagram.com/bambiproxy",
+  }
+
   return (
     <DashboardLayoutClient user={{ email: session.user.email, name: session.user.name, role: session.user.role }}>
-      <div>
-        <WhatsappModal 
+      <div className="space-y-4">
+        <ConnectWithBambiModal 
           show={platformSettings.showWhatsappModal} 
-          whatsappUrl={platformSettings.whatsappGroupUrl} 
+          links={communityLinks} 
         />
-        <DashboardTabs />
+        <DashboardTabs
+          communitySettings={{
+            enabled: platformSettings.showWhatsappModal,
+            links: communityLinks,
+          }}
+        />
       </div>
     </DashboardLayoutClient>
   )

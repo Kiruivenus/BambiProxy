@@ -55,6 +55,15 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
   const [savingWhatsapp, setSavingWhatsapp] = useState(false)
   const [showWhatsapp, setShowWhatsapp] = useState(initialSettings.showWhatsappModal || false)
   const [whatsappUrl, setWhatsappUrl] = useState(initialSettings.whatsappGroupUrl || "")
+  const [telegramChannelUrl, setTelegramChannelUrl] = useState(
+    initialSettings.telegramChannelUrl || "https://t.me/bambiproxy"
+  )
+  const [facebookPageUrl, setFacebookPageUrl] = useState(
+    initialSettings.facebookPageUrl || "https://facebook.com/bambiproxy"
+  )
+  const [instagramProfileUrl, setInstagramProfileUrl] = useState(
+    initialSettings.instagramProfileUrl || "https://instagram.com/bambiproxy"
+  )
 
   // Email / Resend settings state
   const [savingEmail, setSavingEmail] = useState(false)
@@ -192,19 +201,25 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
       const result = await updatePlatformSettings({
         showWhatsappModal: showWhatsapp,
         whatsappGroupUrl: whatsappUrl,
+        telegramChannelUrl,
+        facebookPageUrl,
+        instagramProfileUrl,
       })
       if (result.success) {
         setSettings((s) => ({
           ...s,
           showWhatsappModal: showWhatsapp,
           whatsappGroupUrl: whatsappUrl,
+          telegramChannelUrl,
+          facebookPageUrl,
+          instagramProfileUrl,
         }))
-        toast({ title: "WhatsApp Settings Saved", description: result.message })
+        toast({ title: "Community Settings Saved", description: "Official social media channels and community modal updated successfully." })
       } else {
         toast({ variant: "destructive", title: "Error", description: result.error })
       }
     } catch {
-      toast({ variant: "destructive", title: "Error", description: "Failed to save WhatsApp settings." })
+      toast({ variant: "destructive", title: "Error", description: "Failed to save Community settings." })
     } finally {
       setSavingWhatsapp(false)
     }
@@ -749,9 +764,11 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
               <Switch id="showWhatsapp" checked={showWhatsapp} onCheckedChange={setShowWhatsapp} />
             </div>
 
+            {/* Field 1: WhatsApp Group */}
             <div className="space-y-2">
-              <Label htmlFor="whatsappUrl" className="text-sm font-bold text-slate-700 dark:text-zinc-300">
-                Community Group Invite URL
+              <Label htmlFor="whatsappUrl" className="text-sm font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                WhatsApp Group Invite URL
               </Label>
               <Input
                 id="whatsappUrl"
@@ -760,6 +777,63 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
                 placeholder="https://chat.whatsapp.com/..."
                 className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
               />
+              <p className="text-[11px] text-slate-500 dark:text-zinc-500">
+                Official BAMBI PROXY WhatsApp group invitation link for announcements &amp; updates.
+              </p>
+            </div>
+
+            {/* Field 2: Telegram Channel */}
+            <div className="space-y-2">
+              <Label htmlFor="telegramChannelUrl" className="text-sm font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-blue-500" />
+                Telegram Channel Invite URL
+              </Label>
+              <Input
+                id="telegramChannelUrl"
+                value={telegramChannelUrl}
+                onChange={(e) => setTelegramChannelUrl(e.target.value)}
+                placeholder="https://t.me/bambiproxy"
+                className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
+              />
+              <p className="text-[11px] text-slate-500 dark:text-zinc-500">
+                Official BAMBI PROXY Telegram broadcast channel link for service info &amp; alerts.
+              </p>
+            </div>
+
+            {/* Field 3: Facebook Page */}
+            <div className="space-y-2">
+              <Label htmlFor="facebookPageUrl" className="text-sm font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-indigo-500" />
+                Facebook Page URL
+              </Label>
+              <Input
+                id="facebookPageUrl"
+                value={facebookPageUrl}
+                onChange={(e) => setFacebookPageUrl(e.target.value)}
+                placeholder="https://facebook.com/bambiproxy"
+                className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
+              />
+              <p className="text-[11px] text-slate-500 dark:text-zinc-500">
+                Official BAMBI PROXY Facebook page link for promotions &amp; updates.
+              </p>
+            </div>
+
+            {/* Field 4: Instagram Profile */}
+            <div className="space-y-2">
+              <Label htmlFor="instagramProfileUrl" className="text-sm font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-pink-500" />
+                Instagram Profile URL
+              </Label>
+              <Input
+                id="instagramProfileUrl"
+                value={instagramProfileUrl}
+                onChange={(e) => setInstagramProfileUrl(e.target.value)}
+                placeholder="https://instagram.com/bambiproxy"
+                className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4"
+              />
+              <p className="text-[11px] text-slate-500 dark:text-zinc-500">
+                Official BAMBI PROXY Instagram profile link for business information &amp; marketing.
+              </p>
             </div>
           </div>
 
