@@ -82,12 +82,55 @@ export async function POST(request: NextRequest) {
           ? `${pkg.validityDays} Days`
           : "180 Days"
 
+      const cleanCountry = (country || "").trim()
+      if (!cleanCountry) {
+        return NextResponse.json({ error: "Please select a proxy location / country" }, { status: 400 })
+      }
+
+      // Check available stock in chosen country BEFORE charging or creating order
+      // For residential: pkg.unitType === "ips" -> require totalUnits
+      // For static_isp: pkg.unitType === "gb" -> require at least 1 dedicated static ISP endpoint
+      // For fb_marketplace: require 1 proxy
+      const requiredQty = pkg.unitType === "gb" ? 1 : Math.max(1, totalUnits)
+
+      const availableProxies = await findAvailableProxies(
+        db,
+        cleanCountry,
+        user._id,
+        safeCategory,
+        requiredQty,
+        excludeUsed !== false
+      )
+
+      const categoryName =
+        safeCategory === "static_isp"
+          ? "Static ISP"
+          : safeCategory === "fb_marketplace"
+          ? "Facebook Marketplace"
+          : "Premium Residential"
+
+      if (availableProxies.length === 0) {
+        return NextResponse.json(
+          { error: `No active ${categoryName} proxies currently available in ${cleanCountry}. Please select another location.` },
+          { status: 400 }
+        )
+      }
+
+      if (availableProxies.length < requiredQty) {
+        return NextResponse.json(
+          {
+            error: `Only ${availableProxies.length} ${categoryName} proxy(s) currently available in ${cleanCountry} (Package requires ${requiredQty}). Please choose another location.`,
+          },
+          { status: 400 }
+        )
+      }
+
       // Wallet payment for package
       if (paymentMethod === "balance") {
         const userFull = await db.collection<User>("users").findOne({ _id: user._id })
 
         if (!userFull || (userFull.balance || 0) < totalPrice) {
-          return NextResponse.json({ error: "Insufficient wallet balance" }, { status: 400 })
+          return NextResponse.json({ error: "Insufficient wallet balance. Please top up your wallet." }, { status: 400 })
         }
 
         const deductRes = await db.collection<User>("users").updateOne(
@@ -100,14 +143,137 @@ export async function POST(request: NextRequest) {
         }
 
         const orderId = new ObjectId()
+        const allocatedPurchases: ProxyPurchase[] = []
+        const now = new Date()
+        let computedDurationExpiry: Date | null = null
+        if (pkg.validityDays) {
+          computedDurationExpiry = new Date(now.getTime() + pkg.validityDays * 24 * 60 * 60 * 1000)
+        }
+
+        for (const candidate of availableProxies.slice(0, requiredQty)) {
+          const isCandidateMultiUser = (candidate.category || safeCategory) === "fb_marketplace"
+          let lockedProxy: Proxy | null = null
+
+          if (isCandidateMultiUser) {
+            // Multi-user shared pool for Facebook Marketplace up to maxUsage set by admin
+            lockedProxy = await db.collection<Proxy>("proxies").findOneAndUpdate(
+              {
+                _id: candidate._id,
+                isActive: true,
+                status: { $nin: ["expired", "dead", "disabled", "sold"] },
+                expiresAt: { $gt: new Date() },
+                $expr: {
+                  $lt: [
+                    { $ifNull: ["$currentUsage", 0] },
+                    { $ifNull: ["$maxUsage", 5] },
+                  ],
+                },
+              } as any,
+              { $inc: { currentUsage: 1 } },
+              { returnDocument: "after" }
+            )
+
+            if (lockedProxy && (lockedProxy.currentUsage || 0) >= (lockedProxy.maxUsage || 1)) {
+              await db.collection<Proxy>("proxies").updateOne(
+                { _id: lockedProxy._id },
+                { $set: { isActive: false, status: "sold" } }
+              )
+            }
+          } else {
+            // 100% PRIVATE & DEDICATED for Residential and Static ISP:
+            // Strictly 1 user only! When purchased, turn off active status immediately
+            // and mark status "sold" so it can never be sold again to any other user.
+            lockedProxy = await db.collection<Proxy>("proxies").findOneAndUpdate(
+              {
+                _id: candidate._id,
+                isActive: true,
+                status: { $nin: ["expired", "dead", "disabled", "sold"] },
+                expiresAt: { $gt: new Date() },
+                $or: [
+                  { currentUsage: 0 },
+                  { currentUsage: { $exists: false } },
+                  { currentUsage: null },
+                ],
+              } as any,
+              {
+                $set: {
+                  isActive: false,
+                  status: "sold",
+                  currentUsage: 1,
+                  maxUsage: 1,
+                },
+              },
+              { returnDocument: "after" }
+            )
+          }
+
+          if (lockedProxy) {
+            const uniqueCode = await generateUnique4DigitCode(db)
+            const purchaseExpiresAt = computedDurationExpiry || lockedProxy.expiresAt
+
+            const purchase: ProxyPurchase = {
+              _id: new ObjectId(),
+              userId: user._id,
+              proxyId: lockedProxy._id,
+              orderId,
+              proxy: {
+                ip: lockedProxy.ip,
+                port: lockedProxy.port,
+                username: lockedProxy.username,
+                password: lockedProxy.password,
+                country: lockedProxy.country || cleanCountry,
+                countryCode: lockedProxy.countryCode,
+                category: lockedProxy.category || safeCategory,
+                city: lockedProxy.city,
+                state: lockedProxy.state,
+                protocol: lockedProxy.protocol || "http",
+              },
+              expiresAt: purchaseExpiresAt,
+              purchasedAt: new Date(),
+              uniqueCode,
+            }
+
+            await db.collection<ProxyPurchase>("purchases").insertOne(purchase)
+            allocatedPurchases.push(purchase)
+          }
+        }
+
+        if (allocatedPurchases.length === 0) {
+          // Race rollback
+          await db.collection<User>("users").updateOne(
+            { _id: user._id },
+            { $inc: { balance: totalPrice } }
+          )
+          return NextResponse.json(
+            { error: "Proxies in this location were claimed concurrently by another order. Your wallet balance was refunded. Please select another location." },
+            { status: 400 }
+          )
+        }
+
+        // Handle partial allocation if race occurred
+        const unallocated = requiredQty - allocatedPurchases.length
+        let actualCharged = totalPrice
+        if (unallocated > 0) {
+          const unitRefund = Math.round((totalPrice / requiredQty) * unallocated)
+          actualCharged = totalPrice - unitRefund
+          if (unitRefund > 0) {
+            await db.collection<User>("users").updateOne(
+              { _id: user._id },
+              { $inc: { balance: unitRefund } }
+            )
+          }
+        }
+
         const order: Order = {
           _id: orderId,
           userId: user._id,
-          country: packageDisplayName,
+          country: cleanCountry,
+          packageId: pkg.packageId,
+          packageName: packageDisplayName,
           category: safeCategory,
           duration: durationLabel,
-          quantity: totalUnits,
-          price: totalPrice,
+          quantity: allocatedPurchases.length,
+          price: actualCharged,
           currency: "KES",
           phoneNumber: phoneNumber || undefined,
           paymentMethod: "balance",
@@ -117,17 +283,12 @@ export async function POST(request: NextRequest) {
         }
         await db.collection<Order>("orders").insertOne(order)
 
-        // Allocate matching proxies from the category pool immediately
-        fulfillPaidProxyOrder(db, order).catch((err) =>
-          console.error("[Orders] Package fulfillment allocation error:", err)
-        )
-
         const balanceBefore = userFull.balance || 0
-        const balanceAfter = balanceBefore - totalPrice
+        const balanceAfter = balanceBefore - actualCharged
         await db.collection<WalletLedger>("wallet_ledgers").insertOne({
           _id: new ObjectId(),
           userId: user._id,
-          amount: -totalPrice,
+          amount: -actualCharged,
           type: "purchase",
           reference: `ORD-${orderId.toString().substring(18).toUpperCase()}`,
           balanceBefore,
@@ -139,7 +300,7 @@ export async function POST(request: NextRequest) {
           _id: new ObjectId(),
           userId: user._id,
           title: "Proxy Package Activated",
-          message: `${packageDisplayName} successfully activated. Total: KES ${totalPrice.toLocaleString()}.`,
+          message: `${allocatedPurchases.length} ${packageDisplayName} proxy credentials in ${cleanCountry} successfully activated. Total: KES ${actualCharged.toLocaleString()}.`,
           type: "success",
           read: false,
           createdAt: new Date(),
@@ -149,8 +310,9 @@ export async function POST(request: NextRequest) {
           `🛒 <b>Bambi Proxy — PACKAGE ORDER COMPLETED</b>\n\n` +
             `<b>Customer:</b> ${user.email}\n` +
             `<b>Package:</b> ${packageDisplayName}\n` +
-            `<b>Units:</b> ${totalUnits} ${pkg.unitType.toUpperCase()}\n` +
-            `<b>Total:</b> KES ${totalPrice.toLocaleString()} ($${pkg.totalUsd})`
+            `<b>Location:</b> ${cleanCountry}\n` +
+            `<b>Allocated:</b> ${allocatedPurchases.length} proxies\n` +
+            `<b>Total:</b> KES ${actualCharged.toLocaleString()} ($${pkg.totalUsd})`
         ).catch(() => {})
 
         return NextResponse.json({
@@ -158,11 +320,13 @@ export async function POST(request: NextRequest) {
           paid: true,
           order: {
             id: orderId.toString(),
-            price: totalPrice,
-            quantity: totalUnits,
-            country: packageDisplayName,
+            price: actualCharged,
+            quantity: allocatedPurchases.length,
+            country: cleanCountry,
             category: safeCategory,
             duration: durationLabel,
+            packageId: pkg.packageId,
+            packageName: packageDisplayName,
           },
         })
       }
@@ -172,7 +336,9 @@ export async function POST(request: NextRequest) {
       const order: Order = {
         _id: orderId,
         userId: user._id,
-        country: packageDisplayName,
+        country: cleanCountry,
+        packageId: pkg.packageId,
+        packageName: packageDisplayName,
         category: safeCategory,
         duration: durationLabel,
         quantity: totalUnits,
@@ -193,9 +359,11 @@ export async function POST(request: NextRequest) {
           id: orderId.toString(),
           price: totalPrice,
           quantity: totalUnits,
-          country: packageDisplayName,
+          country: cleanCountry,
           category: safeCategory,
           duration: durationLabel,
+          packageId: pkg.packageId,
+          packageName: packageDisplayName,
         },
       })
     }
@@ -223,11 +391,13 @@ export async function POST(request: NextRequest) {
       ],
     }
 
-    // Server-side pricing lookup
+    // Server-side pricing lookup using $and to avoid $or property overwrite
     const pricing = await db.collection<Pricing>("pricing").findOne({
-      ...countryQuery,
-      isEnabled: { $ne: false },
-      ...categoryFilter,
+      $and: [
+        countryQuery,
+        categoryFilter,
+        { isEnabled: { $ne: false } },
+      ],
     } as any)
 
     if (!pricing) {

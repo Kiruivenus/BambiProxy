@@ -133,17 +133,35 @@ export async function findAvailableProxies(
         ],
       }
 
+  const buildBaseAndClauses = (minExpiry: Date): any[] => {
+    const clauses: any[] = [
+      { isActive: true },
+      { status: { $nin: ["expired", "dead", "disabled", "sold"] } },
+      { expiresAt: { $gt: minExpiry } },
+      categoryFilter,
+      usageQuery,
+    ]
+
+    if (cleanCountry) {
+      clauses.push({
+        $or: [
+          { country: cleanCountry },
+          { country: { $regex: new RegExp(`^${cleanCountry.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") } },
+        ],
+      })
+    }
+
+    return clauses
+  }
+
   // First try fresh proxies (> 6 hours left)
   const freshCandidatePool = await db
     .collection<Proxy>("proxies")
     .find({
-      ...countryQuery,
-      ...categoryFilter,
-      isActive: true,
-      status: { $nin: ["expired", "dead", "disabled", "sold"] },
-      expiresAt: { $gt: sixHoursFromNow },
-      ...usageQuery,
-      ...exclusionFilter,
+      $and: [
+        ...buildBaseAndClauses(sixHoursFromNow),
+        ...(exclusionFilter._id ? [exclusionFilter] : []),
+      ],
     } as any)
     .sort({ expiresAt: -1 })
     .limit(quantity * 4 + 20)
@@ -160,13 +178,10 @@ export async function findAvailableProxies(
   const fallbackCandidatePool = await db
     .collection<Proxy>("proxies")
     .find({
-      ...countryQuery,
-      ...categoryFilter,
-      isActive: true,
-      status: { $nin: ["expired", "dead", "disabled", "sold"] },
-      expiresAt: { $gt: now },
-      ...usageQuery,
-      _id: { $nin: pickedIds },
+      $and: [
+        ...buildBaseAndClauses(now),
+        ...(pickedIds.length > 0 ? [{ _id: { $nin: pickedIds } }] : []),
+      ],
     } as any)
     .sort({ expiresAt: -1 })
     .limit(quantity * 4 + 20)
@@ -192,12 +207,12 @@ export async function fulfillPaidProxyOrder(
   const requestedQty = Math.max(1, order.quantity || 1)
   const unitPrice = Math.round((order.price / requestedQty) * 100) / 100
 
-  const isPackage =
-    !order.country ||
-    order.country.startsWith("PACKAGE") ||
-    order.country.toLowerCase().includes("package") ||
-    order.country.toLowerCase().includes("plan")
-  const targetCountry = isPackage ? "" : order.country
+  const cleanOrderCountry = (order.country || "").trim()
+  const isGenericPackageTag =
+    !cleanOrderCountry ||
+    cleanOrderCountry.startsWith("PACKAGE") ||
+    cleanOrderCountry.toLowerCase().startsWith("package ")
+  const targetCountry = isGenericPackageTag ? "" : cleanOrderCountry
   const candidates = await findAvailableProxies(db, targetCountry, order.userId, category, requestedQty)
   const allocatedPurchases: ProxyPurchase[] = []
 

@@ -119,7 +119,7 @@ export function MpesaCheckoutModal({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          country: packageName || country,
+          country: country || packageName,
           category,
           packageId: packageId || undefined,
           quantity: 1,
@@ -234,13 +234,20 @@ export function MpesaCheckoutModal({
             </span>
           </div>
 
+          {packageName && (
+            <div className="flex items-center justify-between">
+              <span className="text-slate-500 dark:text-[#8E95A2]">Selected Package:</span>
+              <span className="font-bold text-slate-900 dark:text-white">
+                {packageName}
+              </span>
+            </div>
+          )}
+
           <div className="flex items-center justify-between">
-            <span className="text-slate-500 dark:text-[#8E95A2]">
-              {packageName ? "Selected Package:" : "Country / Region:"}
-            </span>
+            <span className="text-slate-500 dark:text-[#8E95A2]">Location / Country:</span>
             <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1">
-              {!packageName && <Globe className="h-3.5 w-3.5 text-slate-400" />}
-              {packageName || country || "Global"}
+              <Globe className="h-3.5 w-3.5 text-slate-400" />
+              {country || "Global"}
             </span>
           </div>
 

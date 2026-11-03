@@ -104,6 +104,8 @@ export function ProxyPurchaseForm({
   const [available, setAvailable] = useState<boolean | null>(null)
   const [stockCount, setStockCount] = useState<number>(0)
   const [, setAvailableProxy] = useState<AvailableProxy | null>(null)
+  const [locations, setLocations] = useState<Array<{ country: string; countryCode?: string; stockCount: number; inStock: boolean }>>([])
+  const [locationsLoading, setLocationsLoading] = useState(false)
   const [error, setError] = useState("")
   const [paymentStatus, setPaymentStatus] = useState<"idle" | "pending" | "success" | "failed">("idle")
   const [balance, setBalance] = useState<number>(0)
@@ -111,16 +113,17 @@ export function ProxyPurchaseForm({
 
   const isPackageMode = category === "residential" || category === "static_isp" || category === "fb_marketplace"
 
-  // Real-time silent background data synchronization for packages, pricing, and balance
+  // Real-time silent background data synchronization for packages, pricing, balance, and locations
   useEffect(() => {
     let isMounted = true
 
     const syncRealtimeData = async () => {
       try {
-        const [pkgRes, pricingRes, balanceRes] = await Promise.all([
+        const [pkgRes, pricingRes, balanceRes, locRes] = await Promise.all([
           fetch("/api/proxy-packages", { cache: "no-store" }),
           fetch("/api/pricing", { cache: "no-store" }),
           fetch("/api/user/balance", { cache: "no-store" }),
+          fetch(`/api/proxies/locations?category=${category}${userId ? `&userId=${userId}` : ""}`, { cache: "no-store" }),
         ])
 
         if (pkgRes.ok) {
@@ -142,6 +145,13 @@ export function ProxyPurchaseForm({
           if (isMounted && bData.balance !== undefined) {
             setBalance(bData.balance)
             setBalanceLoading(false)
+          }
+        }
+
+        if (locRes.ok) {
+          const locData = await locRes.json()
+          if (isMounted && locData.locations && Array.isArray(locData.locations)) {
+            setLocations(locData.locations)
           }
         }
       } catch {
@@ -287,30 +297,53 @@ export function ProxyPurchaseForm({
     }
   }, [])
 
-  // Reset country when category changes if country isn't in new category
-  useEffect(() => {
-    if (country) {
-      const match = filteredPricing.find((p) => p.country === country)
-      if (!match && filteredPricing.length > 0) {
-        setCountry(filteredPricing[0].country)
-      } else if (!match) {
-        setCountry("")
+  // Fetch locations whenever category changes
+  const fetchLocationsForCategory = async (targetCategory: ProxyCategory) => {
+    setLocationsLoading(true)
+    try {
+      const url = new URL("/api/proxies/locations", window.location.origin)
+      url.searchParams.set("category", targetCategory)
+      if (userId) {
+        url.searchParams.set("userId", userId)
       }
-    } else if (filteredPricing.length > 0) {
-      setCountry(filteredPricing[0].country)
+      const res = await fetch(url.toString(), { cache: "no-store" })
+      if (res.ok) {
+        const data = await res.json()
+        if (data.locations && Array.isArray(data.locations)) {
+          setLocations(data.locations)
+          setCountry((prev) => {
+            if (prev && data.locations.some((l: any) => l.country.toLowerCase() === prev.toLowerCase())) {
+              return prev
+            }
+            const inStockItem = data.locations.find((l: any) => l.inStock)
+            return inStockItem ? inStockItem.country : (data.locations[0]?.country || "")
+          })
+        }
+      }
+    } catch {
+      // Fallback to filteredPricing if location endpoint fails
+      if (filteredPricing.length > 0) {
+        setCountry((prev) => {
+          if (prev && filteredPricing.some((p) => p.country === prev)) return prev
+          return filteredPricing[0].country
+        })
+      }
+    } finally {
+      setLocationsLoading(false)
     }
-  }, [category, pricing])
+  }
+
+  // Initial and category-switch location fetching
+  useEffect(() => {
+    fetchLocationsForCategory(category)
+  }, [category])
 
   useEffect(() => {
     fetchBalance()
   }, [])
 
+  // Check live availability whenever country or category changes
   useEffect(() => {
-    if (isPackageMode) {
-      setAvailable(true)
-      setStockCount(999)
-      return
-    }
     if (country) {
       checkAvailability()
     } else {
@@ -318,11 +351,11 @@ export function ProxyPurchaseForm({
       setStockCount(0)
       setAvailableProxy(null)
     }
-  }, [country, category, isPackageMode])
+  }, [country, category])
 
   const fetchBalance = async () => {
     try {
-      const res = await fetch("/api/user/balance")
+      const res = await fetch("/api/user/balance", { cache: "no-store" })
       if (res.ok) {
         const data = await res.json()
         setBalance(data.balance || 0)
@@ -335,6 +368,12 @@ export function ProxyPurchaseForm({
   }
 
   const checkAvailability = async () => {
+    if (!country) {
+      setAvailable(null)
+      setStockCount(0)
+      setAvailableProxy(null)
+      return
+    }
     setChecking(true)
     try {
       const url = new URL("/api/proxies/available", window.location.origin)
@@ -344,9 +383,9 @@ export function ProxyPurchaseForm({
       if (userId) {
         url.searchParams.set("userId", userId)
       }
-      const res = await fetch(url.toString())
+      const res = await fetch(url.toString(), { cache: "no-store" })
       const data = await res.json()
-      setAvailable(data.available)
+      setAvailable(Boolean(data.available))
       setStockCount(data.count || 0)
       if (data.available && data.proxy) {
         setAvailableProxy(data.proxy)
@@ -372,6 +411,16 @@ export function ProxyPurchaseForm({
         return
       }
 
+      if (!country) {
+        setError("Please select a proxy location / country first")
+        return
+      }
+
+      if (available === false) {
+        setError(`No active ${currentCat.name} proxies currently available in ${country}. Please select another location.`)
+        return
+      }
+
       if (paymentMethod === "mpesa") {
         setIsMpesaModalOpen(true)
         return
@@ -387,6 +436,7 @@ export function ProxyPurchaseForm({
           body: JSON.stringify({
             category,
             packageId: selectedPkg.packageId,
+            country,
             paymentMethod: "balance",
             excludeUsed: true,
           }),
@@ -396,11 +446,14 @@ export function ProxyPurchaseForm({
 
         if (!orderRes.ok) {
           setError(orderData.error || "Failed to create order")
+          setPaymentStatus("idle")
           setLoading(false)
           return
         }
 
         if (orderData.paid) {
+          const chargedPrice = orderData.order?.price || totalPrice
+          setBalance((prev) => Math.max(0, prev - chargedPrice))
           setPaymentStatus("success")
           setTimeout(() => {
             window.location.href = `/dashboard?section=${category}`
@@ -428,6 +481,15 @@ export function ProxyPurchaseForm({
       return
     }
 
+    if (!country) {
+      setError("Please select a country / region first")
+      return
+    }
+    if (available === false) {
+      setError("No proxies available in this region currently")
+      return
+    }
+
     setLoading(true)
     setPaymentStatus("idle")
 
@@ -449,12 +511,15 @@ export function ProxyPurchaseForm({
 
       if (!orderRes.ok) {
         setError(orderData.error || "Failed to create order")
+        setPaymentStatus("idle")
         setLoading(false)
         return
       }
 
-      // If paid with wallet balance, redirect immediately
+      // If paid with wallet balance, update local balance & redirect
       if (orderData.paid) {
+        const chargedPrice = orderData.order?.price || totalPrice
+        setBalance((prev) => Math.max(0, prev - chargedPrice))
         setPaymentStatus("success")
         setTimeout(() => {
           window.location.href = `/dashboard?section=${category}`
@@ -609,78 +674,112 @@ export function ProxyPurchaseForm({
     </div>
   )
 
-  // Helper 2: Country Selector for FB Marketplace (Step 2)
-  const renderCountrySelector = () => (
-    <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 space-y-3">
-      <div className="flex items-center justify-between">
-        <Label className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-          <span className="flex items-center justify-center h-5 w-5 rounded-full bg-blue-600 text-white text-[10px] font-bold">2</span>
-          Select Country / Region
-        </Label>
-        {checking && (
-          <span className="text-xs text-[#245BDB] dark:text-blue-400 animate-pulse font-medium flex items-center gap-1.5">
-            <RefreshCw className="h-3 w-3 animate-spin" />
-            Checking inventory...
-          </span>
-        )}
-        {!checking && available === true && (
-          <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
-            Available
-          </span>
-        )}
-        {!checking && available === false && (
-          <span className="text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-rose-500 dark:bg-rose-400" />
-            Not Available
-          </span>
+  // Helper 2: Country / Location Selector
+  const renderCountrySelector = (stepNumber = "2") => {
+    const displayLocations =
+      locations.length > 0
+        ? locations
+        : filteredPricing.map((p) => ({
+            country: p.country,
+            countryCode: p.countryCode,
+            stockCount: p.country === country && stockCount > 0 ? stockCount : 0,
+            inStock: p.country === country ? Boolean(available) : false,
+          }))
+
+    return (
+      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 space-y-3.5">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <Label className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+            <span className="flex items-center justify-center h-5 w-5 rounded-full bg-blue-600 text-white text-[10px] font-bold">
+              {stepNumber}
+            </span>
+            Select Proxy Location / Country
+          </Label>
+          {checking && (
+            <span className="text-xs text-[#245BDB] dark:text-[#00E5FF] animate-pulse font-bold flex items-center gap-1.5">
+              <RefreshCw className="h-3 w-3 animate-spin" />
+              Checking stock...
+            </span>
+          )}
+          {!checking && country && available === true && (
+            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+              <CheckCircle className="h-3 w-3" />
+              In Stock ({stockCount} Available)
+            </span>
+          )}
+          {!checking && country && available === false && (
+            <span className="text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5 bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 rounded-full">
+              <AlertCircle className="h-3 w-3" />
+              Out of Stock (0 Available)
+            </span>
+          )}
+        </div>
+
+        {displayLocations.length === 0 && !locationsLoading ? (
+          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-2.5">
+            <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 font-bold text-xs sm:text-sm">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>No active locations configured for this category yet.</span>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Please switch to another category or contact support to request this region.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            <Select value={country} onValueChange={(val) => setCountry(val)}>
+              <SelectTrigger className="w-full h-11 bg-white dark:bg-black border-slate-200 dark:border-[#262934] rounded-xl px-3.5 text-slate-900 dark:text-white text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-blue-500/20">
+                <SelectValue placeholder="Choose a proxy location / country..." />
+              </SelectTrigger>
+              <SelectContent className="bg-white dark:bg-black border-slate-200 dark:border-[#22252C] text-slate-900 dark:text-white rounded-xl max-h-72">
+                {displayLocations.map((loc) => (
+                  <SelectItem
+                    key={loc.country}
+                    value={loc.country}
+                    className="text-xs sm:text-sm font-semibold py-2.5 focus:bg-slate-100 dark:focus:bg-zinc-900 focus:text-slate-900 dark:focus:text-white cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between w-full gap-4">
+                      <div className="flex items-center gap-2">
+                        <Globe className="h-3.5 w-3.5 text-[#00E5FF] shrink-0" />
+                        <span className="font-bold">{loc.country}</span>
+                      </div>
+                      {loc.inStock ? (
+                        <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 shrink-0">
+                          ✓ {loc.stockCount} Available
+                        </span>
+                      ) : (
+                        <span className="text-[11px] text-slate-400 px-2 py-0.5 rounded-full bg-slate-500/10 shrink-0">
+                          Out of Stock
+                        </span>
+                      )}
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {available === false && country && (
+              <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 flex items-center gap-2 text-rose-600 dark:text-rose-400 text-xs font-semibold">
+                <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
+                <span>
+                  No active {currentCat.name} proxies currently available in <strong>{country}</strong>. Please select another location with in-stock inventory above.
+                </span>
+              </div>
+            )}
+
+            {available === true && country && (
+              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-2.5 flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-medium">
+                <CheckCircle className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                <span>
+                  Verified <strong>{stockCount}</strong> active {currentCat.name} {stockCount === 1 ? "proxy" : "proxies"} ready for instant automated delivery in <strong>{country}</strong>.
+                </span>
+              </div>
+            )}
+          </div>
         )}
       </div>
-
-      {filteredPricing.length === 0 ? (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-2.5">
-          <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 font-bold text-xs sm:text-sm">
-            <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>No active stock currently listed for this category.</span>
-          </div>
-          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            Choose another category above to view live inventory, or click below to switch to our popular Residential proxies:
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => handleCategorySelect("residential")}
-            className="h-8 text-xs font-bold border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20"
-          >
-            Switch to Premium Residential Proxies &rarr;
-          </Button>
-        </div>
-      ) : (
-        <Select value={country} onValueChange={setCountry}>
-          <SelectTrigger className="w-full h-11 bg-white dark:bg-black border-slate-200 dark:border-[#262934] rounded-xl px-3.5 text-slate-900 dark:text-white text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-blue-500/20">
-            <SelectValue placeholder="Choose a country / region..." />
-          </SelectTrigger>
-          <SelectContent className="bg-white dark:bg-black border-slate-200 dark:border-[#22252C] text-slate-900 dark:text-white rounded-xl max-h-72">
-            {filteredPricing.map((p) => (
-              <SelectItem
-                key={`${p.category || "fb_marketplace"}-${p.countryCode || p.country}`}
-                value={p.country}
-                className="text-xs sm:text-sm font-semibold py-2.5 focus:bg-slate-100 dark:focus:bg-zinc-900 focus:text-slate-900 dark:focus:text-white cursor-pointer"
-              >
-                <div className="flex items-center justify-between w-full gap-4">
-                  <span className="font-bold">{p.country}</span>
-                  <span className="text-slate-500 dark:text-slate-400 text-xs">
-                    KES {p.daily.toLocaleString()} ({category === "static_isp" ? `${p.durationDays || 30} days` : `${p.durationDays || 1} day${(p.durationDays || 1) > 1 ? "s" : ""}`})
-                  </span>
-                </div>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
-    </div>
-  )
+    )
+  }
 
   // Helper: Detailed Proxy Package Overview Card for Checkout Step
   const renderSelectedPackageOverviewCard = () => {
@@ -981,6 +1080,26 @@ export function ProxyPurchaseForm({
                 </div>
 
                 <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
+                  <span className="text-slate-500 dark:text-[#8E95A2]">Proxy Location:</span>
+                  <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                    {country ? (
+                      <>
+                        <Globe className="h-3.5 w-3.5 text-[#00E5FF] shrink-0" />
+                        <span>{country}</span>
+                        {available === true && (
+                          <span className="text-[10px] text-emerald-400 font-bold ml-1">✓ In Stock</span>
+                        )}
+                        {available === false && (
+                          <span className="text-[10px] text-rose-400 font-bold ml-1">✕ Out of Stock</span>
+                        )}
+                      </>
+                    ) : (
+                      <span className="text-amber-400 text-xs font-semibold">Not Selected</span>
+                    )}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
                   <span className="text-slate-500 dark:text-[#8E95A2]">
                     {selectedPkg?.unitType === "gb"
                       ? "Bandwidth / Data:"
@@ -1035,9 +1154,22 @@ export function ProxyPurchaseForm({
             ) : (
               <>
                 <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
-                  <span className="text-slate-500 dark:text-[#8E95A2]">Region / Country:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">
-                    {country || "—"}
+                  <span className="text-slate-500 dark:text-[#8E95A2]">Proxy Location:</span>
+                  <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                    {country ? (
+                      <>
+                        <Globe className="h-3.5 w-3.5 text-[#00E5FF] shrink-0" />
+                        <span>{country}</span>
+                        {available === true && (
+                          <span className="text-[10px] text-emerald-400 font-bold ml-1">✓ In Stock</span>
+                        )}
+                        {available === false && (
+                          <span className="text-[10px] text-rose-400 font-bold ml-1">✕ Out of Stock</span>
+                        )}
+                      </>
+                    ) : (
+                      <span className="text-amber-400 text-xs font-semibold">Not Selected</span>
+                    )}
                   </span>
                 </div>
 
@@ -1101,20 +1233,17 @@ export function ProxyPurchaseForm({
               <Button
                 type="button"
                 onClick={() => {
-                  if (!isPackageMode) {
-                    if (!country) {
-                      setError("Please select a country / region first")
-                      return
-                    }
-                    if (available === false) {
-                      setError("No proxies available in this region currently")
-                      return
-                    }
-                  } else {
-                    if (!selectedPkg) {
-                      setError("Please select a package first")
-                      return
-                    }
+                  if (!country) {
+                    setError("Please select a proxy location / country first")
+                    return
+                  }
+                  if (available === false) {
+                    setError(`No active ${currentCat.name} proxies currently available in ${country}. Please select another location.`)
+                    return
+                  }
+                  if (isPackageMode && !selectedPkg) {
+                    setError("Please select a package first")
+                    return
                   }
                   setError("")
                   setIsMpesaModalOpen(true)
@@ -1122,12 +1251,19 @@ export function ProxyPurchaseForm({
                 className="w-full h-11 bg-[#245BDB] hover:bg-[#1D74F2] text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 transition-all disabled:opacity-50 cursor-pointer"
                 disabled={
                   loading ||
-                  (!isPackageMode && (!country || available === false)) ||
+                  !country ||
+                  available === false ||
                   (isPackageMode && !selectedPkg)
                 }
               >
                 <MpesaWhiteIcon />
-                <span>Pay KES {totalPrice.toLocaleString()} via M-Pesa</span>
+                <span>
+                  {!country
+                    ? "Select Location to Proceed"
+                    : available === false
+                    ? `Out of Stock in ${country}`
+                    : `Pay KES ${totalPrice.toLocaleString()} via M-Pesa`}
+                </span>
               </Button>
             ) : (
               <Button
@@ -1135,7 +1271,8 @@ export function ProxyPurchaseForm({
                 className="w-full h-11 bg-[#245BDB] hover:bg-[#1D74F2] text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 transition-all disabled:opacity-50 cursor-pointer"
                 disabled={
                   loading ||
-                  (!isPackageMode && (!country || available === false)) ||
+                  !country ||
+                  available === false ||
                   (isPackageMode && !selectedPkg) ||
                   !hasEnoughBalance
                 }
@@ -1148,7 +1285,15 @@ export function ProxyPurchaseForm({
                 ) : (
                   <>
                     <Wallet className="h-4 w-4" />
-                    <span>Pay KES {totalPrice.toLocaleString()} from Wallet</span>
+                    <span>
+                      {!country
+                        ? "Select Location to Proceed"
+                        : available === false
+                        ? `Out of Stock in ${country}`
+                        : !hasEnoughBalance
+                        ? "Insufficient Balance (Top Up)"
+                        : `Pay KES ${totalPrice.toLocaleString()} from Wallet`}
+                    </span>
                   </>
                 )}
               </Button>
@@ -1277,9 +1422,10 @@ export function ProxyPurchaseForm({
 
             {/* Next step: Balanced 2-Column Grid for Desktop and Mobile */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-              {/* Left Column: Selected Proxy Package Details & Payment Method */}
+              {/* Left Column: Selected Proxy Package Details, Location, and Payment Method */}
               <div className="lg:col-span-7 xl:col-span-7 space-y-4">
                 {renderSelectedPackageOverviewCard()}
+                {renderCountrySelector("2")}
                 {renderPaymentMethodSelector()}
               </div>
 
@@ -1298,7 +1444,7 @@ export function ProxyPurchaseForm({
           category={category}
           categoryName={currentCat.name}
           categoryColor={currentCat.color}
-          country={selectedPkg?.title || ""}
+          country={country}
           packageId={selectedPkg?.packageId}
           packageName={selectedPkg?.title}
           unitLabel={

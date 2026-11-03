@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
       country,
       userObjId || new ObjectId(),
       safeCategory,
-      userObjId ? 100 : 1,
+      100,
       excludeUsed && Boolean(userObjId)
     )
 

@@ -62,6 +62,8 @@ export interface Order {
   userId: ObjectId
   country: string
   category?: ProxyCategory
+  packageId?: string
+  packageName?: string
   duration: "daily" | "term" | string
   price: number
   currency?: "KES" | "USD"
