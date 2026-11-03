@@ -86,7 +86,7 @@ export function PricingManagement() {
   }>({ open: false, title: "", description: "", onConfirm: () => {} })
 
   const [packageForm, setPackageForm] = useState({
-    category: "residential" as "residential" | "static_isp",
+    category: "residential" as "residential" | "static_isp" | "fb_marketplace",
     unitType: "ips" as "ips" | "gb",
     title: "",
     packageLabel: "Regular Package",
@@ -94,8 +94,10 @@ export function PricingManagement() {
     bonusAmount: "0",
     unitPriceUsd: "",
     originalUnitPriceUsd: "",
+    unitPriceLabel: "",
     totalUsd: "",
     originalTotalUsd: "",
+    specialOffer: "",
     discountBadge: "",
     extraBonusLabel: "--",
     validityDays: "180",
@@ -182,21 +184,23 @@ export function PricingManagement() {
     }
   )
 
-  const handleOpenAddPackage = (cat: "residential" | "static_isp") => {
+  const handleOpenAddPackage = (cat: "residential" | "static_isp" | "fb_marketplace") => {
     setPackageForm({
       category: cat,
       unitType: cat === "static_isp" ? "gb" : "ips",
       title: "",
-      packageLabel: "Regular Package",
-      amount: "",
+      packageLabel: cat === "fb_marketplace" ? "DAILY" : "Regular Package",
+      amount: "1",
       bonusAmount: "0",
       unitPriceUsd: "",
       originalUnitPriceUsd: "",
+      unitPriceLabel: cat === "fb_marketplace" ? "$0.69 per IP" : "",
       totalUsd: "",
       originalTotalUsd: "",
+      specialOffer: cat === "fb_marketplace" ? "SPECIAL OFFER: $0.077 DISCOUNT" : "",
       discountBadge: "",
       extraBonusLabel: "--",
-      validityDays: "180",
+      validityDays: cat === "fb_marketplace" ? "1" : (cat === "static_isp" ? "30" : "180"),
       isPopular: false,
       sortOrder: String(packages.filter((p) => p.category === cat).length + 1),
     })
@@ -214,11 +218,13 @@ export function PricingManagement() {
       bonusAmount: String(pkg.bonusAmount || 0),
       unitPriceUsd: String(pkg.unitPriceUsd),
       originalUnitPriceUsd: String(pkg.originalUnitPriceUsd || pkg.unitPriceUsd),
+      unitPriceLabel: pkg.unitPriceLabel || "",
       totalUsd: String(pkg.totalUsd),
       originalTotalUsd: String(pkg.originalTotalUsd || pkg.totalUsd),
+      specialOffer: pkg.specialOffer || "",
       discountBadge: pkg.discountBadge || "",
       extraBonusLabel: pkg.extraBonusLabel || "--",
-      validityDays: String(pkg.validityDays || 180),
+      validityDays: String(pkg.validityDays || (pkg.category === "fb_marketplace" ? 1 : 180)),
       isPopular: Boolean(pkg.isPopular),
       sortOrder: String(pkg.sortOrder || 1),
     })
@@ -246,11 +252,13 @@ export function PricingManagement() {
         bonusAmount: Number(packageForm.bonusAmount) || 0,
         unitPriceUsd: Number(packageForm.unitPriceUsd),
         originalUnitPriceUsd: Number(packageForm.originalUnitPriceUsd) || Number(packageForm.unitPriceUsd),
+        unitPriceLabel: packageForm.unitPriceLabel.trim(),
         totalUsd: Number(packageForm.totalUsd),
         originalTotalUsd: Number(packageForm.originalTotalUsd) || Number(packageForm.totalUsd),
+        specialOffer: packageForm.specialOffer.trim(),
         discountBadge: packageForm.discountBadge.trim(),
         extraBonusLabel: packageForm.extraBonusLabel.trim() || "--",
-        validityDays: Number(packageForm.validityDays) || 180,
+        validityDays: Number(packageForm.validityDays) || (packageForm.category === "fb_marketplace" ? 1 : 180),
         isPopular: packageForm.isPopular,
         sortOrder: Number(packageForm.sortOrder) || 1,
       }
@@ -737,8 +745,9 @@ export function PricingManagement() {
     )
   }
 
-  const renderPackageTable = (category: "residential" | "static_isp") => {
+  const renderPackageTable = (category: "residential" | "static_isp" | "fb_marketplace") => {
     const isResidential = category === "residential"
+    const isFbMarketplace = category === "fb_marketplace"
     const catPackages = packages.filter((p) => p.category === category)
 
     return (
@@ -746,15 +755,23 @@ export function PricingManagement() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <span className={`h-2.5 w-2.5 rounded-full ${isResidential ? "bg-blue-500" : "bg-emerald-500"}`} />
-              {isResidential
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${
+                  isFbMarketplace ? "bg-[#1877F2]" : isResidential ? "bg-blue-500" : "bg-emerald-500"
+                }`}
+              />
+              {isFbMarketplace
+                ? "Facebook Marketplace Dedicated Plans (Daily, Weekly, Monthly)"
+                : isResidential
                 ? "Residential Proxies (IP Pool Packages)"
                 : "Static Residential / ISP Proxies (GB Bandwidth Packages)"}
             </h3>
             <p className="text-xs text-muted-foreground">
-              {isResidential
+              {isFbMarketplace
+                ? "Manage Facebook Marketplace pricing cards (Daily, Weekly, Monthly), rates, discounts, and active availability."
+                : isResidential
                 ? "Customer buy page matrix displays IPs amount, unit price, discounts, and popular badges."
-                : "Customer buy page matrix displays GB quotas, unit rates, 180-day validity, and bonuses."}{" "}
+                : "Customer buy page matrix displays GB quotas, unit rates, 30-day validity, and bonuses."}{" "}
               Exchange rate: 1 USD ≈ {kesRate} KES.
             </p>
           </div>
@@ -776,7 +793,7 @@ export function PricingManagement() {
               className="bg-[#245BDB] hover:bg-[#1677FF] text-white text-xs font-bold rounded-xl cursor-pointer"
             >
               <Plus className="mr-1.5 h-3.5 w-3.5" />
-              Add {isResidential ? "IP" : "GB"} Package
+              Add {isFbMarketplace ? "Marketplace Plan" : isResidential ? "IP Package" : "GB Package"}
             </Button>
           </div>
         </div>
@@ -785,7 +802,7 @@ export function PricingManagement() {
           <CardHeader className="py-3.5 px-4 sm:px-6 border-b border-slate-100 dark:border-[#181D29] flex flex-row items-center justify-between">
             <CardTitle className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Layers className="h-4 w-4 text-[#245BDB]" />
-              Active {isResidential ? "IP Packages" : "GB Packages"} ({catPackages.length} Tiers)
+              Active {isFbMarketplace ? "FB Marketplace Plans" : isResidential ? "IP Packages" : "GB Packages"} ({catPackages.length} {isFbMarketplace ? "Plans" : "Tiers"})
             </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
@@ -800,14 +817,14 @@ export function PricingManagement() {
                     <TableRow className="border-b border-slate-100 dark:border-[#181D29] hover:bg-transparent">
                       <TableHead className="text-xs font-bold">Tier / Title</TableHead>
                       <TableHead className="text-xs font-bold">
-                        Allocation ({isResidential ? "IPs" : "GB"})
+                        {isFbMarketplace ? "Access Duration" : `Allocation (${isResidential ? "IPs" : "GB"})`}
                       </TableHead>
                       <TableHead className="text-xs font-bold">
-                        Unit Rate ($/{isResidential ? "IP" : "GB"})
+                        Unit Rate
                       </TableHead>
                       <TableHead className="text-xs font-bold">Total Price (USD &amp; KES)</TableHead>
                       {!isResidential && <TableHead className="text-xs font-bold">Validity</TableHead>}
-                      <TableHead className="text-xs font-bold">Discount / Bonus</TableHead>
+                      <TableHead className="text-xs font-bold">Special Offer / Discount</TableHead>
                       <TableHead className="text-xs font-bold">Featured</TableHead>
                       <TableHead className="text-xs font-bold">Enabled</TableHead>
                       <TableHead className="text-xs font-bold text-right">Actions</TableHead>
@@ -840,7 +857,9 @@ export function PricingManagement() {
 
                           <TableCell className="text-xs font-semibold">
                             <span>
-                              {pkg.amount.toLocaleString()} {pkg.unitType === "gb" ? "GB" : "IPs"}
+                              {pkg.category === "fb_marketplace"
+                                ? pkg.displayQuantity || `${pkg.amount} IP`
+                                : `${pkg.amount.toLocaleString()} ${pkg.unitType === "gb" ? "GB" : "IPs"}`}
                             </span>
                             {Boolean(pkg.bonusAmount && pkg.bonusAmount > 0) && (
                               <span className="text-[11px] text-blue-500 font-bold block">
@@ -851,7 +870,7 @@ export function PricingManagement() {
 
                           <TableCell className="text-xs font-semibold">
                             <div>
-                              ${pkg.unitPriceUsd?.toFixed(3).replace(/\.?0+$/, "") || pkg.unitPriceUsd}
+                              {pkg.unitPriceLabel || `$${pkg.unitPriceUsd?.toFixed(3).replace(/\.?0+$/, "") || pkg.unitPriceUsd}`}
                             </div>
                             {pkg.originalUnitPriceUsd && pkg.originalUnitPriceUsd > pkg.unitPriceUsd && (
                               <div className="text-[10px] text-muted-foreground line-through">
@@ -878,12 +897,19 @@ export function PricingManagement() {
 
                           {!isResidential && (
                             <TableCell className="text-xs text-muted-foreground">
-                              {pkg.validityDays || 180} days
+                              {pkg.category === "fb_marketplace"
+                                ? pkg.displayQuantity || `${pkg.validityDays} days`
+                                : `${pkg.validityDays || 180} days`}
                             </TableCell>
                           )}
 
                           <TableCell className="text-xs">
                             <div className="flex items-center gap-1.5 flex-wrap">
+                              {pkg.specialOffer && (
+                                <Badge className="bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-[10px] font-black">
+                                  {pkg.specialOffer}
+                                </Badge>
+                              )}
                               {pkg.discountBadge && (
                                 <Badge className="bg-[#84CC16]/20 text-[#65A30D] dark:text-[#84CC16] border border-[#84CC16]/30 text-[10px] font-black">
                                   {pkg.discountBadge}
@@ -894,7 +920,7 @@ export function PricingManagement() {
                                   {pkg.extraBonusLabel}
                                 </Badge>
                               )}
-                              {!pkg.discountBadge && (!pkg.extraBonusLabel || pkg.extraBonusLabel === "--") && (
+                              {!pkg.specialOffer && !pkg.discountBadge && (!pkg.extraBonusLabel || pkg.extraBonusLabel === "--") && (
                                 <span className="text-muted-foreground text-xs">--</span>
                               )}
                             </div>
@@ -965,9 +991,10 @@ export function PricingManagement() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-2 md:grid-cols-4">
-          <TabsTrigger value="residential_packages">Residential (IP Packages)</TabsTrigger>
-          <TabsTrigger value="static_isp_packages">Static ISP (GB Packages)</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-5">
+          <TabsTrigger value="residential_packages">Residential (IPs)</TabsTrigger>
+          <TabsTrigger value="static_isp_packages">Static ISP (GBs)</TabsTrigger>
+          <TabsTrigger value="fb_marketplace_packages">FB Marketplace Plans</TabsTrigger>
           <TabsTrigger value="proxy">FB Marketplace (Per-IP)</TabsTrigger>
           <TabsTrigger value="email">Email Pricing</TabsTrigger>
         </TabsList>
@@ -978,6 +1005,10 @@ export function PricingManagement() {
 
         <TabsContent value="static_isp_packages" className="space-y-6">
           {renderPackageTable("static_isp")}
+        </TabsContent>
+
+        <TabsContent value="fb_marketplace_packages" className="space-y-6">
+          {renderPackageTable("fb_marketplace")}
         </TabsContent>
 
         <TabsContent value="proxy" className="space-y-6">
@@ -1462,10 +1493,16 @@ export function PricingManagement() {
               <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <span
                   className={`h-2.5 w-2.5 rounded-full ${
-                    packageForm.category === "residential" ? "bg-blue-500" : "bg-emerald-500"
+                    packageForm.category === "fb_marketplace"
+                      ? "bg-[#1877F2]"
+                      : packageForm.category === "residential"
+                      ? "bg-blue-500"
+                      : "bg-emerald-500"
                   }`}
                 />
-                {packageForm.category === "residential"
+                {packageForm.category === "fb_marketplace"
+                  ? "FB Marketplace Plan (Daily, Weekly, Monthly)"
+                  : packageForm.category === "residential"
                   ? "Section 2: Premium Residential (Unit: IPs)"
                   : "Section 3: Static Residential / ISP (Unit: GB)"}
               </span>
@@ -1621,6 +1658,28 @@ export function PricingManagement() {
                   value={packageForm.sortOrder}
                   onChange={(e) => setPackageForm({ ...packageForm, sortOrder: e.target.value })}
                   placeholder="1"
+                  className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
+                />
+              </div>
+            </div>
+
+            {/* Special Offer Highlight & Custom Unit Rate Label */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">Special Offer Highlight Banner</Label>
+                <Input
+                  value={packageForm.specialOffer}
+                  onChange={(e) => setPackageForm({ ...packageForm, specialOffer: e.target.value })}
+                  placeholder="e.g. SPECIAL OFFER: $0.077 DISCOUNT"
+                  className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">Custom Unit Rate Label</Label>
+                <Input
+                  value={packageForm.unitPriceLabel}
+                  onChange={(e) => setPackageForm({ ...packageForm, unitPriceLabel: e.target.value })}
+                  placeholder="e.g. $0.69 per IP per day"
                   className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
                 />
               </div>

@@ -9,6 +9,7 @@ import { sendTelegramAlert, checkAndNotifyLowStock } from "@/lib/telegram"
 import {
   DEFAULT_RESIDENTIAL_IP_PACKAGES,
   DEFAULT_STATIC_ISP_GB_PACKAGES,
+  DEFAULT_FB_MARKETPLACE_PACKAGES,
   type ProxyPackage,
 } from "@/lib/proxy-packages-data"
 import { getPlatformSettings } from "@/app/admin/platform-actions"
@@ -54,7 +55,11 @@ export async function POST(request: NextRequest) {
         pkg = await db.collection<ProxyPackage>("proxy_packages").findOne({ packageId })
       }
       if (!pkg) {
-        const fallback = [...DEFAULT_RESIDENTIAL_IP_PACKAGES, ...DEFAULT_STATIC_ISP_GB_PACKAGES]
+        const fallback = [
+          ...DEFAULT_RESIDENTIAL_IP_PACKAGES,
+          ...DEFAULT_STATIC_ISP_GB_PACKAGES,
+          ...DEFAULT_FB_MARKETPLACE_PACKAGES,
+        ]
         pkg = fallback.find((p) => p.packageId === packageId) || null
       }
 
@@ -63,9 +68,19 @@ export async function POST(request: NextRequest) {
       }
 
       const totalPrice = pkg.totalKes || Math.round(pkg.totalUsd * rate)
-      const packageDisplayName = `${pkg.title} (${safeCategory === "static_isp" ? "Static ISP" : "Residential"} Package)`
+      const packageDisplayName =
+        pkg.category === "fb_marketplace"
+          ? `${pkg.title} (Facebook Marketplace)`
+          : `${pkg.title} (${safeCategory === "static_isp" ? "Static ISP" : "Residential"} Package)`
       const totalUnits = (pkg.amount || 0) + (pkg.bonusAmount || 0)
-      const durationLabel = pkg.validityDays ? `${pkg.validityDays} Days` : "180 Days"
+      const durationLabel =
+        pkg.category === "fb_marketplace"
+          ? pkg.validityDays === 1
+            ? "24 Hours (Daily)"
+            : `${pkg.validityDays} Days`
+          : pkg.validityDays
+          ? `${pkg.validityDays} Days`
+          : "180 Days"
 
       // Wallet payment for package
       if (paymentMethod === "balance") {

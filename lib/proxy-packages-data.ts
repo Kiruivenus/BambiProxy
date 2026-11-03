@@ -2,21 +2,24 @@ export interface ProxyPackage {
   _id?: any
   packageId: string
   packageNumber: number // 1 to 21
-  category: "residential" | "static_isp"
+  category: "residential" | "static_isp" | "fb_marketplace"
   unitType: "ips" | "gb"
-  title: string // "PACKAGE 1"
-  displayQuantity: string // "<5 IPs>"
-  packageLabel?: string // "Regular Package" | "Most Popular"
+  title: string // "PACKAGE 1" | "DAILY PLAN"
+  displayQuantity: string // "<5 IPs>" | "<24 HOURS ACCESS>"
+  packageLabel?: string // "Regular Package" | "Most Popular" | "DAILY" | "WEEKLY" | "MONTHLY"
   amount: number // 5, 10, 20...
   bonusAmount?: number
   unitPriceUsd: number // 2.00
   originalUnitPriceUsd?: number
+  unitPriceLabel?: string // "$0.69 per IP" | "$0.69 per IP per day"
   totalUsd: number // 10.00
   originalTotalUsd?: number
   totalKes?: number
+  specialOffer?: string // "SPECIAL OFFER: $0.077 DISCOUNT"
   discountBadge?: string
   extraBonusLabel?: string
   validityDays?: number
+  planDuration?: "daily" | "weekly" | "monthly"
   features?: string[]
   isPopular: boolean
   isEnabled: boolean
@@ -124,3 +127,97 @@ export const DEFAULT_STATIC_ISP_GB_PACKAGES: ProxyPackage[] = STATIC_ISP_AMOUNTS
     }
   }
 )
+
+// -------------------------------------------------------------
+// OFFICIAL PLANS FOR FACEBOOK MARKETPLACE (DAILY, WEEKLY, MONTHLY)
+// -------------------------------------------------------------
+export const DEFAULT_FB_MARKETPLACE_PACKAGES: ProxyPackage[] = [
+  {
+    packageId: "fb-daily",
+    packageNumber: 1,
+    category: "fb_marketplace",
+    unitType: "ips",
+    title: "DAILY PLAN",
+    packageLabel: "DAILY",
+    displayQuantity: "<24 HOURS ACCESS>",
+    amount: 1,
+    bonusAmount: 0,
+    unitPriceUsd: 0.69,
+    originalUnitPriceUsd: 0.69 + 0.077,
+    unitPriceLabel: "$0.69 per IP",
+    totalUsd: 0.69,
+    originalTotalUsd: 0.69 + 0.077,
+    specialOffer: "SPECIAL OFFER: $0.077 DISCOUNT",
+    discountBadge: "$0.077 OFF",
+    validityDays: 1,
+    planDuration: "daily",
+    features: [
+      "24 Hours Dedicated Access",
+      "Facebook Marketplace Clean Residential",
+      "HTTP/SOCKS5 Dual Protocols",
+      "Instant Automated Delivery",
+    ],
+    isPopular: false,
+    isEnabled: true,
+    sortOrder: 1,
+  },
+  {
+    packageId: "fb-weekly",
+    packageNumber: 2,
+    category: "fb_marketplace",
+    unitType: "ips",
+    title: "WEEKLY PLAN",
+    packageLabel: "WEEKLY",
+    displayQuantity: "<7 DAYS ACCESS>",
+    amount: 1,
+    bonusAmount: 0,
+    unitPriceUsd: 0.69,
+    originalUnitPriceUsd: 0.69,
+    unitPriceLabel: "$0.69 per IP per day",
+    totalUsd: 4.83,
+    originalTotalUsd: 4.83 + 0.049,
+    specialOffer: "SPECIAL OFFER: $0.049 DISCOUNT",
+    discountBadge: "$0.049 OFF",
+    validityDays: 7,
+    planDuration: "weekly",
+    features: [
+      "7 Days Continuous Access",
+      "Facebook Marketplace Clean Residential",
+      "Multi-Account Durability",
+      "HTTP/SOCKS5 Dual Protocols",
+    ],
+    isPopular: true,
+    isEnabled: true,
+    sortOrder: 2,
+  },
+  {
+    packageId: "fb-monthly",
+    packageNumber: 3,
+    category: "fb_marketplace",
+    unitType: "ips",
+    title: "MONTHLY PLAN",
+    packageLabel: "MONTHLY",
+    displayQuantity: "<30 DAYS ACCESS>",
+    amount: 1,
+    bonusAmount: 0,
+    unitPriceUsd: 0.69,
+    originalUnitPriceUsd: 0.69,
+    unitPriceLabel: "$0.69 per IP per day",
+    totalUsd: 20.70,
+    originalTotalUsd: 20.70 + 1.47,
+    specialOffer: "SPECIAL OFFER: $1.47 DISCOUNT",
+    discountBadge: "$1.47 DISCOUNT",
+    validityDays: 30,
+    planDuration: "monthly",
+    features: [
+      "30 Days Dedicated Access",
+      "Facebook Marketplace Clean Residential",
+      "Long-Term Account Warmup & Posting",
+      "HTTP/SOCKS5 Dual Protocols",
+    ],
+    isPopular: false,
+    isEnabled: true,
+    sortOrder: 3,
+  },
+]
+

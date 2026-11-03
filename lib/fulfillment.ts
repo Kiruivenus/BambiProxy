@@ -171,10 +171,25 @@ export async function fulfillPaidProxyOrder(
   const isPackage =
     !order.country ||
     order.country.startsWith("PACKAGE") ||
-    order.country.toLowerCase().includes("package")
+    order.country.toLowerCase().includes("package") ||
+    order.country.toLowerCase().includes("plan")
   const targetCountry = isPackage ? "" : order.country
   const candidates = await findAvailableProxies(db, targetCountry, order.userId, category, requestedQty)
   const allocatedPurchases: ProxyPurchase[] = []
+
+  // Compute calculated duration expiration if specified in the order
+  const now = new Date()
+  let computedDurationExpiry: Date | null = null
+  if (order.duration) {
+    const dur = order.duration.toLowerCase()
+    if (dur.includes("24 hour") || dur.includes("daily") || dur.includes("1 day")) {
+      computedDurationExpiry = new Date(now.getTime() + 24 * 60 * 60 * 1000)
+    } else if (dur.includes("7 day") || dur.includes("weekly")) {
+      computedDurationExpiry = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
+    } else if (dur.includes("30 day") || dur.includes("monthly")) {
+      computedDurationExpiry = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000)
+    }
+  }
 
   for (const candidate of candidates) {
     const lockedProxy = await db.collection<Proxy>("proxies").findOneAndUpdate(
@@ -197,6 +212,8 @@ export async function fulfillPaidProxyOrder(
       }
 
       const uniqueCode = await generateUnique4DigitCode(db)
+      const purchaseExpiresAt = computedDurationExpiry || lockedProxy.expiresAt
+
       const purchase: ProxyPurchase = {
         _id: new ObjectId(),
         userId: order.userId,
@@ -214,7 +231,7 @@ export async function fulfillPaidProxyOrder(
           state: lockedProxy.state,
           protocol: lockedProxy.protocol || "http",
         },
-        expiresAt: lockedProxy.expiresAt,
+        expiresAt: purchaseExpiresAt,
         purchasedAt: new Date(),
         uniqueCode,
       }

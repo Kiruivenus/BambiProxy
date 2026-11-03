@@ -8,6 +8,7 @@ import { normalizeProxyCategory, type Pricing, type ProxyCategory } from "@/lib/
 import {
   DEFAULT_RESIDENTIAL_IP_PACKAGES,
   DEFAULT_STATIC_ISP_GB_PACKAGES,
+  DEFAULT_FB_MARKETPLACE_PACKAGES,
   type ProxyPackage,
 } from "@/lib/proxy-packages-data"
 import { redirect } from "next/navigation"
@@ -64,6 +65,7 @@ export default async function BuyPage(props: BuyPageProps) {
     const defaults = [
       ...DEFAULT_RESIDENTIAL_IP_PACKAGES,
       ...DEFAULT_STATIC_ISP_GB_PACKAGES,
+      ...DEFAULT_FB_MARKETPLACE_PACKAGES,
     ]
     try {
       await db.collection("proxy_packages").insertMany(
@@ -74,6 +76,16 @@ export default async function BuyPage(props: BuyPageProps) {
       )
     } catch {}
     packageDocs = defaults
+  } else if (!packageDocs.some((p) => p.category === "fb_marketplace")) {
+    try {
+      await db.collection("proxy_packages").insertMany(
+        DEFAULT_FB_MARKETPLACE_PACKAGES.map((p) => {
+          const { _id, ...rest } = p as any
+          return { ...rest, createdAt: new Date(), updatedAt: new Date() }
+        })
+      )
+      packageDocs = [...packageDocs, ...DEFAULT_FB_MARKETPLACE_PACKAGES]
+    } catch {}
   }
 
   const initialPackages = packageDocs.map((p) => ({

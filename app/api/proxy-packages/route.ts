@@ -3,6 +3,7 @@ import { getDb } from "@/lib/mongodb"
 import {
   DEFAULT_RESIDENTIAL_IP_PACKAGES,
   DEFAULT_STATIC_ISP_GB_PACKAGES,
+  DEFAULT_FB_MARKETPLACE_PACKAGES,
   type ProxyPackage,
 } from "@/lib/proxy-packages-data"
 import { getPlatformSettings } from "@/app/admin/platform-actions"
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic"
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
-    const category = searchParams.get("category") // "residential" | "static_isp"
+    const category = searchParams.get("category") // "residential" | "static_isp" | "fb_marketplace"
 
     const [db, settings] = await Promise.all([
       getDb(),
@@ -22,7 +23,7 @@ export async function GET(request: NextRequest) {
     const rate = settings.kesToUsdRate || 130
 
     const query: any = { isEnabled: { $ne: false } }
-    if (category === "residential" || category === "static_isp") {
+    if (category === "residential" || category === "static_isp" || category === "fb_marketplace") {
       query.category = category
     }
 
@@ -37,6 +38,7 @@ export async function GET(request: NextRequest) {
       const defaultsToSeed = [
         ...DEFAULT_RESIDENTIAL_IP_PACKAGES,
         ...DEFAULT_STATIC_ISP_GB_PACKAGES,
+        ...DEFAULT_FB_MARKETPLACE_PACKAGES,
       ]
 
       try {

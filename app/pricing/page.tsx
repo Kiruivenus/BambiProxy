@@ -6,6 +6,7 @@ import type { Pricing } from "@/lib/types"
 import {
   DEFAULT_RESIDENTIAL_IP_PACKAGES,
   DEFAULT_STATIC_ISP_GB_PACKAGES,
+  DEFAULT_FB_MARKETPLACE_PACKAGES,
   type ProxyPackage,
 } from "@/lib/proxy-packages-data"
 import Link from "next/link"
@@ -62,6 +63,7 @@ export default async function PricingPage() {
       packages = [
         ...DEFAULT_RESIDENTIAL_IP_PACKAGES,
         ...DEFAULT_STATIC_ISP_GB_PACKAGES,
+        ...DEFAULT_FB_MARKETPLACE_PACKAGES,
       ]
     }
   } catch (err) {
@@ -69,6 +71,7 @@ export default async function PricingPage() {
     packages = [
       ...DEFAULT_RESIDENTIAL_IP_PACKAGES,
       ...DEFAULT_STATIC_ISP_GB_PACKAGES,
+      ...DEFAULT_FB_MARKETPLACE_PACKAGES,
     ]
   }
 

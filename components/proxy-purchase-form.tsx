@@ -25,7 +25,12 @@ import {
 } from "lucide-react"
 import type { ProxyCategory } from "@/lib/types"
 import { ProxyPackageMatrix } from "@/components/proxy-package-matrix"
-import type { ProxyPackage } from "@/lib/proxy-packages-data"
+import {
+  DEFAULT_RESIDENTIAL_IP_PACKAGES,
+  DEFAULT_STATIC_ISP_GB_PACKAGES,
+  DEFAULT_FB_MARKETPLACE_PACKAGES,
+  type ProxyPackage,
+} from "@/lib/proxy-packages-data"
 
 export function FacebookIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -99,7 +104,7 @@ export function ProxyPurchaseForm({
   const [balance, setBalance] = useState<number>(0)
   const [balanceLoading, setBalanceLoading] = useState(true)
 
-  const isPackageMode = category === "residential" || category === "static_isp"
+  const isPackageMode = category === "residential" || category === "static_isp" || category === "fb_marketplace"
 
   // Fetch package list from API if none passed or needed
   useEffect(() => {
@@ -115,10 +120,19 @@ export function ProxyPurchaseForm({
     }
   }, [packages.length])
 
-  // Active packages for current category
-  const activeCategoryPackages = packages.filter(
+  // Active packages for current category with rock-solid defaults fallback
+  const rawCategoryPackages = packages.filter(
     (p) => p.category === category && p.isEnabled !== false
   )
+
+  const activeCategoryPackages =
+    rawCategoryPackages.length > 0
+      ? rawCategoryPackages
+      : category === "fb_marketplace"
+      ? DEFAULT_FB_MARKETPLACE_PACKAGES
+      : category === "static_isp"
+      ? DEFAULT_STATIC_ISP_GB_PACKAGES
+      : DEFAULT_RESIDENTIAL_IP_PACKAGES
 
   // Auto-selected package for package mode
   const selectedPkg =
@@ -424,10 +438,10 @@ export function ProxyPurchaseForm({
     },
     fb_marketplace: {
       name: "Facebook Marketplace Proxies",
-      tag: "Social & Marketplace",
+      tag: "Daily / Weekly / Monthly",
       color: "#1877F2",
       bgColor: "bg-[#1877F2]/10 text-[#1877F2] border-[#1877F2]/30",
-      activeRing: "border-[#1877F2] ring-2 ring-[#1877F2]/30 bg-blue-50/50 dark:bg-black",
+      activeRing: "border-[#1877F2] ring-2 ring-[#1877F2]/40 bg-[#12151F] text-white shadow-lg shadow-blue-900/20",
       icon: FacebookIcon,
       defaultDuration: "24 Hours (Daily)",
     },
@@ -530,8 +544,8 @@ export function ProxyPurchaseForm({
             <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-[#1877F2] text-white flex items-center justify-center shrink-0 shadow-xs shadow-[#1877F2]/30">
               <FacebookIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
-            <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-[#1877F2]/10 text-[#1877F2] shrink-0">
-              Social
+            <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-[#1877F2]/20 text-white border border-[#1877F2]/40 shrink-0">
+              3 Plans
             </span>
           </div>
           <div className="min-w-0">
@@ -782,18 +796,36 @@ export function ProxyPurchaseForm({
                 </div>
 
                 <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
-                  <span className="text-slate-500 dark:text-[#8E95A2]">IP Quantity:</span>
+                  <span className="text-slate-500 dark:text-[#8E95A2]">
+                    {selectedPkg?.category === "fb_marketplace" ? "Access Duration:" : "IP Quantity:"}
+                  </span>
                   <span className="font-bold text-white">
-                    {selectedPkg ? `${selectedPkg.amount} ${selectedPkg.unitType === "gb" ? "GB Data" : "Dedicated IPs"}` : "—"}
+                    {selectedPkg
+                      ? selectedPkg.category === "fb_marketplace"
+                        ? selectedPkg.displayQuantity
+                        : `${selectedPkg.amount} ${selectedPkg.unitType === "gb" ? "GB Data" : "Dedicated IPs"}`
+                      : "—"}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
                   <span className="text-slate-500 dark:text-[#8E95A2]">Rate:</span>
                   <span className="font-bold text-white">
-                    ${selectedPkg?.unitPriceUsd?.toFixed(2)} per {selectedPkg?.unitType === "gb" ? "GB" : "IP"}
+                    {selectedPkg?.unitPriceLabel ||
+                      `$${selectedPkg?.unitPriceUsd?.toFixed(2)} per ${
+                        selectedPkg?.unitType === "gb" ? "GB" : "IP"
+                      }`}
                   </span>
                 </div>
+
+                {selectedPkg?.specialOffer && (
+                  <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
+                    <span className="text-amber-500 font-bold">Special Offer:</span>
+                    <span className="font-black text-amber-400 text-[11px] truncate max-w-[180px]">
+                      {selectedPkg.specialOffer}
+                    </span>
+                  </div>
+                )}
 
                 <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
                   <span className="text-slate-500 dark:text-[#8E95A2]">Package Price:</span>
@@ -996,7 +1028,9 @@ export function ProxyPurchaseForm({
               <span className="flex items-center justify-center h-5 w-5 rounded-full bg-blue-600 text-white text-[10px] font-bold">2</span>
               {category === "residential"
                 ? "Select Premium Residential IP Package"
-                : "Select Static ISP Bandwidth Package"}
+                : category === "static_isp"
+                ? "Select Static ISP Bandwidth Package"
+                : "Select Facebook Marketplace Plan"}
             </Label>
             <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -1005,7 +1039,7 @@ export function ProxyPurchaseForm({
           </div>
 
           <ProxyPackageMatrix
-            category={category as "residential" | "static_isp"}
+            category={category as "residential" | "static_isp" | "fb_marketplace"}
             packages={activeCategoryPackages}
             selectedPackageId={selectedPkg?.packageId || null}
             onSelectPackage={(pkg) => setSelectedPackageId(pkg.packageId)}
@@ -1042,7 +1076,11 @@ export function ProxyPurchaseForm({
           }
           totalPrice={totalPrice}
           duration={
-            selectedPkg?.validityDays
+            selectedPkg?.category === "fb_marketplace"
+              ? selectedPkg.validityDays === 1
+                ? "24 Hours (Daily)"
+                : `${selectedPkg.validityDays} Days`
+              : selectedPkg?.validityDays
               ? `${selectedPkg.validityDays} Days`
               : currentCat.defaultDuration
           }

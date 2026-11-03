@@ -10,6 +10,7 @@ import { ProxyPackageMatrix } from "@/components/proxy-package-matrix"
 import {
   DEFAULT_RESIDENTIAL_IP_PACKAGES,
   DEFAULT_STATIC_ISP_GB_PACKAGES,
+  DEFAULT_FB_MARKETPLACE_PACKAGES,
   type ProxyPackage,
 } from "@/lib/proxy-packages-data"
 
@@ -38,6 +39,11 @@ export function PricingView({
     packages.filter((p) => p.category === "static_isp").length > 0
       ? packages.filter((p) => p.category === "static_isp")
       : DEFAULT_STATIC_ISP_GB_PACKAGES
+
+  const fbMarketplacePackages =
+    packages.filter((p) => p.category === "fb_marketplace").length > 0
+      ? packages.filter((p) => p.category === "fb_marketplace")
+      : DEFAULT_FB_MARKETPLACE_PACKAGES
 
   const fbPricings = initialPricings.filter((p) => p.category === "fb_marketplace")
 
@@ -127,72 +133,15 @@ export function PricingView({
         </div>
       )}
 
-      {/* FB MARKETPLACE PROXIES */}
+      {/* 5. FACEBOOK MARKETPLACE — DAILY, WEEKLY AND MONTHLY PRICING CARDS */}
       {selectedCategory === "fb_marketplace" && (
-        <div className="space-y-6">
-          <div className="bg-[#11141D] border border-[#1D2230] rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#1877F2] animate-pulse" />
-                <h2 className="text-sm sm:text-base font-black tracking-wider uppercase text-white">
-                  FACEBOOK MARKETPLACE DEDICATED PROXIES
-                </h2>
-              </div>
-              <p className="text-xs text-slate-400 mt-1 max-w-2xl leading-relaxed">
-                Clean unused residential proxies dedicated for Facebook Marketplace posting and outreach. State & city targeting.
-              </p>
-            </div>
-            <Link href="/buy?category=fb_marketplace">
-              <Button className="bg-[#1877F2] hover:bg-[#166FE5] text-white text-xs font-black uppercase px-4 h-9 rounded-xl">
-                Browse Marketplace Proxies
-              </Button>
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {fbPricings.map((pkg) => (
-              <Card
-                key={String(pkg._id)}
-                className="bg-[#11141C] border border-[#1E2433] hover:border-[#1877F2] text-white rounded-2xl transition-all shadow-sm flex flex-col justify-between"
-              >
-                <CardHeader className="p-5">
-                  <div className="flex items-center justify-between gap-2">
-                    <CardTitle className="text-base font-black text-white">{pkg.country}</CardTitle>
-                    <span className="text-[10px] uppercase font-black px-2 py-0.5 rounded bg-[#1877F2]/20 text-[#1877F2] border border-[#1877F2]/30">
-                      Marketplace
-                    </span>
-                  </div>
-                  <CardDescription className="text-xs text-slate-400 mt-2">
-                    {pkg.description || "Clean unused residential IP for Facebook Marketplace listing activities."}
-                  </CardDescription>
-
-                  <div className="mt-4 pt-3 border-t border-[#1C2230] flex items-baseline justify-between">
-                    <div>
-                      <p className="text-[10px] text-slate-500 uppercase font-bold">Price</p>
-                      <div className="text-2xl font-black text-[#00E5FF]">
-                        KES {(pkg.daily || pkg.priceKES || 0).toLocaleString()}
-                        <span className="text-xs text-slate-400 font-normal"> / IP</span>
-                      </div>
-                    </div>
-                    <div className="text-xs font-bold text-slate-400">
-                      ≈ ${((pkg.daily || pkg.priceKES || 0) / kesToUsdRate).toFixed(2)} USD
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="p-5 pt-0">
-                  <Link
-                    href={`/buy?category=fb_marketplace&country=${encodeURIComponent(pkg.country)}`}
-                    className="block"
-                  >
-                    <Button className="w-full h-10 text-xs font-black uppercase tracking-wider bg-[#1877F2] hover:bg-[#166FE5] text-white rounded-xl shadow-md">
-                      <span>ORDER NOW</span>
-                      <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
-                    </Button>
-                  </Link>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+        <div className="space-y-4">
+          <ProxyPackageMatrix
+            category="fb_marketplace"
+            packages={fbMarketplacePackages}
+            kesToUsdRate={kesToUsdRate}
+            ctaMode="link"
+          />
         </div>
       )}
 

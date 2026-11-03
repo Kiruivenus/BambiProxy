@@ -5,6 +5,7 @@ import { ObjectId } from "mongodb"
 import {
   DEFAULT_RESIDENTIAL_IP_PACKAGES,
   DEFAULT_STATIC_ISP_GB_PACKAGES,
+  DEFAULT_FB_MARKETPLACE_PACKAGES,
   type ProxyPackage,
 } from "@/lib/proxy-packages-data"
 import { getPlatformSettings } from "@/app/admin/platform-actions"
@@ -27,6 +28,7 @@ export async function GET() {
       const defaults = [
         ...DEFAULT_RESIDENTIAL_IP_PACKAGES,
         ...DEFAULT_STATIC_ISP_GB_PACKAGES,
+        ...DEFAULT_FB_MARKETPLACE_PACKAGES,
       ]
       await db.collection("proxy_packages").insertMany(
         defaults.map((p) => {
@@ -69,6 +71,7 @@ export async function POST(request: NextRequest) {
       const defaults = [
         ...DEFAULT_RESIDENTIAL_IP_PACKAGES,
         ...DEFAULT_STATIC_ISP_GB_PACKAGES,
+        ...DEFAULT_FB_MARKETPLACE_PACKAGES,
       ]
       await db.collection("proxy_packages").insertMany(
         defaults.map((p) => {
@@ -88,11 +91,14 @@ export async function POST(request: NextRequest) {
       bonusAmount = 0,
       unitPriceUsd,
       originalUnitPriceUsd,
+      unitPriceLabel,
       totalUsd,
       originalTotalUsd,
+      specialOffer,
       discountBadge = "",
       extraBonusLabel = "--",
-      validityDays = 180,
+      validityDays,
+      planDuration,
       features = [],
       isPopular = false,
       isEnabled = true,
@@ -116,13 +122,20 @@ export async function POST(request: NextRequest) {
       bonusAmount: Number(bonusAmount) || 0,
       unitPriceUsd: Number(unitPriceUsd),
       originalUnitPriceUsd: originalUnitPriceUsd ? Number(originalUnitPriceUsd) : Number(unitPriceUsd),
+      unitPriceLabel: unitPriceLabel || undefined,
       totalUsd: Number(totalUsd),
       originalTotalUsd: originalTotalUsd ? Number(originalTotalUsd) : Number(totalUsd),
+      specialOffer: specialOffer || undefined,
       discountBadge: discountBadge || "",
       extraBonusLabel: extraBonusLabel || "--",
-      validityDays: Number(validityDays) || 180,
+      validityDays: validityDays !== undefined ? Number(validityDays) : (category === "fb_marketplace" ? 1 : (category === "static_isp" ? 30 : 180)),
+      planDuration: planDuration || undefined,
       features: Array.isArray(features) && features.length > 0 ? features : [
-        safeUnitType === "gb" ? "180 days Validity" : "20M+ Residential IPs",
+        category === "fb_marketplace"
+          ? "Facebook Marketplace Clean Residential"
+          : safeUnitType === "gb"
+          ? "180 days Validity"
+          : "20M+ Residential IPs",
         "High Success Rate",
         "Regularly Updated Pool",
         "HTTP/SOCKS Protocols",
