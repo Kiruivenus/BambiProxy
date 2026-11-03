@@ -30,9 +30,19 @@ interface AddProxyModalProps {
   noPricingConfigured: boolean
 }
 
-const getFutureExpiry = (hours = 24) => {
+export const computeExpiryForDuration = (
+  duration: "daily" | "weekly" | "monthly" | "six_months" | "custom"
+): string => {
   const d = new Date()
-  d.setHours(d.getHours() + hours)
+  if (duration === "daily") {
+    d.setDate(d.getDate() + 1) // Tomorrow at exact same time
+  } else if (duration === "weekly") {
+    d.setDate(d.getDate() + 7) // 7 days from now at exact same time
+  } else if (duration === "monthly") {
+    d.setDate(d.getDate() + 30) // 30 days from now at exact same time
+  } else if (duration === "six_months") {
+    d.setDate(d.getDate() + 180) // 180 days from now at exact same time
+  }
   const pad = (n: number) => n.toString().padStart(2, "0")
   const yyyy = d.getFullYear()
   const MM = pad(d.getMonth() + 1)
@@ -50,6 +60,8 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
 
   const [form, setForm] = useState({
     category: "residential",
+    planDuration: "daily" as "daily" | "weekly" | "monthly" | "six_months" | "custom",
+    validityDays: 1,
     ip: "",
     port: "",
     username: "",
@@ -59,13 +71,15 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
     city: "",
     protocol: "both",
     maxUsage: "1",
-    expiresAt: "",
+    expiresAt: computeExpiryForDuration("daily"),
   })
 
   useEffect(() => {
     if (open) {
       setForm({
         category: "residential",
+        planDuration: "daily",
+        validityDays: 1,
         ip: "",
         port: "",
         username: "",
@@ -75,7 +89,7 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
         city: "",
         protocol: "both",
         maxUsage: "1",
-        expiresAt: getFutureExpiry(24),
+        expiresAt: computeExpiryForDuration("daily"),
       })
       setPasteValue("")
       setParseError(null)
@@ -90,11 +104,40 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
   const displayPricing = filteredPricing.length > 0 ? filteredPricing : pricing
 
   const handleCategoryChange = (cat: string) => {
+    const defaultDuration: "daily" | "weekly" | "monthly" | "six_months" | "custom" =
+      cat === "static_isp" ? "six_months" : "daily"
+    const defaultDays = defaultDuration === "six_months" ? 180 : 1
+
     setForm((prev) => ({
       ...prev,
       category: cat,
+      planDuration: defaultDuration,
+      validityDays: defaultDays,
       maxUsage: cat === "fb_marketplace" ? "5" : "1",
-      expiresAt: cat === "static_isp" ? getFutureExpiry(24 * 30) : getFutureExpiry(24),
+      expiresAt: computeExpiryForDuration(defaultDuration),
+    }))
+  }
+
+  const handleDurationChange = (dur: "daily" | "weekly" | "monthly" | "six_months" | "custom") => {
+    let days = 1
+    if (dur === "daily") days = 1
+    else if (dur === "weekly") days = 7
+    else if (dur === "monthly") days = 30
+    else if (dur === "six_months") days = 180
+
+    setForm((prev) => ({
+      ...prev,
+      planDuration: dur,
+      validityDays: days,
+      expiresAt: dur === "custom" ? prev.expiresAt : computeExpiryForDuration(dur),
+    }))
+  }
+
+  const handleExpiryChange = (val: string) => {
+    setForm((prev) => ({
+      ...prev,
+      expiresAt: val,
+      planDuration: "custom",
     }))
   }
 
@@ -302,15 +345,47 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
             </div>
           </div>
 
-          {/* 7. Expiry Date */}
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold">Expires At</Label>
-            <Input
-              type="datetime-local"
-              value={form.expiresAt}
-              onChange={(e) => setForm((prev) => ({ ...prev, expiresAt: e.target.value }))}
-              className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
-            />
+          {/* 7. Plan Duration & Expiry Date */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-semibold">Plan Duration / Access Tier</Label>
+                <span className="text-[10px] font-bold text-sky-500 bg-sky-500/10 px-1.5 py-0.5 rounded">
+                  Strict Isolation
+                </span>
+              </div>
+              <Select value={form.planDuration} onValueChange={(v) => handleDurationChange(v as any)}>
+                <SelectTrigger className="w-full h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
+                  <SelectItem value="daily">Daily (24 Hours — Tomorrow Same Time)</SelectItem>
+                  <SelectItem value="weekly">Weekly (7 Days Access)</SelectItem>
+                  <SelectItem value="monthly">Monthly (30 Days Access)</SelectItem>
+                  <SelectItem value="six_months">6 Months (180 Days Access)</SelectItem>
+                  <SelectItem value="custom">Custom Expiry Date</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-[10px] text-muted-foreground">
+                Only users purchasing this selected duration package can consume this proxy.
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-semibold">Expires At</Label>
+                <span className="text-[10px] text-muted-foreground">Auto-calculated</span>
+              </div>
+              <Input
+                type="datetime-local"
+                value={form.expiresAt}
+                onChange={(e) => handleExpiryChange(e.target.value)}
+                className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-mono"
+              />
+              <p className="text-[10px] text-muted-foreground">
+                Defaults to same-time end of duration. You can adjust manually.
+              </p>
+            </div>
           </div>
         </div>
 

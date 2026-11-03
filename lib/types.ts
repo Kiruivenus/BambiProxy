@@ -22,6 +22,8 @@ export interface Proxy {
   city?: string
   state?: string
   protocol?: "http" | "socks5" | "both"
+  planDuration?: "daily" | "weekly" | "monthly" | "six_months" | "custom"
+  validityDays?: number
   maxUsage: number
   currentUsage: number
   expiresAt: Date

@@ -67,6 +67,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     }
     if (updates.city !== undefined) allowedUpdates.city = updates.city
     if (updates.state !== undefined) allowedUpdates.state = updates.state
+    if (updates.planDuration !== undefined) allowedUpdates.planDuration = updates.planDuration
+    if (updates.validityDays !== undefined) allowedUpdates.validityDays = Number(updates.validityDays)
     if (updates.expiresAt !== undefined) {
       const expiryDate = new Date(updates.expiresAt)
       const now = new Date()

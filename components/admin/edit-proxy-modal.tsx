@@ -25,6 +25,8 @@ interface Proxy {
   countryCode: string
   category?: "fb_marketplace" | "residential" | "static_isp"
   protocol?: "http" | "socks5" | "both"
+  planDuration?: "daily" | "weekly" | "monthly" | "six_months" | "custom"
+  validityDays?: number
   city?: string
   state?: string
   maxUsage: number
@@ -41,6 +43,28 @@ interface EditProxyModalProps {
   onSave: (id: string, updatedFields: any) => Promise<boolean>
 }
 
+export const computeEditExpiryForDuration = (
+  duration: "daily" | "weekly" | "monthly" | "six_months" | "custom"
+): string => {
+  const d = new Date()
+  if (duration === "daily") {
+    d.setDate(d.getDate() + 1)
+  } else if (duration === "weekly") {
+    d.setDate(d.getDate() + 7)
+  } else if (duration === "monthly") {
+    d.setDate(d.getDate() + 30)
+  } else if (duration === "six_months") {
+    d.setDate(d.getDate() + 180)
+  }
+  const pad = (n: number) => n.toString().padStart(2, "0")
+  const yyyy = d.getFullYear()
+  const MM = pad(d.getMonth() + 1)
+  const dd = pad(d.getDate())
+  const HH = pad(d.getHours())
+  const mm = pad(d.getMinutes())
+  return `${yyyy}-${MM}-${dd}T${HH}:${mm}`
+}
+
 export function EditProxyModal({ proxy, open, onOpenChange, onSave }: EditProxyModalProps) {
   const [submitting, setSubmitting] = useState(false)
   const [form, setForm] = useState({
@@ -50,6 +74,8 @@ export function EditProxyModal({ proxy, open, onOpenChange, onSave }: EditProxyM
     password: "",
     category: "residential" as "fb_marketplace" | "residential" | "static_isp",
     protocol: "both" as "http" | "socks5" | "both",
+    planDuration: "daily" as "daily" | "weekly" | "monthly" | "six_months" | "custom",
+    validityDays: 1,
     city: "",
     state: "",
     maxUsage: "10",
@@ -58,6 +84,18 @@ export function EditProxyModal({ proxy, open, onOpenChange, onSave }: EditProxyM
 
   useEffect(() => {
     if (proxy && open) {
+      const inferredDuration: "daily" | "weekly" | "monthly" | "six_months" | "custom" =
+        proxy.planDuration ||
+        (proxy.validityDays === 1
+          ? "daily"
+          : proxy.validityDays === 7
+          ? "weekly"
+          : proxy.validityDays === 30
+          ? "monthly"
+          : proxy.validityDays && proxy.validityDays >= 180
+          ? "six_months"
+          : "custom")
+
       setForm({
         ip: proxy.ip || "",
         port: proxy.port ? proxy.port.toString() : "",
@@ -70,6 +108,18 @@ export function EditProxyModal({ proxy, open, onOpenChange, onSave }: EditProxyM
             ? "fb_marketplace"
             : "residential",
         protocol: proxy.protocol || "both",
+        planDuration: inferredDuration,
+        validityDays:
+          proxy.validityDays ||
+          (inferredDuration === "daily"
+            ? 1
+            : inferredDuration === "weekly"
+            ? 7
+            : inferredDuration === "monthly"
+            ? 30
+            : inferredDuration === "six_months"
+            ? 180
+            : 1),
         city: proxy.city || "",
         state: proxy.state || "",
         maxUsage:
@@ -81,6 +131,21 @@ export function EditProxyModal({ proxy, open, onOpenChange, onSave }: EditProxyM
     }
   }, [proxy, open])
 
+  const handleDurationChange = (dur: "daily" | "weekly" | "monthly" | "six_months" | "custom") => {
+    let days = 1
+    if (dur === "daily") days = 1
+    else if (dur === "weekly") days = 7
+    else if (dur === "monthly") days = 30
+    else if (dur === "six_months") days = 180
+
+    setForm((prev) => ({
+      ...prev,
+      planDuration: dur,
+      validityDays: days,
+      expiresAt: dur === "custom" ? prev.expiresAt : computeEditExpiryForDuration(dur),
+    }))
+  }
+
   const handleSubmit = async () => {
     if (!proxy || !form.ip || !form.port) return
     setSubmitting(true)
@@ -91,6 +156,8 @@ export function EditProxyModal({ proxy, open, onOpenChange, onSave }: EditProxyM
       password: form.password,
       category: form.category,
       protocol: form.protocol,
+      planDuration: form.planDuration,
+      validityDays: form.validityDays,
       city: form.city || undefined,
       state: form.state || undefined,
       maxUsage: form.category === "fb_marketplace" ? (Number.parseInt(form.maxUsage) || 5) : 1,
@@ -236,15 +303,49 @@ export function EditProxyModal({ proxy, open, onOpenChange, onSave }: EditProxyM
             </div>
           </div>
 
-          {/* 6. Expiry */}
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold">Expires At</Label>
-            <Input
-              type="datetime-local"
-              value={form.expiresAt}
-              onChange={(e) => setForm((prev) => ({ ...prev, expiresAt: e.target.value }))}
-              className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
-            />
+          {/* 6. Plan Duration & Expiry */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-semibold">Plan Duration / Access Tier</Label>
+                <span className="text-[10px] font-bold text-sky-500 bg-sky-500/10 px-1.5 py-0.5 rounded">
+                  Strict Isolation
+                </span>
+              </div>
+              <Select value={form.planDuration} onValueChange={(v) => handleDurationChange(v as any)}>
+                <SelectTrigger className="w-full h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
+                  <SelectItem value="daily">Daily (24 Hours — Tomorrow Same Time)</SelectItem>
+                  <SelectItem value="weekly">Weekly (7 Days Access)</SelectItem>
+                  <SelectItem value="monthly">Monthly (30 Days Access)</SelectItem>
+                  <SelectItem value="six_months">6 Months (180 Days Access)</SelectItem>
+                  <SelectItem value="custom">Custom Expiry Date</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-[10px] text-muted-foreground">
+                Only users purchasing this duration package can consume this proxy.
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-semibold">Expires At</Label>
+                <span className="text-[10px] text-muted-foreground">Auto-calculated</span>
+              </div>
+              <Input
+                type="datetime-local"
+                value={form.expiresAt}
+                onChange={(e) => {
+                  setForm((prev) => ({ ...prev, expiresAt: e.target.value, planDuration: "custom" }))
+                }}
+                className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-mono"
+              />
+              <p className="text-[10px] text-muted-foreground">
+                Defaults to same-time end of duration. You can adjust manually.
+              </p>
+            </div>
           </div>
         </div>
         <DialogFooter className="gap-2 sm:gap-0 pt-2">

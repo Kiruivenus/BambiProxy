@@ -28,9 +28,11 @@ interface Proxy {
   country: string
   countryCode: string
   category?: "fb_marketplace" | "residential" | "static_isp"
+  protocol?: "http" | "socks5" | "both"
+  planDuration?: "daily" | "weekly" | "monthly" | "six_months" | "custom"
+  validityDays?: number
   city?: string
   state?: string
-  protocol?: "http" | "socks5" | "both"
   maxUsage: number
   currentUsage: number
   expiresAt: string
@@ -235,6 +237,8 @@ export function ProxyManagement() {
               countryCode: selectedPricing.countryCode,
               category: config.category,
               protocol: config.protocol,
+              planDuration: config.planDuration,
+              validityDays: config.validityDays,
               maxUsage: parts[4] || config.defaultMaxUsage,
               expiresAt: parts[5] || config.defaultExpiresAt,
             }
@@ -251,6 +255,8 @@ export function ProxyManagement() {
               countryCode: selectedPricing.countryCode,
               category: config.category,
               protocol: config.protocol,
+              planDuration: config.planDuration,
+              validityDays: config.validityDays,
               maxUsage: config.defaultMaxUsage,
               expiresAt: config.defaultExpiresAt,
             }
@@ -266,6 +272,8 @@ export function ProxyManagement() {
             countryCode: selectedPricing.countryCode,
             category: config.category,
             protocol: config.protocol,
+            planDuration: config.planDuration,
+            validityDays: config.validityDays,
             maxUsage: parts[4] || config.defaultMaxUsage,
             expiresAt: parts[5] || config.defaultExpiresAt,
           }
@@ -674,19 +682,42 @@ export function ProxyManagement() {
                           {proxy.ip}:{proxy.port}
                         </TableCell>
                         <TableCell className="whitespace-nowrap">
-                          {isStatic ? (
-                            <Badge className="bg-amber-500/15 text-amber-500 border border-amber-500/30 hover:bg-amber-500/20">
-                              Static ISP
-                            </Badge>
-                          ) : proxy.category === "fb_marketplace" ? (
-                            <Badge className="bg-blue-500/15 text-blue-400 border border-blue-500/30 hover:bg-blue-500/20">
-                              FB Marketplace
-                            </Badge>
-                          ) : (
-                            <Badge className="bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 hover:bg-emerald-500/20">
-                              Residential
-                            </Badge>
-                          )}
+                          <div className="flex flex-col gap-1 items-start">
+                            {isStatic ? (
+                              <Badge className="bg-amber-500/15 text-amber-500 border border-amber-500/30 hover:bg-amber-500/20">
+                                Static ISP
+                              </Badge>
+                            ) : proxy.category === "fb_marketplace" ? (
+                              <Badge className="bg-blue-500/15 text-blue-400 border border-blue-500/30 hover:bg-blue-500/20">
+                                FB Marketplace
+                              </Badge>
+                            ) : (
+                              <Badge className="bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 hover:bg-emerald-500/20">
+                                Residential
+                              </Badge>
+                            )}
+                            {proxy.planDuration === "daily" || proxy.validityDays === 1 ? (
+                              <span className="text-[10px] font-semibold text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-1.5 py-0.5 rounded">
+                                Daily (24h)
+                              </span>
+                            ) : proxy.planDuration === "weekly" || proxy.validityDays === 7 ? (
+                              <span className="text-[10px] font-semibold text-purple-400 bg-purple-500/10 border border-purple-500/20 px-1.5 py-0.5 rounded">
+                                Weekly (7d)
+                              </span>
+                            ) : proxy.planDuration === "monthly" || proxy.validityDays === 30 ? (
+                              <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded">
+                                Monthly (30d)
+                              </span>
+                            ) : proxy.planDuration === "six_months" || (proxy.validityDays && proxy.validityDays >= 180) ? (
+                              <span className="text-[10px] font-semibold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded">
+                                6 Months (180d)
+                              </span>
+                            ) : (
+                              <span className="text-[10px] font-semibold text-slate-400 bg-slate-500/10 border border-slate-500/20 px-1.5 py-0.5 rounded">
+                                Custom Expiry
+                              </span>
+                            )}
+                          </div>
                         </TableCell>
                         <TableCell className="whitespace-nowrap">
                           <div className="font-medium">{proxy.country}</div>

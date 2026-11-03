@@ -154,6 +154,66 @@ export async function findAvailableProxies(
       usageQuery,
     ]
 
+    // Strict plan duration isolation:
+    // Daily users get daily proxies only; weekly users get weekly proxies only; monthly users get monthly only.
+    if (minValidityDays === 1) {
+      clauses.push({
+        $and: [
+          { planDuration: { $nin: ["weekly", "monthly", "six_months"] } },
+          {
+            $or: [
+              { planDuration: "daily" },
+              { validityDays: 1 },
+              { planDuration: { $exists: false } },
+              { planDuration: null },
+            ],
+          },
+        ],
+      })
+    } else if (minValidityDays === 7) {
+      clauses.push({
+        $and: [
+          { planDuration: { $nin: ["daily", "monthly", "six_months"] } },
+          {
+            $or: [
+              { planDuration: "weekly" },
+              { validityDays: 7 },
+              { planDuration: { $exists: false } },
+              { planDuration: null },
+            ],
+          },
+        ],
+      })
+    } else if (minValidityDays === 30) {
+      clauses.push({
+        $and: [
+          { planDuration: { $nin: ["daily", "weekly", "six_months"] } },
+          {
+            $or: [
+              { planDuration: "monthly" },
+              { validityDays: 30 },
+              { planDuration: { $exists: false } },
+              { planDuration: null },
+            ],
+          },
+        ],
+      })
+    } else if (minValidityDays >= 180) {
+      clauses.push({
+        $and: [
+          { planDuration: { $nin: ["daily", "weekly"] } },
+          {
+            $or: [
+              { planDuration: "six_months" },
+              { validityDays: { $gte: 180 } },
+              { planDuration: { $exists: false } },
+              { planDuration: null },
+            ],
+          },
+        ],
+      })
+    }
+
     if (cleanCountry) {
       clauses.push({
         $or: [

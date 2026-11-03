@@ -52,6 +52,30 @@ export async function POST(request: NextRequest) {
       const status: "available" | "expired" | "dead" = p.status || (expiresAt <= now ? "expired" : "available")
       const safeCategory: ProxyCategory = normalizeProxyCategory(p.category)
 
+      let safePlanDuration: "daily" | "weekly" | "monthly" | "six_months" | "custom" =
+        p.planDuration ||
+        (p.validityDays === 1
+          ? "daily"
+          : p.validityDays === 7
+          ? "weekly"
+          : p.validityDays === 30
+          ? "monthly"
+          : p.validityDays >= 180
+          ? "six_months"
+          : "custom")
+
+      let safeValidityDays: number =
+        Number(p.validityDays) ||
+        (safePlanDuration === "daily"
+          ? 1
+          : safePlanDuration === "weekly"
+          ? 7
+          : safePlanDuration === "monthly"
+          ? 30
+          : safePlanDuration === "six_months"
+          ? 180
+          : Math.max(1, Math.round((expiresAt.getTime() - now.getTime()) / (24 * 60 * 60 * 1000))))
+
       proxyDocs.push({
         _id: new ObjectId(),
         ip: cleanIp,
@@ -64,6 +88,8 @@ export async function POST(request: NextRequest) {
         city: p.city || undefined,
         state: p.state || undefined,
         protocol: p.protocol === "socks5" || p.protocol === "both" ? p.protocol : "http",
+        planDuration: safePlanDuration,
+        validityDays: safeValidityDays,
         maxUsage:
           safeCategory === "fb_marketplace"
             ? Math.max(1, Number.parseInt(String(p.maxUsage), 10) || 5)

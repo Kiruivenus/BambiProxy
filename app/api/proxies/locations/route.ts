@@ -79,6 +79,65 @@ export async function GET(request: NextRequest) {
           ],
         }
 
+    const planDurationClause: any =
+      validityDaysParam === 1
+        ? {
+            $and: [
+              { planDuration: { $nin: ["weekly", "monthly", "six_months"] } },
+              {
+                $or: [
+                  { planDuration: "daily" },
+                  { validityDays: 1 },
+                  { planDuration: { $exists: false } },
+                  { planDuration: null },
+                ],
+              },
+            ],
+          }
+        : validityDaysParam === 7
+        ? {
+            $and: [
+              { planDuration: { $nin: ["daily", "monthly", "six_months"] } },
+              {
+                $or: [
+                  { planDuration: "weekly" },
+                  { validityDays: 7 },
+                  { planDuration: { $exists: false } },
+                  { planDuration: null },
+                ],
+              },
+            ],
+          }
+        : validityDaysParam === 30
+        ? {
+            $and: [
+              { planDuration: { $nin: ["daily", "weekly", "six_months"] } },
+              {
+                $or: [
+                  { planDuration: "monthly" },
+                  { validityDays: 30 },
+                  { planDuration: { $exists: false } },
+                  { planDuration: null },
+                ],
+              },
+            ],
+          }
+        : validityDaysParam >= 180
+        ? {
+            $and: [
+              { planDuration: { $nin: ["daily", "weekly"] } },
+              {
+                $or: [
+                  { planDuration: "six_months" },
+                  { validityDays: { $gte: 180 } },
+                  { planDuration: { $exists: false } },
+                  { planDuration: null },
+                ],
+              },
+            ],
+          }
+        : null
+
     const activeProxies = await db
       .collection<Proxy>("proxies")
       .find({
@@ -88,6 +147,7 @@ export async function GET(request: NextRequest) {
           { isActive: true },
           { status: { $nin: ["expired", "dead", "disabled", "sold"] } },
           { expiresAt: { $gt: minExpiry } },
+          ...(planDurationClause ? [planDurationClause] : []),
           ...(userPurchasedProxyIds.length > 0 ? [{ _id: { $nin: userPurchasedProxyIds } }] : []),
         ],
       } as any)

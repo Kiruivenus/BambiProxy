@@ -73,6 +73,8 @@ export async function GET(request: NextRequest) {
         city: p.city,
         state: p.state,
         protocol: p.protocol || "http",
+        planDuration: p.planDuration || (p.validityDays === 1 ? "daily" : p.validityDays === 7 ? "weekly" : p.validityDays === 30 ? "monthly" : undefined),
+        validityDays: p.validityDays,
         maxUsage: p.maxUsage,
         currentUsage: p.currentUsage,
         expiresAt: p.expiresAt,
@@ -118,6 +120,8 @@ export async function POST(request: NextRequest) {
       city,
       state,
       protocol = "http",
+      planDuration,
+      validityDays,
       maxUsage,
       expiresAt,
     } = await request.json()
@@ -151,6 +155,31 @@ export async function POST(request: NextRequest) {
     const status: "available" | "expired" = expiryDate <= now ? "expired" : "available"
     const enforcedMaxUsage = isMultiUser ? Math.max(1, Number(maxUsage) || 5) : 1
 
+    // Infer planDuration and validityDays if not explicitly provided
+    let safePlanDuration: "daily" | "weekly" | "monthly" | "six_months" | "custom" =
+      planDuration ||
+      (validityDays === 1
+        ? "daily"
+        : validityDays === 7
+        ? "weekly"
+        : validityDays === 30
+        ? "monthly"
+        : validityDays >= 180
+        ? "six_months"
+        : "custom")
+
+    let safeValidityDays: number =
+      Number(validityDays) ||
+      (safePlanDuration === "daily"
+        ? 1
+        : safePlanDuration === "weekly"
+        ? 7
+        : safePlanDuration === "monthly"
+        ? 30
+        : safePlanDuration === "six_months"
+        ? 180
+        : Math.max(1, Math.round((expiryDate.getTime() - now.getTime()) / (24 * 60 * 60 * 1000))))
+
     const proxy: Proxy = {
       _id: new ObjectId(),
       ip: ip.trim(),
@@ -163,6 +192,8 @@ export async function POST(request: NextRequest) {
       city: city || undefined,
       state: state || undefined,
       protocol: protocol === "socks5" || protocol === "both" ? protocol : "http",
+      planDuration: safePlanDuration,
+      validityDays: safeValidityDays,
       maxUsage: enforcedMaxUsage,
       currentUsage: 0,
       expiresAt: expiryDate,
