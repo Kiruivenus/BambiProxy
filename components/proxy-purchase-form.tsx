@@ -20,6 +20,7 @@ import {
   Receipt,
   Zap,
   ArrowRight,
+  ArrowLeft,
   RefreshCw,
   Sparkles
 } from "lucide-react"
@@ -91,6 +92,9 @@ export function ProxyPurchaseForm({
   const quantity = 1
   const [packages, setPackages] = useState<ProxyPackage[]>(initialPackages)
   const [selectedPackageId, setSelectedPackageId] = useState<string>(initialPackageId || "")
+  const [purchaseStep, setPurchaseStep] = useState<"package" | "checkout">(
+    initialPackageId ? "checkout" : "package"
+  )
   const [paymentMethod, setPaymentMethod] = useState<"mpesa" | "balance">("mpesa")
   const [manualOverride, setManualOverride] = useState<"mpesa" | "balance" | null>(null)
   const [isMpesaModalOpen, setIsMpesaModalOpen] = useState(false)
@@ -196,10 +200,13 @@ export function ProxyPurchaseForm({
   // Helper to switch category and persist in localStorage + URL for refresh preservation
   const handleCategorySelect = (newCat: ProxyCategory) => {
     setCategory(newCat)
+    setPurchaseStep("package")
+    setSelectedPackageId("")
     try {
       localStorage.setItem("bambi_proxy_category", newCat)
       const url = new URL(window.location.href)
       url.searchParams.set("category", newCat)
+      url.searchParams.delete("packageId")
       window.history.replaceState(null, "", url.toString())
     } catch { }
   }
@@ -787,19 +794,25 @@ export function ProxyPurchaseForm({
                 <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
                   <span className="text-slate-500 dark:text-[#8E95A2]">Selected Plan:</span>
                   <span className="font-black text-slate-900 dark:text-white">
-                    {selectedPkg?.title} {selectedPkg?.displayQuantity || `<${selectedPkg?.amount} IPs>`}
+                    {selectedPkg?.displayQuantity || selectedPkg?.title}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
                   <span className="text-slate-500 dark:text-[#8E95A2]">
-                    {selectedPkg?.category === "fb_marketplace" ? "Access Duration:" : "IP Quantity:"}
+                    {selectedPkg?.unitType === "gb"
+                      ? "Bandwidth / Data:"
+                      : selectedPkg?.category === "fb_marketplace"
+                      ? "Access Duration:"
+                      : "IP Quantity:"}
                   </span>
                   <span className="font-bold text-white">
                     {selectedPkg
-                      ? selectedPkg.category === "fb_marketplace"
+                      ? selectedPkg.unitType === "gb"
+                        ? `${selectedPkg.amount + (selectedPkg.bonusAmount || 0)} GB Data`
+                        : selectedPkg.category === "fb_marketplace"
                         ? selectedPkg.displayQuantity
-                        : `${selectedPkg.amount} ${selectedPkg.unitType === "gb" ? "GB Data" : "Dedicated IPs"}`
+                        : `${(selectedPkg.amount + (selectedPkg.bonusAmount || 0)).toLocaleString()} Dedicated IPs`
                       : "—"}
                   </span>
                 </div>
@@ -1014,44 +1027,85 @@ export function ProxyPurchaseForm({
           </div>
         )}
 
-        {/* STEP 1: SELECT CATEGORY */}
-        {renderCategorySelector()}
+        {purchaseStep === "package" ? (
+          /* STEP 1 & 2: SELECT CATEGORY & SELECT PACKAGE */
+          <div className="space-y-5 animate-in fade-in duration-150">
+            {/* STEP 1: SELECT CATEGORY */}
+            {renderCategorySelector()}
 
-        {/* STEP 2: FULL-WIDTH MATRIX FOR RESIDENTIAL (IPS) & STATIC ISP (GBS) */}
-        <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <Label className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-              <span className="flex items-center justify-center h-5 w-5 rounded-full bg-blue-600 text-white text-[10px] font-bold">2</span>
-              {category === "residential"
-                ? "Select Premium Residential IP Package"
-                : category === "static_isp"
-                ? "Select Static ISP Bandwidth Package"
-                : "Select Facebook Marketplace Plan"}
-            </Label>
-            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              Instant Delivery Available
-            </span>
-          </div>
+            {/* STEP 2: FULL-WIDTH MATRIX FOR RESIDENTIAL (IPS), STATIC ISP (GBS) & FB */}
+            <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+                  <span className="flex items-center justify-center h-5 w-5 rounded-full bg-blue-600 text-white text-[10px] font-bold">2</span>
+                  {category === "residential"
+                    ? "Select Premium Residential IP Package"
+                    : category === "static_isp"
+                    ? "Select Static ISP Bandwidth Package"
+                    : "Select Facebook Marketplace Plan"}
+                </Label>
+                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                  Instant Delivery Available
+                </span>
+              </div>
 
-          <ProxyPackageMatrix
-            category={category as "residential" | "static_isp" | "fb_marketplace"}
-            packages={activeCategoryPackages}
-            selectedPackageId={selectedPkg?.packageId || null}
-            onSelectPackage={(pkg) => setSelectedPackageId(pkg.packageId)}
-            kesToUsdRate={kesToUsdRate}
-          />
-        </div>
+              <ProxyPackageMatrix
+                category={category as "residential" | "static_isp" | "fb_marketplace"}
+                packages={activeCategoryPackages}
+                selectedPackageId={selectedPkg?.packageId || null}
+                onSelectPackage={(pkg) => {
+                  setSelectedPackageId(pkg.packageId)
+                  setPurchaseStep("checkout")
+                  try {
+                    window.scrollTo({ top: 0, behavior: "smooth" })
+                  } catch {}
+                }}
+                kesToUsdRate={kesToUsdRate}
+              />
+            </div>
+          </div>
+        ) : (
+          /* STEP 3 / NEXT STEP: CHOOSE PAYMENT METHOD & PROXY ORDER DETAILS */
+          <div className="space-y-5 animate-in fade-in duration-150">
+            {/* Back Button & Selected Package Summary Banner */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#0D1017] border border-slate-200 dark:border-[#1E2433] shadow-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  setPurchaseStep("package")
+                  try {
+                    window.scrollTo({ top: 0, behavior: "smooth" })
+                  } catch {}
+                }}
+                className="inline-flex items-center gap-2 text-xs font-bold text-[#245BDB] dark:text-[#00E5FF] hover:underline cursor-pointer transition-all self-start"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span>← Back to Packages / Change Plan</span>
+              </button>
 
-        {/* Below matrix: Step 3 (Payment Method) & Order Breakdown */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start pt-1">
-          <div className="lg:col-span-7 xl:col-span-8 space-y-4">
-            {renderPaymentMethodSelector()}
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Selected Plan:
+                </span>
+                <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#245BDB]/15 border border-[#245BDB]/30 text-[#00E5FF] flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: currentCat.color }} />
+                  {currentCat.name} — {selectedPkg?.displayQuantity || selectedPkg?.title} (${selectedPkg?.totalUsd?.toFixed(2)} USD)
+                </span>
+              </div>
+            </div>
+
+            {/* Next step: Payment Method & Order Breakdown Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start pt-1">
+              <div className="lg:col-span-7 xl:col-span-8 space-y-4">
+                {renderPaymentMethodSelector()}
+              </div>
+              <div className="lg:col-span-5 xl:col-span-4 space-y-4">
+                {renderOrderBreakdownCard()}
+              </div>
+            </div>
           </div>
-          <div className="lg:col-span-5 xl:col-span-4 space-y-4">
-            {renderOrderBreakdownCard()}
-          </div>
-        </div>
+        )}
 
         {/* M-Pesa Checkout Modal */}
         <MpesaCheckoutModal
