@@ -16,6 +16,8 @@ export async function GET(request: NextRequest) {
     const userIdParam = searchParams.get("userId")
     const categoryParam = searchParams.get("category") as ProxyCategory | null
     const excludeUsed = searchParams.get("excludeUsed") !== "false"
+    const validityDaysParam = Number(searchParams.get("validityDays")) || 0
+    const quantityParam = Number(searchParams.get("quantity")) || 1
 
     if (!country) {
       return NextResponse.json({ error: "Country is required" }, { status: 400 })
@@ -29,14 +31,15 @@ export async function GET(request: NextRequest) {
       } catch {}
     }
 
-    // Retrieve unpurchased available proxies for this user (up to 100 for count)
+    // Retrieve unpurchased available proxies matching validity duration and category
     const availableList = await findAvailableProxies(
       database,
       country,
       userObjId || new ObjectId(),
       safeCategory,
-      100,
-      excludeUsed && Boolean(userObjId)
+      Math.max(1, Math.min(100, quantityParam)),
+      excludeUsed && Boolean(userObjId),
+      validityDaysParam
     )
 
     const availableCount = availableList.length

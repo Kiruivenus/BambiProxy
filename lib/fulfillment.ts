@@ -10,7 +10,7 @@ export function buildCategoryFilter(category: ProxyCategory = "residential"): an
         { category: "static_isp" },
         { category: "static-isp" },
         { category: "static" },
-        { category: { $regex: /static/i } },
+        { category: { $regex: /^static/i } },
       ],
     }
   }
@@ -27,10 +27,8 @@ export function buildCategoryFilter(category: ProxyCategory = "residential"): an
   return {
     $or: [
       { category: "residential" },
+      { category: "residential_proxies" },
       { category: { $regex: /^residential/i } },
-      { category: { $exists: false } },
-      { category: null },
-      { category: "" },
     ],
   }
 }
@@ -41,7 +39,8 @@ export async function findAvailableProxies(
   userId: ObjectId,
   category: ProxyCategory = "residential",
   quantity: number = 1,
-  excludeUsed: boolean = true
+  excludeUsed: boolean = true,
+  minValidityDays: number = 0
 ): Promise<Proxy[]> {
   const cleanCountry = (country || "").trim()
   const countryQuery = cleanCountry
@@ -73,7 +72,20 @@ export async function findAvailableProxies(
 
   const categoryFilter = buildCategoryFilter(category)
   const now = new Date()
-  const sixHoursFromNow = new Date(now.getTime() + 6 * 60 * 60 * 1000)
+
+  // Calculate required expiration threshold based on package validity:
+  // For <= 1 day (e.g. 24 hours access): require at least 12 hours remaining so an active daily proxy can be bought
+  // For > 1 day (e.g. 7 days): require at least 6.5 days remaining
+  // For 30 days: require at least 29 days remaining
+  // If minValidityDays is 0: default buffer of 6 hours
+  const requiredMs =
+    minValidityDays > 1
+      ? (minValidityDays - 0.5) * 24 * 60 * 60 * 1000
+      : minValidityDays === 1
+      ? 12 * 60 * 60 * 1000
+      : 6 * 60 * 60 * 1000
+
+  const minExpiry = new Date(now.getTime() + requiredMs)
 
   // Exclusion filter: proxy ID must not be previously purchased by this user
   const exclusionFilter: any = purchasedProxyIds.length > 0
@@ -133,11 +145,11 @@ export async function findAvailableProxies(
         ],
       }
 
-  const buildBaseAndClauses = (minExpiry: Date): any[] => {
+  const buildBaseAndClauses = (expiryThreshold: Date): any[] => {
     const clauses: any[] = [
       { isActive: true },
       { status: { $nin: ["expired", "dead", "disabled", "sold"] } },
-      { expiresAt: { $gt: minExpiry } },
+      { expiresAt: { $gt: expiryThreshold } },
       categoryFilter,
       usageQuery,
     ]
@@ -154,12 +166,12 @@ export async function findAvailableProxies(
     return clauses
   }
 
-  // First try fresh proxies (> 6 hours left)
-  const freshCandidatePool = await db
+  // Primary search: proxies meeting the full validity threshold
+  const primaryPool = await db
     .collection<Proxy>("proxies")
     .find({
       $and: [
-        ...buildBaseAndClauses(sixHoursFromNow),
+        ...buildBaseAndClauses(minExpiry),
         ...(exclusionFilter._id ? [exclusionFilter] : []),
       ],
     } as any)
@@ -167,14 +179,20 @@ export async function findAvailableProxies(
     .limit(quantity * 4 + 20)
     .toArray()
 
-  const selectedFresh = filterUnusedCandidates(freshCandidatePool, [])
+  const selectedPrimary = filterUnusedCandidates(primaryPool, [])
 
-  if (selectedFresh.length >= quantity) {
-    return selectedFresh.slice(0, quantity)
+  if (selectedPrimary.length >= quantity) {
+    return selectedPrimary.slice(0, quantity)
   }
 
-  // Fallback: search for any unexpired valid proxies (> now)
-  const pickedIds = [...purchasedProxyIds, ...selectedFresh.map((p) => p._id)]
+  // If specific validity period was requested (>0), DO NOT fall back to proxies that expire too soon!
+  // It must only fulfill if duration requirement is genuinely met.
+  if (minValidityDays > 0) {
+    return selectedPrimary
+  }
+
+  // Fallback only if no specific duration was requested (minValidityDays === 0): search unexpired valid proxies (> now)
+  const pickedIds = [...purchasedProxyIds, ...selectedPrimary.map((p) => p._id)]
   const fallbackCandidatePool = await db
     .collection<Proxy>("proxies")
     .find({
@@ -187,8 +205,8 @@ export async function findAvailableProxies(
     .limit(quantity * 4 + 20)
     .toArray()
 
-  const selectedExtra = filterUnusedCandidates(fallbackCandidatePool, selectedFresh)
-  const finalProxies = [...selectedFresh, ...selectedExtra]
+  const selectedExtra = filterUnusedCandidates(fallbackCandidatePool, selectedPrimary)
+  const finalProxies = [...selectedPrimary, ...selectedExtra]
 
   return finalProxies.slice(0, quantity)
 }
@@ -213,7 +231,30 @@ export async function fulfillPaidProxyOrder(
     cleanOrderCountry.startsWith("PACKAGE") ||
     cleanOrderCountry.toLowerCase().startsWith("package ")
   const targetCountry = isGenericPackageTag ? "" : cleanOrderCountry
-  const candidates = await findAvailableProxies(db, targetCountry, order.userId, category, requestedQty)
+
+  let orderValidityDays = 0
+  if (order.duration) {
+    const dur = order.duration.toLowerCase()
+    if (dur.includes("24 hour") || dur.includes("daily") || dur.includes("1 day")) {
+      orderValidityDays = 1
+    } else if (dur.includes("7 day") || dur.includes("weekly")) {
+      orderValidityDays = 7
+    } else if (dur.includes("30 day") || dur.includes("monthly")) {
+      orderValidityDays = 30
+    } else if (dur.includes("180 day")) {
+      orderValidityDays = 180
+    }
+  }
+
+  const candidates = await findAvailableProxies(
+    db,
+    targetCountry,
+    order.userId,
+    category,
+    requestedQty,
+    true,
+    orderValidityDays
+  )
   const allocatedPurchases: ProxyPurchase[] = []
 
   // Compute calculated duration expiration if specified in the order

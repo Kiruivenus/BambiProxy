@@ -99,7 +99,8 @@ export async function POST(request: NextRequest) {
         user._id,
         safeCategory,
         requiredQty,
-        excludeUsed !== false
+        excludeUsed !== false,
+        pkg.validityDays || 0
       )
 
       const categoryName =
@@ -411,14 +412,22 @@ export async function POST(request: NextRequest) {
 
     const totalPrice = unitPrice * quantity
 
-    // Verify sufficient stock for requested quantity
+    const durationDays =
+      duration === "monthly" || duration === "30" || duration === "30d"
+        ? 30
+        : duration === "weekly" || duration === "7" || duration === "7d"
+        ? 7
+        : 1
+
+    // Verify sufficient stock for requested quantity and duration
     const availableProxies = await findAvailableProxies(
       db,
       country,
       user._id,
       safeCategory,
       quantity,
-      excludeUsed !== false
+      excludeUsed !== false,
+      durationDays
     )
 
     if (availableProxies.length < quantity) {

@@ -193,14 +193,24 @@ export function ProxyPurchaseForm({
       ? DEFAULT_STATIC_ISP_GB_PACKAGES
       : DEFAULT_RESIDENTIAL_IP_PACKAGES
 
-  // Auto-selected package for package mode
+  // Auto-selected package strictly matching user selection
   const selectedPkg =
     activeCategoryPackages.find(
-      (p) => p.packageId === selectedPackageId || p._id === selectedPackageId
+      (p) =>
+        p.packageId === selectedPackageId ||
+        (p._id && String(p._id) === selectedPackageId) ||
+        (p.id && String(p.id) === selectedPackageId)
     ) ||
-    activeCategoryPackages.find((p) => p.isPopular) ||
-    activeCategoryPackages[0] ||
-    null
+    packages.find(
+      (p) =>
+        p.category === category &&
+        (p.packageId === selectedPackageId ||
+          (p._id && String(p._id) === selectedPackageId) ||
+          (p.id && String(p.id) === selectedPackageId))
+    ) ||
+    (!selectedPackageId
+      ? activeCategoryPackages.find((p) => p.isPopular) || activeCategoryPackages[0] || null
+      : null)
 
   // Filter pricing options strictly by the active category for fb_marketplace
   const filteredPricing = livePricing.filter((p) => {
@@ -269,44 +279,55 @@ export function ProxyPurchaseForm({
     } catch { }
   }
 
-  // Restore previous category on page refresh / initial load
+  // Restore previous category and packageId on page refresh / initial load
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search)
       const catParam = params.get("category")
+      const pkgParam = params.get("packageId")
+
+      let resolvedCat: ProxyCategory = "residential"
       if (catParam === "fb_marketplace" || catParam === "residential" || catParam === "static_isp") {
-        setCategory(catParam)
-        try {
-          localStorage.setItem("bambi_proxy_category", catParam)
-        } catch { }
+        resolvedCat = catParam
       } else {
         try {
           const saved = localStorage.getItem("bambi_proxy_category") as ProxyCategory | null
           if (saved === "fb_marketplace" || saved === "residential" || saved === "static_isp") {
-            setCategory(saved)
-            const url = new URL(window.location.href)
-            url.searchParams.set("category", saved)
-            window.history.replaceState(null, "", url.toString())
-          } else {
-            // First time visit without saved category: default to residential
-            setCategory("residential")
-            const url = new URL(window.location.href)
-            url.searchParams.set("category", "residential")
-            window.history.replaceState(null, "", url.toString())
+            resolvedCat = saved
           }
-        } catch {
-          setCategory("residential")
-        }
+        } catch { }
       }
+
+      setCategory(resolvedCat)
+      try {
+        localStorage.setItem("bambi_proxy_category", resolvedCat)
+      } catch { }
+
+      if (pkgParam) {
+        setSelectedPackageId(pkgParam)
+        setPurchaseStep("checkout")
+      }
+
+      try {
+        const url = new URL(window.location.href)
+        url.searchParams.set("category", resolvedCat)
+        if (pkgParam) {
+          url.searchParams.set("packageId", pkgParam)
+        }
+        window.history.replaceState(null, "", url.toString())
+      } catch { }
     }
   }, [])
 
-  // Fetch locations whenever category changes
-  const fetchLocationsForCategory = async (targetCategory: ProxyCategory) => {
+  // Fetch locations whenever category or selected package validity changes
+  const fetchLocationsForCategory = async (targetCategory: ProxyCategory, targetValidityDays: number = 0) => {
     setLocationsLoading(true)
     try {
       const url = new URL("/api/proxies/locations", window.location.origin)
       url.searchParams.set("category", targetCategory)
+      if (targetValidityDays > 0) {
+        url.searchParams.set("validityDays", String(targetValidityDays))
+      }
       if (userId) {
         url.searchParams.set("userId", userId)
       }
@@ -337,16 +358,17 @@ export function ProxyPurchaseForm({
     }
   }
 
-  // Initial and category-switch location fetching
+  // Initial and category/package-switch location fetching
   useEffect(() => {
-    fetchLocationsForCategory(category)
-  }, [category])
+    const days = selectedPkg?.validityDays || (category === "fb_marketplace" ? 1 : category === "static_isp" ? 180 : 0)
+    fetchLocationsForCategory(category, days)
+  }, [category, selectedPkg?.validityDays])
 
   useEffect(() => {
     fetchBalance()
   }, [])
 
-  // Check live availability whenever country or category changes
+  // Check live availability whenever country, category, or selected package changes
   useEffect(() => {
     if (country) {
       checkAvailability()
@@ -355,7 +377,7 @@ export function ProxyPurchaseForm({
       setStockCount(0)
       setAvailableProxy(null)
     }
-  }, [country, category])
+  }, [country, category, selectedPkg?.packageId, selectedPkg?.validityDays])
 
   const fetchBalance = async () => {
     try {
@@ -383,6 +405,9 @@ export function ProxyPurchaseForm({
       const url = new URL("/api/proxies/available", window.location.origin)
       url.searchParams.set("country", country)
       url.searchParams.set("category", category)
+      const days = selectedPkg?.validityDays || (category === "fb_marketplace" ? 1 : category === "static_isp" ? 180 : 0)
+      url.searchParams.set("validityDays", String(days))
+      url.searchParams.set("quantity", String(selectedPkg?.amount || 1))
       url.searchParams.set("excludeUsed", "true")
       if (userId) {
         url.searchParams.set("userId", userId)
@@ -980,10 +1005,13 @@ export function ProxyPurchaseForm({
                       <>
                         <Globe className="h-3.5 w-3.5 text-[#00E5FF] shrink-0" />
                         <span>{country}</span>
-                        {available === true && (
+                        {checking && (
+                          <span className="text-[10px] text-blue-400 font-bold ml-1 animate-pulse">Checking...</span>
+                        )}
+                        {!checking && available === true && (
                           <span className="text-[10px] text-emerald-400 font-bold ml-1">✓ Available</span>
                         )}
-                        {available === false && (
+                        {!checking && available === false && (
                           <span className="text-[10px] text-rose-400 font-bold ml-1">✕ Out of Stock</span>
                         )}
                       </>
@@ -993,12 +1021,23 @@ export function ProxyPurchaseForm({
                   </span>
                 </div>
 
+                {selectedPkg?.category === "fb_marketplace" && (
+                  <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
+                    <span className="text-slate-500 dark:text-[#8E95A2]">Access Duration:</span>
+                    <span className="font-bold text-white">
+                      {selectedPkg.validityDays === 1
+                        ? "24 Hours Access"
+                        : selectedPkg.validityDays
+                        ? `${selectedPkg.validityDays} Days Access`
+                        : selectedPkg.displayQuantity || selectedPkg.title}
+                    </span>
+                  </div>
+                )}
+
                 <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#22252C]">
                   <span className="text-slate-500 dark:text-[#8E95A2]">
                     {selectedPkg?.unitType === "gb"
                       ? "Bandwidth / Data:"
-                      : selectedPkg?.category === "fb_marketplace"
-                      ? "Access Duration:"
                       : "IP Quantity:"}
                   </span>
                   <span className="font-bold text-white">
@@ -1006,7 +1045,7 @@ export function ProxyPurchaseForm({
                       ? selectedPkg.unitType === "gb"
                         ? `${selectedPkg.amount + (selectedPkg.bonusAmount || 0)} GB Data`
                         : selectedPkg.category === "fb_marketplace"
-                        ? selectedPkg.displayQuantity
+                        ? "1 Dedicated IP"
                         : `${(selectedPkg.amount + (selectedPkg.bonusAmount || 0)).toLocaleString()} Dedicated IPs`
                       : "—"}
                   </span>
@@ -1145,6 +1184,7 @@ export function ProxyPurchaseForm({
                 className="w-full h-11 bg-[#245BDB] hover:bg-[#1D74F2] text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 transition-all disabled:opacity-50 cursor-pointer"
                 disabled={
                   loading ||
+                  checking ||
                   !country ||
                   available === false ||
                   (isPackageMode && !selectedPkg)
@@ -1154,6 +1194,8 @@ export function ProxyPurchaseForm({
                 <span>
                   {!country
                     ? "Select Location to Proceed"
+                    : checking
+                    ? `Checking availability in ${country}...`
                     : available === false
                     ? `Out of Stock in ${country}`
                     : `Pay KES ${totalPrice.toLocaleString()} via M-Pesa`}
@@ -1165,6 +1207,7 @@ export function ProxyPurchaseForm({
                 className="w-full h-11 bg-[#245BDB] hover:bg-[#1D74F2] text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 transition-all disabled:opacity-50 cursor-pointer"
                 disabled={
                   loading ||
+                  checking ||
                   !country ||
                   available === false ||
                   (isPackageMode && !selectedPkg) ||
@@ -1182,6 +1225,8 @@ export function ProxyPurchaseForm({
                     <span>
                       {!country
                         ? "Select Location to Proceed"
+                        : checking
+                        ? `Checking availability in ${country}...`
                         : available === false
                         ? `Out of Stock in ${country}`
                         : !hasEnoughBalance
@@ -1276,8 +1321,18 @@ export function ProxyPurchaseForm({
                 packages={activeCategoryPackages}
                 selectedPackageId={selectedPkg?.packageId || null}
                 onSelectPackage={(pkg) => {
-                  setSelectedPackageId(pkg.packageId)
+                  const pkgId = pkg.packageId || (pkg._id ? String(pkg._id) : pkg.id) || ""
+                  setSelectedPackageId(pkgId)
                   setPurchaseStep("checkout")
+                  setCountry("")
+                  setAvailable(null)
+                  setStockCount(0)
+                  try {
+                    const url = new URL(window.location.href)
+                    url.searchParams.set("category", category)
+                    url.searchParams.set("packageId", pkgId)
+                    window.history.replaceState(null, "", url.toString())
+                  } catch {}
                   try {
                     window.scrollTo({ top: 0, behavior: "smooth" })
                   } catch {}
@@ -1295,6 +1350,16 @@ export function ProxyPurchaseForm({
                 type="button"
                 onClick={() => {
                   setPurchaseStep("package")
+                  setSelectedPackageId("")
+                  setCountry("")
+                  setAvailable(null)
+                  setStockCount(0)
+                  try {
+                    const url = new URL(window.location.href)
+                    url.searchParams.set("category", category)
+                    url.searchParams.delete("packageId")
+                    window.history.replaceState(null, "", url.toString())
+                  } catch {}
                   try {
                     window.scrollTo({ top: 0, behavior: "smooth" })
                   } catch {}

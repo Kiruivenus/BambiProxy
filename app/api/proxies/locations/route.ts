@@ -23,6 +23,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const categoryParam = searchParams.get("category") as ProxyCategory | null
     const userIdParam = searchParams.get("userId")
+    const validityDaysParam = Number(searchParams.get("validityDays")) || 0
     const safeCategory = normalizeProxyCategory(categoryParam)
 
     let userObjId: ObjectId | null = null
@@ -35,6 +36,30 @@ export async function GET(request: NextRequest) {
     const categoryFilter = buildCategoryFilter(safeCategory)
     const isMultiUser = safeCategory === "fb_marketplace"
     const now = new Date()
+
+    // Compute required expiry based on package validity:
+    // For <= 1 day: at least 12h remaining
+    // For > 1 day: at least (days - 0.5) * 24h remaining
+    const requiredMs =
+      validityDaysParam > 1
+        ? (validityDaysParam - 0.5) * 24 * 60 * 60 * 1000
+        : validityDaysParam === 1
+        ? 12 * 60 * 60 * 1000
+        : 0
+    const minExpiry = new Date(now.getTime() + requiredMs)
+
+    // User exclusion filter for dedicated proxies and anti-duplicate delivery
+    let userPurchasedProxyIds: ObjectId[] = []
+    if (userObjId) {
+      try {
+        const userPurchases = await db
+          .collection<any>("purchases")
+          .find({ userId: userObjId })
+          .project({ proxyId: 1 })
+          .toArray()
+        userPurchasedProxyIds = userPurchases.map((p) => p.proxyId).filter(Boolean)
+      } catch {}
+    }
 
     // 1. Find all distinct countries currently in active proxies inventory
     const usageFilter: any = isMultiUser
@@ -62,7 +87,8 @@ export async function GET(request: NextRequest) {
           usageFilter,
           { isActive: true },
           { status: { $nin: ["expired", "dead", "disabled", "sold"] } },
-          { expiresAt: { $gt: now } },
+          { expiresAt: { $gt: minExpiry } },
+          ...(userPurchasedProxyIds.length > 0 ? [{ _id: { $nin: userPurchasedProxyIds } }] : []),
         ],
       } as any)
       .project({ country: 1, countryCode: 1 })

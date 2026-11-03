@@ -1,5 +1,6 @@
 export interface ProxyPackage {
   _id?: any
+  id?: string
   packageId: string
   packageNumber?: number
   category: "residential" | "static_isp" | "fb_marketplace"
