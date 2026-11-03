@@ -13,17 +13,6 @@ export interface ProxyLocationItem {
   inStock: boolean
 }
 
-// Standard fallback country list if none configured
-const POPULAR_COUNTRIES = [
-  { country: "United States", countryCode: "US" },
-  { country: "United Kingdom", countryCode: "GB" },
-  { country: "Canada", countryCode: "CA" },
-  { country: "Germany", countryCode: "DE" },
-  { country: "Australia", countryCode: "AU" },
-  { country: "France", countryCode: "FR" },
-  { country: "Netherlands", countryCode: "NL" },
-]
-
 export async function GET(request: NextRequest) {
   try {
     const { restrictIfExpired } = await import("@/lib/subscription")
@@ -128,19 +117,6 @@ export async function GET(request: NextRequest) {
           countryCode: p.countryCode || "",
           stockCount: stockData.count,
           inStock: stockData.count > 0,
-        })
-      }
-    }
-
-    // If still empty or for broader selection, add popular countries
-    for (const pop of POPULAR_COUNTRIES) {
-      const key = pop.country.toLowerCase()
-      if (!locationMap.has(key)) {
-        locationMap.set(key, {
-          country: pop.country,
-          countryCode: pop.countryCode,
-          stockCount: 0,
-          inStock: false,
         })
       }
     }

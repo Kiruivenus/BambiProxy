@@ -257,6 +257,9 @@ export function ProxyPurchaseForm({
     setCategory(newCat)
     setPurchaseStep("package")
     setSelectedPackageId("")
+    setCountry("")
+    setAvailable(null)
+    setStockCount(0)
     try {
       localStorage.setItem("bambi_proxy_category", newCat)
       const url = new URL(window.location.href)
@@ -313,20 +316,20 @@ export function ProxyPurchaseForm({
         if (data.locations && Array.isArray(data.locations)) {
           setLocations(data.locations)
           setCountry((prev) => {
+            // Unselected by default; only preserve if user previously actively selected this country
             if (prev && data.locations.some((l: any) => l.country.toLowerCase() === prev.toLowerCase())) {
               return prev
             }
-            const inStockItem = data.locations.find((l: any) => l.inStock)
-            return inStockItem ? inStockItem.country : (data.locations[0]?.country || "")
+            return ""
           })
         }
       }
     } catch {
-      // Fallback to filteredPricing if location endpoint fails
+      // Fallback: keep unselected unless already chosen
       if (filteredPricing.length > 0) {
         setCountry((prev) => {
-          if (prev && filteredPricing.some((p) => p.country === prev)) return prev
-          return filteredPricing[0].country
+          if (prev && filteredPricing.some((p) => p.country.toLowerCase() === prev.toLowerCase())) return prev
+          return ""
         })
       }
     } finally {
@@ -703,15 +706,15 @@ export function ProxyPurchaseForm({
             </span>
           )}
           {!checking && country && available === true && (
-            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">
               <CheckCircle className="h-3 w-3" />
-              In Stock ({stockCount} Available)
+              Available
             </span>
           )}
           {!checking && country && available === false && (
-            <span className="text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5 bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 rounded-full">
+            <span className="text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5 bg-rose-500/10 border border-rose-500/20 px-2.5 py-0.5 rounded-full">
               <AlertCircle className="h-3 w-3" />
-              Out of Stock (0 Available)
+              Out of Stock
             </span>
           )}
         </div>
@@ -729,8 +732,11 @@ export function ProxyPurchaseForm({
         ) : (
           <div className="space-y-2.5">
             <Select value={country} onValueChange={(val) => setCountry(val)}>
-              <SelectTrigger className="w-full h-11 bg-white dark:bg-black border-slate-200 dark:border-[#262934] rounded-xl px-3.5 text-slate-900 dark:text-white text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-blue-500/20">
-                <SelectValue placeholder="Choose a proxy location / country..." />
+              <SelectTrigger className="w-full h-13 sm:h-14 bg-white dark:bg-[#0D0F16] border-2 border-slate-300 dark:border-[#2D3345] hover:border-[#245BDB] dark:hover:border-[#00E5FF] rounded-2xl px-4 sm:px-5 text-slate-900 dark:text-white text-sm sm:text-base font-bold shadow-xs transition-all focus:ring-2 focus:ring-blue-500/20">
+                <div className="flex items-center gap-2.5">
+                  <Globe className="h-5 w-5 text-[#245BDB] dark:text-[#00E5FF] shrink-0" />
+                  <SelectValue placeholder="Choose proxy location / country..." />
+                </div>
               </SelectTrigger>
               <SelectContent className="bg-white dark:bg-black border-slate-200 dark:border-[#22252C] text-slate-900 dark:text-white rounded-xl max-h-72">
                 {displayLocations.map((loc) => (
@@ -745,11 +751,11 @@ export function ProxyPurchaseForm({
                         <span className="font-bold">{loc.country}</span>
                       </div>
                       {loc.inStock ? (
-                        <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 shrink-0">
-                          ✓ {loc.stockCount} Available
+                        <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 shrink-0">
+                          ✓ Available
                         </span>
                       ) : (
-                        <span className="text-[11px] text-slate-400 px-2 py-0.5 rounded-full bg-slate-500/10 shrink-0">
+                        <span className="text-[11px] text-slate-400 px-2.5 py-0.5 rounded-full bg-slate-500/10 shrink-0">
                           Out of Stock
                         </span>
                       )}
@@ -772,7 +778,7 @@ export function ProxyPurchaseForm({
               <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-2.5 flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-medium">
                 <CheckCircle className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
                 <span>
-                  Verified <strong>{stockCount}</strong> active {currentCat.name} {stockCount === 1 ? "proxy" : "proxies"} ready for instant automated delivery in <strong>{country}</strong>.
+                  Active {currentCat.name} credentials verified and ready for instant automated delivery in <strong>{country}</strong>.
                 </span>
               </div>
             )}
@@ -797,7 +803,7 @@ export function ProxyPurchaseForm({
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 w-full">
         {/* Option 1: M-Pesa */}
         <button
           type="button"
@@ -805,31 +811,31 @@ export function ProxyPurchaseForm({
             setManualOverride("mpesa")
             setPaymentMethod("mpesa")
           }}
-          className={`flex flex-col items-center justify-between rounded-xl border p-3.5 sm:p-4 text-center transition-all cursor-pointer select-none min-w-0 ${
+          className={`flex flex-col items-center justify-between rounded-xl border p-2.5 sm:p-4 text-center transition-all cursor-pointer select-none min-w-0 ${
             paymentMethod === "mpesa"
               ? "border-[#245BDB] ring-2 ring-[#245BDB]/40 bg-[#245BDB]/10 dark:bg-[#0E1A30] shadow-md shadow-blue-500/10"
               : "border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#0D0F16] hover:border-slate-300 dark:hover:border-[#2D3345]"
           }`}
         >
-          <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-[#4ADE80] flex items-center justify-center mb-1.5 shrink-0">
+          <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-[#4ADE80] flex items-center justify-center mb-1 shrink-0">
             <Smartphone className="h-4 w-4" />
           </div>
           <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate max-w-full">
             M-Pesa STK
           </span>
-          <span className="text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate max-w-full">
+          <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate max-w-full">
             Instant Mobile Push
           </span>
 
           {/* Select Button Indicator */}
-          <div className="w-full mt-3">
+          <div className="w-full mt-2.5 sm:mt-3">
             {paymentMethod === "mpesa" ? (
-              <div className="w-full py-1.5 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-[#245BDB] text-white shadow-sm shadow-blue-600/30">
-                <Check className="h-3.5 w-3.5 stroke-[3]" />
+              <div className="w-full py-1.5 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 bg-[#245BDB] text-white shadow-sm shadow-blue-600/30">
+                <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5 stroke-[3]" />
                 <span>Selected</span>
               </div>
             ) : (
-              <div className="w-full py-1.5 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 border border-slate-300 dark:border-[#2D3345] text-slate-700 dark:text-slate-300 hover:border-[#245BDB] hover:text-[#245BDB] dark:hover:text-white transition-all">
+              <div className="w-full py-1.5 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 border border-slate-300 dark:border-[#2D3345] text-slate-700 dark:text-slate-300 hover:border-[#245BDB] hover:text-[#245BDB] dark:hover:text-white transition-all">
                 <span>Select</span>
               </div>
             )}
@@ -852,7 +858,7 @@ export function ProxyPurchaseForm({
             setPaymentMethod("balance")
           }}
           disabled={!hasEnoughBalance && totalPrice > 0}
-          className={`flex flex-col items-center justify-between rounded-xl border p-3.5 sm:p-4 text-center transition-all cursor-pointer select-none min-w-0 ${
+          className={`flex flex-col items-center justify-between rounded-xl border p-2.5 sm:p-4 text-center transition-all cursor-pointer select-none min-w-0 ${
             !hasEnoughBalance && totalPrice > 0
               ? "opacity-55 cursor-not-allowed border-slate-200 dark:border-[#22252C] bg-slate-50 dark:bg-[#0B0D13]"
               : paymentMethod === "balance"
@@ -860,13 +866,13 @@ export function ProxyPurchaseForm({
               : "border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#0D0F16] hover:border-slate-300 dark:hover:border-[#2D3345]"
           }`}
         >
-          <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg bg-blue-500/15 text-[#245BDB] dark:text-[#2E90FA] flex items-center justify-center mb-1.5 shrink-0">
+          <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg bg-blue-500/15 text-[#245BDB] dark:text-[#2E90FA] flex items-center justify-center mb-1 shrink-0">
             <Wallet className="h-4 w-4" />
           </div>
           <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate max-w-full">
             Proxy Wallet
           </span>
-          <span className="text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate max-w-full">
+          <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-[#8E95A2] mt-0.5 truncate max-w-full">
             {balanceLoading ? (
               <span className="inline-block h-3 w-12 bg-slate-200 dark:bg-slate-800 animate-pulse rounded" />
             ) : (
@@ -875,18 +881,18 @@ export function ProxyPurchaseForm({
           </span>
 
           {/* Select Button Indicator */}
-          <div className="w-full mt-3">
+          <div className="w-full mt-2.5 sm:mt-3">
             {!hasEnoughBalance && totalPrice > 0 ? (
-              <div className="w-full py-1.5 px-3 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1 border border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500">
+              <div className="w-full py-1.5 px-2 sm:px-3 rounded-lg text-[10px] sm:text-[11px] font-semibold flex items-center justify-center gap-1 border border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500">
                 <span>Low Balance</span>
               </div>
             ) : paymentMethod === "balance" ? (
-              <div className="w-full py-1.5 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-[#245BDB] text-white shadow-sm shadow-blue-600/30">
-                <Check className="h-3.5 w-3.5 stroke-[3]" />
+              <div className="w-full py-1.5 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 bg-[#245BDB] text-white shadow-sm shadow-blue-600/30">
+                <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5 stroke-[3]" />
                 <span>Selected</span>
               </div>
             ) : (
-              <div className="w-full py-1.5 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 border border-slate-300 dark:border-[#2D3345] text-slate-700 dark:text-slate-300 hover:border-[#245BDB] hover:text-[#245BDB] dark:hover:text-white transition-all">
+              <div className="w-full py-1.5 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 border border-slate-300 dark:border-[#2D3345] text-slate-700 dark:text-slate-300 hover:border-[#245BDB] hover:text-[#245BDB] dark:hover:text-white transition-all">
                 <span>Select</span>
               </div>
             )}
@@ -975,7 +981,7 @@ export function ProxyPurchaseForm({
                         <Globe className="h-3.5 w-3.5 text-[#00E5FF] shrink-0" />
                         <span>{country}</span>
                         {available === true && (
-                          <span className="text-[10px] text-emerald-400 font-bold ml-1">✓ In Stock</span>
+                          <span className="text-[10px] text-emerald-400 font-bold ml-1">✓ Available</span>
                         )}
                         {available === false && (
                           <span className="text-[10px] text-rose-400 font-bold ml-1">✕ Out of Stock</span>
@@ -1049,7 +1055,7 @@ export function ProxyPurchaseForm({
                         <Globe className="h-3.5 w-3.5 text-[#00E5FF] shrink-0" />
                         <span>{country}</span>
                         {available === true && (
-                          <span className="text-[10px] text-emerald-400 font-bold ml-1">✓ In Stock</span>
+                          <span className="text-[10px] text-emerald-400 font-bold ml-1">✓ Available</span>
                         )}
                         {available === false && (
                           <span className="text-[10px] text-rose-400 font-bold ml-1">✕ Out of Stock</span>
