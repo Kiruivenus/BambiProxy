@@ -77,12 +77,7 @@ export default async function DashboardPage() {
           show={platformSettings.showWhatsappModal} 
           links={communityLinks} 
         />
-        <DashboardTabs
-          communitySettings={{
-            enabled: platformSettings.showWhatsappModal,
-            links: communityLinks,
-          }}
-        />
+        <DashboardTabs />
       </div>
     </DashboardLayoutClient>
   )
