@@ -206,8 +206,13 @@ export function DashboardTabs() {
 
   useEffect(() => {
     fetchData()
-    const interval = setInterval(() => fetchData(false), 30000)
-    return () => clearInterval(interval)
+    const interval = setInterval(() => fetchData(false), 12000)
+    const handleFocus = () => fetchData(false)
+    window.addEventListener("focus", handleFocus)
+    return () => {
+      clearInterval(interval)
+      window.removeEventListener("focus", handleFocus)
+    }
   }, [fetchData])
 
   const handleSelectCategory = (category: ProxyCategory) => {

@@ -905,7 +905,7 @@ export function UserManagement() {
         open={balanceModal.open}
         onOpenChange={(open) => setBalanceModal((prev) => ({ ...prev, open }))}
       >
-        <DialogContent className="max-w-md p-5 sm:p-6 rounded-2xl bg-white dark:bg-black border border-slate-200 dark:border-[#1E2430]">
+        <DialogContent className="w-full sm:max-w-lg md:max-w-xl p-5 sm:p-7 rounded-2xl bg-white dark:bg-[#0B0D14] border border-slate-200 dark:border-[#1F2433] shadow-2xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
               <Wallet className="h-5 w-5 text-[#245BDB]" />
@@ -1027,7 +1027,7 @@ export function UserManagement() {
         open={roleModal.open}
         onOpenChange={(open) => setRoleModal((prev) => ({ ...prev, open }))}
       >
-        <DialogContent className="max-w-md p-5 sm:p-6 rounded-2xl bg-white dark:bg-black border border-slate-200 dark:border-[#1E2430]">
+        <DialogContent className="w-full sm:max-w-lg md:max-w-xl p-5 sm:p-7 rounded-2xl bg-white dark:bg-[#0B0D14] border border-slate-200 dark:border-[#1F2433] shadow-2xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
               <Shield className="h-5 w-5 text-purple-500" />
@@ -1160,7 +1160,7 @@ export function UserManagement() {
         open={historyModal.open}
         onOpenChange={(open) => setHistoryModal({ ...historyModal, open })}
       >
-        <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col p-0 overflow-hidden rounded-2xl bg-white dark:bg-black border border-slate-200 dark:border-[#1E2430]">
+        <DialogContent className="w-full sm:max-w-2xl md:max-w-3xl lg:max-w-4xl max-h-[88vh] flex flex-col p-0 overflow-hidden rounded-2xl bg-white dark:bg-[#0B0D14] border border-slate-200 dark:border-[#1F2433] shadow-2xl">
           <DialogHeader className="p-5 sm:p-6 pb-2 border-b border-slate-100 dark:border-[#181D29]">
             <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
               <History className="h-5 w-5 text-[#245BDB]" />

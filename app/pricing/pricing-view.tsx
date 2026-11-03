@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -28,21 +28,47 @@ export function PricingView({
   const [selectedCategory, setSelectedCategory] = useState<
     "residential" | "static_isp" | "fb_marketplace"
   >("residential")
+  const [currentPackages, setCurrentPackages] = useState<ProxyPackage[]>(packages)
+
+  // Real-time silent background data synchronization
+  useEffect(() => {
+    let isMounted = true
+    const syncPricing = async () => {
+      try {
+        const res = await fetch("/api/proxy-packages", { cache: "no-store" })
+        if (res.ok) {
+          const data = await res.json()
+          if (isMounted && data.packages && Array.isArray(data.packages)) {
+            setCurrentPackages(data.packages)
+          }
+        }
+      } catch {}
+    }
+
+    const interval = setInterval(syncPricing, 12000)
+    window.addEventListener("focus", syncPricing)
+
+    return () => {
+      isMounted = false
+      clearInterval(interval)
+      window.removeEventListener("focus", syncPricing)
+    }
+  }, [])
 
   // Fallback to defaults if no DB packages returned
   const residentialPackages =
-    packages.filter((p) => !p.category || p.category === "residential").length > 0
-      ? packages.filter((p) => !p.category || p.category === "residential")
+    currentPackages.filter((p) => !p.category || p.category === "residential").length > 0
+      ? currentPackages.filter((p) => !p.category || p.category === "residential")
       : DEFAULT_RESIDENTIAL_IP_PACKAGES
 
   const staticIspPackages =
-    packages.filter((p) => p.category === "static_isp").length > 0
-      ? packages.filter((p) => p.category === "static_isp")
+    currentPackages.filter((p) => p.category === "static_isp").length > 0
+      ? currentPackages.filter((p) => p.category === "static_isp")
       : DEFAULT_STATIC_ISP_GB_PACKAGES
 
   const fbMarketplacePackages =
-    packages.filter((p) => p.category === "fb_marketplace").length > 0
-      ? packages.filter((p) => p.category === "fb_marketplace")
+    currentPackages.filter((p) => p.category === "fb_marketplace").length > 0
+      ? currentPackages.filter((p) => p.category === "fb_marketplace")
       : DEFAULT_FB_MARKETPLACE_PACKAGES
 
   const fbPricings = initialPricings.filter((p) => p.category === "fb_marketplace")

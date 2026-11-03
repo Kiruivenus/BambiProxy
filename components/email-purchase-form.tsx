@@ -55,15 +55,22 @@ export function EmailPurchaseForm() {
 
   useEffect(() => {
     fetchData()
+    const interval = setInterval(fetchData, 10000)
+    const handleFocus = () => fetchData()
+    window.addEventListener("focus", handleFocus)
+    return () => {
+      clearInterval(interval)
+      window.removeEventListener("focus", handleFocus)
+    }
   }, [])
 
   const fetchData = async () => {
     try {
       const [domainsRes, pricingRes, balanceRes, availableRes] = await Promise.all([
-        fetch("/api/emails/domains"),
-        fetch("/api/emails/pricing"),
-        fetch("/api/user/balance"),
-        fetch("/api/emails/available"),
+        fetch("/api/emails/domains", { cache: "no-store" }),
+        fetch("/api/emails/pricing", { cache: "no-store" }),
+        fetch("/api/user/balance", { cache: "no-store" }),
+        fetch("/api/emails/available", { cache: "no-store" }),
       ])
 
       if (domainsRes.ok) {

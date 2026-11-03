@@ -91,6 +91,7 @@ export function ProxyPurchaseForm({
   const [country, setCountry] = useState(initialCountry)
   const quantity = 1
   const [packages, setPackages] = useState<ProxyPackage[]>(initialPackages)
+  const [livePricing, setLivePricing] = useState<PricingItem[]>(pricing)
   const [selectedPackageId, setSelectedPackageId] = useState<string>(initialPackageId || "")
   const [purchaseStep, setPurchaseStep] = useState<"package" | "checkout">(
     initialPackageId ? "checkout" : "package"
@@ -110,19 +111,62 @@ export function ProxyPurchaseForm({
 
   const isPackageMode = category === "residential" || category === "static_isp" || category === "fb_marketplace"
 
-  // Fetch package list from API if none passed or needed
+  // Real-time silent background data synchronization for packages, pricing, and balance
   useEffect(() => {
-    if (packages.length === 0) {
-      fetch("/api/proxy-packages")
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.packages && Array.isArray(data.packages)) {
-            setPackages(data.packages)
+    let isMounted = true
+
+    const syncRealtimeData = async () => {
+      try {
+        const [pkgRes, pricingRes, balanceRes] = await Promise.all([
+          fetch("/api/proxy-packages", { cache: "no-store" }),
+          fetch("/api/pricing", { cache: "no-store" }),
+          fetch("/api/user/balance", { cache: "no-store" }),
+        ])
+
+        if (pkgRes.ok) {
+          const pkgData = await pkgRes.json()
+          if (isMounted && pkgData.packages && Array.isArray(pkgData.packages)) {
+            setPackages(pkgData.packages)
           }
-        })
-        .catch(() => { })
+        }
+
+        if (pricingRes.ok) {
+          const pData = await pricingRes.json()
+          if (isMounted && pData.pricing && Array.isArray(pData.pricing)) {
+            setLivePricing(pData.pricing)
+          }
+        }
+
+        if (balanceRes.ok) {
+          const bData = await balanceRes.json()
+          if (isMounted && bData.balance !== undefined) {
+            setBalance(bData.balance)
+            setBalanceLoading(false)
+          }
+        }
+      } catch {
+        // Silent background fallback
+      }
     }
-  }, [packages.length])
+
+    // Run initial background sync
+    syncRealtimeData()
+
+    // Interval sync every 10 seconds for realtime database updates
+    const interval = setInterval(syncRealtimeData, 10000)
+
+    // Immediate sync when tab becomes active / window focused
+    const handleFocus = () => {
+      syncRealtimeData()
+    }
+    window.addEventListener("focus", handleFocus)
+
+    return () => {
+      isMounted = false
+      clearInterval(interval)
+      window.removeEventListener("focus", handleFocus)
+    }
+  }, [])
 
   // Active packages for current category with rock-solid defaults fallback
   const rawCategoryPackages = packages.filter(
@@ -148,7 +192,7 @@ export function ProxyPurchaseForm({
     null
 
   // Filter pricing options strictly by the active category for fb_marketplace
-  const filteredPricing = pricing.filter((p) => {
+  const filteredPricing = livePricing.filter((p) => {
     if (category === "static_isp") return p.category === "static_isp"
     if (category === "fb_marketplace") return p.category === "fb_marketplace"
     return !p.category || p.category === "residential"

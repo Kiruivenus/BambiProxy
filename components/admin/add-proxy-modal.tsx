@@ -153,7 +153,7 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
           Add Single Proxy
         </Button>
       </DialogTrigger>
-      <DialogContent className="w-full max-w-lg max-h-[90vh] overflow-y-auto sm:rounded-2xl p-4 sm:p-6 bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
+      <DialogContent className="w-full sm:max-w-xl md:max-w-2xl lg:max-w-3xl max-h-[92vh] overflow-y-auto sm:rounded-2xl p-5 sm:p-7 bg-white dark:bg-[#0B0D14] border border-slate-200 dark:border-[#1F2433] shadow-2xl">
         <DialogHeader>
           <DialogTitle className="text-base sm:text-lg font-bold">Add Proxy Endpoint</DialogTitle>
           <DialogDescription className="text-xs">Assign to Residential or Static ISP inventory</DialogDescription>
