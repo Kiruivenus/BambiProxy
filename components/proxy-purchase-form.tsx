@@ -638,6 +638,144 @@ export function ProxyPurchaseForm({
     </div>
   )
 
+  // Helper: Detailed Proxy Package Overview Card for Checkout Step
+  const renderSelectedPackageOverviewCard = () => {
+    if (!selectedPkg) return null
+
+    const isGb = selectedPkg.unitType === "gb"
+    const totalAmount = selectedPkg.amount + (selectedPkg.bonusAmount || 0)
+    const displayQty = isGb
+      ? `${totalAmount} GB High-Speed Data`
+      : selectedPkg.category === "fb_marketplace"
+      ? selectedPkg.displayQuantity || `${selectedPkg.amount} IP`
+      : `${totalAmount.toLocaleString()} Dedicated Residential IPs`
+
+    const rateText =
+      selectedPkg.unitPriceLabel ||
+      `$${selectedPkg.unitPriceUsd < 0.1 ? selectedPkg.unitPriceUsd.toFixed(3) : selectedPkg.unitPriceUsd.toFixed(2)} per ${
+        isGb ? "GB" : "IP"
+      }`
+
+    return (
+      <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-[#0D0F16] p-4 sm:p-5 space-y-4 shadow-sm">
+        {/* Header with Title and Change Button */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: currentCat.color }}
+              />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#8E95A2]">
+                {currentCat.name}
+              </span>
+              {selectedPkg.isPopular && (
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
+                  <Sparkles className="h-2.5 w-2.5" />
+                  Most Popular
+                </span>
+              )}
+            </div>
+            <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+              {selectedPkg.displayQuantity || selectedPkg.title}
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {displayQty} · {rateText}
+            </p>
+          </div>
+
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            onClick={() => {
+              setPurchaseStep("package")
+              try {
+                window.scrollTo({ top: 0, behavior: "smooth" })
+              } catch {}
+            }}
+            className="text-xs font-bold border-slate-200 dark:border-[#262934] bg-white dark:bg-[#12151F] text-[#245BDB] dark:text-[#00E5FF] hover:bg-slate-50 dark:hover:bg-zinc-900 px-3 h-8 rounded-xl shrink-0 cursor-pointer"
+          >
+            <RefreshCw className="h-3 w-3 mr-1.5" />
+            Change Plan
+          </Button>
+        </div>
+
+        {/* Highlighted Specs Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#121520] border border-slate-200 dark:border-[#1C202F]">
+            <span className="text-[10px] font-semibold text-slate-400 block uppercase tracking-wider">
+              {isGb ? "Allocated Bandwidth" : "Allocated IPs"}
+            </span>
+            <span className="font-bold text-slate-900 dark:text-white mt-0.5 block truncate">
+              {isGb ? `${totalAmount} GB` : `${totalAmount.toLocaleString()} IPs`}
+            </span>
+          </div>
+
+          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#121520] border border-slate-200 dark:border-[#1C202F]">
+            <span className="text-[10px] font-semibold text-slate-400 block uppercase tracking-wider">
+              Unit Rate
+            </span>
+            <span className="font-bold text-[#00E5FF] mt-0.5 block truncate">
+              {rateText}
+            </span>
+          </div>
+
+          <div className="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-slate-50 dark:bg-[#121520] border border-slate-200 dark:border-[#1C202F]">
+            <span className="text-[10px] font-semibold text-slate-400 block uppercase tracking-wider">
+              Validity
+            </span>
+            <span className="font-bold text-slate-900 dark:text-white mt-0.5 block truncate">
+              {selectedPkg.validityDays ? `${selectedPkg.validityDays} Days` : "180 Days"}
+            </span>
+          </div>
+        </div>
+
+        {/* Special Offer / Extra Bonus Banner if present */}
+        {selectedPkg.extraBonusLabel &&
+          selectedPkg.extraBonusLabel !== "-" &&
+          selectedPkg.extraBonusLabel !== "--" && (
+            <div className="px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-between text-xs text-amber-300">
+              <span className="flex items-center gap-1.5 font-semibold">
+                <Sparkles className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+                Extra Bonus Included
+              </span>
+              <span className="font-black text-amber-400">
+                {selectedPkg.extraBonusLabel.toLowerCase().includes("free")
+                  ? selectedPkg.extraBonusLabel
+                  : `Free ${selectedPkg.extraBonusLabel}`}
+              </span>
+            </div>
+          )}
+
+        {/* Feature Checkpoints */}
+        <div className="pt-2 border-t border-slate-100 dark:border-[#1C202F] space-y-2">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Package Features &amp; SLA
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-300">
+            <div className="flex items-center gap-2">
+              <CheckCircle className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+              <span>HTTP / HTTPS / SOCKS5 Protocols</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <CheckCircle className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+              <span>Avg. 99.5% Connection Success Rate</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <CheckCircle className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+              <span>Instant Automated Provisioning</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <CheckCircle className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+              <span>Dedicated High-Speed ASN Pools</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   // Helper 3: Payment Method Selector (Step 3)
   const renderPaymentMethodSelector = () => (
     <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 space-y-3">
@@ -1066,8 +1204,8 @@ export function ProxyPurchaseForm({
             </div>
           </div>
         ) : (
-          /* STEP 3 / NEXT STEP: CHOOSE PAYMENT METHOD & PROXY ORDER DETAILS */
-          <div className="space-y-5 animate-in fade-in duration-150">
+          /* STEP 2 / NEXT STEP: CHOOSE PAYMENT METHOD & PROXY ORDER DETAILS */
+          <div className="max-w-6xl mx-auto space-y-5 animate-in fade-in duration-150">
             {/* Back Button & Selected Package Summary Banner */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#0D1017] border border-slate-200 dark:border-[#1E2433] shadow-xs">
               <button
@@ -1084,23 +1222,25 @@ export function ProxyPurchaseForm({
                 <span>← Back to Packages / Change Plan</span>
               </button>
 
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  Selected Plan:
-                </span>
-                <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#245BDB]/15 border border-[#245BDB]/30 text-[#00E5FF] flex items-center gap-1.5">
+              <div className="flex items-center gap-2 flex-wrap text-xs">
+                <span className="text-slate-500 dark:text-slate-400">Step 2 of 2:</span>
+                <span className="font-bold px-2.5 py-1 rounded-lg bg-[#245BDB]/15 border border-[#245BDB]/30 text-[#00E5FF] flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: currentCat.color }} />
                   {currentCat.name} — {selectedPkg?.displayQuantity || selectedPkg?.title} (${selectedPkg?.totalUsd?.toFixed(2)} USD)
                 </span>
               </div>
             </div>
 
-            {/* Next step: Payment Method & Order Breakdown Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start pt-1">
-              <div className="lg:col-span-7 xl:col-span-8 space-y-4">
+            {/* Next step: Balanced 2-Column Grid for Desktop and Mobile */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+              {/* Left Column: Selected Proxy Package Details & Payment Method */}
+              <div className="lg:col-span-7 xl:col-span-7 space-y-4">
+                {renderSelectedPackageOverviewCard()}
                 {renderPaymentMethodSelector()}
               </div>
-              <div className="lg:col-span-5 xl:col-span-4 space-y-4">
+
+              {/* Right Column: Wallet Balance & Order Breakdown with Pay Button (sticky on desktop) */}
+              <div className="lg:col-span-5 xl:col-span-5 space-y-4 lg:sticky lg:top-20">
                 {renderOrderBreakdownCard()}
               </div>
             </div>
