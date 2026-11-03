@@ -58,7 +58,7 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
     countryCode: "",
     city: "",
     protocol: "both",
-    maxUsage: "5",
+    maxUsage: "1",
     expiresAt: "",
   })
 
@@ -74,7 +74,7 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
         countryCode: "",
         city: "",
         protocol: "both",
-        maxUsage: "5",
+        maxUsage: "1",
         expiresAt: getFutureExpiry(24),
       })
       setPasteValue("")
@@ -93,7 +93,7 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
     setForm((prev) => ({
       ...prev,
       category: cat,
-      maxUsage: cat === "static_isp" ? "1" : "5",
+      maxUsage: cat === "fb_marketplace" ? "5" : "1",
       expiresAt: cat === "static_isp" ? getFutureExpiry(24 * 30) : getFutureExpiry(24),
     }))
   }
@@ -276,13 +276,29 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">Max Concurrent Buyers</Label>
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-semibold">Max Concurrent Buyers</Label>
+                {form.category !== "fb_marketplace" && (
+                  <span className="text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                    Dedicated (1 User Only)
+                  </span>
+                )}
+              </div>
               <Input
                 type="number"
-                value={form.maxUsage}
+                value={form.category === "fb_marketplace" ? form.maxUsage : "1"}
+                disabled={form.category !== "fb_marketplace"}
                 onChange={(e) => setForm((prev) => ({ ...prev, maxUsage: e.target.value }))}
-                className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
+                placeholder={form.category === "fb_marketplace" ? "e.g. 5" : "1"}
+                className={`h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold ${
+                  form.category !== "fb_marketplace" ? "opacity-60 cursor-not-allowed" : ""
+                }`}
               />
+              <p className="text-[10px] text-muted-foreground">
+                {form.category === "fb_marketplace"
+                  ? "FB Marketplace: shared pool up to this number of buyers."
+                  : "Private: sold to 1 user only, turns off immediately after purchase."}
+              </p>
             </div>
           </div>
 

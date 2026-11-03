@@ -122,7 +122,10 @@ export async function POST(request: NextRequest) {
       expiresAt,
     } = await request.json()
 
-    if (!ip || !port || !country || !countryCode || !maxUsage || !expiresAt) {
+    const safeCategory: ProxyCategory = normalizeProxyCategory(category)
+    const isMultiUser = safeCategory === "fb_marketplace"
+
+    if (!ip || !port || !country || !countryCode || !expiresAt || (isMultiUser && !maxUsage)) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
     }
 
@@ -146,7 +149,7 @@ export async function POST(request: NextRequest) {
     const expiryDate = new Date(expiresAt)
     const now = new Date()
     const status: "available" | "expired" = expiryDate <= now ? "expired" : "available"
-    const safeCategory: ProxyCategory = normalizeProxyCategory(category)
+    const enforcedMaxUsage = isMultiUser ? Math.max(1, Number(maxUsage) || 5) : 1
 
     const proxy: Proxy = {
       _id: new ObjectId(),
@@ -160,7 +163,7 @@ export async function POST(request: NextRequest) {
       city: city || undefined,
       state: state || undefined,
       protocol: protocol === "socks5" || protocol === "both" ? protocol : "http",
-      maxUsage: Number(maxUsage),
+      maxUsage: enforcedMaxUsage,
       currentUsage: 0,
       expiresAt: expiryDate,
       isActive: true,

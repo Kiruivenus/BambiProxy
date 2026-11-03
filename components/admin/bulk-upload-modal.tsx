@@ -53,14 +53,14 @@ export function BulkUploadModal({ pricing, onUpload, noPricingConfigured }: Bulk
   const [category, setCategory] = useState<"fb_marketplace" | "residential" | "static_isp">("residential")
   const [protocol, setProtocol] = useState<"http" | "socks5" | "both">("both")
   const [bulkCountry, setBulkCountry] = useState("")
-  const [defaultMaxUsage, setDefaultMaxUsage] = useState("5")
+  const [defaultMaxUsage, setDefaultMaxUsage] = useState("1")
   const [defaultExpiresAt, setDefaultExpiresAt] = useState("")
   const [bulkData, setBulkData] = useState("")
 
   useEffect(() => {
     if (open) {
       setDefaultExpiresAt(getFutureExpiry(category === "static_isp" ? 24 * 30 : 24))
-      setDefaultMaxUsage(category === "static_isp" ? "1" : "5")
+      setDefaultMaxUsage(category === "fb_marketplace" ? "5" : "1")
     }
   }, [open, category])
 
@@ -89,7 +89,7 @@ export function BulkUploadModal({ pricing, onUpload, noPricingConfigured }: Bulk
       country: bulkCountry,
       category,
       protocol,
-      defaultMaxUsage: Number(defaultMaxUsage) || 1,
+      defaultMaxUsage: category === "fb_marketplace" ? (Number(defaultMaxUsage) || 5) : 1,
       defaultExpiresAt,
       rawLines: bulkData,
     })
@@ -170,13 +170,24 @@ export function BulkUploadModal({ pricing, onUpload, noPricingConfigured }: Bulk
           {/* 3. Default Max Usage & Expiry */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">Default Max Usage</Label>
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-semibold">Default Max Usage</Label>
+                {category !== "fb_marketplace" && (
+                  <span className="text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                    Dedicated (1 User)
+                  </span>
+                )}
+              </div>
               <Input
                 type="number"
-                value={defaultMaxUsage}
+                value={category === "fb_marketplace" ? defaultMaxUsage : "1"}
+                disabled={category !== "fb_marketplace"}
                 onChange={(e) => setDefaultMaxUsage(e.target.value)}
                 min={1}
-                className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
+                placeholder={category === "fb_marketplace" ? "5" : "1"}
+                className={`h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold ${
+                  category !== "fb_marketplace" ? "opacity-60 cursor-not-allowed" : ""
+                }`}
               />
             </div>
             <div className="space-y-1.5">

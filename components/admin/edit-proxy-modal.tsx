@@ -72,7 +72,10 @@ export function EditProxyModal({ proxy, open, onOpenChange, onSave }: EditProxyM
         protocol: proxy.protocol || "both",
         city: proxy.city || "",
         state: proxy.state || "",
-        maxUsage: proxy.maxUsage ? proxy.maxUsage.toString() : "10",
+        maxUsage:
+          proxy.category === "fb_marketplace"
+            ? (proxy.maxUsage ? proxy.maxUsage.toString() : "5")
+            : "1",
         expiresAt: proxy.expiresAt ? new Date(proxy.expiresAt).toISOString().slice(0, 16) : "",
       })
     }
@@ -90,7 +93,7 @@ export function EditProxyModal({ proxy, open, onOpenChange, onSave }: EditProxyM
       protocol: form.protocol,
       city: form.city || undefined,
       state: form.state || undefined,
-      maxUsage: Number.parseInt(form.maxUsage) || 1,
+      maxUsage: form.category === "fb_marketplace" ? (Number.parseInt(form.maxUsage) || 5) : 1,
       expiresAt: form.expiresAt,
     })
     setSubmitting(false)
@@ -146,12 +149,23 @@ export function EditProxyModal({ proxy, open, onOpenChange, onSave }: EditProxyM
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">Max Usage</Label>
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-semibold">Max Usage</Label>
+                {form.category !== "fb_marketplace" && (
+                  <span className="text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                    Dedicated (1 User)
+                  </span>
+                )}
+              </div>
               <Input
                 type="number"
-                value={form.maxUsage}
+                value={form.category === "fb_marketplace" ? form.maxUsage : "1"}
+                disabled={form.category !== "fb_marketplace"}
                 onChange={(e) => setForm((prev) => ({ ...prev, maxUsage: e.target.value }))}
-                className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
+                placeholder={form.category === "fb_marketplace" ? "5" : "1"}
+                className={`h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold ${
+                  form.category !== "fb_marketplace" ? "opacity-60 cursor-not-allowed" : ""
+                }`}
               />
             </div>
           </div>

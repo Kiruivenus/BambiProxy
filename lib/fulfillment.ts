@@ -109,6 +109,30 @@ export async function findAvailableProxies(
     return result
   }
 
+  const isMultiUser = category === "fb_marketplace"
+
+  // For residential & static_isp:
+  // Strictly individual/private (1 user only).
+  // Must have currentUsage === 0, null, or undefined, and status !== "sold".
+  // For fb_marketplace:
+  // Multi-user shared pool up to maxUsage set by admin.
+  const usageQuery: any = isMultiUser
+    ? {
+        $expr: {
+          $lt: [
+            { $ifNull: ["$currentUsage", 0] },
+            { $ifNull: ["$maxUsage", 5] },
+          ],
+        },
+      }
+    : {
+        $or: [
+          { currentUsage: 0 },
+          { currentUsage: { $exists: false } },
+          { currentUsage: null },
+        ],
+      }
+
   // First try fresh proxies (> 6 hours left)
   const freshCandidatePool = await db
     .collection<Proxy>("proxies")
@@ -118,7 +142,7 @@ export async function findAvailableProxies(
       isActive: true,
       status: { $nin: ["expired", "dead", "disabled", "sold"] },
       expiresAt: { $gt: sixHoursFromNow },
-      $expr: { $lt: ["$currentUsage", "$maxUsage"] },
+      ...usageQuery,
       ...exclusionFilter,
     } as any)
     .sort({ expiresAt: -1 })
@@ -141,7 +165,7 @@ export async function findAvailableProxies(
       isActive: true,
       status: { $nin: ["expired", "dead", "disabled", "sold"] },
       expiresAt: { $gt: now },
-      $expr: { $lt: ["$currentUsage", "$maxUsage"] },
+      ...usageQuery,
       _id: { $nin: pickedIds },
     } as any)
     .sort({ expiresAt: -1 })
@@ -192,25 +216,63 @@ export async function fulfillPaidProxyOrder(
   }
 
   for (const candidate of candidates) {
-    const lockedProxy = await db.collection<Proxy>("proxies").findOneAndUpdate(
-      {
-        _id: candidate._id,
-        isActive: true,
-        expiresAt: { $gt: new Date() },
-        $expr: { $lt: ["$currentUsage", "$maxUsage"] },
-      },
-      { $inc: { currentUsage: 1 } },
-      { returnDocument: "after" }
-    )
+    const isCandidateMultiUser = (candidate.category || category) === "fb_marketplace"
+    let lockedProxy: Proxy | null = null
 
-    if (lockedProxy) {
-      if (lockedProxy.currentUsage >= lockedProxy.maxUsage) {
+    if (isCandidateMultiUser) {
+      // Shared pool for Facebook Marketplace up to admin configured maxUsage
+      lockedProxy = await db.collection<Proxy>("proxies").findOneAndUpdate(
+        {
+          _id: candidate._id,
+          isActive: true,
+          status: { $nin: ["expired", "dead", "disabled", "sold"] },
+          expiresAt: { $gt: new Date() },
+          $expr: {
+            $lt: [
+              { $ifNull: ["$currentUsage", 0] },
+              { $ifNull: ["$maxUsage", 5] },
+            ],
+          },
+        } as any,
+        { $inc: { currentUsage: 1 } },
+        { returnDocument: "after" }
+      )
+
+      if (lockedProxy && (lockedProxy.currentUsage || 0) >= (lockedProxy.maxUsage || 1)) {
         await db.collection<Proxy>("proxies").updateOne(
           { _id: lockedProxy._id },
           { $set: { isActive: false, status: "sold" } }
         )
       }
+    } else {
+      // 100% PRIVATE & DEDICATED for Residential and Static ISP:
+      // Strictly individual / 1 user only. When purchased, immediately turn off active status
+      // and permanently mark status as "sold" so it can never be sold again to any other user.
+      lockedProxy = await db.collection<Proxy>("proxies").findOneAndUpdate(
+        {
+          _id: candidate._id,
+          isActive: true,
+          status: { $nin: ["expired", "dead", "disabled", "sold"] },
+          expiresAt: { $gt: new Date() },
+          $or: [
+            { currentUsage: 0 },
+            { currentUsage: { $exists: false } },
+            { currentUsage: null },
+          ],
+        } as any,
+        {
+          $set: {
+            isActive: false,
+            status: "sold",
+            currentUsage: 1,
+            maxUsage: 1,
+          },
+        },
+        { returnDocument: "after" }
+      )
+    }
 
+    if (lockedProxy) {
       const uniqueCode = await generateUnique4DigitCode(db)
       const purchaseExpiresAt = computedDurationExpiry || lockedProxy.expiresAt
 

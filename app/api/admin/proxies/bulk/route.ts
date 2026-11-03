@@ -64,7 +64,10 @@ export async function POST(request: NextRequest) {
         city: p.city || undefined,
         state: p.state || undefined,
         protocol: p.protocol === "socks5" || p.protocol === "both" ? p.protocol : "http",
-        maxUsage: Number.parseInt(String(p.maxUsage), 10) || (safeCategory === "static_isp" ? 1 : 10),
+        maxUsage:
+          safeCategory === "fb_marketplace"
+            ? Math.max(1, Number.parseInt(String(p.maxUsage), 10) || 5)
+            : 1,
         currentUsage: 0,
         expiresAt,
         isActive: true,

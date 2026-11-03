@@ -4,9 +4,9 @@ import { useState } from "react"
 import Link from "next/link"
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Check, ArrowRight, Globe, Server, ShoppingBag, ShieldCheck, Zap, Sparkles } from "lucide-react"
+import { Check, ArrowRight, Globe, Server, ShieldCheck, Zap, Sparkles } from "lucide-react"
 import type { Pricing } from "@/lib/types"
-import { ProxyPackageMatrix } from "@/components/proxy-package-matrix"
+import { ProxyPackageMatrix, FacebookIcon } from "@/components/proxy-package-matrix"
 import {
   DEFAULT_RESIDENTIAL_IP_PACKAGES,
   DEFAULT_STATIC_ISP_GB_PACKAGES,
@@ -100,7 +100,7 @@ export function PricingView({
               : "text-slate-400 hover:text-white hover:bg-[#141824]"
               }`}
           >
-            <ShoppingBag className="h-3.5 w-3.5" />
+            <FacebookIcon className="h-3.5 w-3.5" />
             <span className="truncate">FB Marketplace</span>
           </button>
         </div>

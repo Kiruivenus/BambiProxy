@@ -37,6 +37,12 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const updates = await request.json()
 
     const db = await getDb()
+    const existingProxy = await db.collection("proxies").findOne({ _id: new ObjectId(id) })
+    if (!existingProxy) {
+      return NextResponse.json({ error: "Proxy not found" }, { status: 404 })
+    }
+
+    const effectiveCategory = normalizeProxyCategory(updates.category || existingProxy.category)
 
     const allowedUpdates: Record<string, any> = {}
     if (updates.ip !== undefined) allowedUpdates.ip = updates.ip
@@ -44,9 +50,17 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (updates.username !== undefined) allowedUpdates.username = updates.username
     if (updates.password !== undefined) allowedUpdates.password = updates.password
     if (updates.isActive !== undefined) allowedUpdates.isActive = updates.isActive
-    if (updates.maxUsage !== undefined) allowedUpdates.maxUsage = updates.maxUsage
     if (updates.category !== undefined) {
-      allowedUpdates.category = normalizeProxyCategory(updates.category)
+      allowedUpdates.category = effectiveCategory
+    }
+
+    if (effectiveCategory === "fb_marketplace") {
+      if (updates.maxUsage !== undefined) {
+        allowedUpdates.maxUsage = Math.max(1, Number(updates.maxUsage) || 5)
+      }
+    } else {
+      // Residential and Static ISP proxies are strictly private (1 user only)
+      allowedUpdates.maxUsage = 1
     }
     if (updates.protocol !== undefined && ["http", "socks5", "both"].includes(updates.protocol)) {
       allowedUpdates.protocol = updates.protocol
