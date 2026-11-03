@@ -47,7 +47,10 @@ function getClientPromise(): Promise<MongoClient> {
 export async function getDb(): Promise<Db> {
   try {
     const activeClient = await getClientPromise()
-    return activeClient.db("venproxy")
+    const uri = process.env.MONGODB_URI || ""
+    const dbMatch = uri.match(/\/([^/?]+)(\?|$)/)
+    const dbName = dbMatch && dbMatch[1] ? dbMatch[1] : "BambiProxy"
+    return activeClient.db(dbName)
   } catch (err) {
     // Reset cached promise on failure
     clientPromise = null
