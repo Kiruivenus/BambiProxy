@@ -69,11 +69,10 @@ export function PricingView({
           <button
             type="button"
             onClick={() => setSelectedCategory("residential")}
-            className={`px-3 sm:px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 select-none ${
-              selectedCategory === "residential"
-                ? "bg-[#245BDB] text-white shadow-lg shadow-blue-600/30 ring-2 ring-[#00E5FF]/40"
-                : "text-slate-400 hover:text-white hover:bg-[#141824]"
-            }`}
+            className={`px-3 sm:px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 select-none ${selectedCategory === "residential"
+              ? "bg-[#245BDB] text-white shadow-lg shadow-blue-600/30 ring-2 ring-[#00E5FF]/40"
+              : "text-slate-400 hover:text-white hover:bg-[#141824]"
+              }`}
           >
             <Globe className="h-3.5 w-3.5" />
             <span className="truncate">Premium Residential</span>
@@ -83,11 +82,10 @@ export function PricingView({
           <button
             type="button"
             onClick={() => setSelectedCategory("static_isp")}
-            className={`px-3 sm:px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 select-none ${
-              selectedCategory === "static_isp"
-                ? "bg-[#00E5FF] text-black shadow-lg shadow-cyan-500/30 ring-2 ring-[#00E5FF]"
-                : "text-slate-400 hover:text-white hover:bg-[#141824]"
-            }`}
+            className={`px-3 sm:px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 select-none ${selectedCategory === "static_isp"
+              ? "bg-[#00E5FF] text-black shadow-lg shadow-cyan-500/30 ring-2 ring-[#00E5FF]"
+              : "text-slate-400 hover:text-white hover:bg-[#141824]"
+              }`}
           >
             <Server className="h-3.5 w-3.5" />
             <span className="truncate">Static ISP</span>
@@ -97,11 +95,10 @@ export function PricingView({
           <button
             type="button"
             onClick={() => setSelectedCategory("fb_marketplace")}
-            className={`col-span-2 sm:col-span-1 px-3 sm:px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 select-none ${
-              selectedCategory === "fb_marketplace"
-                ? "bg-[#1877F2] text-white shadow-lg shadow-blue-500/30"
-                : "text-slate-400 hover:text-white hover:bg-[#141824]"
-            }`}
+            className={`col-span-2 sm:col-span-1 px-3 sm:px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 select-none ${selectedCategory === "fb_marketplace"
+              ? "bg-[#1877F2] text-white shadow-lg shadow-blue-500/30"
+              : "text-slate-400 hover:text-white hover:bg-[#141824]"
+              }`}
           >
             <ShoppingBag className="h-3.5 w-3.5" />
             <span className="truncate">FB Marketplace</span>

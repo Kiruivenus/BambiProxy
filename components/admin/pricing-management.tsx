@@ -83,7 +83,7 @@ export function PricingManagement() {
     title: string
     description: string
     onConfirm: () => void
-  }>({ open: false, title: "", description: "", onConfirm: () => {} })
+  }>({ open: false, title: "", description: "", onConfirm: () => { } })
 
   const [packageForm, setPackageForm] = useState({
     category: "residential" as "residential" | "static_isp" | "fb_marketplace",
@@ -494,8 +494,8 @@ export function PricingManagement() {
       item.category === "static_isp"
         ? "static_isp"
         : item.category === "fb_marketplace"
-        ? "fb_marketplace"
-        : "residential"
+          ? "fb_marketplace"
+          : "residential"
     setNewPricing({
       country: item.country,
       countryCode: item.countryCode,

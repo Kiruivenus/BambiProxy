@@ -1,21 +1,21 @@
 export interface ProxyPackage {
   _id?: any
   packageId: string
-  packageNumber: number // 1 to 21
+  packageNumber?: number
   category: "residential" | "static_isp" | "fb_marketplace"
   unitType: "ips" | "gb"
-  title: string // "PACKAGE 1" | "DAILY PLAN"
-  displayQuantity: string // "<5 IPs>" | "<24 HOURS ACCESS>"
-  packageLabel?: string // "Regular Package" | "Most Popular" | "DAILY" | "WEEKLY" | "MONTHLY"
-  amount: number // 5, 10, 20...
+  title: string
+  displayQuantity?: string
+  packageLabel?: string // "Regular Package" | "Most Popular"
+  amount: number
   bonusAmount?: number
-  unitPriceUsd: number // 2.00
+  unitPriceUsd: number
   originalUnitPriceUsd?: number
-  unitPriceLabel?: string // "$0.69 per IP" | "$0.69 per IP per day"
-  totalUsd: number // 10.00
+  unitPriceLabel?: string
+  totalUsd: number
   originalTotalUsd?: number
   totalKes?: number
-  specialOffer?: string // "SPECIAL OFFER: $0.077 DISCOUNT"
+  specialOffer?: string
   discountBadge?: string
   extraBonusLabel?: string
   validityDays?: number
@@ -28,134 +28,363 @@ export interface ProxyPackage {
 }
 
 // -------------------------------------------------------------
-// OFFICIAL 21 PACKAGES FOR PREMIUM RESIDENTIAL PROXY (from spec)
+// SCREENSHOT 1: PREMIUM RESIDENTIAL PROXIES (IP PACKAGES)
 // -------------------------------------------------------------
-const RESIDENTIAL_AMOUNTS = [
-  5, 10, 20, 30, 40, 50, 60, 70, 80, 90,
-  100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200,
+export const DEFAULT_RESIDENTIAL_IP_PACKAGES: ProxyPackage[] = [
+  {
+    packageId: "res-100-ips",
+    category: "residential",
+    unitType: "ips",
+    title: "100 IPs",
+    displayQuantity: "100 IPs",
+    packageLabel: "Regular Package",
+    amount: 100,
+    bonusAmount: 0,
+    unitPriceUsd: 0.24,
+    originalUnitPriceUsd: 0.24,
+    totalUsd: 24,
+    originalTotalUsd: 24,
+    discountBadge: "",
+    extraBonusLabel: "-",
+    features: [
+      "20M+ Residential IPs",
+      "High Success Rate",
+      "Regularly Updated Pool",
+      "HTTP/SOCKS Protocols",
+      "API Access",
+    ],
+    isPopular: false,
+    isEnabled: true,
+    sortOrder: 1,
+  },
+  {
+    packageId: "res-500-ips",
+    category: "residential",
+    unitType: "ips",
+    title: "500 IPs",
+    displayQuantity: "500 IPs",
+    packageLabel: "Regular Package",
+    amount: 500,
+    bonusAmount: 0,
+    unitPriceUsd: 0.144,
+    originalUnitPriceUsd: 0.24,
+    totalUsd: 72,
+    originalTotalUsd: 120,
+    discountBadge: "-$48",
+    extraBonusLabel: "-",
+    features: [
+      "20M+ Residential IPs",
+      "High Success Rate",
+      "Regularly Updated Pool",
+      "HTTP/SOCKS Protocols",
+      "API Access",
+    ],
+    isPopular: false,
+    isEnabled: true,
+    sortOrder: 2,
+  },
+  {
+    packageId: "res-1000-ips",
+    category: "residential",
+    unitType: "ips",
+    title: "1000+500 IPs",
+    displayQuantity: "1000+500 IPs",
+    packageLabel: "Most Popular",
+    amount: 1000,
+    bonusAmount: 500,
+    unitPriceUsd: 0.084,
+    originalUnitPriceUsd: 0.12,
+    totalUsd: 126,
+    originalTotalUsd: 180,
+    discountBadge: "-$54",
+    extraBonusLabel: "500 IPS",
+    features: [
+      "20M+ Residential IPs",
+      "High Success Rate",
+      "Regularly Updated Pool",
+      "HTTP/SOCKS Protocols",
+      "API Access",
+    ],
+    isPopular: true,
+    isEnabled: true,
+    sortOrder: 3,
+  },
+  {
+    packageId: "res-2500-ips",
+    category: "residential",
+    unitType: "ips",
+    title: "2500 IPs",
+    displayQuantity: "2500 IPs",
+    packageLabel: "Regular Package",
+    amount: 2500,
+    bonusAmount: 0,
+    unitPriceUsd: 0.084,
+    originalUnitPriceUsd: 0.12,
+    totalUsd: 210,
+    originalTotalUsd: 300,
+    discountBadge: "-$90",
+    extraBonusLabel: "-",
+    features: [
+      "20M+ Residential IPs",
+      "High Success Rate",
+      "Regularly Updated Pool",
+      "HTTP/SOCKS Protocols",
+      "API Access",
+    ],
+    isPopular: false,
+    isEnabled: true,
+    sortOrder: 4,
+  },
+  {
+    packageId: "res-5000-ips",
+    category: "residential",
+    unitType: "ips",
+    title: "5000 IPs",
+    displayQuantity: "5000 IPs",
+    packageLabel: "Regular Package",
+    amount: 5000,
+    bonusAmount: 0,
+    unitPriceUsd: 0.072,
+    originalUnitPriceUsd: 0.12,
+    totalUsd: 360,
+    originalTotalUsd: 600,
+    discountBadge: "-$240",
+    extraBonusLabel: "-",
+    features: [
+      "20M+ Residential IPs",
+      "High Success Rate",
+      "Regularly Updated Pool",
+      "HTTP/SOCKS Protocols",
+      "API Access",
+    ],
+    isPopular: false,
+    isEnabled: true,
+    sortOrder: 5,
+  },
+  {
+    packageId: "res-15000-ips",
+    category: "residential",
+    unitType: "ips",
+    title: "15000 IPs",
+    displayQuantity: "15000 IPs",
+    packageLabel: "Regular Package",
+    amount: 15000,
+    bonusAmount: 0,
+    unitPriceUsd: 0.048,
+    originalUnitPriceUsd: 0.1,
+    totalUsd: 720,
+    originalTotalUsd: 1500,
+    discountBadge: "-$780",
+    extraBonusLabel: "-",
+    features: [
+      "20M+ Residential IPs",
+      "High Success Rate",
+      "Regularly Updated Pool",
+      "HTTP/SOCKS Protocols",
+      "API Access",
+    ],
+    isPopular: false,
+    isEnabled: true,
+    sortOrder: 6,
+  },
 ]
 
-export const DEFAULT_RESIDENTIAL_IP_PACKAGES: ProxyPackage[] = RESIDENTIAL_AMOUNTS.map(
-  (amount, index) => {
-    const num = index + 1
-    const unitPrice = 2.0
-    const total = amount * unitPrice
-    const isPopular = num === 11 // PACKAGE 11 (<100 IPs>) highlighted by default
-
-    return {
-      packageId: `res-pkg-${num}`,
-      packageNumber: num,
-      category: "residential",
-      unitType: "ips",
-      title: `PACKAGE ${num}`,
-      displayQuantity: `<${amount} IPs>`,
-      packageLabel: isPopular ? "Most Popular" : "Regular Package",
-      amount,
-      bonusAmount: 0,
-      unitPriceUsd: unitPrice,
-      originalUnitPriceUsd: unitPrice,
-      totalUsd: total,
-      originalTotalUsd: total,
-      discountBadge: "",
-      extraBonusLabel: "--",
-      features: [
-        "20M+ Residential Pool",
-        "High Success Rate",
-        "HTTP/SOCKS5 Protocols",
-        "Instant Automated Delivery",
-      ],
-      isPopular,
-      isEnabled: true,
-      sortOrder: num,
-    }
-  }
-)
-
 // -------------------------------------------------------------
-// MATCHING PACKAGES FOR STATIC RESIDENTIAL / ISP PROXY
+// SCREENSHOT 2: STATIC RESIDENTIAL / ISP (GB PACKAGES)
 // -------------------------------------------------------------
-const STATIC_ISP_AMOUNTS = [
-  5, 10, 20, 30, 50, 75, 100, 150, 200, 300, 500, 1000,
+export const DEFAULT_STATIC_ISP_GB_PACKAGES: ProxyPackage[] = [
+  {
+    packageId: "isp-5-gb",
+    category: "static_isp",
+    unitType: "gb",
+    title: "5 GB",
+    displayQuantity: "5 GB",
+    packageLabel: "Regular Package",
+    amount: 5,
+    bonusAmount: 0,
+    unitPriceUsd: 3.0,
+    originalUnitPriceUsd: 3.0,
+    totalUsd: 15,
+    originalTotalUsd: 15,
+    discountBadge: "",
+    extraBonusLabel: "--",
+    validityDays: 180,
+    features: [
+      "180 days Validity",
+      "Plan Time Left",
+      "High Success Rate",
+      "Regularly Updated Pool",
+      "HTTP/SOCKS Protocols",
+    ],
+    isPopular: false,
+    isEnabled: true,
+    sortOrder: 1,
+  },
+  {
+    packageId: "isp-50-gb",
+    category: "static_isp",
+    unitType: "gb",
+    title: "50 + 5 GB",
+    displayQuantity: "50 + 5 GB",
+    packageLabel: "Most Popular",
+    amount: 50,
+    bonusAmount: 5,
+    unitPriceUsd: 2.1,
+    originalUnitPriceUsd: 3.0,
+    totalUsd: 105,
+    originalTotalUsd: 150,
+    discountBadge: "-$45",
+    extraBonusLabel: "5.00 GB",
+    validityDays: 180,
+    features: [
+      "180 days Validity",
+      "Plan Time Left",
+      "High Success Rate",
+      "Regularly Updated Pool",
+      "HTTP/SOCKS Protocols",
+    ],
+    isPopular: true,
+    isEnabled: true,
+    sortOrder: 2,
+  },
+  {
+    packageId: "isp-100-gb",
+    category: "static_isp",
+    unitType: "gb",
+    title: "100 GB",
+    displayQuantity: "100 GB",
+    packageLabel: "Regular Package",
+    amount: 100,
+    bonusAmount: 0,
+    unitPriceUsd: 1.5,
+    originalUnitPriceUsd: 3.0,
+    totalUsd: 150,
+    originalTotalUsd: 300,
+    discountBadge: "-$150",
+    extraBonusLabel: "--",
+    validityDays: 180,
+    features: [
+      "180 days Validity",
+      "Plan Time Left",
+      "High Success Rate",
+      "Regularly Updated Pool",
+      "HTTP/SOCKS Protocols",
+    ],
+    isPopular: false,
+    isEnabled: true,
+    sortOrder: 3,
+  },
+  {
+    packageId: "isp-200-gb",
+    category: "static_isp",
+    unitType: "gb",
+    title: "200 GB",
+    displayQuantity: "200 GB",
+    packageLabel: "Regular Package",
+    amount: 200,
+    bonusAmount: 0,
+    unitPriceUsd: 1.0,
+    originalUnitPriceUsd: 3.0,
+    totalUsd: 200,
+    originalTotalUsd: 600,
+    discountBadge: "-$400",
+    extraBonusLabel: "--",
+    validityDays: 180,
+    features: [
+      "180 days Validity",
+      "Plan Time Left",
+      "High Success Rate",
+      "Regularly Updated Pool",
+      "HTTP/SOCKS Protocols",
+    ],
+    isPopular: false,
+    isEnabled: true,
+    sortOrder: 4,
+  },
+  {
+    packageId: "isp-1000-gb",
+    category: "static_isp",
+    unitType: "gb",
+    title: "1000 GB",
+    displayQuantity: "1000 GB",
+    packageLabel: "Regular Package",
+    amount: 1000,
+    bonusAmount: 0,
+    unitPriceUsd: 0.8,
+    originalUnitPriceUsd: 3.0,
+    totalUsd: 800,
+    originalTotalUsd: 3000,
+    discountBadge: "-$2.20K",
+    extraBonusLabel: "--",
+    validityDays: 180,
+    features: [
+      "180 days Validity",
+      "Plan Time Left",
+      "High Success Rate",
+      "Regularly Updated Pool",
+      "HTTP/SOCKS Protocols",
+    ],
+    isPopular: false,
+    isEnabled: true,
+    sortOrder: 5,
+  },
+  {
+    packageId: "isp-2000-gb",
+    category: "static_isp",
+    unitType: "gb",
+    title: "2000 GB",
+    displayQuantity: "2000 GB",
+    packageLabel: "Regular Package",
+    amount: 2000,
+    bonusAmount: 0,
+    unitPriceUsd: 0.75,
+    originalUnitPriceUsd: 3.0,
+    totalUsd: 1500,
+    originalTotalUsd: 6000,
+    discountBadge: "-$4.50K",
+    extraBonusLabel: "--",
+    validityDays: 180,
+    features: [
+      "180 days Validity",
+      "Plan Time Left",
+      "High Success Rate",
+      "Regularly Updated Pool",
+      "HTTP/SOCKS Protocols",
+    ],
+    isPopular: false,
+    isEnabled: true,
+    sortOrder: 6,
+  },
 ]
 
-const STATIC_ISP_RATES: Record<number, number> = {
-  5: 3.0,
-  10: 2.8,
-  20: 2.6,
-  30: 2.5,
-  50: 2.3, // Popular
-  75: 2.2,
-  100: 2.0,
-  150: 1.9,
-  200: 1.8,
-  300: 1.7,
-  500: 1.6,
-  1000: 1.5,
-}
-
-export const DEFAULT_STATIC_ISP_GB_PACKAGES: ProxyPackage[] = STATIC_ISP_AMOUNTS.map(
-  (amount, index) => {
-    const num = index + 1
-    const unitPrice = STATIC_ISP_RATES[amount] || 2.0
-    const total = Math.round(amount * unitPrice)
-    const isPopular = amount === 50
-
-    return {
-      packageId: `isp-pkg-${num}`,
-      packageNumber: num,
-      category: "static_isp",
-      unitType: "ips",
-      title: `PACKAGE ${num}`,
-      displayQuantity: `<${amount} IPs>`,
-      packageLabel: isPopular ? "Most Popular" : "Regular Package",
-      amount,
-      bonusAmount: 0,
-      unitPriceUsd: unitPrice,
-      originalUnitPriceUsd: unitPrice,
-      totalUsd: total,
-      originalTotalUsd: total,
-      validityDays: 30,
-      features: [
-        "Dedicated Datacenter ISP",
-        "1 Gbps Port Speed",
-        "HTTP/SOCKS5 Protocols",
-        "30 Days Dedicated Validity",
-      ],
-      isPopular,
-      isEnabled: true,
-      sortOrder: num,
-    }
-  }
-)
-
 // -------------------------------------------------------------
-// OFFICIAL PLANS FOR FACEBOOK MARKETPLACE (DAILY, WEEKLY, MONTHLY)
+// FACEBOOK MARKETPLACE PLANS (DAILY, WEEKLY, MONTHLY)
 // -------------------------------------------------------------
 export const DEFAULT_FB_MARKETPLACE_PACKAGES: ProxyPackage[] = [
   {
     packageId: "fb-daily",
-    packageNumber: 1,
     category: "fb_marketplace",
     unitType: "ips",
     title: "DAILY PLAN",
-    packageLabel: "DAILY",
-    displayQuantity: "<24 HOURS ACCESS>",
+    displayQuantity: "24 Hours Access",
+    packageLabel: "Regular Package",
     amount: 1,
     bonusAmount: 0,
     unitPriceUsd: 0.69,
-    originalUnitPriceUsd: 0.69 + 0.077,
-    unitPriceLabel: "$0.69 per IP",
+    originalUnitPriceUsd: 0.767,
+    unitPriceLabel: "$0.69 /IP",
     totalUsd: 0.69,
-    originalTotalUsd: 0.69 + 0.077,
-    specialOffer: "SPECIAL OFFER: $0.077 DISCOUNT",
-    discountBadge: "$0.077 OFF",
+    originalTotalUsd: 0.767,
+    discountBadge: "-$0.077",
+    extraBonusLabel: "-",
     validityDays: 1,
     planDuration: "daily",
     features: [
-      "24 Hours Dedicated Access",
-      "Facebook Marketplace Clean Residential",
-      "HTTP/SOCKS5 Dual Protocols",
-      "Instant Automated Delivery",
+      "24 Hours Access",
+      "Clean Residential Pool",
+      "High Success Rate",
+      "Regularly Updated Pool",
+      "HTTP/SOCKS Protocols",
     ],
     isPopular: false,
     isEnabled: true,
@@ -163,28 +392,28 @@ export const DEFAULT_FB_MARKETPLACE_PACKAGES: ProxyPackage[] = [
   },
   {
     packageId: "fb-weekly",
-    packageNumber: 2,
     category: "fb_marketplace",
     unitType: "ips",
     title: "WEEKLY PLAN",
-    packageLabel: "WEEKLY",
-    displayQuantity: "<7 DAYS ACCESS>",
+    displayQuantity: "7 Days Access",
+    packageLabel: "Most Popular",
     amount: 1,
     bonusAmount: 0,
     unitPriceUsd: 0.69,
     originalUnitPriceUsd: 0.69,
-    unitPriceLabel: "$0.69 per IP per day",
+    unitPriceLabel: "$0.69 /IP/day",
     totalUsd: 4.83,
-    originalTotalUsd: 4.83 + 0.049,
-    specialOffer: "SPECIAL OFFER: $0.049 DISCOUNT",
-    discountBadge: "$0.049 OFF",
+    originalTotalUsd: 4.88,
+    discountBadge: "-$0.049",
+    extraBonusLabel: "7 Days Access",
     validityDays: 7,
     planDuration: "weekly",
     features: [
-      "7 Days Continuous Access",
-      "Facebook Marketplace Clean Residential",
-      "Multi-Account Durability",
-      "HTTP/SOCKS5 Dual Protocols",
+      "7 Days Access",
+      "Clean Residential Pool",
+      "High Success Rate",
+      "Regularly Updated Pool",
+      "HTTP/SOCKS Protocols",
     ],
     isPopular: true,
     isEnabled: true,
@@ -192,32 +421,31 @@ export const DEFAULT_FB_MARKETPLACE_PACKAGES: ProxyPackage[] = [
   },
   {
     packageId: "fb-monthly",
-    packageNumber: 3,
     category: "fb_marketplace",
     unitType: "ips",
     title: "MONTHLY PLAN",
-    packageLabel: "MONTHLY",
-    displayQuantity: "<30 DAYS ACCESS>",
+    displayQuantity: "30 Days Access",
+    packageLabel: "Regular Package",
     amount: 1,
     bonusAmount: 0,
     unitPriceUsd: 0.69,
     originalUnitPriceUsd: 0.69,
-    unitPriceLabel: "$0.69 per IP per day",
-    totalUsd: 20.70,
-    originalTotalUsd: 20.70 + 1.47,
-    specialOffer: "SPECIAL OFFER: $1.47 DISCOUNT",
-    discountBadge: "$1.47 DISCOUNT",
+    unitPriceLabel: "$0.69 /IP/day",
+    totalUsd: 20.7,
+    originalTotalUsd: 22.17,
+    discountBadge: "-$1.47",
+    extraBonusLabel: "30 Days Access",
     validityDays: 30,
     planDuration: "monthly",
     features: [
-      "30 Days Dedicated Access",
-      "Facebook Marketplace Clean Residential",
-      "Long-Term Account Warmup & Posting",
-      "HTTP/SOCKS5 Dual Protocols",
+      "30 Days Access",
+      "Clean Residential Pool",
+      "High Success Rate",
+      "Regularly Updated Pool",
+      "HTTP/SOCKS Protocols",
     ],
     isPopular: false,
     isEnabled: true,
     sortOrder: 3,
   },
 ]
-

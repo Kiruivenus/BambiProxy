@@ -68,9 +68,9 @@ interface ProxyPurchaseFormProps {
 
 const MpesaWhiteIcon = () => (
   <svg viewBox="0 0 100 100" className="h-4 w-4 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="100" height="100" rx="22" fill="transparent"/>
-    <path d="M20 70V30L42 54L64 30V70" stroke="currentColor" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/>
-    <circle cx="82" cy="50" r="10" fill="currentColor"/>
+    <rect width="100" height="100" rx="22" fill="transparent" />
+    <path d="M20 70V30L42 54L64 30V70" stroke="currentColor" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="82" cy="50" r="10" fill="currentColor" />
   </svg>
 )
 
@@ -116,7 +116,7 @@ export function ProxyPurchaseForm({
             setPackages(data.packages)
           }
         })
-        .catch(() => {})
+        .catch(() => { })
     }
   }, [packages.length])
 
@@ -201,7 +201,7 @@ export function ProxyPurchaseForm({
       const url = new URL(window.location.href)
       url.searchParams.set("category", newCat)
       window.history.replaceState(null, "", url.toString())
-    } catch {}
+    } catch { }
   }
 
   // Restore previous category on page refresh / initial load
@@ -213,7 +213,7 @@ export function ProxyPurchaseForm({
         setCategory(catParam)
         try {
           localStorage.setItem("bambi_proxy_category", catParam)
-        } catch {}
+        } catch { }
       } else {
         try {
           const saved = localStorage.getItem("bambi_proxy_category") as ProxyCategory | null
@@ -478,11 +478,10 @@ export function ProxyPurchaseForm({
         <button
           type="button"
           onClick={() => handleCategorySelect("residential")}
-          className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${
-            category === "residential"
-              ? categoryDetails.residential.activeRing
-              : "bg-slate-50/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-slate-700"
-          }`}
+          className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${category === "residential"
+            ? categoryDetails.residential.activeRing
+            : "bg-slate-50/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-slate-700"
+            }`}
         >
           <div className="flex items-center justify-between gap-1">
             <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-[#245BDB]/20 text-[#00E5FF] flex items-center justify-center shrink-0 border border-[#245BDB]/40 shadow-xs shadow-blue-500/20">
@@ -506,11 +505,10 @@ export function ProxyPurchaseForm({
         <button
           type="button"
           onClick={() => handleCategorySelect("static_isp")}
-          className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${
-            category === "static_isp"
-              ? categoryDetails.static_isp.activeRing
-              : "bg-slate-50/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-slate-700"
-          }`}
+          className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${category === "static_isp"
+            ? categoryDetails.static_isp.activeRing
+            : "bg-slate-50/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-slate-700"
+            }`}
         >
           <div className="flex items-center justify-between gap-1">
             <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-[#00E5FF]/15 text-[#00E5FF] flex items-center justify-center shrink-0 border border-[#00E5FF]/30 shadow-xs shadow-cyan-500/20">
@@ -534,11 +532,10 @@ export function ProxyPurchaseForm({
         <button
           type="button"
           onClick={() => handleCategorySelect("fb_marketplace")}
-          className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${
-            category === "fb_marketplace"
-              ? categoryDetails.fb_marketplace.activeRing
-              : "bg-slate-50/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-slate-700"
-          }`}
+          className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 select-none min-w-0 ${category === "fb_marketplace"
+            ? categoryDetails.fb_marketplace.activeRing
+            : "bg-slate-50/70 dark:bg-black border-slate-200 dark:border-[#22252C] hover:border-slate-300 dark:hover:border-slate-700"
+            }`}
         >
           <div className="flex items-center justify-between gap-1">
             <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-[#1877F2] text-white flex items-center justify-center shrink-0 shadow-xs shadow-[#1877F2]/30">
@@ -701,9 +698,8 @@ export function ProxyPurchaseForm({
                 setPaymentMethod("balance")
               }
             }}
-            className={`flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-3 sm:p-3.5 hover:bg-slate-50 dark:hover:bg-zinc-900 peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:ring-2 peer-data-[state=checked]:ring-[#245BDB]/20 peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-slate-900 dark:peer-data-[state=checked]:text-white text-slate-600 dark:text-slate-300 transition-all text-center h-full select-none min-w-0 ${
-              !hasEnoughBalance && totalPrice > 0 ? "opacity-50 cursor-not-allowed" : ""
-            }`}
+            className={`flex cursor-pointer flex-col items-center justify-between rounded-xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-3 sm:p-3.5 hover:bg-slate-50 dark:hover:bg-zinc-900 peer-data-[state=checked]:border-[#245BDB] peer-data-[state=checked]:ring-2 peer-data-[state=checked]:ring-[#245BDB]/20 peer-data-[state=checked]:bg-blue-500/10 peer-data-[state=checked]:text-slate-900 dark:peer-data-[state=checked]:text-white text-slate-600 dark:text-slate-300 transition-all text-center h-full select-none min-w-0 ${!hasEnoughBalance && totalPrice > 0 ? "opacity-50 cursor-not-allowed" : ""
+              }`}
           >
             <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-blue-500/15 text-[#245BDB] dark:text-[#2E90FA] flex items-center justify-center mb-1.5 shrink-0">
               <Wallet className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
@@ -1069,9 +1065,8 @@ export function ProxyPurchaseForm({
           packageName={selectedPkg?.title}
           unitLabel={
             selectedPkg
-              ? `${(selectedPkg.amount + (selectedPkg.bonusAmount || 0)).toLocaleString()} ${
-                  selectedPkg.unitType === "gb" ? "GB Data" : "Residential IPs"
-                }`
+              ? `${(selectedPkg.amount + (selectedPkg.bonusAmount || 0)).toLocaleString()} ${selectedPkg.unitType === "gb" ? "GB Data" : "Residential IPs"
+              }`
               : undefined
           }
           totalPrice={totalPrice}

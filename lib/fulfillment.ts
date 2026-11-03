@@ -46,11 +46,11 @@ export async function findAvailableProxies(
   const cleanCountry = (country || "").trim()
   const countryQuery = cleanCountry
     ? {
-        $or: [
-          { country: cleanCountry },
-          { country: { $regex: new RegExp(`^${cleanCountry.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") } },
-        ],
-      }
+      $or: [
+        { country: cleanCountry },
+        { country: { $regex: new RegExp(`^${cleanCountry.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") } },
+      ],
+    }
     : {}
 
   // 1. Fetch user's previous purchases to ensure anti-duplicate enforcement
@@ -301,13 +301,13 @@ export async function fulfillPaidProxyOrder(
     const userDoc = await db.collection("users").findOne({ _id: order.userId })
     sendTelegramAlert(
       `🛒 <b>Bambi Proxy — M-PESA ORDER FULFILLED</b>\n\n` +
-        `<b>Customer:</b> ${userDoc?.email || "Unknown"}\n` +
-        `<b>Product:</b> ${category === "static_isp" ? "Static ISP" : "Residential"} (${order.country})\n` +
-        `<b>Quantity:</b> ${allocatedCount}\n` +
-        `<b>Receipt:</b> ${receiptNumber || "N/A"}`
-    ).catch(() => {})
+      `<b>Customer:</b> ${userDoc?.email || "Unknown"}\n` +
+      `<b>Product:</b> ${category === "static_isp" ? "Static ISP" : "Residential"} (${order.country})\n` +
+      `<b>Quantity:</b> ${allocatedCount}\n` +
+      `<b>Receipt:</b> ${receiptNumber || "N/A"}`
+    ).catch(() => { })
 
-    checkAndNotifyLowStock(order.country, category).catch(() => {})
+    checkAndNotifyLowStock(order.country, category).catch(() => { })
   }
 
   return { allocatedCount, refundedAmount }
