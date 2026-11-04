@@ -7,6 +7,7 @@ import { DollarSign, ShoppingCart, TrendingUp, Globe, Users, UserCheck, Clock, P
 import { PageLoader } from "@/components/ui/infusion-spinner"
 import { useAdminPolling } from "@/lib/use-admin-polling"
 import { SyncIndicator } from "@/components/admin/sync-indicator"
+import { getAdminCache, setAdminCache, hasAdminCache } from "@/lib/admin-cache"
 
 interface AnalyticsData {
     summary: {
@@ -36,21 +37,19 @@ interface AnalyticsData {
 }
 
 export function Analytics() {
-    const [data, setData] = useState<AnalyticsData | null>(null)
-    const [loading, setLoading] = useState(true)
+    const [data, setData] = useState<AnalyticsData | null>(() => getAdminCache("analytics", null))
+    const [loading, setLoading] = useState<boolean>(() => !hasAdminCache("analytics"))
     const [error, setError] = useState<string | null>(null)
 
-    const fetchAnalytics = useCallback(async (silent = false) => {
-        if (!silent && !data) {
-            setLoading(true)
-        }
+    const fetchAnalytics = useCallback(async (silent = true) => {
         try {
-            const res = await fetch("/api/admin/analytics")
+            const res = await fetch("/api/admin/analytics", { cache: "no-store" })
             const json = await res.json()
             if (!res.ok) {
                 throw new Error(json.error || "Failed to fetch analytics")
             }
             setData(json)
+            setAdminCache("analytics", json)
             setError(null)
         } catch (err: any) {
             console.error("Analytics fetch error:", err)
@@ -64,8 +63,8 @@ export function Analytics() {
     }, [data])
 
     useEffect(() => {
-        fetchAnalytics(false)
-    }, [])
+        fetchAnalytics(true)
+    }, [fetchAnalytics])
 
     const { isRefreshing, lastUpdated, refresh } = useAdminPolling(fetchAnalytics, {
         intervalMs: 20000,

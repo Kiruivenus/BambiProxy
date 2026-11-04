@@ -18,6 +18,7 @@ import { BulkUploadModal, type BulkUploadConfig } from "./bulk-upload-modal"
 import { parseProxyString } from "@/lib/proxy-parser"
 import { useAdminPolling } from "@/lib/use-admin-polling"
 import { SyncIndicator } from "@/components/admin/sync-indicator"
+import { getAdminCache, setAdminCache, hasAdminCache } from "@/lib/admin-cache"
 
 interface Proxy {
   id: string
@@ -53,15 +54,15 @@ interface PricingItem {
 export function ProxyManagement() {
   const { toast } = useToast()
 
-  const [proxies, setProxies] = useState<Proxy[]>([])
-  const [pricing, setPricing] = useState<PricingItem[]>([])
-  const [loading, setLoading] = useState(true)
+  const [proxies, setProxies] = useState<Proxy[]>(() => getAdminCache("proxies", []))
+  const [pricing, setPricing] = useState<PricingItem[]>(() => getAdminCache("pricing_countries", []))
+  const [loading, setLoading] = useState(() => !hasAdminCache("proxies"))
   const [error, setError] = useState<string | null>(null)
 
   const [page, setPage] = useState(1)
   const [limit, setLimit] = useState(50)
   const [totalPages, setTotalPages] = useState(1)
-  const [total, setTotal] = useState(0)
+  const [total, setTotal] = useState<number>(() => getAdminCache("proxies_total", 0))
 
   const [search, setSearch] = useState("")
   const [debouncedSearch, setDebouncedSearch] = useState("")
@@ -97,9 +98,9 @@ export function ProxyManagement() {
       currentCategory: string,
       currentStatus: string,
       currentActive: string,
-      silent = false
+      silent = true
     ) => {
-      if (!silent) setLoading(true)
+      if (!silent && proxies.length === 0) setLoading(true)
       try {
         const url = new URL("/api/admin/proxies", window.location.origin)
         url.searchParams.set("page", currentPage.toString())
@@ -115,29 +116,37 @@ export function ProxyManagement() {
           url.searchParams.set("isActive", currentActive)
         }
 
-        const res = await fetch(url.toString())
+        const res = await fetch(url.toString(), { cache: "no-store" })
         const data = await res.json()
         if (!res.ok) throw new Error(data.error || "Failed to fetch proxies")
 
-        setProxies(data.proxies || [])
+        const fetchedProxies = data.proxies || []
+        const fetchedTotal = data.pagination?.total || 0
+        setProxies(fetchedProxies)
         setTotalPages(data.pagination?.totalPages || 1)
-        setTotal(data.pagination?.total || 0)
+        setTotal(fetchedTotal)
+        if (currentPage === 1 && !currentSearch && currentCategory === "all") {
+          setAdminCache("proxies", fetchedProxies)
+          setAdminCache("proxies_total", fetchedTotal)
+        }
         setError(null)
       } catch (err: any) {
         console.error("Failed to fetch proxies:", err)
-        if (!silent) setError(err.message)
+        if (!silent && proxies.length === 0) setError(err.message)
       } finally {
         setLoading(false)
       }
     },
-    []
+    [proxies.length]
   )
 
   const fetchPricing = async () => {
     try {
-      const res = await fetch("/api/admin/pricing")
+      const res = await fetch("/api/admin/pricing", { cache: "no-store" })
       const data = await res.json()
-      setPricing(data.pricing || [])
+      const fetchedPricing = data.pricing || []
+      setPricing(fetchedPricing)
+      setAdminCache("pricing_countries", fetchedPricing)
     } catch (err) {
       console.error("Failed to fetch pricing:", err)
     }
@@ -148,7 +157,7 @@ export function ProxyManagement() {
   }, [])
 
   useEffect(() => {
-    fetchProxies(page, limit, debouncedSearch, categoryFilter, statusFilter, activeFilter, false)
+    fetchProxies(page, limit, debouncedSearch, categoryFilter, statusFilter, activeFilter, true)
   }, [page, limit, debouncedSearch, categoryFilter, statusFilter, activeFilter, fetchProxies])
 
   // Silent background data sync
@@ -181,7 +190,7 @@ export function ProxyManagement() {
           description: "Inventory endpoint saved successfully.",
         })
         setPage(1)
-        fetchProxies(1, limit, debouncedSearch, categoryFilter, statusFilter, activeFilter)
+        fetchProxies(1, limit, debouncedSearch, categoryFilter, statusFilter, activeFilter, true)
         return true
       } else {
         const data = await res.json()
@@ -303,7 +312,7 @@ export function ProxyManagement() {
           description: `Imported ${data.count} proxies${dupInfo}.`,
         })
         setPage(1)
-        fetchProxies(1, limit, debouncedSearch, categoryFilter, statusFilter, activeFilter)
+        fetchProxies(1, limit, debouncedSearch, categoryFilter, statusFilter, activeFilter, true)
         return true
       } else {
         toast({
@@ -391,7 +400,11 @@ export function ProxyManagement() {
 
   const handleSaveEdit = async (id: string, updatedFields: any) => {
     const originalProxies = [...proxies]
-    setProxies((prev) => prev.map((p) => (p.id === id ? { ...p, ...updatedFields } : p)))
+    setProxies((prev) => {
+      const next = prev.map((p) => (p.id === id ? { ...p, ...updatedFields } : p))
+      setAdminCache("proxies", next)
+      return next
+    })
 
     try {
       const res = await fetch(`/api/admin/proxies/${id}`, {
@@ -448,7 +461,7 @@ export function ProxyManagement() {
               title: "Success",
               description: "Proxy deleted successfully",
             })
-            fetchProxies(page, limit, debouncedSearch, categoryFilter, statusFilter, activeFilter)
+            fetchProxies(page, limit, debouncedSearch, categoryFilter, statusFilter, activeFilter, true)
           } else {
             const data = await res.json()
             setProxies(originalProxies)
@@ -650,7 +663,7 @@ export function ProxyManagement() {
           <SyncIndicator isRefreshing={isRefreshing} onRefresh={refresh} lastUpdated={lastUpdated} />
         </CardHeader>
         <CardContent className="p-0 sm:p-6 overflow-hidden">
-          {loading ? (
+          {loading && proxies.length === 0 ? (
             <div className="flex items-center justify-center py-16">
               <PageLoader message="Loading proxy inventory..." size="md" variant="brand" className="min-h-0 py-0" />
             </div>

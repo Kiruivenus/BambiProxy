@@ -12,6 +12,7 @@ import { Loader2, Ticket, Send, ArrowLeft, RefreshCw, Wallet, CheckCircle2 } fro
 import { useToast } from "@/components/ui/use-toast"
 import { useAdminPolling } from "@/lib/use-admin-polling"
 import { SyncIndicator } from "@/components/admin/sync-indicator"
+import { getAdminCache, setAdminCache, hasAdminCache } from "@/lib/admin-cache"
 
 interface TicketMsg {
   id: string
@@ -41,23 +42,25 @@ interface AdminTicket {
 
 export function TicketManagement() {
   const { toast } = useToast()
-  const [tickets, setTickets] = useState<AdminTicket[]>([])
-  const [loading, setLoading] = useState(true)
+  const [tickets, setTickets] = useState<AdminTicket[]>(() => getAdminCache("tickets", []))
+  const [loading, setLoading] = useState<boolean>(() => !hasAdminCache("tickets"))
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [statusFilter, setStatusFilter] = useState<string>("all")
   const [replyText, setReplyText] = useState("")
   const [sending, setSending] = useState(false)
   const [approvingRefund, setApprovingRefund] = useState(false)
 
-  const fetchTickets = async (silent = false) => {
+  const fetchTickets = async (silent = true) => {
     if (!silent && tickets.length === 0) {
       setLoading(true)
     }
     try {
-      const res = await fetch("/api/admin/tickets")
+      const res = await fetch("/api/admin/tickets", { cache: "no-store" })
       const data = await res.json()
       if (data.success) {
-        setTickets(data.tickets || [])
+        const fetched = data.tickets || []
+        setTickets(fetched)
+        setAdminCache("tickets", fetched)
         if (typeof window !== "undefined") {
           window.dispatchEvent(new CustomEvent("tickets-updated"))
         }
@@ -70,7 +73,7 @@ export function TicketManagement() {
   }
 
   useEffect(() => {
-    fetchTickets(false)
+    fetchTickets(true)
   }, [])
 
   const { isRefreshing, lastUpdated, refresh } = useAdminPolling(
@@ -86,6 +89,11 @@ export function TicketManagement() {
 
   const handleStatusChange = async (ticketId: string, status: string) => {
     try {
+      setTickets((prev) => {
+        const next = prev.map((t) => (t.id === ticketId ? { ...t, status: status as any } : t))
+        setAdminCache("tickets", next)
+        return next
+      })
       const res = await fetch("/api/admin/tickets", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -93,7 +101,7 @@ export function TicketManagement() {
       })
       if (res.ok) {
         toast({ title: "Status Updated", description: `Ticket marked as ${status.replace("_", " ")}.` })
-        await fetchTickets()
+        await fetchTickets(true)
       }
     } catch {
       toast({ variant: "destructive", title: "Error", description: "Failed to update ticket status" })
@@ -114,7 +122,7 @@ export function TicketManagement() {
           title: "Wallet Refund Credited",
           description: `KES ${data.refundAmount?.toLocaleString() || ""} credited to customer balance.`,
         })
-        await fetchTickets()
+        await fetchTickets(true)
       } else {
         toast({
           variant: "destructive",
@@ -309,7 +317,7 @@ export function TicketManagement() {
       </CardHeader>
 
       <CardContent className="p-6">
-        {loading ? (
+        {loading && tickets.length === 0 ? (
           <div className="flex items-center justify-center py-12">
             <PageLoader message="Loading tickets..." size="md" variant="brand" className="min-h-0 py-0" />
           </div>

@@ -29,6 +29,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog"
 import { useToast } from "@/components/ui/use-toast"
 import { useAdminPolling } from "@/lib/use-admin-polling"
 import { SyncIndicator } from "@/components/admin/sync-indicator"
+import { getAdminCache, setAdminCache, hasAdminCache } from "@/lib/admin-cache"
 
 interface EmailDomain {
   _id: string
@@ -46,9 +47,9 @@ interface EmailItem {
 
 export function EmailManagement() {
   const { toast } = useToast()
-  const [domains, setDomains] = useState<EmailDomain[]>([])
-  const [emails, setEmails] = useState<EmailItem[]>([])
-  const [loading, setLoading] = useState(true)
+  const [domains, setDomains] = useState<EmailDomain[]>(() => getAdminCache("email_domains", []))
+  const [emails, setEmails] = useState<EmailItem[]>(() => getAdminCache("email_items", []))
+  const [loading, setLoading] = useState<boolean>(() => !hasAdminCache("email_domains") && !hasAdminCache("email_items"))
   const [error, setError] = useState<string | null>(null)
   const [addDomainOpen, setAddDomainOpen] = useState(false)
   const [editDomainOpen, setEditDomainOpen] = useState(false)
@@ -77,7 +78,7 @@ export function EmailManagement() {
     domainId: "",
   })
 
-  const fetchData = async (silent = false) => {
+  const fetchData = async (silent = true) => {
     if (!silent && domains.length === 0 && emails.length === 0) {
       setLoading(true)
     }
@@ -93,19 +94,23 @@ export function EmailManagement() {
       if (!domainsRes.ok) throw new Error(domainsData.error || "Failed to fetch domains")
       if (!emailsRes.ok) throw new Error(emailsData.error || "Failed to fetch emails")
 
-      setDomains(domainsData.domains || [])
-      setEmails(emailsData.emails || [])
+      const fetchedDomains = domainsData.domains || []
+      const fetchedEmails = emailsData.emails || []
+      setDomains(fetchedDomains)
+      setEmails(fetchedEmails)
+      setAdminCache("email_domains", fetchedDomains)
+      setAdminCache("email_items", fetchedEmails)
       setError(null)
     } catch (error: any) {
       console.error("Failed to fetch email data:", error)
-      if (!silent) setError(error.message)
+      if (!silent && domains.length === 0 && emails.length === 0) setError(error.message)
     } finally {
       setLoading(false)
     }
   }
 
   useEffect(() => {
-    fetchData(false)
+    fetchData(true)
   }, [])
 
   const isModalOpen =
@@ -139,7 +144,7 @@ export function EmailManagement() {
       if (res.ok) {
         setAddDomainOpen(false)
         setNewDomain({ domain: "", type: "gmail", server: "" })
-        fetchData()
+        fetchData(true)
       } else {
         const data = await res.json()
         toast({
@@ -172,7 +177,7 @@ export function EmailManagement() {
       if (res.ok) {
         setAddEmailOpen(false)
         setNewEmail({ emailAddress: "", password: "", domainId: "" })
-        fetchData()
+        fetchData(true)
       } else {
         const data = await res.json()
         toast({
@@ -217,7 +222,7 @@ export function EmailManagement() {
         setEditDomainOpen(false)
         setEditingDomain(null)
         setNewDomain({ domain: "", type: "gmail", server: "" })
-        fetchData()
+        fetchData(true)
       } else {
         const data = await res.json()
         toast({
@@ -244,11 +249,14 @@ export function EmailManagement() {
       title: "Delete Email Domain",
       description: "This action cannot be undone. All associated emails will be affected.",
       onConfirm: async () => {
-        setSubmitting(true)
+        // Optimistic update
+        const updated = domains.filter((d) => d._id !== id)
+        setDomains(updated)
+        setAdminCache("email_domains", updated)
         try {
           const res = await fetch(`/api/admin/emails/domains/${id}`, { method: "DELETE" })
           if (res.ok) {
-            fetchData()
+            fetchData(true)
           } else {
             const data = await res.json()
             toast({
@@ -256,6 +264,7 @@ export function EmailManagement() {
               description: data.error || "Failed to delete domain",
               variant: "destructive",
             })
+            fetchData(true)
           }
         } catch (error) {
           console.error("Failed to delete domain:", error)
@@ -264,8 +273,7 @@ export function EmailManagement() {
             description: "An unexpected error occurred",
             variant: "destructive",
           })
-        } finally {
-          setSubmitting(false)
+          fetchData(true)
         }
       },
     })
@@ -295,7 +303,7 @@ export function EmailManagement() {
         setEditEmailOpen(false)
         setEditingEmail(null)
         setNewEmail({ emailAddress: "", password: "", domainId: "" })
-        fetchData()
+        fetchData(true)
       } else {
         const data = await res.json()
         toast({
@@ -322,11 +330,14 @@ export function EmailManagement() {
       title: "Delete Email Account",
       description: "This email account will be permanently deleted. This action cannot be undone.",
       onConfirm: async () => {
-        setSubmitting(true)
+        // Optimistic update
+        const updated = emails.filter((e) => e.id !== id)
+        setEmails(updated)
+        setAdminCache("email_items", updated)
         try {
           const res = await fetch(`/api/admin/emails/${id}`, { method: "DELETE" })
           if (res.ok) {
-            fetchData()
+            fetchData(true)
           } else {
             const data = await res.json()
             toast({
@@ -334,6 +345,7 @@ export function EmailManagement() {
               description: data.error || "Failed to delete email account",
               variant: "destructive",
             })
+            fetchData(true)
           }
         } catch (error) {
           console.error("Failed to delete email:", error)
@@ -342,14 +354,13 @@ export function EmailManagement() {
             description: "An unexpected error occurred",
             variant: "destructive",
           })
-        } finally {
-          setSubmitting(false)
+          fetchData(true)
         }
       },
     })
   }
 
-  if (loading) {
+  if (loading && domains.length === 0 && emails.length === 0) {
     return (
       <div className="flex items-center justify-center py-12">
         <PageLoader message="Loading email configs..." size="md" variant="brand" className="min-h-0 py-0" />
@@ -357,7 +368,7 @@ export function EmailManagement() {
     )
   }
 
-  if (error) {
+  if (error && domains.length === 0 && emails.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
         <div className="rounded-full bg-destructive/10 p-4 mb-4">

@@ -11,6 +11,7 @@ import { Copy, Check, Search, Clock, Smartphone, Wallet, RefreshCw, AlertCircle 
 import { Button } from "@/components/ui/button"
 import { useAdminPolling } from "@/lib/use-admin-polling"
 import { SyncIndicator } from "@/components/admin/sync-indicator"
+import { getAdminCache, setAdminCache, hasAdminCache } from "@/lib/admin-cache"
 
 interface Order {
   id: string
@@ -29,21 +30,23 @@ interface Order {
 }
 
 export function OrderManagement() {
-  const [orders, setOrders] = useState<Order[]>([])
-  const [loading, setLoading] = useState(true)
+  const [orders, setOrders] = useState<Order[]>(() => getAdminCache("orders", []))
+  const [loading, setLoading] = useState<boolean>(() => !hasAdminCache("orders"))
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")
   const [updatingId, setUpdatingId] = useState<string | null>(null)
 
-  const fetchOrders = async (silent = false) => {
+  const fetchOrders = async (silent = true) => {
     if (!silent && orders.length === 0) {
       setLoading(true)
     }
     try {
-      const res = await fetch("/api/admin/orders")
+      const res = await fetch("/api/admin/orders", { cache: "no-store" })
       const data = await res.json()
-      setOrders(data.orders || [])
+      const fetchedOrders = data.orders || []
+      setOrders(fetchedOrders)
+      setAdminCache("orders", fetchedOrders)
     } catch (error) {
       console.error("Failed to fetch orders:", error)
     } finally {
@@ -52,7 +55,7 @@ export function OrderManagement() {
   }
 
   useEffect(() => {
-    fetchOrders(false)
+    fetchOrders(true)
   }, [])
 
   const { isRefreshing, lastUpdated, refresh } = useAdminPolling(
@@ -69,15 +72,16 @@ export function OrderManagement() {
   const handleStatusChange = async (id: string, status: string) => {
     setUpdatingId(id)
     try {
+      setOrders((prev) => {
+        const next = prev.map((o) => (o.id === id ? { ...o, status } : o))
+        setAdminCache("orders", next)
+        return next
+      })
       await fetch(`/api/admin/orders/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),
       })
-      // Update locally
-      setOrders((prev) =>
-        prev.map((o) => (o.id === id ? { ...o, status } : o))
-      )
     } catch (error) {
       console.error("Failed to update order:", error)
     } finally {
@@ -135,7 +139,7 @@ export function OrderManagement() {
     })
   }, [orders, searchQuery, statusFilter])
 
-  if (loading) {
+  if (loading && orders.length === 0) {
     return (
       <div className="flex items-center justify-center py-16">
         <PageLoader message="Loading orders..." size="md" variant="brand" className="min-h-0 py-0" />

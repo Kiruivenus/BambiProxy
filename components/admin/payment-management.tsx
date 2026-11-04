@@ -24,6 +24,7 @@ import {
 import { PageLoader } from "@/components/ui/infusion-spinner"
 import { useAdminPolling } from "@/lib/use-admin-polling"
 import { SyncIndicator } from "@/components/admin/sync-indicator"
+import { getAdminCache, setAdminCache, hasAdminCache } from "@/lib/admin-cache"
 
 interface Transaction {
   id: string
@@ -78,18 +79,18 @@ interface ProxyPurchase {
 }
 
 export function PaymentManagement() {
-  const [transactions, setTransactions] = useState<Transaction[]>([])
-  const [webhookLogs, setWebhookLogs] = useState<WebhookLog[]>([])
-  const [purchases, setPurchases] = useState<ProxyPurchase[]>([])
-  const [stats, setStats] = useState<Stats>({
+  const [transactions, setTransactions] = useState<Transaction[]>(() => getAdminCache("payment_txs", []))
+  const [webhookLogs, setWebhookLogs] = useState<WebhookLog[]>(() => getAdminCache("payment_webhooks", []))
+  const [purchases, setPurchases] = useState<ProxyPurchase[]>(() => getAdminCache("payment_purchases", []))
+  const [stats, setStats] = useState<Stats>(() => getAdminCache("payment_stats", {
     totalDeposits: 0,
     todayDeposits: 0,
     pendingPaymentsCount: 0,
     successfulPaymentsCount: 0,
     failedPaymentsCount: 0,
     revenueGenerated: 0,
-  })
-  const [loading, setLoading] = useState(true)
+  }))
+  const [loading, setLoading] = useState<boolean>(() => !hasAdminCache("payment_txs"))
   const [search, setSearch] = useState("")
   const [searchUniqueCode, setSearchUniqueCode] = useState("")
   const [statusFilter, setStatusFilter] = useState("ALL")
@@ -115,18 +116,25 @@ export function PaymentManagement() {
     return p.uniqueCode.toLowerCase().includes(searchUniqueCode.toLowerCase())
   })
 
-  const fetchPaymentsData = async (silent = false) => {
+  const fetchPaymentsData = async (silent = true) => {
     if (!silent && transactions.length === 0) {
       setLoading(true)
     }
     try {
-      const res = await fetch("/api/admin/payments")
+      const res = await fetch("/api/admin/payments", { cache: "no-store" })
       const data = await res.json()
       if (data.success) {
-        setTransactions(data.transactions || [])
-        setWebhookLogs(data.webhookLogs || [])
-        setPurchases(data.purchases || [])
-        setStats(data.stats)
+        const txs = data.transactions || []
+        const logs = data.webhookLogs || []
+        const purs = data.purchases || []
+        setTransactions(txs)
+        setWebhookLogs(logs)
+        setPurchases(purs)
+        if (data.stats) setStats(data.stats)
+        setAdminCache("payment_txs", txs)
+        setAdminCache("payment_webhooks", logs)
+        setAdminCache("payment_purchases", purs)
+        if (data.stats) setAdminCache("payment_stats", data.stats)
       }
     } catch (error) {
       console.error("Failed to fetch admin payments data:", error)
@@ -136,7 +144,7 @@ export function PaymentManagement() {
   }
 
   useEffect(() => {
-    fetchPaymentsData(false)
+    fetchPaymentsData(true)
   }, [])
 
   const { isRefreshing, lastUpdated, refresh } = useAdminPolling(

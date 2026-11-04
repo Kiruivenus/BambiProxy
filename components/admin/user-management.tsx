@@ -59,6 +59,7 @@ import { PageLoader } from "@/components/ui/infusion-spinner"
 import { useToast } from "@/components/ui/use-toast"
 import { useAdminPolling } from "@/lib/use-admin-polling"
 import { SyncIndicator } from "@/components/admin/sync-indicator"
+import { getAdminCache, setAdminCache, hasAdminCache } from "@/lib/admin-cache"
 
 interface User {
   id: string
@@ -74,8 +75,8 @@ interface User {
 
 export function UserManagement() {
   const { toast } = useToast()
-  const [users, setUsers] = useState<User[]>([])
-  const [loading, setLoading] = useState(true)
+  const [users, setUsers] = useState<User[]>(() => getAdminCache("users", []))
+  const [loading, setLoading] = useState<boolean>(() => !hasAdminCache("users"))
   const [search, setSearch] = useState("")
   const [filterStatus, setFilterStatus] = useState<"all" | "active" | "suspended" | "banned" | "admin">("all")
   const [actionLoading, setActionLoading] = useState<string | null>(null)
@@ -129,17 +130,19 @@ export function UserManagement() {
   const [transactions, setTransactions] = useState<any[]>([])
   const [loadingTransactions, setLoadingTransactions] = useState(false)
 
-  const fetchUsers = async (silent = false) => {
+  const fetchUsers = async (silent = true) => {
     if (!silent && users.length === 0) {
       setLoading(true)
     }
     try {
-      const res = await fetch("/api/admin/users")
+      const res = await fetch("/api/admin/users", { cache: "no-store" })
       const data = await res.json()
-      setUsers(data.users || [])
+      const fetched = data.users || []
+      setUsers(fetched)
+      setAdminCache("users", fetched)
     } catch (error) {
       console.error("Failed to fetch users:", error)
-      if (!silent) {
+      if (!silent && users.length === 0) {
         toast({ variant: "destructive", title: "Error", description: "Failed to load user accounts." })
       }
     } finally {
@@ -148,7 +151,7 @@ export function UserManagement() {
   }
 
   useEffect(() => {
-    fetchUsers(false)
+    fetchUsers(true)
   }, [])
 
   const isModalOpen =

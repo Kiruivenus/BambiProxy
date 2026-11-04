@@ -32,6 +32,7 @@ import { useToast } from "@/components/ui/use-toast"
 import { useAdminPolling } from "@/lib/use-admin-polling"
 import { SyncIndicator } from "@/components/admin/sync-indicator"
 import type { ProxyPackage } from "@/lib/proxy-packages-data"
+import { getAdminCache, setAdminCache, hasAdminCache } from "@/lib/admin-cache"
 
 interface PricingItem {
   id: string
@@ -60,12 +61,12 @@ interface EmailPricingItem {
 
 export function PricingManagement() {
   const { toast } = useToast()
-  const [pricing, setPricing] = useState<PricingItem[]>([])
-  const [emailDomains, setEmailDomains] = useState<EmailDomain[]>([])
-  const [emailPricing, setEmailPricing] = useState<EmailPricingItem[]>([])
-  const [packages, setPackages] = useState<ProxyPackage[]>([])
-  const [kesRate, setKesRate] = useState<number>(130)
-  const [loading, setLoading] = useState(true)
+  const [pricing, setPricing] = useState<PricingItem[]>(() => getAdminCache("pricing_countries", []))
+  const [emailDomains, setEmailDomains] = useState<EmailDomain[]>(() => getAdminCache("pricing_email_domains", []))
+  const [emailPricing, setEmailPricing] = useState<EmailPricingItem[]>(() => getAdminCache("pricing_email_pricing", []))
+  const [packages, setPackages] = useState<ProxyPackage[]>(() => getAdminCache("pricing_packages", []))
+  const [kesRate, setKesRate] = useState<number>(() => getAdminCache("pricing_kes_rate", 130))
+  const [loading, setLoading] = useState(() => !hasAdminCache("pricing_packages") && !hasAdminCache("pricing_countries"))
   const [error, setError] = useState<string | null>(null)
   const [addOpen, setAddOpen] = useState(false)
   const [editProxyPricingOpen, setEditProxyPricingOpen] = useState(false)
@@ -121,16 +122,16 @@ export function PricingManagement() {
     pricePerEmail: "",
   })
 
-  const fetchData = async (silent = false) => {
+  const fetchData = async (silent = true) => {
     if (!silent && pricing.length === 0 && emailPricing.length === 0 && packages.length === 0) {
       setLoading(true)
     }
     try {
       const [pricingRes, domainsRes, emailPricingRes, packagesRes] = await Promise.all([
-        fetch("/api/admin/pricing"),
-        fetch("/api/admin/emails/domains"),
-        fetch("/api/admin/emails/pricing"),
-        fetch("/api/admin/proxy-packages"),
+        fetch("/api/admin/pricing", { cache: "no-store" }),
+        fetch("/api/admin/emails/domains", { cache: "no-store" }),
+        fetch("/api/admin/emails/pricing", { cache: "no-store" }),
+        fetch("/api/admin/proxy-packages", { cache: "no-store" }),
       ])
 
       const [pricingData, domainsData, emailPricingData, packagesData] = await Promise.all([
@@ -144,24 +145,35 @@ export function PricingManagement() {
       if (!domainsRes.ok) throw new Error(domainsData.error || "Failed to fetch domains")
       if (!emailPricingRes.ok) throw new Error(emailPricingData.error || "Failed to fetch email pricing")
 
-      setPricing(pricingData.pricing || [])
-      setEmailDomains(domainsData.domains || [])
-      setEmailPricing(emailPricingData.pricing || [])
+      const fetchedPricing = pricingData.pricing || []
+      const fetchedDomains = domainsData.domains || []
+      const fetchedEmailPricing = emailPricingData.pricing || []
+
+      setPricing(fetchedPricing)
+      setEmailDomains(fetchedDomains)
+      setEmailPricing(fetchedEmailPricing)
+      setAdminCache("pricing_countries", fetchedPricing)
+      setAdminCache("pricing_email_domains", fetchedDomains)
+      setAdminCache("pricing_email_pricing", fetchedEmailPricing)
+
       if (packagesData.packages && Array.isArray(packagesData.packages)) {
         setPackages(packagesData.packages)
-        setKesRate(packagesData.kesToUsdRate || 130)
+        const rate = packagesData.kesToUsdRate || 130
+        setKesRate(rate)
+        setAdminCache("pricing_packages", packagesData.packages)
+        setAdminCache("pricing_kes_rate", rate)
       }
       setError(null)
     } catch (err: any) {
       console.error("Failed to fetch pricing data:", err)
-      if (!silent) setError(err.message)
+      if (!silent && pricing.length === 0 && packages.length === 0) setError(err.message)
     } finally {
       setLoading(false)
     }
   }
 
   useEffect(() => {
-    fetchData(false)
+    fetchData(true)
   }, [])
 
   const isModalOpen =
@@ -347,8 +359,13 @@ export function PricingManagement() {
             method: "DELETE",
           })
           if (res.ok) {
+            setPackages((prev) => {
+              const next = prev.filter((p) => p.packageId !== id && String(p._id) !== id)
+              setAdminCache("pricing_packages", next)
+              return next
+            })
             setConfirmDialog((prev) => ({ ...prev, open: false }))
-            fetchData()
+            fetchData(true)
             toast({ title: "Package Deleted", description: "Package removed from catalog." })
           } else {
             const data = await res.json()
@@ -564,8 +581,13 @@ export function PricingManagement() {
         try {
           const res = await fetch(`/api/admin/pricing/${id}`, { method: "DELETE" })
           if (res.ok) {
+            setPricing((prev) => {
+              const next = prev.filter((p) => p.id !== id && String((p as any)._id) !== id)
+              setAdminCache("pricing_countries", next)
+              return next
+            })
             setConfirmDialog((prev) => ({ ...prev, open: false }))
-            fetchData()
+            fetchData(true)
           } else {
             const data = await res.json()
             toast({
@@ -680,8 +702,13 @@ export function PricingManagement() {
         try {
           const res = await fetch(`/api/admin/emails/pricing/${id}`, { method: "DELETE" })
           if (res.ok) {
+            setPricing((prev) => {
+              const next = prev.filter((p) => p.id !== id && String((p as any)._id) !== id)
+              setAdminCache("pricing_countries", next)
+              return next
+            })
             setConfirmDialog((prev) => ({ ...prev, open: false }))
-            fetchData()
+            fetchData(true)
           } else {
             const data = await res.json()
             toast({
@@ -726,7 +753,7 @@ export function PricingManagement() {
     }
   }
 
-  if (loading) {
+  if (loading && pricing.length === 0 && packages.length === 0) {
     return (
       <div className="flex items-center justify-center py-12">
         <PageLoader message="Loading pricing configuration..." size="md" variant="brand" className="min-h-0 py-0" />
@@ -734,7 +761,7 @@ export function PricingManagement() {
     )
   }
 
-  if (error) {
+  if (error && pricing.length === 0 && packages.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
         <div className="rounded-full bg-destructive/10 p-4 mb-4">

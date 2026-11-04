@@ -192,47 +192,47 @@ export function AdminDashboard({ platformSettings }: AdminDashboardProps) {
       </div>
 
       <main className="w-full px-3 sm:px-5 md:px-6 pt-5 sm:pt-6 pb-12 transition-all">
-        <TabsContent value="analytics" className="mt-0 focus-visible:outline-none">
+        <TabsContent value="analytics" forceMount className="mt-0 focus-visible:outline-none data-[state=inactive]:hidden">
           <Analytics />
         </TabsContent>
 
-        <TabsContent value="proxies" className="mt-0 focus-visible:outline-none">
+        <TabsContent value="proxies" forceMount className="mt-0 focus-visible:outline-none data-[state=inactive]:hidden">
           <ProxyManagement />
         </TabsContent>
 
-        <TabsContent value="pricing" className="mt-0 focus-visible:outline-none">
+        <TabsContent value="pricing" forceMount className="mt-0 focus-visible:outline-none data-[state=inactive]:hidden">
           <PricingManagement />
         </TabsContent>
 
-        <TabsContent value="orders" className="mt-0 focus-visible:outline-none">
+        <TabsContent value="orders" forceMount className="mt-0 focus-visible:outline-none data-[state=inactive]:hidden">
           <OrderManagement />
         </TabsContent>
 
-        <TabsContent value="payments" className="mt-0 focus-visible:outline-none">
+        <TabsContent value="payments" forceMount className="mt-0 focus-visible:outline-none data-[state=inactive]:hidden">
           <PaymentManagement />
         </TabsContent>
 
-        <TabsContent value="ltc" className="mt-0 focus-visible:outline-none">
+        <TabsContent value="ltc" forceMount className="mt-0 focus-visible:outline-none data-[state=inactive]:hidden">
           <LtcManagement />
         </TabsContent>
 
-        <TabsContent value="tickets" className="mt-0 focus-visible:outline-none">
+        <TabsContent value="tickets" forceMount className="mt-0 focus-visible:outline-none data-[state=inactive]:hidden">
           <TicketManagement />
         </TabsContent>
 
-        <TabsContent value="users" className="mt-0 focus-visible:outline-none">
+        <TabsContent value="users" forceMount className="mt-0 focus-visible:outline-none data-[state=inactive]:hidden">
           <UserManagement />
         </TabsContent>
 
-        <TabsContent value="emails" className="mt-0 focus-visible:outline-none">
+        <TabsContent value="emails" forceMount className="mt-0 focus-visible:outline-none data-[state=inactive]:hidden">
           <EmailManagement />
         </TabsContent>
 
-        <TabsContent value="support" className="mt-0 focus-visible:outline-none">
+        <TabsContent value="support" forceMount className="mt-0 focus-visible:outline-none data-[state=inactive]:hidden">
           <SupportSettings />
         </TabsContent>
 
-        <TabsContent value="platform" className="mt-0 focus-visible:outline-none">
+        <TabsContent value="platform" forceMount className="mt-0 focus-visible:outline-none data-[state=inactive]:hidden">
           <PlatformSettingsForm initialSettings={platformSettings} />
         </TabsContent>
       </main>

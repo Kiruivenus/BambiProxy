@@ -11,6 +11,7 @@ import { Loader2, CheckCircle2, XCircle, Coins, ExternalLink, RefreshCw } from "
 import { useToast } from "@/components/ui/use-toast"
 import { useAdminPolling } from "@/lib/use-admin-polling"
 import { SyncIndicator } from "@/components/admin/sync-indicator"
+import { getAdminCache, setAdminCache, hasAdminCache } from "@/lib/admin-cache"
 
 interface LtcItem {
   id: string
@@ -29,20 +30,22 @@ interface LtcItem {
 
 export function LtcManagement() {
   const { toast } = useToast()
-  const [payments, setPayments] = useState<LtcItem[]>([])
-  const [loading, setLoading] = useState(true)
+  const [payments, setPayments] = useState<LtcItem[]>(() => getAdminCache("ltc_payments", []))
+  const [loading, setLoading] = useState<boolean>(() => !hasAdminCache("ltc_payments"))
   const [processingId, setProcessingId] = useState<string | null>(null)
   const [notesMap, setNotesMap] = useState<Record<string, string>>({})
 
-  const fetchPayments = async (silent = false) => {
+  const fetchPayments = async (silent = true) => {
     if (!silent && payments.length === 0) {
       setLoading(true)
     }
     try {
-      const res = await fetch("/api/admin/ltc")
+      const res = await fetch("/api/admin/ltc", { cache: "no-store" })
       const data = await res.json()
       if (data.success) {
-        setPayments(data.payments || [])
+        const fetched = data.payments || []
+        setPayments(fetched)
+        setAdminCache("ltc_payments", fetched)
         if (typeof window !== "undefined") {
           window.dispatchEvent(new CustomEvent("ltc-updated"))
         }
@@ -55,7 +58,7 @@ export function LtcManagement() {
   }
 
   useEffect(() => {
-    fetchPayments(false)
+    fetchPayments(true)
   }, [])
 
   const { isRefreshing, lastUpdated, refresh } = useAdminPolling(
@@ -92,7 +95,7 @@ export function LtcManagement() {
               ? "Customer wallet has been credited automatically."
               : "Submission marked as rejected.",
         })
-        await fetchPayments()
+        await fetchPayments(true)
       }
     } catch {
       toast({ variant: "destructive", title: "Error", description: "Network error" })
@@ -121,7 +124,7 @@ export function LtcManagement() {
         <SyncIndicator isRefreshing={isRefreshing} onRefresh={refresh} lastUpdated={lastUpdated} />
       </CardHeader>
       <CardContent className="p-0 sm:p-6">
-        {loading ? (
+        {loading && payments.length === 0 ? (
           <div className="flex items-center justify-center py-16">
             <PageLoader message="Loading LTC transactions..." size="md" variant="brand" className="min-h-0 py-0" />
           </div>

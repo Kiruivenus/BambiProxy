@@ -10,22 +10,25 @@ import { PageLoader } from "@/components/ui/infusion-spinner"
 import { useToast } from "@/components/ui/use-toast"
 import { useAdminPolling } from "@/lib/use-admin-polling"
 import { SyncIndicator } from "@/components/admin/sync-indicator"
+import { getAdminCache, setAdminCache, hasAdminCache } from "@/lib/admin-cache"
+
+const defaultSupportSettings = {
+  whatsappNumber: "",
+  whatsappGroup: "",
+  telegramAgent: "",
+  telegramGroup: "",
+}
 
 export function SupportSettings() {
   const { toast } = useToast()
-  const [loading, setLoading] = useState(true)
+  const [settings, setSettings] = useState(() => getAdminCache("support_settings", defaultSupportSettings))
+  const [loading, setLoading] = useState(() => !hasAdminCache("support_settings"))
   const [submitting, setSubmitting] = useState(false)
   const [isDirty, setIsDirty] = useState(false)
-  const [settings, setSettings] = useState({
-    whatsappNumber: "",
-    whatsappGroup: "",
-    telegramAgent: "",
-    telegramGroup: "",
-  })
 
   const [error, setError] = useState<string | null>(null)
 
-  const fetchSettings = async (silent = false) => {
+  const fetchSettings = async (silent = true) => {
     if (!silent && !settings.whatsappNumber && !settings.telegramAgent) {
       setLoading(true)
     }
@@ -34,19 +37,21 @@ export function SupportSettings() {
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Failed to fetch support settings")
       if (!isDirty || !silent) {
-        setSettings(data.config || settings)
+        const fetched = data.config || settings
+        setSettings(fetched)
+        setAdminCache("support_settings", fetched)
       }
       setError(null)
     } catch (error: any) {
       console.error("Failed to fetch support settings:", error)
-      if (!silent) setError(error.message)
+      if (!silent && !settings.whatsappNumber && !settings.telegramAgent) setError(error.message)
     } finally {
       setLoading(false)
     }
   }
 
   useEffect(() => {
-    fetchSettings(false)
+    fetchSettings(true)
   }, [])
 
   const { isRefreshing, lastUpdated, refresh } = useAdminPolling(
@@ -71,6 +76,7 @@ export function SupportSettings() {
 
       if (res.ok) {
         setIsDirty(false)
+        setAdminCache("support_settings", settings)
         toast({
           title: "Success",
           description: "Support settings updated successfully",
@@ -95,7 +101,7 @@ export function SupportSettings() {
     }
   }
 
-  if (error) {
+  if (error && !settings.whatsappNumber && !settings.telegramAgent) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
         <div className="rounded-full bg-destructive/10 p-4 mb-4">
