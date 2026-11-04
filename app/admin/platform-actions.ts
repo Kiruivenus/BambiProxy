@@ -28,6 +28,7 @@ export interface PlatformSettings {
   telegramSupportUrl?: string
   ltcAddress?: string
   kesToUsdRate?: number
+  maxReplacementsPerProxy?: number
 }
 
 const DEFAULT_SETTINGS: PlatformSettings = {
@@ -55,6 +56,7 @@ const DEFAULT_SETTINGS: PlatformSettings = {
   telegramSupportUrl: "https://t.me/bambiproxy",
   ltcAddress: "",
   kesToUsdRate: 130,
+  maxReplacementsPerProxy: 3,
 }
 
 export async function getPlatformSettings(): Promise<PlatformSettings> {
@@ -103,6 +105,10 @@ export async function getPlatformSettings(): Promise<PlatformSettings> {
       telegramSupportUrl: doc.telegramSupportUrl || "https://t.me/bambiproxy",
       ltcAddress: doc.ltcAddress ?? "",
       kesToUsdRate: doc.kesToUsdRate ?? 130,
+      maxReplacementsPerProxy:
+        typeof doc.maxReplacementsPerProxy === "number" && doc.maxReplacementsPerProxy >= 0
+          ? doc.maxReplacementsPerProxy
+          : 3,
     }
   } catch {
     return DEFAULT_SETTINGS
@@ -120,6 +126,10 @@ export async function updatePlatformSettings(data: Partial<PlatformSettings>) {
       if (!safeData.smtpPass || safeData.smtpPass.startsWith("re_")) {
         safeData.smtpPass = safeData.resendApiKey
       }
+    }
+
+    if (safeData.maxReplacementsPerProxy !== undefined) {
+      safeData.maxReplacementsPerProxy = Math.max(0, Math.min(20, Math.floor(Number(safeData.maxReplacementsPerProxy) || 0)))
     }
 
     const db = await getDb()

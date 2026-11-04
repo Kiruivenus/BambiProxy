@@ -41,6 +41,9 @@ export interface DashboardProxyItem {
   refunded?: boolean
   refundAmount?: number
   hasRefundTicket?: boolean
+  replacementCount?: number
+  lastReplacedAt?: string
+  maxReplacements?: number
 }
 
 interface ProxyCardProps {
@@ -48,6 +51,7 @@ interface ProxyCardProps {
   isExpired?: boolean
   onRefresh?: () => void
   onClaimProxy?: (proxy: DashboardProxyItem, mode: "refund" | "replacement") => void
+  maxReplacements?: number
 }
 
 function formatUtcTimestamp(dateStr: string) {
@@ -146,7 +150,13 @@ function resolveCountryIso(country?: string, countryCode?: string): string | nul
   return null
 }
 
-export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }: ProxyCardProps) {
+export function ProxyCard({
+  proxy,
+  isExpired = false,
+  onRefresh,
+  onClaimProxy,
+  maxReplacements,
+}: ProxyCardProps) {
   const [copied, setCopied] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [flagError, setFlagError] = useState(false)
@@ -162,6 +172,10 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
   const [refundLoading, setRefundLoading] = useState(false)
   const [refundFeedback, setRefundFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null)
 
+  // Automatic replacement state
+  const [replacingProxy, setReplacingProxy] = useState(false)
+  const [replaceFeedback, setReplaceFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null)
+
   useEffect(() => {
     setNote(proxy.note || "")
     setNoteDraft(proxy.note || "")
@@ -173,7 +187,11 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
   }, [])
 
   const purchasedAtMs = new Date(proxy.purchasedAt).getTime()
-  const elapsedMs = Number.isNaN(purchasedAtMs) ? Infinity : Math.max(0, nowMs - purchasedAtMs)
+  // Reference time for 3-hour cooldown resets whenever the proxy is replaced
+  const referenceTimeMs = proxy.lastReplacedAt
+    ? new Date(proxy.lastReplacedAt).getTime()
+    : purchasedAtMs
+  const elapsedMs = Number.isNaN(referenceTimeMs) ? Infinity : Math.max(0, nowMs - referenceTimeMs)
 
   const twoHoursMs = 2 * 60 * 60 * 1000
   const threeHoursMs = 3 * 60 * 60 * 1000
@@ -184,8 +202,18 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
   const isRefunded = Boolean(proxy.refunded)
   const withinTwoHours = !isRefunded && elapsedMs <= twoHoursMs
   const withinFiveHours = !isRefunded && elapsedMs <= fiveHoursMs
-  const fbReplacementEligible = !isStatic && !isExpired && !isRefunded && elapsedMs >= threeHoursMs
-  const fbReplacementRemainingMs = threeHoursMs - elapsedMs
+
+  const currentReplacementCount = proxy.replacementCount || 0
+  const maxReplacementsLimit = maxReplacements ?? proxy.maxReplacements ?? 3
+  const hasReachedMaxReplacements = currentReplacementCount >= maxReplacementsLimit
+
+  const fbReplacementEligible =
+    !isStatic &&
+    !isExpired &&
+    !isRefunded &&
+    !hasReachedMaxReplacements &&
+    elapsedMs >= threeHoursMs
+  const fbReplacementRemainingMs = Math.max(0, threeHoursMs - elapsedMs)
 
   // Desired format: 0c64:0c64@34.68.187.1:61555 (user:pass@ip:port)
   const standardCopyString =
@@ -254,6 +282,41 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
       })
     } finally {
       setRefundLoading(false)
+    }
+  }
+
+  const handleAutoReplace = async () => {
+    if (replacingProxy) return
+    setReplacingProxy(true)
+    setReplaceFeedback(null)
+    try {
+      const res = await fetch("/api/user/proxies/replace", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ purchaseId: proxy.id }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setReplaceFeedback({
+          type: "error",
+          text: data.error || "Replacement failed. Please try again or contact support.",
+        })
+      } else {
+        setReplaceFeedback({
+          type: "success",
+          text: data.message || "Proxy replaced successfully! New endpoint provisioned.",
+        })
+        setTimeout(() => {
+          onRefresh?.()
+        }, 1200)
+      }
+    } catch (err: any) {
+      setReplaceFeedback({
+        type: "error",
+        text: err?.message || "Network error while requesting proxy replacement.",
+      })
+    } finally {
+      setReplacingProxy(false)
     }
   }
 
@@ -373,36 +436,73 @@ export function ProxyCard({ proxy, isExpired = false, onRefresh, onClaimProxy }:
         </Button>
       </div>
 
-      {/* Replacement Strip (FB Marketplace) */}
+      {/* Replacement Strip (FB Marketplace & Residential) */}
       {!isStatic && !isExpired && !isRefunded && !Number.isNaN(purchasedAtMs) && (
-        <div
-          className={`rounded-lg border px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px] ${
-            fbReplacementEligible
-              ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-300"
-              : "bg-blue-500/5 border-blue-500/20 text-slate-600 dark:text-slate-300"
-          }`}
-        >
-          <div className="flex items-center gap-1.5 min-w-0">
-            {fbReplacementEligible ? (
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-            ) : (
-              <Clock className="h-3.5 w-3.5 text-[#3B82F6] shrink-0" />
+        <div className="space-y-1.5">
+          <div
+            className={`rounded-lg border px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px] ${
+              hasReachedMaxReplacements
+                ? "bg-slate-500/10 border-slate-500/20 text-slate-500 dark:text-slate-400"
+                : fbReplacementEligible
+                  ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-300"
+                  : "bg-blue-500/5 border-blue-500/20 text-slate-600 dark:text-slate-300"
+            }`}
+          >
+            <div className="flex items-center gap-1.5 min-w-0">
+              {hasReachedMaxReplacements ? (
+                <CheckCircle2 className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+              ) : fbReplacementEligible ? (
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+              ) : (
+                <Clock className="h-3.5 w-3.5 text-[#3B82F6] shrink-0" />
+              )}
+              <span className="font-semibold truncate">
+                {hasReachedMaxReplacements
+                  ? `Max Replacements Reached (${currentReplacementCount}/${maxReplacementsLimit})`
+                  : fbReplacementEligible
+                    ? `FB Replacement Eligible (3h+) • (${currentReplacementCount}/${maxReplacementsLimit} used)`
+                    : `FB Replacement in ${formatDurationRemaining(fbReplacementRemainingMs)} (${currentReplacementCount}/${maxReplacementsLimit} used)`}
+              </span>
+            </div>
+            {fbReplacementEligible && (
+              <button
+                type="button"
+                onClick={handleAutoReplace}
+                disabled={replacingProxy}
+                className="shrink-0 font-bold text-[#245BDB] dark:text-[#3B82F6] hover:underline inline-flex items-center gap-1 text-[11px] disabled:opacity-50 cursor-pointer"
+              >
+                {replacingProxy ? (
+                  <>
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    <span>Replacing...</span>
+                  </>
+                ) : (
+                  <>
+                    <RefreshCw className="h-3 w-3" />
+                    <span>Replace</span>
+                  </>
+                )}
+              </button>
             )}
-            <span className="font-semibold truncate">
-              {fbReplacementEligible
-                ? "FB Replacement Eligible (3h+)"
-                : `FB Replacement in ${formatDurationRemaining(fbReplacementRemainingMs)}`}
-            </span>
           </div>
-          {fbReplacementEligible && onClaimProxy && (
-            <button
-              type="button"
-              onClick={() => onClaimProxy(proxy, "replacement")}
-              className="shrink-0 font-bold text-[#245BDB] dark:text-[#3B82F6] hover:underline inline-flex items-center gap-1 text-[11px]"
+
+          {replaceFeedback && (
+            <div
+              className={`rounded-lg border px-2.5 py-1.5 text-[11px] flex items-center justify-between gap-2 ${
+                replaceFeedback.type === "success"
+                  ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400"
+                  : "bg-red-500/10 border-red-500/20 text-red-600 dark:text-red-400"
+              }`}
             >
-              <RefreshCw className="h-3 w-3" />
-              <span>Replace</span>
-            </button>
+              <span className="leading-snug">{replaceFeedback.text}</span>
+              <button
+                type="button"
+                onClick={() => setReplaceFeedback(null)}
+                className="text-xs font-bold opacity-70 hover:opacity-100 shrink-0"
+              >
+                ×
+              </button>
+            </div>
           )}
         </div>
       )}

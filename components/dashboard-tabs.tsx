@@ -115,6 +115,7 @@ export function DashboardTabs() {
   const [purchasedEmails, setPurchasedEmails] = useState<PurchasedEmail[]>([])
   const [pricings, setPricings] = useState<LivePricingRecord[]>([])
   const [, setBalance] = useState<number>(0)
+  const [maxReplacements, setMaxReplacements] = useState<number>(3)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [visiblePasswords, setVisiblePasswords] = useState<Set<string>>(new Set())
@@ -178,6 +179,9 @@ export function DashboardTabs() {
       setExpiredProxies(expiredData.proxies || [])
       setPurchasedEmails(emailsData.emails || [])
       setPricings(pricingData.pricing || [])
+      if (activeData.maxReplacements !== undefined) {
+        setMaxReplacements(activeData.maxReplacements)
+      }
       if (balanceData.balance !== undefined) {
         setBalance(balanceData.balance)
       }
@@ -642,6 +646,7 @@ export function DashboardTabs() {
                   <ProxyCard
                     key={proxy.id}
                     proxy={proxy}
+                    maxReplacements={maxReplacements}
                     onRefresh={() => fetchData(false)}
                     onClaimProxy={handleClaimProxy}
                   />
@@ -671,6 +676,7 @@ export function DashboardTabs() {
                     key={proxy.id}
                     proxy={proxy}
                     isExpired
+                    maxReplacements={maxReplacements}
                     onRefresh={() => fetchData(false)}
                     onClaimProxy={handleClaimProxy}
                   />

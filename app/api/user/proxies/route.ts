@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { getDb } from "@/lib/mongodb"
 import { getSession } from "@/lib/auth"
 import type { ProxyPurchase } from "@/lib/types"
+import { getPlatformSettings } from "@/app/admin/platform-actions"
 
 export async function GET(request: NextRequest) {
   try {
@@ -54,8 +55,11 @@ export async function GET(request: NextRequest) {
 
     const fallbackUser = session.user.socks5Username || undefined
     const fallbackPass = session.user.socks5Password || undefined
+    const platformSettings = await getPlatformSettings()
+    const maxReplacements = platformSettings.maxReplacementsPerProxy ?? 3
 
     return NextResponse.json({
+      maxReplacements,
       proxies: purchases.map((p) => {
         const linkedProxy = p.proxyId ? proxyMap.get(p.proxyId.toString()) : null
         return {
@@ -72,6 +76,9 @@ export async function GET(request: NextRequest) {
           protocol: p.proxy.protocol || linkedProxy?.protocol || "socks5",
           expiresAt: p.expiresAt,
           purchasedAt: p.purchasedAt,
+          replacementCount: p.replacementCount || 0,
+          lastReplacedAt: p.lastReplacedAt ? p.lastReplacedAt.toISOString() : undefined,
+          maxReplacements,
           isExpired: p.expiresAt <= now || Boolean(p.refunded),
           status: p.refunded
             ? "expired"

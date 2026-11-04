@@ -57,6 +57,14 @@ export interface ProxyPurchase {
   refundedAt?: Date
   refundAmount?: number
   refundTicketId?: ObjectId
+  replacementCount?: number
+  lastReplacedAt?: Date
+  replacementHistory?: Array<{
+    previousProxyId: ObjectId
+    previousIp: string
+    previousPort: number
+    replacedAt: Date
+  }>
 }
 
 export interface Order {
@@ -214,6 +222,7 @@ export interface WebsiteSettings {
   telegramSupportUrl?: string
   ltcAddress?: string
   kesToUsdRate?: number
+  maxReplacementsPerProxy?: number
 }
 
 export interface Transaction {

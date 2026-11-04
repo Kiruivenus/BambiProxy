@@ -28,6 +28,7 @@ import {
   EyeOff,
   KeyRound,
   CheckCircle2,
+  RefreshCw,
 } from "lucide-react"
 
 interface PlatformSettingsFormProps {
@@ -68,6 +69,12 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
     initialSettings.instagramProfileUrl || "https://instagram.com/bambiproxy"
   )
 
+  // Replacement limits state
+  const [savingReplacements, setSavingReplacements] = useState(false)
+  const [maxReplacements, setMaxReplacements] = useState(
+    initialSettings.maxReplacementsPerProxy ?? 3
+  )
+
   // Email / Resend settings state
   const [savingEmail, setSavingEmail] = useState(false)
   const [showApiKey, setShowApiKey] = useState(false)
@@ -91,6 +98,9 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
           ...prev,
           ...data.settings,
         }))
+        if (data.settings.maxReplacementsPerProxy !== undefined) {
+          setMaxReplacements(data.settings.maxReplacementsPerProxy)
+        }
       }
     } catch (err) {
       console.error("Failed to sync admin settings:", err)
@@ -103,6 +113,7 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
     savingLtc ||
     savingTelegram ||
     savingWhatsapp ||
+    savingReplacements ||
     savingEmail ||
     testingEmail
 
@@ -229,6 +240,33 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
       toast({ variant: "destructive", title: "Error", description: "Failed to save Community settings." })
     } finally {
       setSavingWhatsapp(false)
+    }
+  }
+
+  const handleSaveReplacements = async () => {
+    setSavingReplacements(true)
+    const validLimit = Math.max(0, Math.min(20, Number(maxReplacements) || 0))
+    try {
+      const result = await updatePlatformSettings({
+        maxReplacementsPerProxy: validLimit,
+      })
+      if (result.success) {
+        setMaxReplacements(validLimit)
+        setSettings((s) => ({
+          ...s,
+          maxReplacementsPerProxy: validLimit,
+        }))
+        toast({
+          title: "Replacement Policy Saved",
+          description: `Each purchased proxy can now be replaced up to ${validLimit} times.`,
+        })
+      } else {
+        toast({ variant: "destructive", title: "Error", description: result.error })
+      }
+    } catch {
+      toast({ variant: "destructive", title: "Error", description: "Failed to save replacement settings." })
+    } finally {
+      setSavingReplacements(false)
     }
   }
 
@@ -882,6 +920,61 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
               </>
             ) : (
               "Save Community Settings"
+            )}
+          </Button>
+        </div>
+
+        {/* Card 7: Proxy Replacement Policy & Limits */}
+        <div className="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-[#181D29] p-4 sm:p-6 md:p-8">
+          <div className="border-b border-slate-100 dark:border-[#181D29] pb-4 mb-6">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <RefreshCw className="h-5 w-5 text-[#245BDB] dark:text-[#3B82F6]" />
+              Proxy Replacement Policy &amp; Limits
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+              Configure automated 1-click proxy replacement rules. Each purchased proxy gets this replacement allocation independently.
+            </p>
+          </div>
+
+          <div className="space-y-6">
+            <div className="space-y-2 p-4 rounded-xl border bg-slate-50/50 dark:bg-black border-slate-100 dark:border-[#181D29]">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="maxReplacements" className="text-sm font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  Maximum Replacements per Proxy
+                </Label>
+                <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md">
+                  {maxReplacements} {maxReplacements === 1 ? "replacement" : "replacements"} per proxy
+                </span>
+              </div>
+              <Input
+                id="maxReplacements"
+                type="number"
+                min={0}
+                max={20}
+                value={maxReplacements}
+                onChange={(e) => setMaxReplacements(Math.max(0, Math.min(20, parseInt(e.target.value) || 0)))}
+                placeholder="3"
+                className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4 font-mono font-semibold text-slate-900 dark:text-white"
+              />
+              <p className="text-[11px] text-slate-500 dark:text-zinc-500">
+                Sets the maximum number of automated replacements a user can make on any single purchased proxy (e.g. 3 times). If a user buys 2 proxies, each proxy gets up to {maxReplacements} replacements independently. Once a proxy reaches the limit, replacements on it are disabled. If the user buys another proxy, that new proxy starts with {maxReplacements} replacements again.
+              </p>
+            </div>
+          </div>
+
+          <Button
+            onClick={handleSaveReplacements}
+            disabled={savingReplacements}
+            className="bg-[#245BDB] hover:bg-[#1677FF] text-white font-semibold rounded-xl px-6 h-11 w-full mt-6 cursor-pointer"
+          >
+            {savingReplacements ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Saving Replacement Settings...
+              </>
+            ) : (
+              "Save Replacement Settings"
             )}
           </Button>
         </div>
