@@ -168,7 +168,7 @@ export async function GET(request: NextRequest) {
       stockMap.set(cleanCountry, existing)
     }
 
-    // 2. Fetch pricing countries for this category
+    // 2. Fetch configured available countries for this category
     const pricingDocs = await db
       .collection<Pricing>("pricing")
       .find({
@@ -178,31 +178,30 @@ export async function GET(request: NextRequest) {
       .project({ country: 1, countryCode: 1 })
       .toArray()
 
-    // Merge pricing countries
     const locationMap = new Map<string, ProxyLocationItem>()
 
-    // First add all countries with active stock
-    for (const [countryName, data] of stockMap.entries()) {
-      locationMap.set(countryName.toLowerCase(), {
-        country: countryName,
-        countryCode: data.countryCode || "",
-        stockCount: data.count,
-        inStock: data.count > 0,
-      })
-    }
-
-    // Add pricing countries
-    for (const p of pricingDocs) {
-      if (!p.country) continue
-      const clean = p.country.trim()
-      const key = clean.toLowerCase()
-      if (!locationMap.has(key)) {
+    if (pricingDocs.length > 0) {
+      // Strictly surface only countries configured and enabled by admin for this category
+      for (const p of pricingDocs) {
+        if (!p.country) continue
+        const clean = p.country.trim()
+        const key = clean.toLowerCase()
         const stockData = stockMap.get(clean) || { count: 0 }
         locationMap.set(key, {
           country: clean,
           countryCode: p.countryCode || "",
           stockCount: stockData.count,
           inStock: stockData.count > 0,
+        })
+      }
+    } else {
+      // Fallback if no country availability has been set in admin yet
+      for (const [countryName, data] of stockMap.entries()) {
+        locationMap.set(countryName.toLowerCase(), {
+          country: countryName,
+          countryCode: data.countryCode || "",
+          stockCount: data.count,
+          inStock: data.count > 0,
         })
       }
     }

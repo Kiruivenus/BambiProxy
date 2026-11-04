@@ -310,7 +310,7 @@ export default async function StaticIspProxiesPage() {
                       <div className="mt-4 pt-4 border-t border-slate-200 dark:border-[#181D29]">
                         <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Price per Dedicated IP</p>
                         <div className="flex items-baseline gap-1 mt-1">
-                          <span className="text-2xl font-extrabold text-slate-900 dark:text-white">KES {(pkg.priceKES ?? pkg.daily).toLocaleString()}</span>
+                          <span className="text-2xl font-extrabold text-slate-900 dark:text-white">KES {(pkg.priceKES ?? pkg.daily ?? 0).toLocaleString()}</span>
                           <span className="text-xs text-slate-500 dark:text-slate-400">/ term</span>
                         </div>
                       </div>

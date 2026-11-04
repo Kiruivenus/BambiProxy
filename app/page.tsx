@@ -540,7 +540,7 @@ export default async function HomePage() {
                     </div>
                     <div className="text-right">
                       <div className="text-base font-extrabold text-[#245BDB] dark:text-[#3B82F6]">
-                        KES {pkg.daily.toLocaleString()}
+                        KES {(pkg.daily ?? 0).toLocaleString()}
                       </div>
                       <Link
                         href={`/buy?country=${encodeURIComponent(pkg.country)}`}

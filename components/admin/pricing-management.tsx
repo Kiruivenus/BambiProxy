@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
@@ -25,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Loader2, Plus, Trash2, Mail, Edit2, RotateCcw, Sparkles, Layers } from "lucide-react"
+import { Loader2, Plus, Trash2, Mail, Edit2, RotateCcw, Sparkles, Layers, Globe } from "lucide-react"
 import { PageLoader } from "@/components/ui/infusion-spinner"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { useToast } from "@/components/ui/use-toast"
@@ -76,6 +76,7 @@ export function PricingManagement() {
   const [editingPackage, setEditingPackage] = useState<ProxyPackage | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [activeTab, setActiveTab] = useState("residential_packages")
+  const [countryCategoryFilter, setCountryCategoryFilter] = useState<"all" | "fb_marketplace" | "residential" | "static_isp">("all")
   const [editingProxyPricing, setEditingProxyPricing] = useState<PricingItem | null>(null)
   const [editingEmailPricing, setEditingEmailPricing] = useState<EmailPricingItem | null>(null)
   const [confirmDialog, setConfirmDialog] = useState<{
@@ -434,7 +435,7 @@ export function PricingManagement() {
           country: newPricing.country.trim(),
           countryCode: newPricing.countryCode.trim().toUpperCase(),
           category: newPricing.category,
-          daily: Number.parseInt(newPricing.daily, 10),
+          daily: Number.parseInt(newPricing.daily, 10) || 0,
           durationDays: Number.parseInt(newPricing.durationDays, 10) || (newPricing.category === "static_isp" ? 30 : 1),
           description: newPricing.description.trim() || undefined,
           isPopular: newPricing.isPopular,
@@ -445,17 +446,17 @@ export function PricingManagement() {
         setAddOpen(false)
         resetPricingForm()
         fetchData()
-        toast({ title: "Pricing Saved", description: "Proxy product pricing saved successfully." })
+        toast({ title: "Country Saved", description: "Available proxy country added successfully." })
       } else {
         const data = await res.json()
         toast({
           title: "Error",
-          description: data.error || "Failed to add pricing",
+          description: data.error || "Failed to add country",
           variant: "destructive",
         })
       }
     } catch (err) {
-      console.error("Failed to add pricing:", err)
+      console.error("Failed to add country:", err)
       toast({
         title: "Error",
         description: "An unexpected error occurred",
@@ -479,12 +480,12 @@ export function PricingManagement() {
         const data = await res.json()
         toast({
           title: "Error",
-          description: data.error || "Failed to update pricing",
+          description: data.error || "Failed to update country",
           variant: "destructive",
         })
       }
     } catch (err) {
-      console.error("Failed to update pricing:", err)
+      console.error("Failed to update country:", err)
     }
   }
 
@@ -519,8 +520,8 @@ export function PricingManagement() {
           country: newPricing.country.trim(),
           countryCode: newPricing.countryCode.trim().toUpperCase(),
           category: newPricing.category,
-          daily: Number.parseInt(newPricing.daily, 10),
-          durationDays: Number.parseInt(newPricing.durationDays, 10) || 1,
+          daily: Number.parseInt(newPricing.daily, 10) || editingProxyPricing.daily || 0,
+          durationDays: Number.parseInt(newPricing.durationDays, 10) || editingProxyPricing.durationDays || 1,
           description: newPricing.description.trim(),
           isPopular: newPricing.isPopular,
           isEnabled: editingProxyPricing.isEnabled,
@@ -532,17 +533,17 @@ export function PricingManagement() {
         setEditingProxyPricing(null)
         resetPricingForm()
         fetchData()
-        toast({ title: "Updated", description: "Pricing updated successfully." })
+        toast({ title: "Updated", description: "Country availability updated successfully." })
       } else {
         const data = await res.json()
         toast({
           title: "Error",
-          description: data.error || "Failed to update pricing",
+          description: data.error || "Failed to update country",
           variant: "destructive",
         })
       }
     } catch (err) {
-      console.error("Failed to update pricing:", err)
+      console.error("Failed to update country:", err)
       toast({
         title: "Error",
         description: "An unexpected error occurred",
@@ -556,8 +557,8 @@ export function PricingManagement() {
   const handleDelete = (id: string) => {
     setConfirmDialog({
       open: true,
-      title: "Delete Proxy Pricing",
-      description: "This pricing configuration will be permanently deleted.",
+      title: "Delete Available Country",
+      description: "This country availability configuration will be permanently removed for this proxy category.",
       onConfirm: async () => {
         setSubmitting(true)
         try {
@@ -995,7 +996,7 @@ export function PricingManagement() {
           <TabsTrigger value="residential_packages">Residential (IPs)</TabsTrigger>
           <TabsTrigger value="static_isp_packages">Static ISP (GBs)</TabsTrigger>
           <TabsTrigger value="fb_marketplace_packages">FB Marketplace Plans</TabsTrigger>
-          <TabsTrigger value="proxy">FB Marketplace (Per-IP)</TabsTrigger>
+          <TabsTrigger value="proxy">Available Countries</TabsTrigger>
           <TabsTrigger value="email">Email Pricing</TabsTrigger>
         </TabsList>
 
@@ -1012,202 +1013,243 @@ export function PricingManagement() {
         </TabsContent>
 
         <TabsContent value="proxy" className="space-y-6">
-          <Dialog
-            open={addOpen}
-            onOpenChange={(open) => {
-              setAddOpen(open)
-              if (open) resetPricingForm()
-            }}
-          >
-            <DialogTrigger asChild>
-              <Button className="bg-[#245BDB] hover:bg-[#1677FF] text-white">
-                <Plus className="mr-2 h-4 w-4" />
-                Add Product Pricing
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="w-full sm:max-w-xl md:max-w-2xl lg:max-w-3xl max-h-[92vh] overflow-y-auto sm:rounded-2xl p-5 sm:p-7 bg-white dark:bg-[#0B0D14] border border-slate-200 dark:border-[#1F2433] shadow-2xl">
-              <DialogHeader>
-                <DialogTitle className="text-base sm:text-lg font-bold">Add Proxy Product Pricing</DialogTitle>
-                <DialogDescription className="text-xs">Configure country pricing for Residential or Static ISP proxies.</DialogDescription>
-              </DialogHeader>
-              <div className="space-y-4 py-3">
-                {/* 1. Category on full width for maximum readability */}
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold">Proxy Category</Label>
-                  <Select
-                    value={newPricing.category}
-                    onValueChange={(v) =>
-                      setNewPricing({
-                        ...newPricing,
-                        category: v as "fb_marketplace" | "residential" | "static_isp",
-                        durationDays: v === "static_isp" ? "30" : "1",
-                      })
-                    }
-                  >
-                    <SelectTrigger className="w-full h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
-                      <SelectItem value="fb_marketplace">Section 1: FB Marketplace Residential</SelectItem>
-                      <SelectItem value="residential">Section 2: Premium Residential</SelectItem>
-                      <SelectItem value="static_isp">Section 3: Static Residential / ISP</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* 2. Country & Country Code */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <Dialog
+              open={addOpen}
+              onOpenChange={(open) => {
+                setAddOpen(open)
+                if (open) resetPricingForm()
+              }}
+            >
+              <DialogTrigger asChild>
+                <Button className="bg-[#245BDB] hover:bg-[#1677FF] text-white">
+                  <Plus className="mr-2 h-4 w-4" />
+                  Add Available Country
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="w-full sm:max-w-xl md:max-w-2xl max-h-[92vh] overflow-y-auto sm:rounded-2xl p-5 sm:p-7 bg-white dark:bg-[#0B0D14] border border-slate-200 dark:border-[#1F2433] shadow-2xl">
+                <DialogHeader>
+                  <DialogTitle className="text-base sm:text-lg font-bold">Add Available Country</DialogTitle>
+                  <DialogDescription className="text-xs">
+                    Configure which proxy category this country is available for. Package prices are set on their respective pricing tabs.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 py-3">
+                  {/* 1. Category */}
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold">Country Name</Label>
+                    <Label className="text-xs font-semibold">Proxy Category</Label>
+                    <Select
+                      value={newPricing.category}
+                      onValueChange={(v) =>
+                        setNewPricing({
+                          ...newPricing,
+                          category: v as "fb_marketplace" | "residential" | "static_isp",
+                          durationDays: v === "static_isp" ? "30" : "1",
+                        })
+                      }
+                    >
+                      <SelectTrigger className="w-full h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
+                        <SelectItem value="fb_marketplace">Section 1: FB Marketplace Residential</SelectItem>
+                        <SelectItem value="residential">Section 2: Premium Residential</SelectItem>
+                        <SelectItem value="static_isp">Section 3: Static Residential / ISP</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* 2. Country & Country Code */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold">Country Name</Label>
+                      <Input
+                        value={newPricing.country}
+                        onChange={(e) => setNewPricing({ ...newPricing, country: e.target.value })}
+                        placeholder="e.g. United States"
+                        className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold">Country Code (ISO)</Label>
+                      <Input
+                        value={newPricing.countryCode}
+                        onChange={(e) => setNewPricing({ ...newPricing, countryCode: e.target.value.toUpperCase() })}
+                        placeholder="e.g. US"
+                        maxLength={3}
+                        className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-mono uppercase"
+                      />
+                    </div>
+                  </div>
+
+                  {/* 3. Description */}
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">Short Description (optional)</Label>
                     <Input
-                      value={newPricing.country}
-                      onChange={(e) => setNewPricing({ ...newPricing, country: e.target.value })}
-                      placeholder="e.g. United States"
+                      value={newPricing.description}
+                      onChange={(e) => setNewPricing({ ...newPricing, description: e.target.value })}
+                      placeholder="High-speed residential pool with instant allocation"
                       className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
                     />
                   </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold">Country Code (ISO)</Label>
-                    <Input
-                      value={newPricing.countryCode}
-                      onChange={(e) => setNewPricing({ ...newPricing, countryCode: e.target.value.toUpperCase() })}
-                      placeholder="e.g. US"
-                      maxLength={3}
-                      className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-mono uppercase"
+
+                  {/* 4. Featured Toggle */}
+                  <div className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-[#181D29] bg-slate-50/50 dark:bg-black p-3.5">
+                    <div>
+                      <Label className="text-xs font-bold text-slate-900 dark:text-white">Featured / Popular</Label>
+                      <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">Highlight this location on checkout selection</p>
+                    </div>
+                    <Switch
+                      checked={newPricing.isPopular}
+                      onCheckedChange={(checked) => setNewPricing({ ...newPricing, isPopular: checked })}
                     />
                   </div>
                 </div>
+                <DialogFooter className="gap-2 sm:gap-0 pt-2">
+                  <Button
+                    onClick={handleAddPricing}
+                    disabled={submitting || !newPricing.country || !newPricing.countryCode}
+                    className="w-full sm:w-auto h-10 px-5 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white font-bold text-xs sm:text-sm cursor-pointer"
+                  >
+                    {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Save Country
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
 
-                {/* 3. Unit Price & Duration */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold">Unit Price (KES)</Label>
-                    <Input
-                      type="number"
-                      value={newPricing.daily}
-                      onChange={(e) => setNewPricing({ ...newPricing, daily: e.target.value })}
-                      placeholder="90"
-                      className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold">Duration (Days)</Label>
-                    <Input
-                      type="number"
-                      min={1}
-                      value={newPricing.durationDays}
-                      onChange={(e) => setNewPricing({ ...newPricing, durationDays: e.target.value })}
-                      placeholder="1"
-                      className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
-                    />
-                  </div>
-                </div>
-
-                {/* 4. Description */}
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold">Short Description (optional)</Label>
-                  <Input
-                    value={newPricing.description}
-                    onChange={(e) => setNewPricing({ ...newPricing, description: e.target.value })}
-                    placeholder="High-speed residential pool with instant allocation"
-                    className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm"
-                  />
-                </div>
-
-                {/* 5. Featured Toggle */}
-                <div className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-[#181D29] bg-slate-50/50 dark:bg-black p-3.5">
-                  <div>
-                    <Label className="text-xs font-bold text-slate-900 dark:text-white">Featured / Popular</Label>
-                    <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">Highlight this location on pricing pages</p>
-                  </div>
-                  <Switch
-                    checked={newPricing.isPopular}
-                    onCheckedChange={(checked) => setNewPricing({ ...newPricing, isPopular: checked })}
-                  />
-                </div>
-              </div>
-              <DialogFooter className="gap-2 sm:gap-0 pt-2">
-                <Button
-                  onClick={handleAddPricing}
-                  disabled={submitting || !newPricing.country || !newPricing.countryCode || !newPricing.daily}
-                  className="w-full sm:w-auto h-10 px-5 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white font-bold text-xs sm:text-sm"
-                >
-                  {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Save Pricing
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+            {/* Category Filter Pills */}
+            <div className="flex flex-wrap items-center gap-1.5 bg-slate-100 dark:bg-[#121622] p-1 rounded-xl border border-slate-200 dark:border-[#1F2433]">
+              <button
+                type="button"
+                onClick={() => setCountryCategoryFilter("all")}
+                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                  countryCategoryFilter === "all"
+                    ? "bg-white dark:bg-[#202738] text-slate-900 dark:text-white shadow-xs"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                All ({pricing.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setCountryCategoryFilter("fb_marketplace")}
+                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                  countryCategoryFilter === "fb_marketplace"
+                    ? "bg-[#245BDB] text-white shadow-xs"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                FB Marketplace ({pricing.filter((p) => p.category === "fb_marketplace").length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setCountryCategoryFilter("residential")}
+                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                  countryCategoryFilter === "residential"
+                    ? "bg-emerald-600 text-white shadow-xs"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                Residential ({pricing.filter((p) => !p.category || p.category === "residential").length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setCountryCategoryFilter("static_isp")}
+                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                  countryCategoryFilter === "static_isp"
+                    ? "bg-amber-600 text-white shadow-xs"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                Static ISP ({pricing.filter((p) => p.category === "static_isp").length})
+              </button>
+            </div>
+          </div>
 
           <Card className="border-slate-200 dark:border-[#181D29] bg-white dark:bg-black">
             <CardHeader>
-              <CardTitle>Proxy Product Catalog & Pricing</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <Globe className="h-5 w-5 text-[#245BDB]" />
+                Available Proxy Countries &amp; Locations
+              </CardTitle>
+              <CardDescription className="text-xs">
+                Manage which countries are available for customers to select for each proxy category. Package rates and pricing are configured on the package tabs above.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               {pricing.length === 0 ? (
-                <p className="text-center text-muted-foreground py-8">No pricing configured yet</p>
+                <p className="text-center text-muted-foreground py-8">
+                  No available countries configured yet. Click "+ Add Available Country" to configure proxy countries.
+                </p>
+              ) : pricing.filter((item) => countryCategoryFilter === "all" || (item.category || "residential") === countryCategoryFilter).length === 0 ? (
+                <p className="text-center text-muted-foreground py-8">
+                  No countries configured for this category filter.
+                </p>
               ) : (
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow>
                         <TableHead>Country</TableHead>
-                        <TableHead>Category</TableHead>
-                        <TableHead>Unit Price</TableHead>
-                        <TableHead>Term</TableHead>
-                        <TableHead>Enabled</TableHead>
+                        <TableHead>Proxy Category</TableHead>
+                        <TableHead>Status / Available</TableHead>
                         <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {pricing.map((item) => {
-                        const isStatic = item.category === "static_isp"
-                        return (
-                          <TableRow key={item.id}>
-                            <TableCell className="font-medium">
-                              {item.country} ({item.countryCode})
-                              {item.isPopular && (
-                                <Badge className="ml-2 bg-amber-500/15 text-amber-500 border border-amber-500/30 text-[10px]">
-                                  Popular
-                                </Badge>
-                              )}
-                            </TableCell>
-                            <TableCell>
-                              {isStatic ? (
-                                <Badge className="bg-amber-500/15 text-amber-500 border border-amber-500/30">
-                                  Section 3: Static ISP
-                                </Badge>
-                              ) : item.category === "fb_marketplace" ? (
-                                <Badge className="bg-blue-500/15 text-blue-400 border border-blue-500/30">
-                                  Section 1: FB Marketplace
-                                </Badge>
-                              ) : (
-                                <Badge className="bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
-                                  Section 2: Residential
-                                </Badge>
-                              )}
-                            </TableCell>
-                            <TableCell className="font-semibold">KES {item.daily}</TableCell>
-                            <TableCell className="text-muted-foreground text-sm">
-                              {item.durationDays || (isStatic ? 30 : 1)} day(s)
-                            </TableCell>
-                            <TableCell>
-                              <Switch
-                                checked={item.isEnabled}
-                                onCheckedChange={(checked) => handleToggleEnabled(item.id, checked)}
-                              />
-                            </TableCell>
-                            <TableCell className="flex gap-2">
-                              <Button variant="ghost" size="icon" onClick={() => handleEditProxyPricing(item)}>
-                                <Edit2 className="h-4 w-4 text-blue-500" />
-                              </Button>
-                              <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)}>
-                                <Trash2 className="h-4 w-4 text-destructive" />
-                              </Button>
-                            </TableCell>
-                          </TableRow>
-                        )
-                      })}
+                      {pricing
+                        .filter((item) => countryCategoryFilter === "all" || (item.category || "residential") === countryCategoryFilter)
+                        .map((item) => {
+                          const isStatic = item.category === "static_isp"
+                          return (
+                            <TableRow key={item.id}>
+                              <TableCell className="font-medium">
+                                <span className="font-bold text-slate-900 dark:text-white">{item.country}</span>
+                                <span className="ml-1.5 font-mono text-xs text-muted-foreground uppercase">({item.countryCode})</span>
+                                {item.isPopular && (
+                                  <Badge className="ml-2 bg-amber-500/15 text-amber-500 border border-amber-500/30 text-[10px]">
+                                    Popular
+                                  </Badge>
+                                )}
+                              </TableCell>
+                              <TableCell>
+                                {isStatic ? (
+                                  <Badge className="bg-amber-500/15 text-amber-500 border border-amber-500/30">
+                                    Section 3: Static ISP
+                                  </Badge>
+                                ) : item.category === "fb_marketplace" ? (
+                                  <Badge className="bg-blue-500/15 text-blue-400 border border-blue-500/30">
+                                    Section 1: FB Marketplace
+                                  </Badge>
+                                ) : (
+                                  <Badge className="bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                                    Section 2: Residential
+                                  </Badge>
+                                )}
+                              </TableCell>
+                              <TableCell>
+                                <div className="flex items-center gap-2">
+                                  <Switch
+                                    checked={item.isEnabled}
+                                    onCheckedChange={(checked) => handleToggleEnabled(item.id, checked)}
+                                  />
+                                  <span className="text-xs text-muted-foreground">
+                                    {item.isEnabled ? "Available" : "Disabled"}
+                                  </span>
+                                </div>
+                              </TableCell>
+                              <TableCell className="flex gap-2">
+                                <Button variant="ghost" size="icon" onClick={() => handleEditProxyPricing(item)} title="Edit Country">
+                                  <Edit2 className="h-4 w-4 text-blue-500" />
+                                </Button>
+                                <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)} title="Delete Country">
+                                  <Trash2 className="h-4 w-4 text-destructive" />
+                                </Button>
+                              </TableCell>
+                            </TableRow>
+                          )
+                        })}
                     </TableBody>
                   </Table>
                 </div>
@@ -1324,13 +1366,15 @@ export function PricingManagement() {
       </Tabs>
 
       <Dialog open={editProxyPricingOpen} onOpenChange={setEditProxyPricingOpen}>
-        <DialogContent className="w-full sm:max-w-xl md:max-w-2xl lg:max-w-3xl max-h-[92vh] overflow-y-auto sm:rounded-2xl p-5 sm:p-7 bg-white dark:bg-[#0B0D14] border border-slate-200 dark:border-[#1F2433] shadow-2xl">
+        <DialogContent className="w-full sm:max-w-xl md:max-w-2xl max-h-[92vh] overflow-y-auto sm:rounded-2xl p-5 sm:p-7 bg-white dark:bg-[#0B0D14] border border-slate-200 dark:border-[#1F2433] shadow-2xl">
           <DialogHeader>
-            <DialogTitle className="text-base sm:text-lg font-bold">Edit Proxy Product Pricing</DialogTitle>
-            <DialogDescription className="text-xs">Update pricing configuration for {editingProxyPricing?.country}</DialogDescription>
+            <DialogTitle className="text-base sm:text-lg font-bold">Edit Available Country</DialogTitle>
+            <DialogDescription className="text-xs">
+              Update country availability settings for {editingProxyPricing?.country}. Package rates and pricing are configured on the package tabs.
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-3">
-            {/* 1. Category on full width */}
+            {/* 1. Category */}
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold">Proxy Category</Label>
               <Select
@@ -1374,31 +1418,7 @@ export function PricingManagement() {
               </div>
             </div>
 
-            {/* 3. Unit Price & Duration */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">Unit Price (KES)</Label>
-                <Input
-                  type="number"
-                  value={newPricing.daily}
-                  onChange={(e) => setNewPricing({ ...newPricing, daily: e.target.value })}
-                  placeholder="50"
-                  className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">Duration (Days)</Label>
-                <Input
-                  type="number"
-                  min={1}
-                  value={newPricing.durationDays}
-                  onChange={(e) => setNewPricing({ ...newPricing, durationDays: e.target.value })}
-                  className="h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm font-semibold"
-                />
-              </div>
-            </div>
-
-            {/* 4. Description */}
+            {/* 3. Description */}
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold">Short Description (optional)</Label>
               <Input
@@ -1408,11 +1428,11 @@ export function PricingManagement() {
               />
             </div>
 
-            {/* 5. Featured Toggle */}
+            {/* 4. Featured Toggle */}
             <div className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-[#181D29] bg-slate-50/50 dark:bg-black p-3.5">
               <div>
                 <Label className="text-xs font-bold text-slate-900 dark:text-white">Featured / Popular</Label>
-                <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">Highlight this location on pricing pages</p>
+                <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">Highlight this location on checkout selection</p>
               </div>
               <Switch
                 checked={newPricing.isPopular}
@@ -1423,8 +1443,8 @@ export function PricingManagement() {
           <DialogFooter className="gap-2 sm:gap-0 pt-2">
             <Button
               onClick={handleSaveEditProxyPricing}
-              disabled={submitting}
-              className="w-full sm:w-auto h-10 px-5 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white font-bold text-xs sm:text-sm"
+              disabled={submitting || !newPricing.country || !newPricing.countryCode}
+              className="w-full sm:w-auto h-10 px-5 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] text-white font-bold text-xs sm:text-sm cursor-pointer"
             >
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Save Changes

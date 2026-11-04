@@ -112,7 +112,7 @@ export interface Pricing {
   country: string
   countryCode?: string
   category?: ProxyCategory
-  daily: number // Price in KES
+  daily?: number // Price in KES
   priceKES?: number
   usdDaily?: number // Optional Price in USD
   description?: string

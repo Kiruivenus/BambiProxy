@@ -221,7 +221,7 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
           {/* 2. Country & Protocol */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">Country (from Pricing)</Label>
+              <Label className="text-xs font-semibold">Country (from Available Countries)</Label>
               <Select value={form.country} onValueChange={handleCountrySelect}>
                 <SelectTrigger className="w-full h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm">
                   <SelectValue placeholder="Select country" />

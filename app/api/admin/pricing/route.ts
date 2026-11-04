@@ -55,12 +55,12 @@ export async function POST(request: NextRequest) {
       isPopular = false,
     } = await request.json()
 
-    if (!country || !countryCode || !daily) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
+    if (!country || !countryCode) {
+      return NextResponse.json({ error: "Country name and country code are required" }, { status: 400 })
     }
 
     const safeCategory: ProxyCategory = normalizeProxyCategory(category)
-    const numericPrice = Number(daily)
+    const numericPrice = typeof daily === "number" || typeof daily === "string" ? Math.max(0, Number(daily) || 0) : 0
     const numericDays = Number(durationDays) || (safeCategory === "static_isp" ? 30 : 1)
 
     const db = await getDb()
