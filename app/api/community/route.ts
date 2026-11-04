@@ -9,6 +9,7 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       enabled: settings.showWhatsappModal ?? false,
+      dailyLimit: settings.communityModalDailyLimit ?? 1,
       links: {
         whatsapp: settings.whatsappGroupUrl || "",
         telegram: settings.telegramChannelUrl || "https://t.me/bambiproxy",

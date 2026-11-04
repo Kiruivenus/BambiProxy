@@ -1,48 +1,145 @@
 "use client"
 
-import { useEffect, useState, useCallback } from "react"
+import { useEffect, useState, useCallback, useRef } from "react"
 import { X } from "lucide-react"
 import { ConnectWithBambiCards, type CommunityLinks } from "@/components/connect-with-bambi-cards"
 
 interface ConnectWithBambiModalProps {
   show?: boolean
+  dailyLimit?: number
   links?: CommunityLinks
 }
 
-const STORAGE_KEY = "bambiproxy_community_modal_last_dismissed"
-const ONE_DAY_MS = 24 * 60 * 60 * 1000
+const STORAGE_KEY = "bambiproxy_community_modal_tracker"
+const COOLDOWN_MS = 25 * 1000 // 25s cooldown between consecutive popups
 
-export function ConnectWithBambiModal({ show = false, links = {} }: ConnectWithBambiModalProps) {
+function getTodayKey(): string {
+  const now = new Date()
+  return `${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, "0")}-${now.getDate().toString().padStart(2, "0")}`
+}
+
+interface ModalTracker {
+  day: string
+  count: number
+  lastDismissedAt: number
+}
+
+function getStoredTracker(): ModalTracker {
+  const today = getTodayKey()
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (parsed && parsed.day === today) {
+        return {
+          day: today,
+          count: typeof parsed.count === "number" ? parsed.count : 0,
+          lastDismissedAt: typeof parsed.lastDismissedAt === "number" ? parsed.lastDismissedAt : 0,
+        }
+      }
+    }
+  } catch {}
+  return { day: today, count: 0, lastDismissedAt: 0 }
+}
+
+function incrementModalCount(): ModalTracker {
+  const today = getTodayKey()
+  const current = getStoredTracker()
+  const updated: ModalTracker = {
+    day: today,
+    count: current.count + 1,
+    lastDismissedAt: Date.now(),
+  }
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated))
+  } catch {}
+  return updated
+}
+
+function recordDismissal() {
+  const today = getTodayKey()
+  const current = getStoredTracker()
+  const updated: ModalTracker = {
+    ...current,
+    day: today,
+    lastDismissedAt: Date.now(),
+  }
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated))
+  } catch {}
+}
+
+export function ConnectWithBambiModal({
+  show = false,
+  dailyLimit = 1,
+  links = {},
+}: ConnectWithBambiModalProps) {
   const [isOpen, setIsOpen] = useState(false)
+  const maxLimit = Math.max(1, Number(dailyLimit) || 1)
+  const lastScrollTriggerRef = useRef<number>(0)
 
   const handleDismiss = useCallback(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, Date.now().toString())
-    } catch {}
+    recordDismissal()
     setIsOpen(false)
   }, [])
 
+  // 1. Dashboard Visit Trigger:
+  // Shows modal when customer opens the dashboard if daily limit has not been reached
   useEffect(() => {
     if (!show) return
 
-    // 24-Hour Cooldown Check: Do not display if dismissed within the last 24 hours
-    try {
-      const lastDismissedStr = localStorage.getItem(STORAGE_KEY)
-      if (lastDismissedStr) {
-        const lastDismissed = parseInt(lastDismissedStr, 10)
-        if (!isNaN(lastDismissed) && Date.now() - lastDismissed < ONE_DAY_MS) {
-          return
-        }
-      }
-    } catch {}
+    const tracker = getStoredTracker()
+    if (tracker.count >= maxLimit) return
 
-    // Gentle appearance after short delay
+    // Do not pop up immediately if dismissed just a few moments ago
+    if (tracker.lastDismissedAt && Date.now() - tracker.lastDismissedAt < COOLDOWN_MS) {
+      return
+    }
+
     const timer = setTimeout(() => {
-      setIsOpen(true)
-    }, 1000)
+      const currentTracker = getStoredTracker()
+      if (currentTracker.count < maxLimit) {
+        setIsOpen(true)
+        incrementModalCount()
+      }
+    }, 1200)
 
     return () => clearTimeout(timer)
-  }, [show])
+  }, [show, maxLimit])
+
+  // 2. Scroll Trigger:
+  // Pops up as customer scrolls through dashboard (e.g. past 250px) up to dailyLimit times
+  useEffect(() => {
+    if (!show) return
+
+    const handleScroll = () => {
+      if (isOpen) return
+
+      const tracker = getStoredTracker()
+      if (tracker.count >= maxLimit) return
+
+      // Must have scrolled past 250px
+      if (window.scrollY < 250) return
+
+      const now = Date.now()
+      // Respect cooldown since last dismissal
+      if (tracker.lastDismissedAt && now - tracker.lastDismissedAt < COOLDOWN_MS) {
+        return
+      }
+
+      // Throttle scroll triggers
+      if (now - lastScrollTriggerRef.current < COOLDOWN_MS) {
+        return
+      }
+
+      lastScrollTriggerRef.current = now
+      setIsOpen(true)
+      incrementModalCount()
+    }
+
+    window.addEventListener("scroll", handleScroll, { passive: true })
+    return () => window.removeEventListener("scroll", handleScroll)
+  }, [show, maxLimit, isOpen])
 
   // Handle ESC key to dismiss modal
   useEffect(() => {

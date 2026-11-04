@@ -47,6 +47,7 @@ export default async function DashboardPage() {
       companyName: "Bambi Proxy",
       companyLogoUrl: "/logo-light.png",
       showWhatsappModal: false,
+      communityModalDailyLimit: 1,
       whatsappGroupUrl: "",
       telegramChannelUrl: "https://t.me/bambiproxy",
       facebookPageUrl: "https://facebook.com/bambiproxy",
@@ -75,6 +76,7 @@ export default async function DashboardPage() {
       <div className="space-y-4">
         <ConnectWithBambiModal 
           show={platformSettings.showWhatsappModal} 
+          dailyLimit={platformSettings.communityModalDailyLimit ?? 1}
           links={communityLinks} 
         />
         <DashboardTabs />

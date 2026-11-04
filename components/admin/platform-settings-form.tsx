@@ -54,6 +54,9 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
 
   const [savingWhatsapp, setSavingWhatsapp] = useState(false)
   const [showWhatsapp, setShowWhatsapp] = useState(initialSettings.showWhatsappModal || false)
+  const [communityDailyLimit, setCommunityDailyLimit] = useState(
+    initialSettings.communityModalDailyLimit ?? 1
+  )
   const [whatsappUrl, setWhatsappUrl] = useState(initialSettings.whatsappGroupUrl || "")
   const [telegramChannelUrl, setTelegramChannelUrl] = useState(
     initialSettings.telegramChannelUrl || "https://t.me/bambiproxy"
@@ -197,24 +200,28 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
 
   const handleSaveWhatsapp = async () => {
     setSavingWhatsapp(true)
+    const validLimit = Math.max(1, Math.min(50, Number(communityDailyLimit) || 1))
     try {
       const result = await updatePlatformSettings({
         showWhatsappModal: showWhatsapp,
+        communityModalDailyLimit: validLimit,
         whatsappGroupUrl: whatsappUrl,
         telegramChannelUrl,
         facebookPageUrl,
         instagramProfileUrl,
       })
       if (result.success) {
+        setCommunityDailyLimit(validLimit)
         setSettings((s) => ({
           ...s,
           showWhatsappModal: showWhatsapp,
+          communityModalDailyLimit: validLimit,
           whatsappGroupUrl: whatsappUrl,
           telegramChannelUrl,
           facebookPageUrl,
           instagramProfileUrl,
         }))
-        toast({ title: "Community Settings Saved", description: "Official social media channels and community modal updated successfully." })
+        toast({ title: "Community Settings Saved", description: "Official social media channels, daily popup limit, and community modal updated successfully." })
       } else {
         toast({ variant: "destructive", title: "Error", description: result.error })
       }
@@ -762,6 +769,32 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
                 </p>
               </div>
               <Switch id="showWhatsapp" checked={showWhatsapp} onCheckedChange={setShowWhatsapp} />
+            </div>
+
+            {/* Daily Pop-Up Limit Field */}
+            <div className="space-y-2 p-4 rounded-xl border bg-slate-50/50 dark:bg-black border-slate-100 dark:border-[#181D29]">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="communityDailyLimit" className="text-sm font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-cyan-500" />
+                  Daily Pop-Up Limit (Times per Day)
+                </Label>
+                <span className="text-[11px] font-bold text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2 py-0.5 rounded-md">
+                  {communityDailyLimit} {communityDailyLimit === 1 ? "time" : "times"} per day
+                </span>
+              </div>
+              <Input
+                id="communityDailyLimit"
+                type="number"
+                min={1}
+                max={50}
+                value={communityDailyLimit}
+                onChange={(e) => setCommunityDailyLimit(Math.max(1, Math.min(50, parseInt(e.target.value) || 1)))}
+                placeholder="5"
+                className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4 font-mono font-semibold text-slate-900 dark:text-white"
+              />
+              <p className="text-[11px] text-slate-500 dark:text-zinc-500">
+                Sets how many times this modal will pop up for a client in a single day as they scroll through or visit the dashboard (e.g. set to 5 for 5 popups a day).
+              </p>
             </div>
 
             {/* Field 1: WhatsApp Group */}

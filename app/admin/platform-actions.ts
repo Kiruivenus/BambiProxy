@@ -18,6 +18,7 @@ export interface PlatformSettings {
   smtpSender?: string
   resendApiKey?: string
   showWhatsappModal?: boolean
+  communityModalDailyLimit?: number
   whatsappGroupUrl?: string
   telegramChannelUrl?: string
   facebookPageUrl?: string
@@ -44,6 +45,7 @@ const DEFAULT_SETTINGS: PlatformSettings = {
   smtpSender: "notifications@bambiproxy.com",
   resendApiKey: "",
   showWhatsappModal: false,
+  communityModalDailyLimit: 1,
   whatsappGroupUrl: "",
   telegramChannelUrl: "https://t.me/bambiproxy",
   facebookPageUrl: "https://facebook.com/bambiproxy",
@@ -88,6 +90,10 @@ export async function getPlatformSettings(): Promise<PlatformSettings> {
       smtpSender: doc.smtpSender ?? "notifications@bambiproxy.com",
       resendApiKey,
       showWhatsappModal: doc.showWhatsappModal ?? false,
+      communityModalDailyLimit:
+        typeof doc.communityModalDailyLimit === "number" && doc.communityModalDailyLimit > 0
+          ? doc.communityModalDailyLimit
+          : 1,
       whatsappGroupUrl: doc.whatsappGroupUrl ?? "",
       telegramChannelUrl: doc.telegramChannelUrl || "https://t.me/bambiproxy",
       facebookPageUrl: doc.facebookPageUrl || "https://facebook.com/bambiproxy",
