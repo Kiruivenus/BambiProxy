@@ -7,6 +7,7 @@ export const metadata = {
   title: "Refund Policy | Bambi Proxy",
   description:
     "Official Bambi Proxy Refund Policy covering Facebook Marketplace 3-hour replacement, Section 2 & 3 residential and static ISP proxies, automatic 2-hour offline refunds, and manual 5-hour refund claims.",
+  alternates: { canonical: "https://bambiproxy.com/refund-policy" },
 }
 
 export default async function RefundPolicyPage() {

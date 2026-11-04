@@ -10,6 +10,7 @@ export const metadata = {
   title: "Documentation & SOCKS5 Authentication Guide | Bambi Proxy",
   description:
     "Complete documentation, SOCKS5 Login:Password authentication setup, protocol support (SOCKS4, SOCKS5, HTTPS), and integration guides for Bambi Proxy.",
+  alternates: { canonical: "https://bambiproxy.com/docs" },
 }
 
 export default async function DocsPage() {

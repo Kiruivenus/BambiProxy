@@ -814,5 +814,60 @@ export const landingPagesData: Record<string, LandingPageData> = {
         answer: "Yes! You can pay for all monthly plans instantly using M-Pesa STK Push checkout."
       }
     ]
+  },
+  "facebook-marketplace-proxies": {
+    slug: "facebook-marketplace-proxies",
+    title: "Best Facebook Marketplace Proxies | Clean Residential IPs with M-Pesa | Bambi Proxy",
+    description: "Buy high-trust, undetectable Facebook Marketplace residential proxies in Kenya & worldwide. Prevent account restrictions and shadowbans. Instant automated M-Pesa delivery.",
+    h1: "Facebook Marketplace Proxies",
+    heroDescription: "Scale your Facebook Marketplace e-commerce operations safely. Bambi Proxy provides dedicated, high-reputation residential IPs that bypass Facebook anti-bot checks and prevent listing shadowbans.",
+    keywords: [
+      "facebook marketplace proxies",
+      "facebook marketplace proxy",
+      "buy facebook proxies",
+      "fb marketplace proxy kenya",
+      "proxies for facebook",
+      "residential facebook proxies",
+      "clean proxies for facebook",
+      "bambi proxy facebook"
+    ],
+    startingPrice: "$0.69",
+    pricingIntro: "Affordable 24-hour, 7-day, and 30-day access plans specifically tuned for Facebook Marketplace accounts.",
+    features: [
+      "Dedicated clean residential ASN pools",
+      "Zero fraud score / 100% clean IP reputation",
+      "HTTP, HTTPS & SOCKS5 dual protocol support",
+      "Country, State & City geolocation targeting",
+      "Instant checkout via automated M-Pesa STK Push & Crypto",
+      "Proven protection against Facebook marketplace checkpoints"
+    ],
+    benefits: [
+      {
+        title: "Anti-Ban Facebook Architecture",
+        text: "Real ISP and residential IP signatures ensure Facebook treats your login and listing activity as a genuine local buyer or seller, eliminating immediate checkpoints and account bans."
+      },
+      {
+        title: "Flexible Daily, Weekly & Monthly Access",
+        text: "Purchase on-demand 24-hour access or maintain longer weekly/monthly sticky sessions for mature storefront management."
+      },
+      {
+        title: "Instant Automated M-Pesa Delivery",
+        text: "Order with M-Pesa in seconds; proxy host, port, username and password populate immediately in your live dashboard."
+      }
+    ],
+    faqs: [
+      {
+        question: "Why do I need proxies for Facebook Marketplace?",
+        answer: "Facebook aggressively tracks IP addresses and flags accounts operating outside their expected geographic area or accounts sharing datacenter IPs. Clean residential proxies provide authentic local IP addresses to keep your accounts healthy and listings visible."
+      },
+      {
+        question: "Can I pay for Facebook Marketplace proxies with M-Pesa?",
+        answer: "Yes! Bambi Proxy offers full automated M-Pesa STK push checkout in Kenyan Shillings (KES) with instant automated provisioning directly into your dashboard."
+      },
+      {
+        question: "What duration options are available?",
+        answer: "You can choose between <24 Hours Access> ($0.69/day), <7 Days Access> ($4.83/week), and <30 Days Access> ($20.70/month) with strict duration pool isolation."
+      }
+    ]
   }
 }

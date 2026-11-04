@@ -21,9 +21,27 @@ import type { Pricing } from "@/lib/types"
 export const dynamic = "force-dynamic"
 
 export const metadata = {
-  title: "Static Residential / ISP Proxies | Bambi Proxy",
+  title: "Static ISP Proxies | Dedicated Residential ISP IP Addresses | Bambi Proxy",
   description:
-    "Dedicated static residential and ISP proxy solutions for stable IP addresses, consistent connectivity, country and city targeting, and long-term operations.",
+    "Buy dedicated static residential and ISP proxies with fixed IP consistency, zero connection drops, and high trust scores. Instant M-Pesa automated provisioning.",
+  keywords: [
+    "static isp proxies",
+    "static residential proxies",
+    "dedicated isp proxy",
+    "isp proxies kenya",
+    "fixed ip proxy",
+    "buy static proxy mpesa",
+  ],
+  alternates: {
+    canonical: "https://bambiproxy.com/static-isp-proxies",
+  },
+  openGraph: {
+    title: "Static ISP Proxies | Dedicated Residential IPs | Bambi Proxy",
+    description:
+      "Dedicated static residential and ISP proxies with fixed IP consistency and zero connection drops.",
+    url: "https://bambiproxy.com/static-isp-proxies",
+    type: "website",
+  },
 }
 
 export default async function StaticIspProxiesPage() {

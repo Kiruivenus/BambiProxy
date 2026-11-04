@@ -5,8 +5,15 @@ import { GettingStartedContent } from './getting-started-content'
 import { Compass } from 'lucide-react'
 
 export const metadata = {
-  title: 'Getting Started | Bambi Proxy',
-  description: 'Your complete guide to purchasing proxies and deploying endpoints',
+  title: "Getting Started with Bambi Proxy | Quick Setup & Configuration Guide",
+  description: "Complete step-by-step guide on how to buy, configure, and connect Bambi Proxy residential and static ISP endpoints in browsers, bots, and tools.",
+  alternates: { canonical: "https://bambiproxy.com/guides/getting-started" },
+  openGraph: {
+    title: "Getting Started with Bambi Proxy | Setup Guide",
+    description: "Step-by-step guide to configuring and deploying Bambi Proxy endpoints.",
+    url: "https://bambiproxy.com/guides/getting-started",
+    type: "article",
+  },
 }
 
 export default async function GettingStartedPage() {

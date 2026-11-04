@@ -5,6 +5,7 @@ export const metadata = {
   title: "Proxy Usage Rules & Acceptable Use Policy | Bambi Proxy",
   description:
     "Official Bambi Proxy Proxy Usage Rules, Prohibited Activities, Single-IP Thread Rules, and SOCKS5 Security Standards.",
+  alternates: { canonical: "https://bambiproxy.com/acceptable-use" },
 }
 
 export default function AcceptableUsePage() {

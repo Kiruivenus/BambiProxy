@@ -4,6 +4,7 @@ import { PublicNavBar } from "@/components/public-navbar"
 export const metadata = {
   title: "Privacy Policy | Bambi Proxy",
   description: "Official Bambi Proxy Privacy Policy covering traffic privacy, account data, and payment records.",
+  alternates: { canonical: "https://bambiproxy.com/privacy" },
 }
 
 export default function PrivacyPage() {

@@ -16,8 +16,24 @@ import { redirect } from "next/navigation"
 export const dynamic = "force-dynamic"
 
 export const metadata = {
-  title: "Order Proxies | Bambi Proxy Marketplace",
-  description: "Purchase premium residential proxies and dedicated static ISP proxies with instant automated delivery.",
+  title: "Order Proxies Online | Instant M-Pesa & Crypto Checkout | Bambi Proxy",
+  description:
+    "Instant automated proxy provisioning. Purchase clean Facebook Marketplace, Dedicated Residential, and Static ISP proxies with automated M-Pesa STK push and crypto payments.",
+  keywords: [
+    "buy proxies",
+    "order proxies",
+    "buy proxies mpesa",
+    "buy facebook marketplace proxy",
+    "buy residential proxy online",
+    "bambi proxy buy",
+  ],
+  alternates: { canonical: "https://bambiproxy.com/buy" },
+  openGraph: {
+    title: "Order Proxies Online | Bambi Proxy",
+    description: "Instant proxy provisioning with automated M-Pesa checkout.",
+    url: "https://bambiproxy.com/buy",
+    type: "website",
+  },
 }
 
 interface BuyPageProps {

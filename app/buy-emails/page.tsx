@@ -7,8 +7,15 @@ import { redirect } from "next/navigation"
 import { Mail } from "lucide-react"
 
 export const metadata = {
-  title: "Buy Emails | Bambi Proxy",
-  description: "Purchase premium email accounts from Bambi Proxy",
+  title: "Buy Aged & Verified Email Accounts | Bambi Proxy",
+  description: "Purchase premium verified email accounts with instant automated delivery. High inbox rates and enterprise domain authority.",
+  alternates: { canonical: "https://bambiproxy.com/buy-emails" },
+  openGraph: {
+    title: "Buy Verified Email Accounts | Bambi Proxy",
+    description: "Purchase premium verified email accounts with instant automated delivery.",
+    url: "https://bambiproxy.com/buy-emails",
+    type: "website",
+  },
 }
 
 export default async function BuyEmailsPage() {

@@ -5,8 +5,15 @@ import { SMTPSetupContent } from './smtp-setup-content'
 import { Mail } from 'lucide-react'
 
 export const metadata = {
-  title: 'SMTP Setup Guide | Bambi Proxy',
-  description: 'Configure email sending for your application',
+  title: "SMTP Setup & Email Configuration Guide | Bambi Proxy",
+  description: "Complete walkthrough on configuring transactional SMTP relay and Resend API for reliable email delivery on Bambi Proxy.",
+  alternates: { canonical: "https://bambiproxy.com/guides/smtp-setup" },
+  openGraph: {
+    title: "SMTP Setup Guide | Bambi Proxy",
+    description: "Walkthrough on configuring SMTP email dispatch on Bambi Proxy.",
+    url: "https://bambiproxy.com/guides/smtp-setup",
+    type: "article",
+  },
 }
 
 export default async function SMTPSetupGuidePage() {

@@ -5,8 +5,15 @@ import { DashboardLayoutClient } from "@/components/dashboard-layout-client"
 import { PublicNavBar } from "@/components/public-navbar"
 
 export const metadata: Metadata = {
-  title: "Support | Bambi Proxy",
-  description: "Get dedicated support from our team via Telegram and WhatsApp",
+  title: "24/7 Customer Support & Help Desk | Bambi Proxy",
+  description: "Get dedicated 24/7 customer support from the Bambi Proxy technical engineering team via Telegram, WhatsApp, and live ticketing.",
+  alternates: { canonical: "https://bambiproxy.com/support" },
+  openGraph: {
+    title: "24/7 Customer Support | Bambi Proxy",
+    description: "Get dedicated support from the Bambi Proxy team via Telegram and WhatsApp.",
+    url: "https://bambiproxy.com/support",
+    type: "website",
+  },
 }
 
 export default async function SupportPage() {

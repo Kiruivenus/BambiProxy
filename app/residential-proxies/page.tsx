@@ -22,9 +22,27 @@ import type { Pricing } from "@/lib/types"
 export const dynamic = "force-dynamic"
 
 export const metadata = {
-  title: "Premium Residential Proxies | Bambi Proxy",
+  title: "Premium Residential Proxies Kenya | Buy Residential IPs with M-Pesa",
   description:
-    "High-quality residential proxy solutions with flexible geographic coverage, reliable connectivity, HTTP/SOCKS5 protocols, and automated instant delivery.",
+    "100% private, dedicated residential proxies with clean ISP ASN pools, dual HTTP/SOCKS5 support, and instant automated M-Pesa delivery. Best for automation, web scraping, and multi-account management.",
+  keywords: [
+    "residential proxies",
+    "residential proxies kenya",
+    "buy residential proxies",
+    "dedicated residential proxy",
+    "clean residential ips",
+    "mpesa residential proxies",
+  ],
+  alternates: {
+    canonical: "https://bambiproxy.com/residential-proxies",
+  },
+  openGraph: {
+    title: "Premium Residential Proxies Kenya | Bambi Proxy",
+    description:
+      "100% private, dedicated residential proxies with clean ASN pools and instant automated M-Pesa delivery.",
+    url: "https://bambiproxy.com/residential-proxies",
+    type: "website",
+  },
 }
 
 export default async function ResidentialProxiesPage() {

@@ -66,20 +66,24 @@ export default async function HomePage() {
 
   const faqs = [
     {
+      q: "What is Bambi Proxy and how does it work?",
+      a: "Bambi Proxy is the #1 proxy provider in Kenya and worldwide offering premium Residential, dedicated Static ISP, and specialized Facebook Marketplace proxies. We provide automated instant provisioning with M-Pesa STK push, cryptocurrency, and wallet checkout.",
+    },
+    {
+      q: "How do I buy proxies using M-Pesa?",
+      a: "Select your desired proxy category (Facebook Marketplace, Residential, or Static ISP) and duration (Daily, Weekly, or Monthly), choose M-Pesa STK push, enter your phone number, and confirm the prompt on your phone. Your proxy credentials (IP, Port, Username, Password) appear in your live dashboard immediately.",
+    },
+    {
+      q: "What makes Facebook Marketplace Proxies different?",
+      a: "Our Facebook Marketplace proxies use clean, ethically sourced residential ASN pools with zero fraud scores and high trust ratings. They mimic genuine local residential internet connections, preventing Facebook account restrictions, security checkpoints, and listing shadowbans.",
+    },
+    {
+      q: "Are Bambi Proxy residential proxies private or shared?",
+      a: "All Static ISP and Premium Residential proxies are 100% private and dedicated to a single user. Once purchased, they are instantly removed from available stock and never resold. Facebook Marketplace proxies operate in dedicated, high-speed shared pools with strict maximum concurrent usage rules set by the network.",
+    },
+    {
       q: "What types of proxy protocols does Bambi Proxy support?",
-      a: "Bambi Proxy supports SOCKS4, SOCKS5 (including UDP support except for MOB-type proxies), and HTTPS proxy protocols.",
-    },
-    {
-      q: "How many threads can I use simultaneously?",
-      a: "Customers can use an unlimited number of threads from one authorized IP address. Connecting to the same proxy from multiple unauthorized IP addresses is prohibited.",
-    },
-    {
-      q: "Are SMTP ports open, and is API access available?",
-      a: "SMTP ports are closed on Bambi Proxy servers to prevent spam and IP blacklisting. API access for purchasing proxies is available—contact Bambi Proxy support for integration assistance.",
-    },
-    {
-      q: "How do SOCKS5 authentication and proxy notes work?",
-      a: "You can configure a dedicated SOCKS5 Login:Password (formatted as Bambi:Bambi@12.34.56.78:12345) in your Dashboard Settings and attach custom notes directly to any purchased proxy in your dashboard.",
+      a: "Bambi Proxy supports both HTTP, HTTPS, and SOCKS5 dual-stack proxy protocols. All endpoints are fully compatible with anti-detect browsers (AdsPower, Dolphin{anty}, GoLogin), bot runners, scrapers, and automation scripts.",
     },
     {
       q: "What are your replacement and refund policies?",
@@ -210,52 +214,53 @@ export default async function HomePage() {
           <div className="w-full max-w-7xl xl:max-w-[1536px] mx-auto px-4 sm:px-6 md:px-10 lg:px-12">
             <div className="text-center max-w-3xl mx-auto mb-16">
               <h2 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                Two Purpose-Built Proxy Solutions
+                Three Purpose-Built Proxy Solutions
               </h2>
               <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
-                Separate inventory, dedicated pricing rules, and automatic provisioning for both residential and dedicated ISP workloads.
+                Separate inventory pools, strict duration isolation, and automated provisioning for Facebook Marketplace, residential, and static ISP workloads.
               </p>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-8 lg:gap-10">
-              <div className="rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black p-8 flex flex-col justify-between hover:border-[#245BDB]/50 transition-all duration-300">
+            <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
+              {/* Solution 1: Facebook Marketplace Proxies */}
+              <div className="rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black p-6 sm:p-7 flex flex-col justify-between hover:border-[#245BDB]/50 transition-all duration-300">
                 <div>
                   <div className="flex items-center justify-between mb-6">
                     <div className="h-12 w-12 rounded-xl bg-[#245BDB]/10 dark:bg-[#245BDB]/15 border border-[#245BDB]/25 flex items-center justify-center text-[#245BDB] dark:text-[#3B82F6]">
-                      <Globe className="h-6 w-6" />
+                      <Smartphone className="h-6 w-6" />
                     </div>
-                    <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 dark:bg-black border border-emerald-500/25 dark:border-[#181D29] text-emerald-600 dark:text-emerald-400">
-                      High Anonymity
+                    <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-blue-500/10 dark:bg-black border border-blue-500/25 dark:border-[#181D29] text-[#245BDB] dark:text-[#3B82F6]">
+                      Most Popular
                     </span>
                   </div>
 
-                  <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-3">
-                    Premium Residential Proxies
+                  <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
+                    Facebook Marketplace Proxies
                   </h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
-                    High-quality residential proxy solutions with flexible geographic coverage, reliable connectivity, and automated delivery.
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
+                    Clean, high-reputation residential endpoints tailored specifically for Facebook Marketplace storefronts to eliminate checkpoints and listing shadowbans.
                   </p>
 
-                  <ul className="space-y-3 mb-8 text-xs text-slate-700 dark:text-slate-300">
+                  <ul className="space-y-2.5 mb-8 text-xs text-slate-700 dark:text-slate-300">
                     <li className="flex items-center gap-2.5">
                       <CheckCircle2 className="h-4 w-4 text-[#245BDB] dark:text-[#3B82F6] flex-shrink-0" />
-                      <span>Multiple country and regional targeting options</span>
+                      <span>Dedicated clean residential ASN pools</span>
                     </li>
                     <li className="flex items-center gap-2.5">
                       <CheckCircle2 className="h-4 w-4 text-[#245BDB] dark:text-[#3B82F6] flex-shrink-0" />
-                      <span>HTTP and SOCKS5 dual protocol compatibility</span>
+                      <span>Zero fraud score / anti-ban protection</span>
                     </li>
                     <li className="flex items-center gap-2.5">
                       <CheckCircle2 className="h-4 w-4 text-[#245BDB] dark:text-[#3B82F6] flex-shrink-0" />
-                      <span>Daily pricing structure with flexible duration</span>
+                      <span>24 Hours, 7 Days, and 30 Days access packages</span>
                     </li>
                     <li className="flex items-center gap-2.5">
                       <CheckCircle2 className="h-4 w-4 text-[#245BDB] dark:text-[#3B82F6] flex-shrink-0" />
-                      <span>Live stock availability check prior to order</span>
+                      <span>Strict plan duration pool isolation</span>
                     </li>
                     <li className="flex items-center gap-2.5">
                       <CheckCircle2 className="h-4 w-4 text-[#245BDB] dark:text-[#3B82F6] flex-shrink-0" />
-                      <span>Secure credentials with instant dashboard delivery</span>
+                      <span>Automated M-Pesa & crypto instant activation</span>
                     </li>
                   </ul>
                 </div>
@@ -264,51 +269,107 @@ export default async function HomePage() {
                   className="w-full h-11 text-xs font-bold uppercase tracking-wider bg-[#245BDB] hover:bg-[#1677FF] text-white rounded-lg transition-all"
                   asChild
                 >
-                  <Link href="/buy?category=residential">
-                    Explore Residential Proxies
+                  <Link href="/buy?category=fb_marketplace">
+                    Order FB Marketplace
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
               </div>
 
-              <div className="rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black p-8 flex flex-col justify-between hover:border-[#1677FF]/50 transition-all duration-300">
+              {/* Solution 2: Premium Residential Proxies */}
+              <div className="rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black p-6 sm:p-7 flex flex-col justify-between hover:border-emerald-500/50 transition-all duration-300">
                 <div>
                   <div className="flex items-center justify-between mb-6">
-                    <div className="h-12 w-12 rounded-xl bg-[#1677FF]/10 dark:bg-[#1677FF]/15 border border-[#1677FF]/25 flex items-center justify-center text-[#1677FF]">
-                      <Server className="h-6 w-6" />
+                    <div className="h-12 w-12 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                      <Globe className="h-6 w-6" />
                     </div>
-                    <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-blue-500/10 dark:bg-black border border-blue-500/25 dark:border-[#181D29] text-[#245BDB] dark:text-[#3B82F6]">
-                      Dedicated IPs
+                    <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 dark:bg-black border border-emerald-500/25 dark:border-[#181D29] text-emerald-600 dark:text-emerald-400">
+                      100% Dedicated
                     </span>
                   </div>
 
-                  <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-3">
-                    Static Residential / ISP Proxies
+                  <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
+                    Premium Residential Proxies
                   </h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
-                    Dedicated ISP proxy solutions designed for customers who need stable IP addresses, consistent connectivity, and longer-term usage.
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
+                    Strictly individual residential IPs sold to 1 user only with immediate stock isolation, country targeting, and HTTP/SOCKS5 support.
                   </p>
 
-                  <ul className="space-y-3 mb-8 text-xs text-slate-700 dark:text-slate-300">
+                  <ul className="space-y-2.5 mb-8 text-xs text-slate-700 dark:text-slate-300">
                     <li className="flex items-center gap-2.5">
                       <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
-                      <span>Dedicated, non-shared IP allocation per user</span>
+                      <span>100% Private (Dedicated to 1 user only)</span>
                     </li>
                     <li className="flex items-center gap-2.5">
                       <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                      <span>Multiple countries: USA, UK, Canada, Kenya & more</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                      <span>HTTP and SOCKS5 dual protocol compatibility</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                      <span>Live stock availability check prior to order</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                      <span>Instant credentials delivery to dashboard</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <Button
+                  variant="outline"
+                  className="w-full h-11 text-xs font-bold uppercase tracking-wider border-slate-200 dark:border-[#181D29] bg-white dark:bg-black hover:bg-slate-50 dark:hover:bg-zinc-900 text-slate-900 dark:text-white rounded-lg transition-all"
+                  asChild
+                >
+                  <Link href="/buy?category=residential">
+                    Explore Residential
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              </div>
+
+              {/* Solution 3: Static Residential / ISP Proxies */}
+              <div className="rounded-xl border border-slate-200 dark:border-[#181D29] bg-white dark:bg-black p-6 sm:p-7 flex flex-col justify-between hover:border-amber-500/50 transition-all duration-300">
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="h-12 w-12 rounded-xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-500">
+                      <Server className="h-6 w-6" />
+                    </div>
+                    <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-amber-500/10 dark:bg-black border border-amber-500/25 dark:border-[#181D29] text-amber-500">
+                      Static ISP
+                    </span>
+                  </div>
+
+                  <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
+                    Static Residential / ISP Proxies
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
+                    Dedicated ISP proxies designed for workloads requiring fixed IP consistency, zero connection drops, and long-term stable operations.
+                  </p>
+
+                  <ul className="space-y-2.5 mb-8 text-xs text-slate-700 dark:text-slate-300">
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle2 className="h-4 w-4 text-amber-500 flex-shrink-0" />
+                      <span>Fixed, static IP allocation per customer</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle2 className="h-4 w-4 text-amber-500 flex-shrink-0" />
                       <span>Consistent connectivity without mid-session drops</span>
                     </li>
                     <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
-                      <span>State and city targeting where supported by inventory</span>
+                      <CheckCircle2 className="h-4 w-4 text-amber-500 flex-shrink-0" />
+                      <span>State and city targeting options</span>
                     </li>
                     <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
-                      <span>Active expiration monitoring and renewal support</span>
+                      <CheckCircle2 className="h-4 w-4 text-amber-500 flex-shrink-0" />
+                      <span>30-Day and 180-Day (6 Months) access tiers</span>
                     </li>
                     <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
-                      <span>Ideal for account management and high-trust platforms</span>
+                      <CheckCircle2 className="h-4 w-4 text-amber-500 flex-shrink-0" />
+                      <span>Dedicated high-speed gigabit uplink</span>
                     </li>
                   </ul>
                 </div>
@@ -319,7 +380,7 @@ export default async function HomePage() {
                   asChild
                 >
                   <Link href="/buy?category=static_isp">
-                    Explore Static Proxies
+                    Explore Static ISP
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>

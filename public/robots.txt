@@ -1,6 +1,38 @@
+# Bambi Proxy Robots Configuration
+# https://bambiproxy.com
+
 User-agent: *
 Allow: /
+Disallow: /admin
 Disallow: /admin/
-Disallow: /api/
+Disallow: /api/admin/
+Disallow: /api/superadmin/
+Disallow: /dashboard
+Disallow: /dashboard/
+Disallow: /maintenance
+
+# Search Engine Crawlers
+User-agent: Googlebot
+Allow: /
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /api/admin/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /api/admin/
+
+User-agent: Applebot
+Allow: /
+Disallow: /admin/
+Disallow: /dashboard/
+
+User-agent: YandexBot
+Allow: /
+Disallow: /admin/
+Disallow: /dashboard/
 
 Sitemap: https://bambiproxy.com/sitemap.xml
+Host: https://bambiproxy.com

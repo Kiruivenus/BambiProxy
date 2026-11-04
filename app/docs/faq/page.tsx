@@ -10,6 +10,13 @@ export const metadata = {
   title: "Frequently Asked Questions (FAQ) | Bambi Proxy",
   description:
     "Official Bambi Proxy FAQ covering SOCKS4/SOCKS5/HTTPS protocols, concurrent threads, SMTP ports, API access, SOCKS5 Login:Password authentication, proxy notes, and refund policies.",
+  alternates: { canonical: "https://bambiproxy.com/docs/faq" },
+  openGraph: {
+    title: "Frequently Asked Questions (FAQ) | Bambi Proxy",
+    description: "Official Bambi Proxy FAQ covering protocols, threads, M-Pesa payments, and settings.",
+    url: "https://bambiproxy.com/docs/faq",
+    type: "website",
+  },
 }
 
 const faqCategories = [

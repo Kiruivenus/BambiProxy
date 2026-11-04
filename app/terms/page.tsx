@@ -7,6 +7,7 @@ export const metadata = {
   title: "Terms & Conditions and Account Policy | Bambi Proxy",
   description:
     "Official Bambi Proxy Terms and Conditions, Prohibited Activities, Account Ownership Notice, Account Policy, and SOCKS5 Authentication Policy.",
+  alternates: { canonical: "https://bambiproxy.com/terms" },
 }
 
 export default async function TermsPage() {

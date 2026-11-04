@@ -5,8 +5,15 @@ import { Globe, Shield, Zap } from "lucide-react"
 import Link from "next/link"
 
 export const metadata = {
-  title: "About Us | Bambi Proxy",
-  description: "Learn more about Bambi Proxy, our mission, global network infrastructure, and engineering standards.",
+  title: "About Bambi Proxy | Enterprise Proxy Network & Global Infrastructure",
+  description: "Learn more about Bambi Proxy, our mission, high-speed global proxy network infrastructure, and automated M-Pesa provisioning standards.",
+  alternates: { canonical: "https://bambiproxy.com/about" },
+  openGraph: {
+    title: "About Bambi Proxy | Global Proxy Network",
+    description: "Learn more about Bambi Proxy, our global network, and engineering standards.",
+    url: "https://bambiproxy.com/about",
+    type: "website",
+  },
 }
 
 export default function AboutPage() {

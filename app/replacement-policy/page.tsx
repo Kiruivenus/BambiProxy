@@ -5,6 +5,7 @@ export const metadata = {
   title: "Proxy Replacement Policy | Bambi Proxy",
   description:
     "Replacement eligibility rules for Bambi Proxy, including the 3-hour Facebook Marketplace residential proxy replacement policy, 2-hour automatic offline refunds, and 5-hour bad proxy claims.",
+  alternates: { canonical: "https://bambiproxy.com/replacement-policy" },
 }
 
 export default function ReplacementPolicyPage() {

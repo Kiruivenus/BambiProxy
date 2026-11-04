@@ -8,10 +8,23 @@ import { PartnersMarquee } from "@/components/partners-marquee"
 import { Button } from "@/components/ui/button"
 
 export const metadata: Metadata = {
-  title: "Customer Reviews | Bambi Proxy",
+  title: "Customer Reviews & Ratings (4.9/5) | Bambi Proxy",
   description:
-    "Read real feedback from businesses, agencies, scraping teams, and resellers using Bambi Proxy residential and static ISP proxies.",
-  alternates: { canonical: "/reviews" },
+    "Read 1,480+ authentic customer reviews and ratings for Bambi Proxy. Verified feedback on residential, static ISP, and Facebook Marketplace proxy performance, speed, and automated M-Pesa delivery.",
+  keywords: [
+    "bambi proxy reviews",
+    "bambiproxy review",
+    "is bambi proxy legit",
+    "bambi proxy ratings",
+    "best proxy service reviews",
+  ],
+  alternates: { canonical: "https://bambiproxy.com/reviews" },
+  openGraph: {
+    title: "Customer Reviews & Ratings (4.9/5) | Bambi Proxy",
+    description: "Read 1,480+ verified customer reviews for Bambi Proxy.",
+    url: "https://bambiproxy.com/reviews",
+    type: "website",
+  },
 }
 
 export default function ReviewsPage() {

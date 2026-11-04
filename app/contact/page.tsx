@@ -5,8 +5,15 @@ import { Mail, MessageCircle, Send, Clock, ArrowRight } from "lucide-react"
 import Link from "next/link"
 
 export const metadata = {
-  title: "Contact Support | Bambi Proxy",
-  description: "Get in touch with the Bambi Proxy technical and customer support teams.",
+  title: "Contact Bambi Proxy | 24/7 Technical Support & Sales Desk",
+  description: "Get in touch with the official Bambi Proxy customer service and engineering teams via Telegram, WhatsApp, and email support.",
+  alternates: { canonical: "https://bambiproxy.com/contact" },
+  openGraph: {
+    title: "Contact Bambi Proxy | 24/7 Support",
+    description: "Connect with the Bambi Proxy technical support and sales team.",
+    url: "https://bambiproxy.com/contact",
+    type: "website",
+  },
 }
 
 export default function ContactPage() {

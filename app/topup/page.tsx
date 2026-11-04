@@ -6,8 +6,15 @@ import { ServicePaused } from "@/components/service-paused"
 import { getPlatformSettings } from "@/app/admin/platform-actions"
 
 export const metadata = {
-  title: "Proxy Wallet | Bambi Proxy",
-  description: "Manage your funds, view deposit records, and recharge balance",
+  title: "Deposit & Proxy Wallet Top Up | Bambi Proxy",
+  description: "Top up your Bambi Proxy wallet instantly using M-Pesa STK push or cryptocurrency (Litecoin). Automatic balance crediting.",
+  alternates: { canonical: "https://bambiproxy.com/topup" },
+  openGraph: {
+    title: "Wallet Top Up | Bambi Proxy",
+    description: "Recharge your proxy wallet instantly with M-Pesa or Crypto.",
+    url: "https://bambiproxy.com/topup",
+    type: "website",
+  },
 }
 
 export default async function TopUpPage() {

@@ -14,9 +14,28 @@ import Link from "next/link"
 export const dynamic = "force-dynamic"
 
 export const metadata = {
-  title: "Pricing Plans & Packages | Bambi Proxy",
+  title: "Proxy Pricing & Plans | Buy Residential & ISP Proxies with M-Pesa",
   description:
-    "Official Pricing Dashboard for Bambi Proxy. Premium Residential Proxies and Static ISP Proxies. Instant automated delivery via M-Pesa, Wallet Balance, and Litecoin.",
+    "Official pricing catalog for Bambi Proxy. Compare transparent rates for Facebook Marketplace, Premium Residential, and Static ISP proxies. Instant automated delivery via M-Pesa and Crypto.",
+  keywords: [
+    "proxy pricing",
+    "cheap proxies kenya",
+    "buy proxies mpesa",
+    "residential proxy pricing",
+    "static isp proxy cost",
+    "facebook marketplace proxy price",
+    "bambi proxy rates",
+  ],
+  alternates: {
+    canonical: "https://bambiproxy.com/pricing",
+  },
+  openGraph: {
+    title: "Proxy Pricing & Plans | Bambi Proxy",
+    description:
+      "Transparent pricing for Facebook Marketplace, Dedicated Residential, and Static ISP Proxies. Instant automated delivery via M-Pesa.",
+    url: "https://bambiproxy.com/pricing",
+    type: "website",
+  },
 }
 
 export default async function PricingPage() {
