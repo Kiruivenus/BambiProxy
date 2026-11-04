@@ -195,15 +195,20 @@ export async function GET(request: NextRequest) {
         })
       }
     } else {
-      // Fallback if no country availability has been set in admin yet
-      for (const [countryName, data] of stockMap.entries()) {
-        locationMap.set(countryName.toLowerCase(), {
-          country: countryName,
-          countryCode: data.countryCode || "",
-          stockCount: data.count,
-          inStock: data.count > 0,
-        })
+      // Check if admin has configured Available Countries anywhere in the system
+      const anyPricingConfigured = await db.collection("pricing").countDocuments({ isEnabled: { $ne: false } })
+      if (anyPricingConfigured === 0) {
+        // Fallback for fresh development/installation with zero configured available countries
+        for (const [countryName, data] of stockMap.entries()) {
+          locationMap.set(countryName.toLowerCase(), {
+            country: countryName,
+            countryCode: data.countryCode || "",
+            stockCount: data.count,
+            inStock: data.count > 0,
+          })
+        }
       }
+      // If admin has configured Available Countries for other categories, strictly return empty (no leak)
     }
 
     // Sort locations: in-stock items first (highest stock to lowest), then alphabetically

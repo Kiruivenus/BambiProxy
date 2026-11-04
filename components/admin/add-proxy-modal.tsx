@@ -99,18 +99,29 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
   const filteredPricing = pricing.filter((p) => {
     if (form.category === "static_isp") return p.category === "static_isp"
     if (form.category === "fb_marketplace") return p.category === "fb_marketplace"
-    return !p.category || p.category === "residential"
+    return p.category === "residential"
   })
-  const displayPricing = filteredPricing.length > 0 ? filteredPricing : pricing
+  const displayPricing = filteredPricing
 
   const handleCategoryChange = (cat: string) => {
     const defaultDuration: "daily" | "weekly" | "monthly" | "six_months" | "custom" =
       cat === "static_isp" ? "six_months" : "daily"
     const defaultDays = defaultDuration === "six_months" ? 180 : 1
 
+    const nextCategoryPricing = pricing.filter((p) => {
+      if (cat === "static_isp") return p.category === "static_isp"
+      if (cat === "fb_marketplace") return p.category === "fb_marketplace"
+      return p.category === "residential"
+    })
+    const isStillValid = nextCategoryPricing.some(
+      (p) => p.country.toLowerCase() === form.country.toLowerCase()
+    )
+
     setForm((prev) => ({
       ...prev,
       category: cat,
+      country: isStillValid ? prev.country : "",
+      countryCode: isStillValid ? prev.countryCode : "",
       planDuration: defaultDuration,
       validityDays: defaultDays,
       maxUsage: cat === "fb_marketplace" ? "5" : "1",
@@ -222,16 +233,32 @@ export function AddProxyModal({ pricing, onAdd, noPricingConfigured }: AddProxyM
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold">Country (from Available Countries)</Label>
-              <Select value={form.country} onValueChange={handleCountrySelect}>
+              <Select
+                value={form.country}
+                onValueChange={handleCountrySelect}
+                disabled={displayPricing.length === 0}
+              >
                 <SelectTrigger className="w-full h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm">
-                  <SelectValue placeholder="Select country" />
+                  <SelectValue
+                    placeholder={
+                      displayPricing.length === 0
+                        ? "No available countries configured for this category"
+                        : "Select country"
+                    }
+                  />
                 </SelectTrigger>
                 <SelectContent className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
-                  {displayPricing.map((p) => (
-                    <SelectItem key={p.id} value={p.country}>
-                      {p.country} ({p.countryCode})
-                    </SelectItem>
-                  ))}
+                  {displayPricing.length === 0 ? (
+                    <div className="p-3 text-xs text-muted-foreground text-center">
+                      No countries configured for this category. Add in Pricing &gt; Available Countries.
+                    </div>
+                  ) : (
+                    displayPricing.map((p) => (
+                      <SelectItem key={p.id || p.country} value={p.country}>
+                        {p.country} ({p.countryCode})
+                      </SelectItem>
+                    ))
+                  )}
                 </SelectContent>
               </Select>
             </div>

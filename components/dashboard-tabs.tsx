@@ -25,6 +25,18 @@ import {
 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import {
+  DEFAULT_RESIDENTIAL_IP_PACKAGES,
+  DEFAULT_STATIC_ISP_GB_PACKAGES,
+  DEFAULT_FB_MARKETPLACE_PACKAGES,
+  type ProxyPackage,
+} from "@/lib/proxy-packages-data"
+
+const ALL_DEFAULT_PACKAGES: ProxyPackage[] = [
+  ...DEFAULT_FB_MARKETPLACE_PACKAGES,
+  ...DEFAULT_RESIDENTIAL_IP_PACKAGES,
+  ...DEFAULT_STATIC_ISP_GB_PACKAGES,
+]
 
 interface PurchasedEmail {
   id: string
@@ -114,6 +126,7 @@ export function DashboardTabs() {
   const [expiredProxies, setExpiredProxies] = useState<DashboardProxyItem[]>([])
   const [purchasedEmails, setPurchasedEmails] = useState<PurchasedEmail[]>([])
   const [pricings, setPricings] = useState<LivePricingRecord[]>([])
+  const [packages, setPackages] = useState<ProxyPackage[]>(ALL_DEFAULT_PACKAGES)
   const [, setBalance] = useState<number>(0)
   const [maxReplacements, setMaxReplacements] = useState<number>(3)
   const [loading, setLoading] = useState(true)
@@ -158,20 +171,22 @@ export function DashboardTabs() {
   const fetchData = useCallback(async (isManualRefresh = false) => {
     if (isManualRefresh) setRefreshing(true)
     try {
-      const [activeRes, expiredRes, emailsRes, balanceRes, pricingRes] = await Promise.all([
+      const [activeRes, expiredRes, emailsRes, balanceRes, pricingRes, packagesRes] = await Promise.all([
         fetch("/api/user/proxies?type=active", { cache: "no-store" }),
         fetch("/api/user/proxies?type=expired", { cache: "no-store" }),
         fetch("/api/user/emails", { cache: "no-store" }),
         fetch("/api/user/balance", { cache: "no-store" }),
         fetch("/api/pricing", { cache: "no-store" }),
+        fetch("/api/proxy-packages", { cache: "no-store" }),
       ])
 
-      const [activeData, expiredData, emailsData, balanceData, pricingData] = await Promise.all([
+      const [activeData, expiredData, emailsData, balanceData, pricingData, packagesData] = await Promise.all([
         activeRes.json(),
         expiredRes.json(),
         emailsRes.json(),
         balanceRes.json(),
         pricingRes.ok ? pricingRes.json() : Promise.resolve({ pricing: [] }),
+        packagesRes.ok ? packagesRes.json() : Promise.resolve({ packages: [] }),
       ])
 
       const fetchedActive: DashboardProxyItem[] = activeData.proxies || []
@@ -179,6 +194,9 @@ export function DashboardTabs() {
       setExpiredProxies(expiredData.proxies || [])
       setPurchasedEmails(emailsData.emails || [])
       setPricings(pricingData.pricing || [])
+      if (packagesData.packages && Array.isArray(packagesData.packages) && packagesData.packages.length > 0) {
+        setPackages(packagesData.packages)
+      }
       if (activeData.maxReplacements !== undefined) {
         setMaxReplacements(activeData.maxReplacements)
       }
@@ -271,16 +289,34 @@ export function DashboardTabs() {
         ? resHistoryProxies
         : ispHistoryProxies
 
-  // Live dynamic category pricing from MongoDB (Admin controlled)
+  // Live dynamic cheapest price among the listed plans for each proxy category
   const getCategoryMinPrice = (cat: ProxyCategory): number | null => {
+    const activePackages = (packages.length > 0 ? packages : ALL_DEFAULT_PACKAGES).filter(
+      (p) => p.category === cat && p.isEnabled !== false
+    )
+
+    const validPlanPrices = activePackages
+      .map((p) => {
+        if (p.totalKes && p.totalKes > 0) return p.totalKes
+        if (p.totalUsd && p.totalUsd > 0) return Math.round(p.totalUsd * 130)
+        return null
+      })
+      .filter((n): n is number => n !== null && Number.isFinite(n) && n > 0)
+
+    if (validPlanPrices.length > 0) {
+      return Math.min(...validPlanPrices)
+    }
+
+    // Secondary fallback to MongoDB pricing if daily rate exists
     const matches = pricings.filter((p) => {
       if (cat === "static_isp") return p.category === "static_isp"
       if (cat === "fb_marketplace") return p.category === "fb_marketplace"
-      return !p.category || p.category === "residential"
+      return p.category === "residential"
     })
     const validPrices = matches.map((m) => Number(m.daily)).filter((n) => Number.isFinite(n) && n > 0)
-    if (validPrices.length === 0) return null
-    return Math.min(...validPrices)
+    if (validPrices.length > 0) return Math.min(...validPrices)
+
+    return null
   }
 
   const fbMinPrice = getCategoryMinPrice("fb_marketplace")
@@ -294,12 +330,12 @@ export function DashboardTabs() {
         ? resMinPrice
         : ispMinPrice
 
-  const formatCardFromPrice = (minPrice: number | null, unitSuffix = "/IP") => {
+  const formatCardFromPrice = (minPrice: number | null, unitSuffix = "") => {
     if (minPrice === null) return "Check Live Pricing"
     return `From KES ${minPrice.toLocaleString()}${unitSuffix}`
   }
 
-  const formatDetailStartsPrice = (minPrice: number | null, unitSuffix = "/IP") => {
+  const formatDetailStartsPrice = (minPrice: number | null, unitSuffix = "") => {
     if (minPrice === null) return "Check Live Pricing"
     return `KES ${minPrice.toLocaleString()}${unitSuffix}`
   }

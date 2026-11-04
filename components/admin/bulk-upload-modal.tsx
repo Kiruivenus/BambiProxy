@@ -90,6 +90,15 @@ export function BulkUploadModal({ pricing, onUpload, noPricingConfigured }: Bulk
     setValidityDays(initialDays)
     setDefaultExpiresAt(computeBulkExpiryForDuration(initialDur))
     setDefaultMaxUsage(cat === "fb_marketplace" ? "5" : "1")
+
+    const nextPricing = pricing.filter((p) => {
+      if (cat === "static_isp") return p.category === "static_isp"
+      if (cat === "fb_marketplace") return p.category === "fb_marketplace"
+      return p.category === "residential"
+    })
+    if (!nextPricing.some((p) => p.country.toLowerCase() === bulkCountry.toLowerCase())) {
+      setBulkCountry("")
+    }
   }
 
   const handleDurationChange = (dur: "daily" | "weekly" | "monthly" | "six_months" | "custom") => {
@@ -108,9 +117,9 @@ export function BulkUploadModal({ pricing, onUpload, noPricingConfigured }: Bulk
   const filteredPricing = pricing.filter((p) => {
     if (category === "static_isp") return p.category === "static_isp"
     if (category === "fb_marketplace") return p.category === "fb_marketplace"
-    return !p.category || p.category === "residential"
+    return p.category === "residential"
   })
-  const displayPricing = filteredPricing.length > 0 ? filteredPricing : pricing
+  const displayPricing = filteredPricing
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -181,16 +190,32 @@ export function BulkUploadModal({ pricing, onUpload, noPricingConfigured }: Bulk
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold">Country (from Available Countries)</Label>
-              <Select value={bulkCountry} onValueChange={setBulkCountry}>
+              <Select
+                value={bulkCountry}
+                onValueChange={setBulkCountry}
+                disabled={displayPricing.length === 0}
+              >
                 <SelectTrigger className="w-full h-10 rounded-xl bg-slate-50 dark:bg-black border-slate-200 dark:border-[#181D29] text-xs sm:text-sm">
-                  <SelectValue placeholder="Select country" />
+                  <SelectValue
+                    placeholder={
+                      displayPricing.length === 0
+                        ? "No available countries configured for this category"
+                        : "Select country"
+                    }
+                  />
                 </SelectTrigger>
                 <SelectContent className="bg-white dark:bg-black border border-slate-200 dark:border-[#181D29]">
-                  {displayPricing.map((p) => (
-                    <SelectItem key={p.id} value={p.country}>
-                      {p.country} ({p.countryCode})
-                    </SelectItem>
-                  ))}
+                  {displayPricing.length === 0 ? (
+                    <div className="p-3 text-xs text-muted-foreground text-center">
+                      No countries configured for this category. Add in Pricing &gt; Available Countries.
+                    </div>
+                  ) : (
+                    displayPricing.map((p) => (
+                      <SelectItem key={p.id || p.country} value={p.country}>
+                        {p.country} ({p.countryCode})
+                      </SelectItem>
+                    ))
+                  )}
                 </SelectContent>
               </Select>
             </div>

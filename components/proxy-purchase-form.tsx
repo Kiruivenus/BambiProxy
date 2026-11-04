@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -89,6 +89,11 @@ export function ProxyPurchaseForm({
   const router = useRouter()
   const { toast } = useToast()
   const [category, setCategory] = useState<ProxyCategory>(initialCategory)
+  const categoryRef = useRef<ProxyCategory>(initialCategory)
+  useEffect(() => {
+    categoryRef.current = category
+  }, [category])
+
   const [country, setCountry] = useState(initialCountry)
   const quantity = 1
   const [packages, setPackages] = useState<ProxyPackage[]>(initialPackages)
@@ -120,11 +125,12 @@ export function ProxyPurchaseForm({
 
     const syncRealtimeData = async () => {
       try {
+        const currentCat = categoryRef.current
         const [pkgRes, pricingRes, balanceRes, locRes] = await Promise.all([
           fetch("/api/proxy-packages", { cache: "no-store" }),
           fetch("/api/pricing", { cache: "no-store" }),
           fetch("/api/user/balance", { cache: "no-store" }),
-          fetch(`/api/proxies/locations?category=${category}${userId ? `&userId=${userId}` : ""}`, { cache: "no-store" }),
+          fetch(`/api/proxies/locations?category=${currentCat}${userId ? `&userId=${userId}` : ""}`, { cache: "no-store" }),
         ])
 
         if (pkgRes.ok) {
@@ -151,8 +157,14 @@ export function ProxyPurchaseForm({
 
         if (locRes.ok) {
           const locData = await locRes.json()
-          if (isMounted && locData.locations && Array.isArray(locData.locations)) {
+          if (isMounted && locData.category === categoryRef.current && locData.locations && Array.isArray(locData.locations)) {
             setLocations(locData.locations)
+            setCountry((prev) => {
+              if (prev && locData.locations.some((l: any) => l.country.toLowerCase() === prev.toLowerCase())) {
+                return prev
+              }
+              return ""
+            })
           }
         }
       } catch {
@@ -212,11 +224,11 @@ export function ProxyPurchaseForm({
       ? activeCategoryPackages.find((p) => p.isPopular) || activeCategoryPackages[0] || null
       : null)
 
-  // Filter pricing options strictly by the active category for fb_marketplace
+  // Filter pricing options strictly by the active category
   const filteredPricing = livePricing.filter((p) => {
     if (category === "static_isp") return p.category === "static_isp"
     if (category === "fb_marketplace") return p.category === "fb_marketplace"
-    return !p.category || p.category === "residential"
+    return p.category === "residential"
   })
 
   // Selected pricing item for fb_marketplace
@@ -265,9 +277,11 @@ export function ProxyPurchaseForm({
   // Helper to switch category and persist in localStorage + URL for refresh preservation
   const handleCategorySelect = (newCat: ProxyCategory) => {
     setCategory(newCat)
+    categoryRef.current = newCat
     setPurchaseStep("package")
     setSelectedPackageId("")
     setCountry("")
+    setLocations([])
     setAvailable(null)
     setStockCount(0)
     try {
@@ -346,13 +360,8 @@ export function ProxyPurchaseForm({
         }
       }
     } catch {
-      // Fallback: keep unselected unless already chosen
-      if (filteredPricing.length > 0) {
-        setCountry((prev) => {
-          if (prev && filteredPricing.some((p) => p.country.toLowerCase() === prev.toLowerCase())) return prev
-          return ""
-        })
-      }
+      // Fallback: keep unselected
+      setCountry("")
     } finally {
       setLocationsLoading(false)
     }
@@ -705,15 +714,7 @@ export function ProxyPurchaseForm({
 
   // Helper 2: Country / Location Selector
   const renderCountrySelector = (stepNumber = "2") => {
-    const displayLocations =
-      locations.length > 0
-        ? locations
-        : filteredPricing.map((p) => ({
-            country: p.country,
-            countryCode: p.countryCode,
-            stockCount: p.country === country && stockCount > 0 ? stockCount : 0,
-            inStock: p.country === country ? Boolean(available) : false,
-          }))
+    const displayLocations = locations
 
     return (
       <div className="rounded-2xl border border-slate-200 dark:border-[#22252C] bg-white dark:bg-black p-4 sm:p-5 space-y-3.5">
@@ -744,7 +745,12 @@ export function ProxyPurchaseForm({
           )}
         </div>
 
-        {displayLocations.length === 0 && !locationsLoading ? (
+        {locationsLoading ? (
+          <div className="flex items-center gap-2 p-3.5 text-xs text-muted-foreground bg-slate-50 dark:bg-zinc-900 rounded-xl">
+            <RefreshCw className="h-3.5 w-3.5 animate-spin text-blue-500" />
+            <span>Loading active locations for this category...</span>
+          </div>
+        ) : displayLocations.length === 0 ? (
           <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-2.5">
             <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 font-bold text-xs sm:text-sm">
               <AlertCircle className="h-4 w-4 shrink-0" />
