@@ -4,7 +4,7 @@ import { getDb } from "@/lib/mongodb"
 import { requireAuth } from "@/lib/auth"
 import type { Proxy, ProxyCategory, ProxyPurchase } from "@/lib/types"
 import { getPlatformSettings } from "@/app/admin/platform-actions"
-import { findAvailableProxies } from "@/lib/fulfillment"
+import { findAvailableProxies, lockAndAllocateProxy } from "@/lib/fulfillment"
 import { sendTelegramAlert } from "@/lib/telegram"
 
 export async function POST(request: NextRequest) {
@@ -134,46 +134,12 @@ export async function POST(request: NextRequest) {
 
     // Atomic allocation loop
     let allocatedCandidate: Proxy | null = null
-    const isMultiUser = category === "fb_marketplace"
 
     for (const cand of candidates) {
-      if (isMultiUser) {
-        const lockRes = await db.collection("proxies").updateOne(
-          {
-            _id: cand._id,
-            isActive: true,
-            status: { $nin: ["expired", "dead", "disabled", "sold"] },
-            $expr: {
-              $lt: [{ $ifNull: ["$currentUsage", 0] }, { $ifNull: ["$maxUsage", 5] }],
-            },
-          },
-          { $inc: { currentUsage: 1 } }
-        )
-        if (lockRes.modifiedCount > 0) {
-          allocatedCandidate = cand
-          break
-        }
-      } else {
-        const lockRes = await db.collection("proxies").updateOne(
-          {
-            _id: cand._id,
-            isActive: true,
-            status: { $nin: ["sold", "expired", "dead", "disabled"] },
-            $or: [
-              { currentUsage: 0 },
-              { currentUsage: { $exists: false } },
-              { currentUsage: null },
-            ],
-          },
-          {
-            $set: { status: "sold", isActive: false },
-            $inc: { currentUsage: 1 },
-          }
-        )
-        if (lockRes.modifiedCount > 0) {
-          allocatedCandidate = cand
-          break
-        }
+      const locked = await lockAndAllocateProxy(db, cand, category)
+      if (locked) {
+        allocatedCandidate = locked
+        break
       }
     }
 
@@ -187,10 +153,22 @@ export async function POST(request: NextRequest) {
     // Decrement currentUsage on old proxy if it belonged to multi-user pool
     if (purchase.proxyId) {
       try {
-        await db.collection("proxies").updateOne(
-          { _id: purchase.proxyId, currentUsage: { $gt: 0 } },
-          { $inc: { currentUsage: -1 } }
-        )
+        const oldProxy = await db.collection<Proxy>("proxies").findOne({ _id: purchase.proxyId })
+        if (oldProxy && oldProxy.currentUsage && oldProxy.currentUsage > 0) {
+          const newUsage = Math.max(0, oldProxy.currentUsage - 1)
+          const effectiveMax = oldProxy.maxUsage || (category === "fb_marketplace" ? 5 : 1)
+          const isNowAvailable = newUsage < effectiveMax && new Date(oldProxy.expiresAt) > now
+
+          await db.collection("proxies").updateOne(
+            { _id: purchase.proxyId },
+            {
+              $set: {
+                currentUsage: newUsage,
+                ...(isNowAvailable ? { isActive: true, status: "available" } : {}),
+              },
+            }
+          )
+        }
       } catch (err) {
         console.warn("Failed to decrement usage on retired proxy:", err)
       }
