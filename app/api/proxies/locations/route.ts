@@ -37,27 +37,24 @@ export async function GET(request: NextRequest) {
     const isMultiUser = safeCategory === "fb_marketplace"
     const now = new Date()
 
-    // Compute required expiry based on package validity:
-    // For <= 1 day: at least 12h remaining
-    // For > 1 day: at least (days - 0.5) * 24h remaining
-    const requiredMs =
-      validityDaysParam > 1
-        ? (validityDaysParam - 0.5) * 24 * 60 * 60 * 1000
-        : validityDaysParam === 1
-        ? 12 * 60 * 60 * 1000
-        : 0
-    const minExpiry = new Date(now.getTime() + requiredMs)
+    // Active proxies must be alive and unexpired in the DB (> now + 2 minutes safety buffer)
+    const expiryThreshold = new Date(now.getTime() + 2 * 60 * 1000)
 
-    // User exclusion filter for dedicated proxies and anti-duplicate delivery
-    let userPurchasedProxyIds: ObjectId[] = []
+    // User exclusion filter: track endpoints the user actively holds right now
+    const activePurchasedEndpoints = new Set<string>()
     if (userObjId) {
       try {
         const userPurchases = await db
           .collection<any>("purchases")
           .find({ userId: userObjId })
-          .project({ proxyId: 1 })
           .toArray()
-        userPurchasedProxyIds = userPurchases.map((p) => p.proxyId).filter(Boolean)
+        const nowTime = now.getTime()
+        for (const p of userPurchases) {
+          const pExp = p.expiresAt instanceof Date ? p.expiresAt.getTime() : new Date(p.expiresAt).getTime()
+          if (pExp > nowTime && p.proxy?.ip && p.proxy?.port) {
+            activePurchasedEndpoints.add(`${p.proxy.ip.trim()}:${p.proxy.port}`)
+          }
+        }
       } catch {}
     }
 
@@ -146,26 +143,35 @@ export async function GET(request: NextRequest) {
           usageFilter,
           { isActive: true },
           { status: { $nin: ["expired", "dead", "disabled", "sold"] } },
-          { expiresAt: { $gt: minExpiry } },
+          { expiresAt: { $gt: expiryThreshold } },
           ...(planDurationClause ? [planDurationClause] : []),
-          ...(userPurchasedProxyIds.length > 0 ? [{ _id: { $nin: userPurchasedProxyIds } }] : []),
         ],
       } as any)
-      .project({ country: 1, countryCode: 1 })
+      .project({ ip: 1, port: 1, country: 1, countryCode: 1 })
       .toArray()
 
-    // Count stock per country in memory
+    // Count stock per country in memory (case-insensitive keys)
     const stockMap = new Map<string, { count: number; countryCode?: string }>()
     for (const p of activeProxies) {
       if (!p.country) continue
       const cleanCountry = p.country.trim()
       if (!cleanCountry) continue
-      const existing = stockMap.get(cleanCountry) || { count: 0, countryCode: p.countryCode }
+      
+      // If userObjId provided, verify user doesn't already hold this endpoint actively
+      if (p.ip && p.port) {
+        const epKey = `${p.ip.trim()}:${p.port}`
+        if (activePurchasedEndpoints.has(epKey)) {
+          continue
+        }
+      }
+
+      const key = cleanCountry.toLowerCase()
+      const existing = stockMap.get(key) || { count: 0, countryCode: p.countryCode }
       existing.count += 1
       if (!existing.countryCode && p.countryCode) {
         existing.countryCode = p.countryCode
       }
-      stockMap.set(cleanCountry, existing)
+      stockMap.set(key, existing)
     }
 
     // 2. Fetch configured available countries for this category
@@ -186,7 +192,7 @@ export async function GET(request: NextRequest) {
         if (!p.country) continue
         const clean = p.country.trim()
         const key = clean.toLowerCase()
-        const stockData = stockMap.get(clean) || { count: 0 }
+        const stockData = stockMap.get(key) || { count: 0 }
         locationMap.set(key, {
           country: clean,
           countryCode: p.countryCode || "",

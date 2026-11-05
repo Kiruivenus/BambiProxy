@@ -33,6 +33,20 @@ export function buildCategoryFilter(category: ProxyCategory = "residential"): an
   }
 }
 
+export function buildCountryFilter(country: string): any {
+  const clean = (country || "").trim()
+  if (!clean) return {}
+  const escaped = clean.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  return {
+    $or: [
+      { country: clean },
+      { country: { $regex: new RegExp(`^${escaped}$`, "i") } },
+      { countryCode: clean.toUpperCase() },
+      { countryCode: { $regex: new RegExp(`^${escaped}$`, "i") } },
+    ],
+  }
+}
+
 export async function findAvailableProxies(
   db: Db,
   country: string,
@@ -43,18 +57,17 @@ export async function findAvailableProxies(
   minValidityDays: number = 0
 ): Promise<Proxy[]> {
   const cleanCountry = (country || "").trim()
-  const countryQuery = cleanCountry
-    ? {
-      $or: [
-        { country: cleanCountry },
-        { country: { $regex: new RegExp(`^${cleanCountry.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") } },
-      ],
-    }
-    : {}
+  const now = new Date()
 
-  // 1. Fetch user's previous purchases to ensure anti-duplicate enforcement
-  let purchasedProxyIds: ObjectId[] = []
-  const purchasedEndpointKeys = new Set<string>()
+  // Active proxies must be alive and unexpired in the DB (> now + 2 minutes safety buffer)
+  const expiryThreshold = new Date(now.getTime() + 2 * 60 * 1000)
+
+  // 1. Fetch user's previous purchases:
+  // - activePurchasedEndpoints: endpoints user CURRENTLY has unexpired. User CANNOT buy the same proxy while active!
+  // - historicalPurchasedEndpoints: endpoints user previously bought (expired). Prefer fresh ones first.
+  let activePurchasedProxyIds: ObjectId[] = []
+  const activePurchasedEndpoints = new Set<string>()
+  const historicalPurchasedEndpoints = new Set<string>()
 
   if (userId && excludeUsed) {
     const userPurchases = await db
@@ -62,72 +75,26 @@ export async function findAvailableProxies(
       .find({ userId })
       .toArray()
 
-    purchasedProxyIds = userPurchases.map((p) => p.proxyId).filter(Boolean) as ObjectId[]
+    const nowTime = now.getTime()
     for (const p of userPurchases) {
+      const pExp = p.expiresAt instanceof Date ? p.expiresAt.getTime() : new Date(p.expiresAt).getTime()
+      if (pExp > nowTime) {
+        if (p.proxyId) activePurchasedProxyIds.push(p.proxyId)
+        if (p.proxy?.ip && p.proxy?.port) {
+          activePurchasedEndpoints.add(`${p.proxy.ip.trim()}:${p.proxy.port}`)
+        }
+      }
       if (p.proxy?.ip && p.proxy?.port) {
-        purchasedEndpointKeys.add(`${p.proxy.ip.trim()}:${p.proxy.port}`)
+        historicalPurchasedEndpoints.add(`${p.proxy.ip.trim()}:${p.proxy.port}`)
       }
     }
   }
 
   const categoryFilter = buildCategoryFilter(category)
-  const now = new Date()
-
-  // Calculate required expiration threshold based on package validity:
-  // For <= 1 day (e.g. 24 hours access): require at least 12 hours remaining so an active daily proxy can be bought
-  // For > 1 day (e.g. 7 days): require at least 6.5 days remaining
-  // For 30 days: require at least 29 days remaining
-  // If minValidityDays is 0: default buffer of 6 hours
-  const requiredMs =
-    minValidityDays > 1
-      ? (minValidityDays - 0.5) * 24 * 60 * 60 * 1000
-      : minValidityDays === 1
-      ? 12 * 60 * 60 * 1000
-      : 6 * 60 * 60 * 1000
-
-  const minExpiry = new Date(now.getTime() + requiredMs)
-
-  // Exclusion filter: proxy ID must not be previously purchased by this user
-  const exclusionFilter: any = purchasedProxyIds.length > 0
-    ? { _id: { $nin: purchasedProxyIds } }
-    : {}
-
-  // Helper to filter out any candidate proxy matching a previously purchased endpoint (ip:port)
-  // and ensuring uniqueness within the returned batch
-  const filterUnusedCandidates = (candidates: Proxy[], alreadySelected: Proxy[]): Proxy[] => {
-    const selectedKeys = new Set(alreadySelected.map((p) => `${p.ip.trim()}:${p.port}`))
-    const result: Proxy[] = []
-
-    for (const cand of candidates) {
-      if (!cand.ip || !cand.port) continue
-      const key = `${cand.ip.trim()}:${cand.port}`
-
-      // Check if user already purchased this exact proxy endpoint before
-      if (excludeUsed && purchasedEndpointKeys.has(key)) {
-        continue
-      }
-      // Check if already selected in the current batch
-      if (selectedKeys.has(key)) {
-        continue
-      }
-
-      selectedKeys.add(key)
-      result.push(cand)
-      if (alreadySelected.length + result.length >= quantity) {
-        break
-      }
-    }
-
-    return result
-  }
-
   const isMultiUser = category === "fb_marketplace"
 
-  // For residential & static_isp:
-  // Strictly individual/private (1 user only).
-  // Must have currentUsage === 0, null, or undefined, and status !== "sold".
-  // For fb_marketplace:
-  // Multi-user shared pool up to maxUsage set by admin.
+  // For multi-user shared pool (FB Marketplace): currentUsage < maxUsage (default maxUsage is 5)
+  // For dedicated (Residential, Static ISP): currentUsage === 0 or null
   const usageQuery: any = isMultiUser
     ? {
         $expr: {
@@ -145,130 +112,226 @@ export async function findAvailableProxies(
         ],
       }
 
-  const buildBaseAndClauses = (expiryThreshold: Date): any[] => {
-    const clauses: any[] = [
-      { isActive: true },
-      { status: { $nin: ["expired", "dead", "disabled", "sold"] } },
-      { expiresAt: { $gt: expiryThreshold } },
-      categoryFilter,
-      usageQuery,
-    ]
-
-    // Strict plan duration isolation:
-    // Daily users get daily proxies only; weekly users get weekly proxies only; monthly users get monthly only.
-    if (minValidityDays === 1) {
-      clauses.push({
-        $and: [
-          { planDuration: { $nin: ["weekly", "monthly", "six_months"] } },
-          {
-            $or: [
-              { planDuration: "daily" },
-              { validityDays: 1 },
-              { planDuration: { $exists: false } },
-              { planDuration: null },
-            ],
-          },
-        ],
-      })
-    } else if (minValidityDays === 7) {
-      clauses.push({
-        $and: [
-          { planDuration: { $nin: ["daily", "monthly", "six_months"] } },
-          {
-            $or: [
-              { planDuration: "weekly" },
-              { validityDays: 7 },
-              { planDuration: { $exists: false } },
-              { planDuration: null },
-            ],
-          },
-        ],
-      })
-    } else if (minValidityDays === 30) {
-      clauses.push({
-        $and: [
-          { planDuration: { $nin: ["daily", "weekly", "six_months"] } },
-          {
-            $or: [
-              { planDuration: "monthly" },
-              { validityDays: 30 },
-              { planDuration: { $exists: false } },
-              { planDuration: null },
-            ],
-          },
-        ],
-      })
-    } else if (minValidityDays >= 180) {
-      clauses.push({
-        $and: [
-          { planDuration: { $nin: ["daily", "weekly"] } },
-          {
-            $or: [
-              { planDuration: "six_months" },
-              { validityDays: { $gte: 180 } },
-              { planDuration: { $exists: false } },
-              { planDuration: null },
-            ],
-          },
-        ],
-      })
+  // Plan duration clause
+  let planDurationClause: any = null
+  if (minValidityDays === 1) {
+    planDurationClause = {
+      $and: [
+        { planDuration: { $nin: ["weekly", "monthly", "six_months"] } },
+        {
+          $or: [
+            { planDuration: "daily" },
+            { validityDays: 1 },
+            { planDuration: { $exists: false } },
+            { planDuration: null },
+          ],
+        },
+      ],
     }
+  } else if (minValidityDays === 7) {
+    planDurationClause = {
+      $and: [
+        { planDuration: { $nin: ["daily", "monthly", "six_months"] } },
+        {
+          $or: [
+            { planDuration: "weekly" },
+            { validityDays: 7 },
+            { planDuration: { $exists: false } },
+            { planDuration: null },
+          ],
+        },
+      ],
+    }
+  } else if (minValidityDays === 30) {
+    planDurationClause = {
+      $and: [
+        { planDuration: { $nin: ["daily", "weekly", "six_months"] } },
+        {
+          $or: [
+            { planDuration: "monthly" },
+            { validityDays: 30 },
+            { planDuration: { $exists: false } },
+            { planDuration: null },
+          ],
+        },
+      ],
+    }
+  } else if (minValidityDays >= 180) {
+    planDurationClause = {
+      $and: [
+        { planDuration: { $nin: ["daily", "weekly"] } },
+        {
+          $or: [
+            { planDuration: "six_months" },
+            { validityDays: { $gte: 180 } },
+            { planDuration: { $exists: false } },
+            { planDuration: null },
+          ],
+        },
+      ],
+    }
+  }
 
-    if (cleanCountry) {
-      clauses.push({
+  const andClauses: any[] = [
+    { isActive: true },
+    { status: { $nin: ["expired", "dead", "disabled", "sold"] } },
+    { expiresAt: { $gt: expiryThreshold } },
+    categoryFilter,
+    usageQuery,
+  ]
+
+  if (planDurationClause) {
+    andClauses.push(planDurationClause)
+  }
+
+  if (cleanCountry) {
+    andClauses.push(buildCountryFilter(cleanCountry))
+  }
+
+  // Query database for all candidate proxies
+  const rawCandidates = await db
+    .collection<Proxy>("proxies")
+    .find({ $and: andClauses } as any)
+    .toArray()
+
+  // Strict exact country post-filter: ensure 100% exact country match
+  const candidates = rawCandidates.filter((p) => {
+    if (!cleanCountry) return true
+    if (!p.country) return false
+    const pCountry = p.country.trim().toLowerCase()
+    const pCode = (p.countryCode || "").trim().toLowerCase()
+    const target = cleanCountry.toLowerCase()
+    return pCountry === target || pCode === target
+  })
+
+  // Prioritize candidate proxies so that a proxy is purchased until its maximum usage is reached
+  // before moving to the next proxy:
+  // 1. Proxies currently being filled (currentUsage > 0 and currentUsage < maxUsage) come first,
+  //    sorted by highest usage (or earliest createdAt) so it reaches maxUsage first!
+  // 2. Fresh proxies (currentUsage === 0) come next, sorted by earliest createdAt.
+  candidates.sort((a, b) => {
+    const aUsage = a.currentUsage || 0
+    const bUsage = b.currentUsage || 0
+
+    if (aUsage > 0 && bUsage > 0) {
+      if (bUsage !== aUsage) return bUsage - aUsage
+      return new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime()
+    }
+    if (aUsage > 0 && bUsage === 0) return -1
+    if (bUsage > 0 && aUsage === 0) return 1
+
+    return new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime()
+  })
+
+  const selected: Proxy[] = []
+  const selectedKeys = new Set<string>()
+
+  // Pass 1: Select proxies this user has NEVER purchased before (and does not actively hold)
+  for (const cand of candidates) {
+    if (!cand.ip || !cand.port) continue
+    const key = `${cand.ip.trim()}:${cand.port}`
+    if (selectedKeys.has(key)) continue
+    // Never select if user already actively owns this proxy right now
+    if (activePurchasedEndpoints.has(key)) continue
+    // Prefer proxies user hasn't historically purchased
+    if (excludeUsed && historicalPurchasedEndpoints.has(key)) continue
+
+    selectedKeys.add(key)
+    selected.push(cand)
+    if (selected.length >= quantity) break
+  }
+
+  // Pass 2: If quantity is still needed, allow proxies that the user historically purchased
+  // whose previous purchase has now expired (allowed because old subscription ended),
+  // but NEVER select a proxy the user actively holds right now.
+  if (selected.length < quantity) {
+    for (const cand of candidates) {
+      if (!cand.ip || !cand.port) continue
+      const key = `${cand.ip.trim()}:${cand.port}`
+      if (selectedKeys.has(key)) continue
+      if (activePurchasedEndpoints.has(key)) continue
+
+      selectedKeys.add(key)
+      selected.push(cand)
+      if (selected.length >= quantity) break
+    }
+  }
+
+  return selected.slice(0, quantity)
+}
+
+/**
+ * Atomically locks and allocates a proxy for a buyer.
+ * For FB Marketplace (shared pool): increments currentUsage. Once currentUsage >= maxUsage,
+ * automatically turns off isActive (false) and sets status to "sold" so it is unavailable for new buyers.
+ * For Residential & Static ISP: 1 user only! Immediately turns off isActive (false) and marks status "sold".
+ */
+export async function lockAndAllocateProxy(
+  db: Db,
+  candidate: Proxy,
+  category: ProxyCategory
+): Promise<Proxy | null> {
+  const isMultiUser = (candidate.category || category) === "fb_marketplace"
+
+  if (isMultiUser) {
+    const effectiveMax = candidate.maxUsage || 5
+    const locked = await db.collection<Proxy>("proxies").findOneAndUpdate(
+      {
+        _id: candidate._id,
+        isActive: true,
+        status: { $nin: ["expired", "dead", "disabled", "sold"] },
+        expiresAt: { $gt: new Date() },
+        $expr: {
+          $lt: [
+            { $ifNull: ["$currentUsage", 0] },
+            effectiveMax,
+          ],
+        },
+      } as any,
+      { $inc: { currentUsage: 1 } },
+      { returnDocument: "after" }
+    )
+
+    if (locked) {
+      const updatedUsage = locked.currentUsage || 0
+      if (updatedUsage >= effectiveMax) {
+        // Fully purchased! Turn off active status and mark sold
+        await db.collection<Proxy>("proxies").updateOne(
+          { _id: locked._id },
+          { $set: { isActive: false, status: "sold" } }
+        )
+        locked.isActive = false
+        locked.status = "sold"
+      }
+    }
+    return locked
+  } else {
+    // 100% PRIVATE & DEDICATED for Residential and Static ISP:
+    // Strictly 1 user only! Turn off active status immediately and mark sold
+    const locked = await db.collection<Proxy>("proxies").findOneAndUpdate(
+      {
+        _id: candidate._id,
+        isActive: true,
+        status: { $nin: ["expired", "dead", "disabled", "sold"] },
+        expiresAt: { $gt: new Date() },
         $or: [
-          { country: cleanCountry },
-          { country: { $regex: new RegExp(`^${cleanCountry.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") } },
+          { currentUsage: 0 },
+          { currentUsage: { $exists: false } },
+          { currentUsage: null },
         ],
-      })
-    }
-
-    return clauses
+      } as any,
+      {
+        $set: {
+          isActive: false,
+          status: "sold",
+          currentUsage: 1,
+          maxUsage: 1,
+        },
+      },
+      { returnDocument: "after" }
+    )
+    return locked
   }
-
-  // Primary search: proxies meeting the full validity threshold
-  const primaryPool = await db
-    .collection<Proxy>("proxies")
-    .find({
-      $and: [
-        ...buildBaseAndClauses(minExpiry),
-        ...(exclusionFilter._id ? [exclusionFilter] : []),
-      ],
-    } as any)
-    .sort({ expiresAt: -1 })
-    .limit(quantity * 4 + 20)
-    .toArray()
-
-  const selectedPrimary = filterUnusedCandidates(primaryPool, [])
-
-  if (selectedPrimary.length >= quantity) {
-    return selectedPrimary.slice(0, quantity)
-  }
-
-  // If specific validity period was requested (>0), DO NOT fall back to proxies that expire too soon!
-  // It must only fulfill if duration requirement is genuinely met.
-  if (minValidityDays > 0) {
-    return selectedPrimary
-  }
-
-  // Fallback only if no specific duration was requested (minValidityDays === 0): search unexpired valid proxies (> now)
-  const pickedIds = [...purchasedProxyIds, ...selectedPrimary.map((p) => p._id)]
-  const fallbackCandidatePool = await db
-    .collection<Proxy>("proxies")
-    .find({
-      $and: [
-        ...buildBaseAndClauses(now),
-        ...(pickedIds.length > 0 ? [{ _id: { $nin: pickedIds } }] : []),
-      ],
-    } as any)
-    .sort({ expiresAt: -1 })
-    .limit(quantity * 4 + 20)
-    .toArray()
-
-  const selectedExtra = filterUnusedCandidates(fallbackCandidatePool, selectedPrimary)
-  const finalProxies = [...selectedPrimary, ...selectedExtra]
-
-  return finalProxies.slice(0, quantity)
 }
 
 /**
@@ -332,61 +395,7 @@ export async function fulfillPaidProxyOrder(
   }
 
   for (const candidate of candidates) {
-    const isCandidateMultiUser = (candidate.category || category) === "fb_marketplace"
-    let lockedProxy: Proxy | null = null
-
-    if (isCandidateMultiUser) {
-      // Shared pool for Facebook Marketplace up to admin configured maxUsage
-      lockedProxy = await db.collection<Proxy>("proxies").findOneAndUpdate(
-        {
-          _id: candidate._id,
-          isActive: true,
-          status: { $nin: ["expired", "dead", "disabled", "sold"] },
-          expiresAt: { $gt: new Date() },
-          $expr: {
-            $lt: [
-              { $ifNull: ["$currentUsage", 0] },
-              { $ifNull: ["$maxUsage", 5] },
-            ],
-          },
-        } as any,
-        { $inc: { currentUsage: 1 } },
-        { returnDocument: "after" }
-      )
-
-      if (lockedProxy && (lockedProxy.currentUsage || 0) >= (lockedProxy.maxUsage || 1)) {
-        await db.collection<Proxy>("proxies").updateOne(
-          { _id: lockedProxy._id },
-          { $set: { isActive: false, status: "sold" } }
-        )
-      }
-    } else {
-      // 100% PRIVATE & DEDICATED for Residential and Static ISP:
-      // Strictly individual / 1 user only. When purchased, immediately turn off active status
-      // and permanently mark status as "sold" so it can never be sold again to any other user.
-      lockedProxy = await db.collection<Proxy>("proxies").findOneAndUpdate(
-        {
-          _id: candidate._id,
-          isActive: true,
-          status: { $nin: ["expired", "dead", "disabled", "sold"] },
-          expiresAt: { $gt: new Date() },
-          $or: [
-            { currentUsage: 0 },
-            { currentUsage: { $exists: false } },
-            { currentUsage: null },
-          ],
-        } as any,
-        {
-          $set: {
-            isActive: false,
-            status: "sold",
-            currentUsage: 1,
-            maxUsage: 1,
-          },
-        },
-        { returnDocument: "after" }
-      )
-    }
+    const lockedProxy = await lockAndAllocateProxy(db, candidate, category)
 
     if (lockedProxy) {
       const uniqueCode = await generateUnique4DigitCode(db)
