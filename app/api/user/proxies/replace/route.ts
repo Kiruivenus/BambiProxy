@@ -150,27 +150,47 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Decrement currentUsage on old proxy if it belonged to multi-user pool
+    // Handle retired proxy: Once a proxy becomes full or is marked sold/inactive/dead,
+    // it must NEVER be reactivated or made available for other users to buy upon replacement or refund.
     if (purchase.proxyId) {
       try {
         const oldProxy = await db.collection<Proxy>("proxies").findOne({ _id: purchase.proxyId })
-        if (oldProxy && oldProxy.currentUsage && oldProxy.currentUsage > 0) {
-          const newUsage = Math.max(0, oldProxy.currentUsage - 1)
+        if (oldProxy) {
           const effectiveMax = oldProxy.maxUsage || (category === "fb_marketplace" ? 5 : 1)
-          const isNowAvailable = newUsage < effectiveMax && new Date(oldProxy.expiresAt) > now
+          const wasFullOrSold =
+            oldProxy.status === "sold" ||
+            oldProxy.status === "dead" ||
+            !oldProxy.isActive ||
+            (oldProxy.currentUsage || 0) >= effectiveMax
 
-          await db.collection("proxies").updateOne(
-            { _id: purchase.proxyId },
-            {
-              $set: {
-                currentUsage: newUsage,
-                ...(isNowAvailable ? { isActive: true, status: "available" } : {}),
-              },
-            }
-          )
+          if (wasFullOrSold) {
+            // Once a proxy becomes full or is marked sold/inactive, it stays sold and inactive forever.
+            // Under NO circumstance reactivate it or reopen it for other customers.
+            await db.collection("proxies").updateOne(
+              { _id: purchase.proxyId },
+              {
+                $set: {
+                  isActive: false,
+                  status: oldProxy.status === "dead" ? "dead" : "sold",
+                },
+              }
+            )
+          } else if (oldProxy.currentUsage && oldProxy.currentUsage > 0) {
+            // If the proxy was still below full capacity and still actively taking users,
+            // decrement usage without mutating active/sold flags.
+            const newUsage = Math.max(0, oldProxy.currentUsage - 1)
+            await db.collection("proxies").updateOne(
+              { _id: purchase.proxyId },
+              {
+                $set: {
+                  currentUsage: newUsage,
+                },
+              }
+            )
+          }
         }
       } catch (err) {
-        console.warn("Failed to decrement usage on retired proxy:", err)
+        console.warn("Failed to handle retired proxy on replacement:", err)
       }
     }
 

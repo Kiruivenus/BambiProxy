@@ -106,8 +106,26 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // NOTE: Proxy status in the "proxies" collection is NOT mutated here.
-    // As per policy, proxy status can only be modified by an administrator.
+    // When a proxy is refunded, ensure the underlying proxy is NOT reactivated.
+    // It must stay strictly inactive and dead/sold so no other user can buy it.
+    if (purchase.proxyId) {
+      try {
+        const linkedP = await db.collection("proxies").findOne({ _id: purchase.proxyId })
+        if (linkedP) {
+          await db.collection("proxies").updateOne(
+            { _id: purchase.proxyId },
+            {
+              $set: {
+                isActive: false,
+                status: linkedP.status === "dead" ? "dead" : "sold",
+              },
+            }
+          )
+        }
+      } catch (err) {
+        console.warn("Failed to deactivate refunded proxy:", err)
+      }
+    }
 
     const freshUser = await db.collection<User>("users").findOne({ _id: user._id })
     const balanceBefore = freshUser?.balance || 0
