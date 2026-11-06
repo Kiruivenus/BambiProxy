@@ -112,8 +112,15 @@ export function PaymentManagement() {
   }
 
   const filteredPurchases = purchases.filter((p) => {
+    if (!p) return false
     if (!searchUniqueCode) return true
-    return p.uniqueCode.toLowerCase().includes(searchUniqueCode.toLowerCase())
+    const q = searchUniqueCode.toLowerCase().trim()
+    return (
+      Boolean(p.uniqueCode && p.uniqueCode.toLowerCase().includes(q)) ||
+      Boolean(p.userEmail && p.userEmail.toLowerCase().includes(q)) ||
+      Boolean(p.phoneNumber && String(p.phoneNumber).includes(q)) ||
+      Boolean(p.proxyString && p.proxyString.toLowerCase().includes(q))
+    )
   })
 
   const fetchPaymentsData = async (silent = true) => {
@@ -183,14 +190,14 @@ export function PaymentManagement() {
   const exportCSV = () => {
     const headers = ["Reference", "User ID", "Type", "Amount", "Phone", "Receipt Number", "Status", "Date"]
     const rows = filteredTransactions.map((tx) => [
-      tx.reference,
-      tx.userId,
-      tx.type,
-      tx.amount,
-      tx.phone,
-      tx.receiptNumber,
-      tx.status,
-      new Date(tx.createdAt).toLocaleString(),
+      tx.reference || "",
+      tx.userId || "",
+      tx.type || "",
+      tx.amount ?? 0,
+      tx.phone || "",
+      tx.receiptNumber || "",
+      tx.status || "",
+      tx.createdAt ? new Date(tx.createdAt).toLocaleString() : "",
     ])
 
     const csvContent = "data:text/csv;charset=utf-8," 
@@ -207,19 +214,26 @@ export function PaymentManagement() {
 
   // Filter transactions
   const filteredTransactions = transactions.filter((tx) => {
-    const matchesSearch = 
-      tx.reference.toLowerCase().includes(search.toLowerCase()) ||
-      tx.userId.toLowerCase().includes(search.toLowerCase()) ||
-      (tx.receiptNumber && tx.receiptNumber.toLowerCase().includes(search.toLowerCase())) ||
-      tx.phone.includes(search)
+    if (!tx) return false
+    const q = (search || "").toLowerCase().trim()
+    const matchesSearch =
+      !q ||
+      Boolean(tx.reference && tx.reference.toLowerCase().includes(q)) ||
+      Boolean(tx.userId && String(tx.userId).toLowerCase().includes(q)) ||
+      Boolean(tx.receiptNumber && tx.receiptNumber.toLowerCase().includes(q)) ||
+      Boolean(tx.phone && String(tx.phone).includes(q))
 
     const matchesStatus = statusFilter === "ALL" || tx.status === statusFilter
     const matchesType = typeFilter === "ALL" || tx.type === typeFilter
     
     let matchesDate = true
-    if (dateFilter) {
-      const txDateStr = new Date(tx.createdAt).toISOString().split("T")[0]
-      matchesDate = txDateStr === dateFilter
+    if (dateFilter && tx.createdAt) {
+      try {
+        const txDateStr = new Date(tx.createdAt).toISOString().split("T")[0]
+        matchesDate = txDateStr === dateFilter
+      } catch {
+        matchesDate = false
+      }
     }
 
     return matchesSearch && matchesStatus && matchesType && matchesDate
@@ -496,10 +510,10 @@ export function PaymentManagement() {
                       </TableCell>
                       <TableCell className="py-3 text-xs">
                         <p className="font-semibold text-slate-800 dark:text-zinc-200 truncate max-w-[120px]" title={tx.userId}>
-                          {tx.userId}
+                          {tx.userId || "—"}
                         </p>
                         <span className="text-[9px] text-slate-450 dark:text-zinc-500 font-bold block mt-0.5">
-                          {tx.phone}
+                          {tx.phone || "—"}
                         </span>
                       </TableCell>
                       <TableCell className="py-3">
@@ -510,21 +524,21 @@ export function PaymentManagement() {
                         </span>
                       </TableCell>
                       <TableCell className="py-3 text-xs font-extrabold text-slate-900 dark:text-white">
-                        {tx.currency} {tx.amount.toLocaleString()}
+                        {tx.currency || "KES"} {(tx.amount ?? 0).toLocaleString()}
                       </TableCell>
                       <TableCell className="py-3 text-xs">
                         <p className="font-bold text-slate-800 dark:text-zinc-200">
                           {tx.receiptNumber || <span className="text-slate-350 dark:text-zinc-650">—</span>}
                         </p>
                         <span className="text-[9px] text-slate-450 dark:text-zinc-500 font-bold uppercase block mt-0.5">
-                          {tx.paymentMethod}
+                          {tx.paymentMethod || "M-Pesa"}
                         </span>
                       </TableCell>
                       <TableCell className="py-3">
-                        {getStatusBadge(tx.status)}
+                        {getStatusBadge(tx.status || "UNKNOWN")}
                       </TableCell>
                       <TableCell className="py-3 pr-3 text-right text-[11px] font-medium text-slate-650 dark:text-zinc-400">
-                        {new Date(tx.createdAt).toLocaleString()}
+                        {tx.createdAt ? new Date(tx.createdAt).toLocaleString() : "—"}
                       </TableCell>
                     </TableRow>
                   ))}

@@ -341,10 +341,13 @@ export function UserManagement() {
 
   // Filtering
   const filteredUsers = users.filter((u) => {
+    if (!u) return false
+    const q = (search || "").toLowerCase().trim()
     const matchesSearch =
-      u.name.toLowerCase().includes(search.toLowerCase()) ||
-      u.email.toLowerCase().includes(search.toLowerCase()) ||
-      u.role.toLowerCase().includes(search.toLowerCase())
+      !q ||
+      Boolean(u.name && u.name.toLowerCase().includes(q)) ||
+      Boolean(u.email && u.email.toLowerCase().includes(q)) ||
+      Boolean(u.role && u.role.toLowerCase().includes(q))
 
     if (!matchesSearch) return false
 

@@ -124,16 +124,17 @@ export function OrderManagement() {
 
   const filteredOrders = useMemo(() => {
     return orders.filter((o) => {
+      if (!o) return false
       const matchesStatus = statusFilter === "all" || o.status === statusFilter
       const q = searchQuery.toLowerCase().trim()
       if (!q) return matchesStatus
 
       const matchesSearch =
-        o.id.toLowerCase().includes(q) ||
-        (o.userEmail && o.userEmail.toLowerCase().includes(q)) ||
-        (o.phoneNumber && o.phoneNumber.toLowerCase().includes(q)) ||
-        (o.country && o.country.toLowerCase().includes(q)) ||
-        (o.mpesaReceiptNumber && o.mpesaReceiptNumber.toLowerCase().includes(q))
+        Boolean(o.id && String(o.id).toLowerCase().includes(q)) ||
+        Boolean(o.userEmail && o.userEmail.toLowerCase().includes(q)) ||
+        Boolean(o.phoneNumber && String(o.phoneNumber).toLowerCase().includes(q)) ||
+        Boolean(o.country && o.country.toLowerCase().includes(q)) ||
+        Boolean(o.mpesaReceiptNumber && o.mpesaReceiptNumber.toLowerCase().includes(q))
 
       return matchesStatus && matchesSearch
     })
