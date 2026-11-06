@@ -57,9 +57,15 @@ export async function GET(request: NextRequest) {
     const fallbackPass = session.user.socks5Password || undefined
     const platformSettings = await getPlatformSettings()
     const maxReplacements = platformSettings.maxReplacementsPerProxy ?? 3
+    const replacementCooldownHours =
+      typeof platformSettings.replacementCooldownHours === "number" &&
+      platformSettings.replacementCooldownHours >= 0
+        ? platformSettings.replacementCooldownHours
+        : 3
 
     return NextResponse.json({
       maxReplacements,
+      replacementCooldownHours,
       proxies: purchases.map((p) => {
         const linkedProxy = p.proxyId ? proxyMap.get(p.proxyId.toString()) : null
         return {
@@ -79,6 +85,7 @@ export async function GET(request: NextRequest) {
           replacementCount: p.replacementCount || 0,
           lastReplacedAt: p.lastReplacedAt ? p.lastReplacedAt.toISOString() : undefined,
           maxReplacements,
+          replacementCooldownHours,
           isExpired: p.expiresAt <= now || Boolean(p.refunded),
           status: p.refunded
             ? "expired"

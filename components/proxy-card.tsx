@@ -44,6 +44,7 @@ export interface DashboardProxyItem {
   replacementCount?: number
   lastReplacedAt?: string
   maxReplacements?: number
+  replacementCooldownHours?: number
 }
 
 interface ProxyCardProps {
@@ -52,6 +53,7 @@ interface ProxyCardProps {
   onRefresh?: () => void
   onClaimProxy?: (proxy: DashboardProxyItem, mode: "refund" | "replacement") => void
   maxReplacements?: number
+  replacementCooldownHours?: number
 }
 
 function formatUtcTimestamp(dateStr: string) {
@@ -156,6 +158,7 @@ export function ProxyCard({
   onRefresh,
   onClaimProxy,
   maxReplacements,
+  replacementCooldownHours,
 }: ProxyCardProps) {
   const [copied, setCopied] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
@@ -187,14 +190,18 @@ export function ProxyCard({
   }, [])
 
   const purchasedAtMs = new Date(proxy.purchasedAt).getTime()
-  // Reference time for 3-hour cooldown resets whenever the proxy is replaced
+  // Reference time for replacement cooldown resets whenever the proxy is replaced
   const referenceTimeMs = proxy.lastReplacedAt
     ? new Date(proxy.lastReplacedAt).getTime()
     : purchasedAtMs
   const elapsedMs = Number.isNaN(referenceTimeMs) ? Infinity : Math.max(0, nowMs - referenceTimeMs)
 
   const twoHoursMs = 2 * 60 * 60 * 1000
-  const threeHoursMs = 3 * 60 * 60 * 1000
+  const cooldownHours =
+    replacementCooldownHours ??
+    proxy.replacementCooldownHours ??
+    3
+  const cooldownMs = cooldownHours * 60 * 60 * 1000
   const fiveHoursMs = 5 * 60 * 60 * 1000
 
   const isStatic = proxy.category === "static_isp"
@@ -212,8 +219,8 @@ export function ProxyCard({
     !isExpired &&
     !isRefunded &&
     !hasReachedMaxReplacements &&
-    elapsedMs >= threeHoursMs
-  const fbReplacementRemainingMs = Math.max(0, threeHoursMs - elapsedMs)
+    (cooldownHours === 0 || elapsedMs >= cooldownMs)
+  const fbReplacementRemainingMs = Math.max(0, cooldownMs - elapsedMs)
 
   // Desired format: 0c64:0c64@34.68.187.1:61555 (user:pass@ip:port)
   const standardCopyString =
@@ -460,7 +467,7 @@ export function ProxyCard({
                 {hasReachedMaxReplacements
                   ? `Max Replacements Reached (${currentReplacementCount}/${maxReplacementsLimit})`
                   : fbReplacementEligible
-                    ? `FB Replacement Eligible (3h+) • (${currentReplacementCount}/${maxReplacementsLimit} used)`
+                    ? `FB Replacement Eligible (${cooldownHours === 0 ? "Now" : `${cooldownHours}h+`}) • (${currentReplacementCount}/${maxReplacementsLimit} used)`
                     : `FB Replacement in ${formatDurationRemaining(fbReplacementRemainingMs)} (${currentReplacementCount}/${maxReplacementsLimit} used)`}
               </span>
             </div>

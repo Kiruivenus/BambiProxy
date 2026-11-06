@@ -50,35 +50,40 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Cooldown check: 3 hours since initial purchase or last replacement
-    const referenceTime = purchase.lastReplacedAt
-      ? new Date(purchase.lastReplacedAt).getTime()
-      : new Date(purchase.purchasedAt).getTime()
-    const elapsedMs = now.getTime() - referenceTime
-    const threeHoursMs = 3 * 60 * 60 * 1000
-
-    if (elapsedMs < threeHoursMs) {
-      const remainingMs = threeHoursMs - elapsedMs
-      const totalMinutes = Math.ceil(remainingMs / 60000)
-      const h = Math.floor(totalMinutes / 60)
-      const m = totalMinutes % 60
-      const durationStr = h > 0 ? `${h}h ${m}m` : `${m}m`
-      return NextResponse.json(
-        { error: `Replacement cooldown active. Please wait ${durationStr} before requesting a replacement on this proxy.` },
-        { status: 400 }
-      )
-    }
-
-    // Replacement limit check against Platform Settings
+    // Replacement limits & cooldown settings configured by admin
     const platformSettings = await getPlatformSettings()
     const maxAllowed = platformSettings.maxReplacementsPerProxy ?? 3
-    const currentCount = purchase.replacementCount || 0
+    const cooldownHours =
+      typeof platformSettings.replacementCooldownHours === "number" &&
+      platformSettings.replacementCooldownHours >= 0
+        ? platformSettings.replacementCooldownHours
+        : 3
 
+    const currentCount = purchase.replacementCount || 0
     if (currentCount >= maxAllowed) {
       return NextResponse.json(
         {
           error: `Maximum replacement limit of ${maxAllowed} reached for this proxy (#${purchase.uniqueCode || purchase._id.toString().slice(-4)}). You can purchase a new proxy to get fresh replacements.`,
         },
+        { status: 400 }
+      )
+    }
+
+    // Cooldown check: admin-configured hours since initial purchase or last replacement
+    const referenceTime = purchase.lastReplacedAt
+      ? new Date(purchase.lastReplacedAt).getTime()
+      : new Date(purchase.purchasedAt).getTime()
+    const elapsedMs = now.getTime() - referenceTime
+    const cooldownMs = cooldownHours * 60 * 60 * 1000
+
+    if (cooldownMs > 0 && elapsedMs < cooldownMs) {
+      const remainingMs = cooldownMs - elapsedMs
+      const totalMinutes = Math.ceil(remainingMs / 60000)
+      const h = Math.floor(totalMinutes / 60)
+      const m = totalMinutes % 60
+      const durationStr = h > 0 ? `${h}h ${m}m` : `${m}m`
+      return NextResponse.json(
+        { error: `Replacement cooldown active (${cooldownHours}h policy). Please wait ${durationStr} before requesting a replacement on this proxy.` },
         { status: 400 }
       )
     }

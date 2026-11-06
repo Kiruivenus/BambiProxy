@@ -74,6 +74,9 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
   const [maxReplacements, setMaxReplacements] = useState(
     initialSettings.maxReplacementsPerProxy ?? 3
   )
+  const [replacementCooldownHours, setReplacementCooldownHours] = useState(
+    initialSettings.replacementCooldownHours ?? 3
+  )
 
   // Email / Resend settings state
   const [savingEmail, setSavingEmail] = useState(false)
@@ -100,6 +103,9 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
         }))
         if (data.settings.maxReplacementsPerProxy !== undefined) {
           setMaxReplacements(data.settings.maxReplacementsPerProxy)
+        }
+        if (data.settings.replacementCooldownHours !== undefined) {
+          setReplacementCooldownHours(data.settings.replacementCooldownHours)
         }
       }
     } catch (err) {
@@ -246,19 +252,23 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
   const handleSaveReplacements = async () => {
     setSavingReplacements(true)
     const validLimit = Math.max(0, Math.min(20, Number(maxReplacements) || 0))
+    const validCooldown = Math.max(0, Math.min(168, Number(replacementCooldownHours) || 0))
     try {
       const result = await updatePlatformSettings({
         maxReplacementsPerProxy: validLimit,
+        replacementCooldownHours: validCooldown,
       })
       if (result.success) {
         setMaxReplacements(validLimit)
+        setReplacementCooldownHours(validCooldown)
         setSettings((s) => ({
           ...s,
           maxReplacementsPerProxy: validLimit,
+          replacementCooldownHours: validCooldown,
         }))
         toast({
           title: "Replacement Policy Saved",
-          description: `Each purchased proxy can now be replaced up to ${validLimit} times.`,
+          description: `Each purchased proxy can now be replaced up to ${validLimit} times with a ${validCooldown}h cooldown.`,
         })
       } else {
         toast({ variant: "destructive", title: "Error", description: result.error })
@@ -937,29 +947,60 @@ export function PlatformSettingsForm({ initialSettings }: PlatformSettingsFormPr
           </div>
 
           <div className="space-y-6">
-            <div className="space-y-2 p-4 rounded-xl border bg-slate-50/50 dark:bg-black border-slate-100 dark:border-[#181D29]">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="maxReplacements" className="text-sm font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  Maximum Replacements per Proxy
-                </Label>
-                <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md">
-                  {maxReplacements} {maxReplacements === 1 ? "replacement" : "replacements"} per proxy
-                </span>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Field 1: Max Replacements */}
+              <div className="space-y-2 p-4 rounded-xl border bg-slate-50/50 dark:bg-black border-slate-100 dark:border-[#181D29]">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="maxReplacements" className="text-sm font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                    Maximum Replacements per Proxy
+                  </Label>
+                  <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md">
+                    {maxReplacements} {maxReplacements === 1 ? "replacement" : "replacements"} per proxy
+                  </span>
+                </div>
+                <Input
+                  id="maxReplacements"
+                  type="number"
+                  min={0}
+                  max={20}
+                  value={maxReplacements}
+                  onChange={(e) => setMaxReplacements(Math.max(0, Math.min(20, parseInt(e.target.value) || 0)))}
+                  placeholder="3"
+                  className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4 font-mono font-semibold text-slate-900 dark:text-white"
+                />
+                <p className="text-[11px] text-slate-500 dark:text-zinc-500 leading-relaxed">
+                  Sets the maximum number of automated replacements a user can make on any single purchased proxy (e.g. 3 times). If a user buys 2 proxies, each proxy gets up to {maxReplacements} replacements independently. Once a proxy reaches the limit, replacements on it are disabled. If the user buys another proxy, that new proxy starts with {maxReplacements} replacements again.
+                </p>
               </div>
-              <Input
-                id="maxReplacements"
-                type="number"
-                min={0}
-                max={20}
-                value={maxReplacements}
-                onChange={(e) => setMaxReplacements(Math.max(0, Math.min(20, parseInt(e.target.value) || 0)))}
-                placeholder="3"
-                className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4 font-mono font-semibold text-slate-900 dark:text-white"
-              />
-              <p className="text-[11px] text-slate-500 dark:text-zinc-500">
-                Sets the maximum number of automated replacements a user can make on any single purchased proxy (e.g. 3 times). If a user buys 2 proxies, each proxy gets up to {maxReplacements} replacements independently. Once a proxy reaches the limit, replacements on it are disabled. If the user buys another proxy, that new proxy starts with {maxReplacements} replacements again.
-              </p>
+
+              {/* Field 2: Replacement Cooldown Hours */}
+              <div className="space-y-2 p-4 rounded-xl border bg-slate-50/50 dark:bg-black border-slate-100 dark:border-[#181D29]">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="replacementCooldownHours" className="text-sm font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-blue-500" />
+                    Replacement Cooldown (Hours)
+                  </Label>
+                  <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 rounded-md">
+                    {replacementCooldownHours === 0
+                      ? "Immediate (0 hrs)"
+                      : `${replacementCooldownHours} ${replacementCooldownHours === 1 ? "hour" : "hours"} wait`}
+                  </span>
+                </div>
+                <Input
+                  id="replacementCooldownHours"
+                  type="number"
+                  min={0}
+                  max={168}
+                  value={replacementCooldownHours}
+                  onChange={(e) => setReplacementCooldownHours(Math.max(0, Math.min(168, parseInt(e.target.value) || 0)))}
+                  placeholder="3"
+                  className="h-11 bg-white dark:bg-black border border-slate-300 dark:border-[#181D29] rounded-xl px-4 font-mono font-semibold text-slate-900 dark:text-white"
+                />
+                <p className="text-[11px] text-slate-500 dark:text-zinc-500 leading-relaxed">
+                  Sets how long (in hours) a user must wait after purchasing or after their previous replacement before they can replace the proxy again. If set to 3, the Replace button unlocks after 3 hours. Set to 0 to allow immediate replacement without waiting.
+                </p>
+              </div>
             </div>
           </div>
 

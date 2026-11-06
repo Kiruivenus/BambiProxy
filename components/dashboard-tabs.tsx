@@ -129,6 +129,7 @@ export function DashboardTabs() {
   const [packages, setPackages] = useState<ProxyPackage[]>(ALL_DEFAULT_PACKAGES)
   const [, setBalance] = useState<number>(0)
   const [maxReplacements, setMaxReplacements] = useState<number>(3)
+  const [replacementCooldownHours, setReplacementCooldownHours] = useState<number>(3)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [visiblePasswords, setVisiblePasswords] = useState<Set<string>>(new Set())
@@ -199,6 +200,9 @@ export function DashboardTabs() {
       }
       if (activeData.maxReplacements !== undefined) {
         setMaxReplacements(activeData.maxReplacements)
+      }
+      if (activeData.replacementCooldownHours !== undefined) {
+        setReplacementCooldownHours(activeData.replacementCooldownHours)
       }
       if (balanceData.balance !== undefined) {
         setBalance(balanceData.balance)
@@ -683,6 +687,7 @@ export function DashboardTabs() {
                     key={proxy.id}
                     proxy={proxy}
                     maxReplacements={maxReplacements}
+                    replacementCooldownHours={replacementCooldownHours}
                     onRefresh={() => fetchData(false)}
                     onClaimProxy={handleClaimProxy}
                   />
@@ -713,6 +718,7 @@ export function DashboardTabs() {
                     proxy={proxy}
                     isExpired
                     maxReplacements={maxReplacements}
+                    replacementCooldownHours={replacementCooldownHours}
                     onRefresh={() => fetchData(false)}
                     onClaimProxy={handleClaimProxy}
                   />

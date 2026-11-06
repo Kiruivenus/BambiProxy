@@ -223,6 +223,7 @@ export interface WebsiteSettings {
   ltcAddress?: string
   kesToUsdRate?: number
   maxReplacementsPerProxy?: number
+  replacementCooldownHours?: number
 }
 
 export interface Transaction {

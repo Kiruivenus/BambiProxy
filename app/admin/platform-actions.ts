@@ -29,6 +29,7 @@ export interface PlatformSettings {
   ltcAddress?: string
   kesToUsdRate?: number
   maxReplacementsPerProxy?: number
+  replacementCooldownHours?: number
 }
 
 const DEFAULT_SETTINGS: PlatformSettings = {
@@ -57,6 +58,7 @@ const DEFAULT_SETTINGS: PlatformSettings = {
   ltcAddress: "",
   kesToUsdRate: 130,
   maxReplacementsPerProxy: 3,
+  replacementCooldownHours: 3,
 }
 
 export async function getPlatformSettings(): Promise<PlatformSettings> {
@@ -109,6 +111,10 @@ export async function getPlatformSettings(): Promise<PlatformSettings> {
         typeof doc.maxReplacementsPerProxy === "number" && doc.maxReplacementsPerProxy >= 0
           ? doc.maxReplacementsPerProxy
           : 3,
+      replacementCooldownHours:
+        typeof doc.replacementCooldownHours === "number" && doc.replacementCooldownHours >= 0
+          ? doc.replacementCooldownHours
+          : 3,
     }
   } catch {
     return DEFAULT_SETTINGS
@@ -130,6 +136,10 @@ export async function updatePlatformSettings(data: Partial<PlatformSettings>) {
 
     if (safeData.maxReplacementsPerProxy !== undefined) {
       safeData.maxReplacementsPerProxy = Math.max(0, Math.min(20, Math.floor(Number(safeData.maxReplacementsPerProxy) || 0)))
+    }
+
+    if (safeData.replacementCooldownHours !== undefined) {
+      safeData.replacementCooldownHours = Math.max(0, Math.min(168, Math.floor(Number(safeData.replacementCooldownHours) || 0)))
     }
 
     const db = await getDb()
