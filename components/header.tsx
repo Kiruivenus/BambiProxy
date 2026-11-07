@@ -72,6 +72,7 @@ export function Header({
   useEffect(() => {
     if (!user) return
     const loadBalance = () => {
+      if (typeof document !== "undefined" && document.hidden) return
       fetch("/api/user/balance")
         .then((res) => res.json())
         .then((data) => {
@@ -82,8 +83,12 @@ export function Header({
         .catch(() => {})
     }
     loadBalance()
-    const timer = setInterval(loadBalance, 25000)
-    return () => clearInterval(timer)
+    const timer = setInterval(loadBalance, 90000)
+    window.addEventListener("focus", loadBalance)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener("focus", loadBalance)
+    }
   }, [user])
 
   const getSingleInitial = () => {

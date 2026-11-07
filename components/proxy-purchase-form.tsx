@@ -124,6 +124,7 @@ export function ProxyPurchaseForm({
     let isMounted = true
 
     const syncRealtimeData = async () => {
+      if (typeof document !== "undefined" && document.hidden) return
       try {
         const currentCat = categoryRef.current
         const [pkgRes, pricingRes, balanceRes, locRes] = await Promise.all([
@@ -175,8 +176,8 @@ export function ProxyPurchaseForm({
     // Run initial background sync
     syncRealtimeData()
 
-    // Interval sync every 10 seconds for realtime database updates
-    const interval = setInterval(syncRealtimeData, 10000)
+    // Interval sync every 60 seconds for realtime database updates
+    const interval = setInterval(syncRealtimeData, 60000)
 
     // Immediate sync when tab becomes active / window focused
     const handleFocus = () => {

@@ -115,6 +115,7 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
 
   // Load all wallet data
   const fetchData = async (isManualRefresh = false) => {
+    if (!isManualRefresh && typeof document !== "undefined" && document.hidden) return
     if (isManualRefresh) setRefreshing(true)
     else setLoading(true)
 
@@ -157,7 +158,7 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
 
   useEffect(() => {
     fetchData()
-    const interval = setInterval(() => fetchData(false), 10000)
+    const interval = setInterval(() => fetchData(false), 60000)
     const handleFocus = () => fetchData(false)
     window.addEventListener("focus", handleFocus)
     return () => {

@@ -38,13 +38,11 @@ export function ConnectWithBambiSection({
     }
 
     syncCommunity()
-    const interval = setInterval(syncCommunity, 15000)
     const handleFocus = () => syncCommunity()
     window.addEventListener("focus", handleFocus)
 
     return () => {
       isMounted = false
-      clearInterval(interval)
       window.removeEventListener("focus", handleFocus)
     }
   }, [])

@@ -66,11 +66,18 @@ export async function GET(request: NextRequest) {
       }
     })
 
-    return NextResponse.json({
-      success: true,
-      packages: formatted,
-      kesToUsdRate: rate,
-    })
+    return NextResponse.json(
+      {
+        success: true,
+        packages: formatted,
+        kesToUsdRate: rate,
+      },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
+        },
+      }
+    )
   } catch (error: any) {
     console.error("Fetch proxy packages error:", error)
     return NextResponse.json({ error: "Failed to fetch packages" }, { status: 500 })

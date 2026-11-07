@@ -21,7 +21,7 @@ export function OrderHistory() {
 
   useEffect(() => {
     fetchOrders()
-    const interval = setInterval(fetchOrders, 10000)
+    const interval = setInterval(fetchOrders, 60000)
     const handleFocus = () => fetchOrders()
     window.addEventListener("focus", handleFocus)
     return () => {
@@ -31,8 +31,9 @@ export function OrderHistory() {
   }, [])
 
   const fetchOrders = async () => {
+    if (typeof document !== "undefined" && document.hidden) return
     try {
-      const res = await fetch("/api/user/orders", { cache: "no-store" })
+      const res = await fetch("/api/user/orders")
       const data = await res.json()
       setOrders(data.orders || [])
     } catch (error) {

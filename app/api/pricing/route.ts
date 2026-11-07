@@ -18,18 +18,25 @@ export async function GET() {
       .sort({ daily: 1, country: 1 })
       .toArray()
 
-    return NextResponse.json({
-      pricing: pricing.map((p) => ({
-        id: String(p._id),
-        country: p.country,
-        countryCode: p.countryCode || "",
-        category: normalizeProxyCategory(p.category),
-        daily: p.daily || p.priceKES || 0,
-        durationDays: p.durationDays || (p.category === "static_isp" ? 30 : 1),
-        description: p.description || "",
-        isPopular: Boolean(p.isPopular),
-      })),
-    })
+    return NextResponse.json(
+      {
+        pricing: pricing.map((p) => ({
+          id: String(p._id),
+          country: p.country,
+          countryCode: p.countryCode || "",
+          category: normalizeProxyCategory(p.category),
+          daily: p.daily || p.priceKES || 0,
+          durationDays: p.durationDays || (p.category === "static_isp" ? 30 : 1),
+          description: p.description || "",
+          isPopular: Boolean(p.isPopular),
+        })),
+      },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
+        },
+      }
+    )
   } catch (error) {
     console.error("Pricing fetch error:", error)
     return NextResponse.json({ error: "Failed to fetch pricing" }, { status: 500 })

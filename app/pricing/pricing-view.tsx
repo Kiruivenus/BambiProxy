@@ -34,8 +34,9 @@ export function PricingView({
   useEffect(() => {
     let isMounted = true
     const syncPricing = async () => {
+      if (typeof document !== "undefined" && document.hidden) return
       try {
-        const res = await fetch("/api/proxy-packages", { cache: "no-store" })
+        const res = await fetch("/api/proxy-packages")
         if (res.ok) {
           const data = await res.json()
           if (isMounted && data.packages && Array.isArray(data.packages)) {
@@ -45,7 +46,7 @@ export function PricingView({
       } catch {}
     }
 
-    const interval = setInterval(syncPricing, 12000)
+    const interval = setInterval(syncPricing, 120000)
     window.addEventListener("focus", syncPricing)
 
     return () => {

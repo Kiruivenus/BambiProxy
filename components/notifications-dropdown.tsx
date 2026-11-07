@@ -8,6 +8,7 @@ export function NotificationsDropdown() {
   const [unreadCount, setUnreadCount] = useState<number>(0)
 
   const fetchUnreadCount = async () => {
+    if (typeof document !== "undefined" && document.hidden) return
     try {
       const res = await fetch("/api/user/notifications")
       const data = await res.json()
@@ -22,8 +23,13 @@ export function NotificationsDropdown() {
 
   useEffect(() => {
     fetchUnreadCount()
-    const interval = setInterval(fetchUnreadCount, 15000)
-    return () => clearInterval(interval)
+    const interval = setInterval(fetchUnreadCount, 90000)
+    const handleFocus = () => fetchUnreadCount()
+    window.addEventListener("focus", handleFocus)
+    return () => {
+      clearInterval(interval)
+      window.removeEventListener("focus", handleFocus)
+    }
   }, [])
 
   return (

@@ -18,7 +18,14 @@ export async function GET() {
       updatedAt: new Date(),
     }
 
-    return NextResponse.json({ config: safeConfig })
+    return NextResponse.json(
+      { config: safeConfig },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=120, stale-while-revalidate=300",
+        },
+      }
+    )
   } catch (error) {
     console.error("Failed to fetch support config:", error)
     return NextResponse.json({ error: "Failed to fetch config" }, { status: 500 })

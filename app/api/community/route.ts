@@ -6,17 +6,24 @@ export const dynamic = "force-dynamic"
 export async function GET() {
   try {
     const settings = await getPlatformSettings()
-    return NextResponse.json({
-      success: true,
-      enabled: settings.showWhatsappModal ?? false,
-      dailyLimit: settings.communityModalDailyLimit ?? 1,
-      links: {
-        whatsapp: settings.whatsappGroupUrl || "",
-        telegram: settings.telegramChannelUrl || "https://t.me/bambiproxy",
-        facebook: settings.facebookPageUrl || "https://facebook.com/bambiproxy",
-        instagram: settings.instagramProfileUrl || "https://instagram.com/bambiproxy",
+    return NextResponse.json(
+      {
+        success: true,
+        enabled: settings.showWhatsappModal ?? false,
+        dailyLimit: settings.communityModalDailyLimit ?? 1,
+        links: {
+          whatsapp: settings.whatsappGroupUrl || "",
+          telegram: settings.telegramChannelUrl || "https://t.me/bambiproxy",
+          facebook: settings.facebookPageUrl || "https://facebook.com/bambiproxy",
+          instagram: settings.instagramProfileUrl || "https://instagram.com/bambiproxy",
+        },
       },
-    })
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=120, stale-while-revalidate=300",
+        },
+      }
+    )
   } catch (error: any) {
     console.error("Failed to fetch community settings:", error)
     return NextResponse.json(

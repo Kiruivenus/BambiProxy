@@ -172,56 +172,73 @@ export function DashboardTabs() {
   const fetchData = useCallback(async (isManualRefresh = false) => {
     if (isManualRefresh) setRefreshing(true)
     try {
-      const [activeRes, expiredRes, emailsRes, balanceRes, pricingRes, packagesRes] = await Promise.all([
-        fetch("/api/user/proxies?type=active", { cache: "no-store" }),
-        fetch("/api/user/proxies?type=expired", { cache: "no-store" }),
-        fetch("/api/user/emails", { cache: "no-store" }),
-        fetch("/api/user/balance", { cache: "no-store" }),
-        fetch("/api/pricing", { cache: "no-store" }),
-        fetch("/api/proxy-packages", { cache: "no-store" }),
-      ])
+      if (isManualRefresh) {
+        // Full load on initial mount or manual user refresh
+        const [activeRes, expiredRes, emailsRes, balanceRes, pricingRes, packagesRes] = await Promise.all([
+          fetch("/api/user/proxies?type=active"),
+          fetch("/api/user/proxies?type=expired"),
+          fetch("/api/user/emails"),
+          fetch("/api/user/balance"),
+          fetch("/api/pricing"),
+          fetch("/api/proxy-packages"),
+        ])
 
-      const [activeData, expiredData, emailsData, balanceData, pricingData, packagesData] = await Promise.all([
-        activeRes.json(),
-        expiredRes.json(),
-        emailsRes.json(),
-        balanceRes.json(),
-        pricingRes.ok ? pricingRes.json() : Promise.resolve({ pricing: [] }),
-        packagesRes.ok ? packagesRes.json() : Promise.resolve({ packages: [] }),
-      ])
+        const [activeData, expiredData, emailsData, balanceData, pricingData, packagesData] = await Promise.all([
+          activeRes.json(),
+          expiredRes.json(),
+          emailsRes.json(),
+          balanceRes.json(),
+          pricingRes.ok ? pricingRes.json() : Promise.resolve({ pricing: [] }),
+          packagesRes.ok ? packagesRes.json() : Promise.resolve({ packages: [] }),
+        ])
 
-      const fetchedActive: DashboardProxyItem[] = activeData.proxies || []
-      setActiveProxies(fetchedActive)
-      setExpiredProxies(expiredData.proxies || [])
-      setPurchasedEmails(emailsData.emails || [])
-      setPricings(pricingData.pricing || [])
-      if (packagesData.packages && Array.isArray(packagesData.packages) && packagesData.packages.length > 0) {
-        setPackages(packagesData.packages)
-      }
-      if (activeData.maxReplacements !== undefined) {
-        setMaxReplacements(activeData.maxReplacements)
-      }
-      if (activeData.replacementCooldownHours !== undefined) {
-        setReplacementCooldownHours(activeData.replacementCooldownHours)
-      }
-      if (balanceData.balance !== undefined) {
-        setBalance(balanceData.balance)
-      }
-
-      setLoading((wasLoading) => {
-        if (wasLoading && fetchedActive.length > 0 && typeof window !== "undefined") {
-          const params = new URLSearchParams(window.location.search)
-          if (!params.get("section") && !params.get("tab")) {
-            const hasFb = fetchedActive.some((p) => p.category === "fb_marketplace")
-            const hasRes = fetchedActive.some((p) => !p.category || p.category === "residential")
-            const hasStatic = fetchedActive.some((p) => p.category === "static_isp")
-            if (hasFb) setSelectedCategory("fb_marketplace")
-            else if (hasRes) setSelectedCategory("residential")
-            else if (hasStatic) setSelectedCategory("static_isp")
-          }
+        const fetchedActive: DashboardProxyItem[] = activeData.proxies || []
+        setActiveProxies(fetchedActive)
+        setExpiredProxies(expiredData.proxies || [])
+        setPurchasedEmails(emailsData.emails || [])
+        setPricings(pricingData.pricing || [])
+        if (packagesData.packages && Array.isArray(packagesData.packages) && packagesData.packages.length > 0) {
+          setPackages(packagesData.packages)
         }
-        return false
-      })
+        if (activeData.maxReplacements !== undefined) {
+          setMaxReplacements(activeData.maxReplacements)
+        }
+        if (activeData.replacementCooldownHours !== undefined) {
+          setReplacementCooldownHours(activeData.replacementCooldownHours)
+        }
+        if (balanceData.balance !== undefined) {
+          setBalance(balanceData.balance)
+        }
+
+        setLoading((wasLoading) => {
+          if (wasLoading && fetchedActive.length > 0 && typeof window !== "undefined") {
+            const params = new URLSearchParams(window.location.search)
+            if (!params.get("section") && !params.get("tab")) {
+              const hasFb = fetchedActive.some((p) => p.category === "fb_marketplace")
+              const hasRes = fetchedActive.some((p) => !p.category || p.category === "residential")
+              const hasStatic = fetchedActive.some((p) => p.category === "static_isp")
+              if (hasFb) setSelectedCategory("fb_marketplace")
+              else if (hasRes) setSelectedCategory("residential")
+              else if (hasStatic) setSelectedCategory("static_isp")
+            }
+          }
+          return false
+        })
+      } else {
+        // Lightweight background sync: only check active proxies and balance
+        const [activeRes, balanceRes] = await Promise.all([
+          fetch("/api/user/proxies?type=active"),
+          fetch("/api/user/balance"),
+        ])
+        const [activeData, balanceData] = await Promise.all([
+          activeRes.json(),
+          balanceRes.json(),
+        ])
+        if (activeData.proxies) setActiveProxies(activeData.proxies)
+        if (balanceData.balance !== undefined) setBalance(balanceData.balance)
+        if (activeData.maxReplacements !== undefined) setMaxReplacements(activeData.maxReplacements)
+        if (activeData.replacementCooldownHours !== undefined) setReplacementCooldownHours(activeData.replacementCooldownHours)
+      }
     } catch (error) {
       console.error("Failed to fetch dashboard data:", error)
       setLoading(false)
@@ -231,9 +248,16 @@ export function DashboardTabs() {
   }, [])
 
   useEffect(() => {
-    fetchData()
-    const interval = setInterval(() => fetchData(false), 12000)
-    const handleFocus = () => fetchData(false)
+    fetchData(true)
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return
+      fetchData(false)
+    }, 60000)
+    const handleFocus = () => {
+      if (typeof document !== "undefined" && !document.hidden) {
+        fetchData(false)
+      }
+    }
     window.addEventListener("focus", handleFocus)
     return () => {
       clearInterval(interval)

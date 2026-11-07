@@ -10,7 +10,7 @@ interface UseAdminPollingOptions {
 
 export function useAdminPolling(
   callback: (silent: boolean) => Promise<any> | void,
-  { intervalMs = 20000, enabled = true, isPaused = false }: UseAdminPollingOptions = {}
+  { intervalMs = 60000, enabled = true, isPaused = false }: UseAdminPollingOptions = {}
 ) {
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
