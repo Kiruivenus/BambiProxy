@@ -184,11 +184,6 @@ export function ProxyCard({
     setNoteDraft(proxy.note || "")
   }, [proxy.note])
 
-  useEffect(() => {
-    const timer = setInterval(() => setNowMs(Date.now()), 30000)
-    return () => clearInterval(timer)
-  }, [])
-
   const purchasedAtMs = new Date(proxy.purchasedAt).getTime()
   // Reference time for replacement cooldown resets whenever the proxy is replaced
   const referenceTimeMs = proxy.lastReplacedAt

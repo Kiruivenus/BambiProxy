@@ -41,7 +41,7 @@ export function Analytics() {
     const [loading, setLoading] = useState<boolean>(() => !hasAdminCache("analytics"))
     const [error, setError] = useState<string | null>(null)
 
-    const fetchAnalytics = useCallback(async (silent = true) => {
+    const fetchAnalytics = async (silent = true) => {
         try {
             const res = await fetch("/api/admin/analytics", { cache: "no-store" })
             const json = await res.json()
@@ -53,18 +53,15 @@ export function Analytics() {
             setError(null)
         } catch (err: any) {
             console.error("Analytics fetch error:", err)
-            // Only show full error screen if there is no cached data to display
-            if (!data) {
-                setError(err.message)
-            }
+            setError((prev) => prev || err.message)
         } finally {
             setLoading(false)
         }
-    }, [data])
+    }
 
     useEffect(() => {
         fetchAnalytics(true)
-    }, [fetchAnalytics])
+    }, [])
 
     const { isRefreshing, lastUpdated, refresh } = useAdminPolling(fetchAnalytics, {
         intervalMs: 20000,

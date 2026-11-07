@@ -61,9 +61,6 @@ export function TicketManagement() {
         const fetched = data.tickets || []
         setTickets(fetched)
         setAdminCache("tickets", fetched)
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new CustomEvent("tickets-updated"))
-        }
       }
     } catch (err) {
       console.error("Failed to fetch admin tickets:", err)

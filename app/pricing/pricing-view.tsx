@@ -30,28 +30,6 @@ export function PricingView({
   >("residential")
   const [currentPackages, setCurrentPackages] = useState<ProxyPackage[]>(packages)
 
-  // Synchronize pricing once on initial mount
-  useEffect(() => {
-    let isMounted = true
-    const syncPricing = async () => {
-      try {
-        const res = await fetch("/api/proxy-packages")
-        if (res.ok) {
-          const data = await res.json()
-          if (isMounted && data.packages && Array.isArray(data.packages)) {
-            setCurrentPackages(data.packages)
-          }
-        }
-      } catch {}
-    }
-
-    syncPricing()
-
-    return () => {
-      isMounted = false
-    }
-  }, [])
-
   // Fallback to defaults if no DB packages returned
   const residentialPackages =
     currentPackages.filter((p) => !p.category || p.category === "residential").length > 0

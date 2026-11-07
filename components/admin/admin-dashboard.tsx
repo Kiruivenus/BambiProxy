@@ -75,15 +75,6 @@ export function AdminDashboard({ platformSettings }: AdminDashboardProps) {
   useEffect(() => {
     fetchPendingLtc()
     fetchOpenTickets()
-
-    const handleLtcUpdate = () => fetchPendingLtc()
-    const handleTicketUpdate = () => fetchOpenTickets()
-    window.addEventListener("ltc-updated", handleLtcUpdate)
-    window.addEventListener("tickets-updated", handleTicketUpdate)
-    return () => {
-      window.removeEventListener("ltc-updated", handleLtcUpdate)
-      window.removeEventListener("tickets-updated", handleTicketUpdate)
-    }
   }, [])
 
   useEffect(() => {

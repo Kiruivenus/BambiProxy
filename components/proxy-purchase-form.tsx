@@ -119,68 +119,6 @@ export function ProxyPurchaseForm({
 
   const isPackageMode = category === "residential" || category === "static_isp" || category === "fb_marketplace"
 
-  // Real-time silent background data synchronization for packages, pricing, balance, and locations
-  useEffect(() => {
-    let isMounted = true
-
-    const syncRealtimeData = async () => {
-      if (typeof document !== "undefined" && document.hidden) return
-      try {
-        const currentCat = categoryRef.current
-        const [pkgRes, pricingRes, balanceRes, locRes] = await Promise.all([
-          fetch("/api/proxy-packages", { cache: "no-store" }),
-          fetch("/api/pricing", { cache: "no-store" }),
-          fetch("/api/user/balance", { cache: "no-store" }),
-          fetch(`/api/proxies/locations?category=${currentCat}${userId ? `&userId=${userId}` : ""}`, { cache: "no-store" }),
-        ])
-
-        if (pkgRes.ok) {
-          const pkgData = await pkgRes.json()
-          if (isMounted && pkgData.packages && Array.isArray(pkgData.packages)) {
-            setPackages(pkgData.packages)
-          }
-        }
-
-        if (pricingRes.ok) {
-          const pData = await pricingRes.json()
-          if (isMounted && pData.pricing && Array.isArray(pData.pricing)) {
-            setLivePricing(pData.pricing)
-          }
-        }
-
-        if (balanceRes.ok) {
-          const bData = await balanceRes.json()
-          if (isMounted && bData.balance !== undefined) {
-            setBalance(bData.balance)
-            setBalanceLoading(false)
-          }
-        }
-
-        if (locRes.ok) {
-          const locData = await locRes.json()
-          if (isMounted && locData.category === categoryRef.current && locData.locations && Array.isArray(locData.locations)) {
-            setLocations(locData.locations)
-            setCountry((prev) => {
-              if (prev && locData.locations.some((l: any) => l.country.toLowerCase() === prev.toLowerCase())) {
-                return prev
-              }
-              return ""
-            })
-          }
-        }
-      } catch {
-        // Silent background fallback
-      }
-    }
-
-    // Run initial fetch on mount
-    syncRealtimeData()
-
-    return () => {
-      isMounted = false
-    }
-  }, [])
-
   // Active packages for current category with rock-solid defaults fallback
   const rawCategoryPackages = packages.filter(
     (p) => p.category === category && p.isEnabled !== false

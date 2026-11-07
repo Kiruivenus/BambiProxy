@@ -132,12 +132,12 @@ export function ProxyManagement() {
         setError(null)
       } catch (err: any) {
         console.error("Failed to fetch proxies:", err)
-        if (!silent && proxies.length === 0) setError(err.message)
+        if (!silent) setError(err.message)
       } finally {
         setLoading(false)
       }
     },
-    [proxies.length]
+    []
   )
 
   const fetchPricing = async () => {

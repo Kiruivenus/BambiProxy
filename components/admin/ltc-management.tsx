@@ -46,9 +46,6 @@ export function LtcManagement() {
         const fetched = data.payments || []
         setPayments(fetched)
         setAdminCache("ltc_payments", fetched)
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new CustomEvent("ltc-updated"))
-        }
       }
     } catch (err) {
       console.error("Failed to fetch LTC payments:", err)
