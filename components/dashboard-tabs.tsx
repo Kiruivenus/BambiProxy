@@ -249,20 +249,6 @@ export function DashboardTabs() {
 
   useEffect(() => {
     fetchData(true)
-    const interval = setInterval(() => {
-      if (typeof document !== "undefined" && document.hidden) return
-      fetchData(false)
-    }, 60000)
-    const handleFocus = () => {
-      if (typeof document !== "undefined" && !document.hidden) {
-        fetchData(false)
-      }
-    }
-    window.addEventListener("focus", handleFocus)
-    return () => {
-      clearInterval(interval)
-      window.removeEventListener("focus", handleFocus)
-    }
   }, [fetchData])
 
   const handleSelectCategory = (category: ProxyCategory) => {

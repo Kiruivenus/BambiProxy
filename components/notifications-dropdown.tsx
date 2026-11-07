@@ -23,13 +23,6 @@ export function NotificationsDropdown() {
 
   useEffect(() => {
     fetchUnreadCount()
-    const interval = setInterval(fetchUnreadCount, 90000)
-    const handleFocus = () => fetchUnreadCount()
-    window.addEventListener("focus", handleFocus)
-    return () => {
-      clearInterval(interval)
-      window.removeEventListener("focus", handleFocus)
-    }
   }, [])
 
   return (

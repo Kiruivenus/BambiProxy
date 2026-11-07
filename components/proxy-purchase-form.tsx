@@ -173,22 +173,11 @@ export function ProxyPurchaseForm({
       }
     }
 
-    // Run initial background sync
+    // Run initial fetch on mount
     syncRealtimeData()
-
-    // Interval sync every 60 seconds for realtime database updates
-    const interval = setInterval(syncRealtimeData, 60000)
-
-    // Immediate sync when tab becomes active / window focused
-    const handleFocus = () => {
-      syncRealtimeData()
-    }
-    window.addEventListener("focus", handleFocus)
 
     return () => {
       isMounted = false
-      clearInterval(interval)
-      window.removeEventListener("focus", handleFocus)
     }
   }, [])
 

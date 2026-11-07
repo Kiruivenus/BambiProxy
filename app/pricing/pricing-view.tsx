@@ -30,11 +30,10 @@ export function PricingView({
   >("residential")
   const [currentPackages, setCurrentPackages] = useState<ProxyPackage[]>(packages)
 
-  // Real-time silent background data synchronization
+  // Synchronize pricing once on initial mount
   useEffect(() => {
     let isMounted = true
     const syncPricing = async () => {
-      if (typeof document !== "undefined" && document.hidden) return
       try {
         const res = await fetch("/api/proxy-packages")
         if (res.ok) {
@@ -46,13 +45,10 @@ export function PricingView({
       } catch {}
     }
 
-    const interval = setInterval(syncPricing, 120000)
-    window.addEventListener("focus", syncPricing)
+    syncPricing()
 
     return () => {
       isMounted = false
-      clearInterval(interval)
-      window.removeEventListener("focus", syncPricing)
     }
   }, [])
 

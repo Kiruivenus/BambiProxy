@@ -55,13 +55,6 @@ export function EmailPurchaseForm() {
 
   useEffect(() => {
     fetchData()
-    const interval = setInterval(fetchData, 60000)
-    const handleFocus = () => fetchData()
-    window.addEventListener("focus", handleFocus)
-    return () => {
-      clearInterval(interval)
-      window.removeEventListener("focus", handleFocus)
-    }
   }, [])
 
   const fetchData = async () => {

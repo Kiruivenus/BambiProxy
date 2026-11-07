@@ -158,13 +158,6 @@ export function WalletHub({ currentBalance }: { currentBalance: number }) {
 
   useEffect(() => {
     fetchData()
-    const interval = setInterval(() => fetchData(false), 60000)
-    const handleFocus = () => fetchData(false)
-    window.addEventListener("focus", handleFocus)
-    return () => {
-      clearInterval(interval)
-      window.removeEventListener("focus", handleFocus)
-    }
   }, [])
 
   // Combined Deposits List (PalPluss STK deposits + submitted LTC payments with strict deduplication)

@@ -75,18 +75,12 @@ export function AdminDashboard({ platformSettings }: AdminDashboardProps) {
   useEffect(() => {
     fetchPendingLtc()
     fetchOpenTickets()
-    const interval = setInterval(() => {
-      if (typeof document !== "undefined" && document.hidden) return
-      fetchPendingLtc()
-      fetchOpenTickets()
-    }, 60000)
 
     const handleLtcUpdate = () => fetchPendingLtc()
     const handleTicketUpdate = () => fetchOpenTickets()
     window.addEventListener("ltc-updated", handleLtcUpdate)
     window.addEventListener("tickets-updated", handleTicketUpdate)
     return () => {
-      clearInterval(interval)
       window.removeEventListener("ltc-updated", handleLtcUpdate)
       window.removeEventListener("tickets-updated", handleTicketUpdate)
     }

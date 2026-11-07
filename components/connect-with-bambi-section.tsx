@@ -38,12 +38,9 @@ export function ConnectWithBambiSection({
     }
 
     syncCommunity()
-    const handleFocus = () => syncCommunity()
-    window.addEventListener("focus", handleFocus)
 
     return () => {
       isMounted = false
-      window.removeEventListener("focus", handleFocus)
     }
   }, [])
 
