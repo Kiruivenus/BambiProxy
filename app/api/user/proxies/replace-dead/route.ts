@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "This proxy is currently Active in the database. Dead proxy replacement is only available when a proxy has been verified and marked as Dead by an admin.",
+            "This proxy is currently verified as Active in the database. Replacement is only available once verified as dead by admin. If your proxy is offline or faulty, click 'Claim Bad Proxy' below for admin review.",
         },
         { status: 400 }
       )

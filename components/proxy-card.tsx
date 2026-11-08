@@ -15,6 +15,7 @@ import {
   StickyNote,
   RotateCcw,
   AlertTriangle,
+  AlertCircle,
   RefreshCw,
   Loader2,
   CheckCircle2,
@@ -593,7 +594,7 @@ export function ProxyCard({
         )}
       </div>
 
-      {/* Dead Proxy 1-Click Replace (ONLY visible when proxy is dead) */}
+      {/* Dead Proxy 1-Click Replace (Visible when proxy is marked dead) */}
       {!isExpired && !isRefunded && proxy.status === "dead" && (
         <div className="pt-0.5 space-y-1.5">
           <div className="rounded-lg border border-red-500/35 bg-red-500/10 p-2.5 flex items-center justify-between gap-2">
@@ -624,7 +625,7 @@ export function ProxyCard({
               ) : (
                 <>
                   <RefreshCw className="h-3 w-3" />
-                  <span>Replace</span>
+                  <span>Replace Dead Proxy</span>
                 </>
               )}
             </Button>
@@ -651,10 +652,59 @@ export function ProxyCard({
         </div>
       )}
 
-      {/* Claim Bad Proxy ticket option (Only for active proxies under review) */}
-      {!isRefunded && !isExpired && proxy.status !== "dead" && (withinFiveHours || proxy.hasRefundTicket) && (
-        <div className="pt-0.5 space-y-1">
+      {/* Proxy Actions for unexpired proxies: Live DB Replace Check & Claim Bad Proxy */}
+      {!isRefunded && !isExpired && proxy.status !== "dead" && (
+        <div className="pt-0.5 space-y-1.5">
+          {deadReplaceFeedback && (
+            <div
+              className={`rounded-md border px-2.5 py-1.5 text-[11px] leading-tight flex items-center justify-between gap-2 ${
+                deadReplaceFeedback.type === "success"
+                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+                  : "bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300"
+              }`}
+            >
+              <div className="flex items-center gap-1.5 min-w-0">
+                {deadReplaceFeedback.type === "success" ? (
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                ) : (
+                  <AlertCircle className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                )}
+                <span className="leading-snug">{deadReplaceFeedback.text}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDeadReplaceFeedback(null)}
+                className="text-xs font-bold opacity-70 hover:opacity-100 shrink-0"
+              >
+                ×
+              </button>
+            </div>
+          )}
+
           <div className="flex items-center gap-1.5 flex-wrap">
+            {/* Live Database Status Check & Replace Button */}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={replacingDeadProxy}
+              onClick={handleReplaceDeadProxy}
+              className="h-7 px-2.5 text-[11px] font-bold border-slate-300 dark:border-zinc-700 hover:border-blue-500 hover:bg-blue-500/10 text-slate-800 dark:text-zinc-200 rounded-md flex items-center gap-1 cursor-pointer transition-colors"
+              title="Click to check if proxy is dead in database and replace it immediately"
+            >
+              {replacingDeadProxy ? (
+                <>
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                  <span>Checking...</span>
+                </>
+              ) : (
+                <>
+                  <RotateCcw className="h-3 w-3" />
+                  <span>Replace</span>
+                </>
+              )}
+            </Button>
+
             {withinFiveHours && !proxy.hasRefundTicket && onClaimProxy && (
               <Button
                 type="button"
