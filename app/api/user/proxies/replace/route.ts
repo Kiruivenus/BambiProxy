@@ -69,14 +69,47 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Cooldown check: admin-configured hours since initial purchase or last replacement
+    // Check if proxy is dead in DB (dead proxies bypass routine rotation cooldown)
+    let linkedProxy: any = null
+    if (purchase.proxyId) {
+      try {
+        const pId =
+          typeof purchase.proxyId === "string" && ObjectId.isValid(purchase.proxyId)
+            ? new ObjectId(purchase.proxyId)
+            : purchase.proxyId
+        linkedProxy = await db.collection("proxies").findOne({ _id: pId })
+      } catch {}
+    }
+
+    if (!linkedProxy && purchase.proxy?.ip && purchase.proxy?.port) {
+      const portNum = Number(purchase.proxy.port)
+      const portStr = String(purchase.proxy.port)
+      linkedProxy = await db.collection("proxies").findOne(
+        {
+          ip: purchase.proxy.ip.trim(),
+          port: { $in: [portNum, portStr] },
+        },
+        { sort: { _id: -1 } }
+      )
+    }
+
+    const isDeadProxy = Boolean(
+      !linkedProxy ||
+        linkedProxy.status === "dead" ||
+        linkedProxy.isActive === false ||
+        linkedProxy.status === "disabled" ||
+        (purchase as any).status === "dead" ||
+        (purchase.proxy as any)?.status === "dead"
+    )
+
+    // Cooldown check applies strictly to routine rotations; dead proxies are replaced immediately
     const referenceTime = purchase.lastReplacedAt
       ? new Date(purchase.lastReplacedAt).getTime()
       : new Date(purchase.purchasedAt).getTime()
     const elapsedMs = now.getTime() - referenceTime
     const cooldownMs = cooldownHours * 60 * 60 * 1000
 
-    if (cooldownMs > 0 && elapsedMs < cooldownMs) {
+    if (!isDeadProxy && cooldownMs > 0 && elapsedMs < cooldownMs) {
       const remainingMs = cooldownMs - elapsedMs
       const totalMinutes = Math.ceil(remainingMs / 60000)
       const h = Math.floor(totalMinutes / 60)

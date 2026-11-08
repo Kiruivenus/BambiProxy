@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { ObjectId } from "mongodb"
 import { getDb } from "@/lib/mongodb"
 import { getSession } from "@/lib/auth"
 import type { ProxyPurchase } from "@/lib/types"
@@ -43,15 +44,32 @@ export async function GET(request: NextRequest) {
       .sort({ purchasedAt: -1 })
       .toArray()
 
-    const proxyIds = purchases.map((p) => p.proxyId).filter(Boolean)
-    const proxyDocs = proxyIds.length
+    const rawIds = purchases.map((p) => p.proxyId).filter(Boolean)
+    const objectIds = rawIds.map((id) => (typeof id === "string" && ObjectId.isValid(id) ? new ObjectId(id) : id))
+    const proxyDocs = objectIds.length
       ? await db
           .collection("proxies")
-          .find({ _id: { $in: proxyIds } })
+          .find({ _id: { $in: objectIds } })
           .toArray()
       : []
 
-    const proxyMap = new Map(proxyDocs.map((doc: any) => [doc._id.toString(), doc]))
+    const proxyMap = new Map<string, any>()
+    for (const doc of proxyDocs) {
+      proxyMap.set(doc._id.toString(), doc)
+    }
+
+    // IP + Port map for fallback identification
+    const ips = purchases.map((p) => p.proxy?.ip).filter(Boolean)
+    const ipProxyDocs = ips.length
+      ? await db
+          .collection("proxies")
+          .find({ ip: { $in: ips } })
+          .toArray()
+      : []
+    const ipPortMap = new Map<string, any>()
+    for (const doc of ipProxyDocs) {
+      ipPortMap.set(`${doc.ip.trim()}:${doc.port}`, doc)
+    }
 
     const fallbackUser = session.user.socks5Username || undefined
     const fallbackPass = session.user.socks5Password || undefined
@@ -67,7 +85,16 @@ export async function GET(request: NextRequest) {
       maxReplacements,
       replacementCooldownHours,
       proxies: purchases.map((p) => {
-        const linkedProxy = p.proxyId ? proxyMap.get(p.proxyId.toString()) : null
+        const linkedProxy =
+          (p.proxyId ? proxyMap.get(p.proxyId.toString()) : null) ||
+          (p.proxy?.ip && p.proxy?.port ? ipPortMap.get(`${p.proxy.ip.trim()}:${p.proxy.port}`) : null)
+
+        const isDead = Boolean(
+          (linkedProxy && (linkedProxy.status === "dead" || linkedProxy.isActive === false || linkedProxy.status === "disabled")) ||
+            (p as any).status === "dead" ||
+            (p.proxy as any)?.status === "dead"
+        )
+
         return {
           id: p._id.toString(),
           ip: p.proxy.ip,
@@ -89,7 +116,7 @@ export async function GET(request: NextRequest) {
           isExpired: p.expiresAt <= now || Boolean(p.refunded),
           status: p.refunded
             ? "expired"
-            : linkedProxy?.status === "dead"
+            : isDead
               ? "dead"
               : p.expiresAt <= now
                 ? "expired"

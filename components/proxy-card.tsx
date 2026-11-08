@@ -75,6 +75,24 @@ function formatDurationRemaining(ms: number) {
   return h > 0 ? `${h}h ${m}m` : `${m}m`
 }
 
+function formatTimeSincePurchased(dateStr?: string, currentMs: number = Date.now()): string {
+  if (!dateStr) return ""
+  const d = new Date(dateStr)
+  const timeMs = d.getTime()
+  if (Number.isNaN(timeMs)) return ""
+  const diffMs = Math.max(0, currentMs - timeMs)
+  const totalMinutes = Math.floor(diffMs / (60 * 1000))
+  const hours = Math.floor(totalMinutes / 60)
+  const days = Math.floor(hours / 24)
+
+  if (days >= 2) return `${days} days ago`
+  if (days === 1) return `1 day ago`
+  if (hours >= 2) return `${hours} hrs ago`
+  if (hours === 1) return `1 hr ago`
+  if (totalMinutes >= 2) return `${totalMinutes} mins ago`
+  return `Just now`
+}
+
 // Country to 2-letter ISO code lookup for Flag CDN
 const COUNTRY_TO_ISO: Record<string, string> = {
   "united states": "us",
@@ -165,26 +183,27 @@ export function ProxyCard({
   const [flagError, setFlagError] = useState(false)
   const [nowMs, setNowMs] = useState<number>(() => Date.now())
 
+  // Ticker to refresh "Purchased X hrs ago" and countdowns every minute
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNowMs(Date.now())
+    }, 60000)
+    return () => clearInterval(timer)
+  }, [])
+
   // Note state
   const [note, setNote] = useState(proxy.note || "")
   const [editingNote, setEditingNote] = useState(false)
   const [noteDraft, setNoteDraft] = useState(proxy.note || "")
   const [savingNote, setSavingNote] = useState(false)
 
-  // Automatic refund state
-  const [localRefunded, setLocalRefunded] = useState(Boolean(proxy.refunded))
-  const [localRefundAmount, setLocalRefundAmount] = useState<number | undefined>(proxy.refundAmount)
-  const [refundLoading, setRefundLoading] = useState(false)
-  const [refundFeedback, setRefundFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null)
+  // Dead proxy replacement state (ONLY for verified dead proxies)
+  const [replacingDeadProxy, setReplacingDeadProxy] = useState(false)
+  const [deadReplaceFeedback, setDeadReplaceFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null)
 
-  // Automatic replacement state
+  // Routine replacement state (after configured hours / cooldown)
   const [replacingProxy, setReplacingProxy] = useState(false)
   const [replaceFeedback, setReplaceFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null)
-
-  useEffect(() => {
-    setLocalRefunded(Boolean(proxy.refunded))
-    setLocalRefundAmount(proxy.refundAmount)
-  }, [proxy.refunded, proxy.refundAmount])
 
   useEffect(() => {
     setNote(proxy.note || "")
@@ -192,7 +211,7 @@ export function ProxyCard({
   }, [proxy.note])
 
   const purchasedAtMs = new Date(proxy.purchasedAt).getTime()
-  // Reference time for replacement cooldown resets whenever the proxy is replaced
+  // Reference time for routine replacement cooldown resets whenever the proxy is replaced
   const referenceTimeMs = proxy.lastReplacedAt
     ? new Date(proxy.lastReplacedAt).getTime()
     : purchasedAtMs
@@ -208,9 +227,13 @@ export function ProxyCard({
 
   const isStatic = proxy.category === "static_isp"
   const isFb = proxy.category === "fb_marketplace"
-  const isRefunded = Boolean(localRefunded || proxy.refunded)
+  const isDead = proxy.status === "dead"
+  const isRefunded = Boolean(proxy.refunded)
   const withinTwoHours = !isRefunded && elapsedMs <= twoHoursMs
   const withinFiveHours = !isRefunded && elapsedMs <= fiveHoursMs
+
+  // Time since initial purchase (never changes upon replacement)
+  const timeSincePurchased = formatTimeSincePurchased(proxy.purchasedAt, nowMs)
 
   const currentReplacementCount = proxy.replacementCount || 0
   const maxReplacementsLimit = maxReplacements ?? proxy.maxReplacements ?? 3
@@ -220,6 +243,7 @@ export function ProxyCard({
     !isStatic &&
     !isExpired &&
     !isRefunded &&
+    !isDead &&
     !hasReachedMaxReplacements &&
     (cooldownHours === 0 || elapsedMs >= cooldownMs)
   const fbReplacementRemainingMs = Math.max(0, cooldownMs - elapsedMs)
@@ -260,41 +284,38 @@ export function ProxyCard({
     }
   }
 
-  const handleAutoRefund = async () => {
-    setRefundFeedback(null)
-    setRefundLoading(true)
+  // Handle Dead Proxy Replacement (only allowed when proxy is dead)
+  const handleReplaceDeadProxy = async () => {
+    setDeadReplaceFeedback(null)
+    setReplacingDeadProxy(true)
     try {
-      const res = await fetch("/api/user/proxies/refund", {
+      const res = await fetch("/api/user/proxies/replace-dead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ purchaseId: proxy.id }),
       })
       const data = await res.json()
       if (!res.ok) {
-        setRefundFeedback({
+        setDeadReplaceFeedback({
           type: "error",
-          text: data.error || "Unable to verify offline status for automatic refund.",
+          text: data.error || "Unable to replace dead proxy. Please try again or contact support.",
         })
       } else {
-        setLocalRefunded(true)
-        if (data.refundAmount) {
-          setLocalRefundAmount(data.refundAmount)
-        }
-        setRefundFeedback({
+        setDeadReplaceFeedback({
           type: "success",
-          text: data.message || `Refund credited to your Bambi Proxy balance.`,
+          text: data.message || "Dead proxy replaced successfully! New working endpoint provisioned.",
         })
         setTimeout(() => {
           onRefresh?.()
         }, 1200)
       }
     } catch {
-      setRefundFeedback({
+      setDeadReplaceFeedback({
         type: "error",
-        text: "Network error processing refund. Please try again.",
+        text: "Network error requesting dead proxy replacement. Please try again.",
       })
     } finally {
-      setRefundLoading(false)
+      setReplacingDeadProxy(false)
     }
   }
 
@@ -333,9 +354,8 @@ export function ProxyCard({
     }
   }
 
-  const currentRefundAmount = localRefundAmount || proxy.refundAmount
   const statusLabel = isRefunded
-    ? `Refunded${currentRefundAmount ? ` (KES ${currentRefundAmount.toLocaleString()})` : ""}`
+    ? `Refunded${proxy.refundAmount ? ` (KES ${proxy.refundAmount.toLocaleString()})` : ""}`
     : proxy.status === "dead"
       ? "Dead"
       : isExpired
@@ -573,44 +593,68 @@ export function ProxyCard({
         )}
       </div>
 
-      {/* Refund & Claim Actions (Only when eligible) */}
-      {!isRefunded && (withinTwoHours || withinFiveHours || proxy.hasRefundTicket || proxy.status === "dead") && (
-        <div className="pt-0.5 space-y-1">
-          {refundFeedback && (
+      {/* Dead Proxy 1-Click Replace (ONLY visible when proxy is dead) */}
+      {!isExpired && !isRefunded && proxy.status === "dead" && (
+        <div className="pt-0.5 space-y-1.5">
+          <div className="rounded-lg border border-red-500/35 bg-red-500/10 p-2.5 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <AlertTriangle className="h-4 w-4 text-red-500 shrink-0" />
+              <div className="min-w-0 text-left">
+                <span className="text-xs font-bold text-red-600 dark:text-red-400 block leading-tight">
+                  Proxy Offline / Dead
+                </span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 block leading-tight">
+                  Admin verified dead. Instant replacement ready.
+                </span>
+              </div>
+            </div>
+
+            <Button
+              type="button"
+              size="sm"
+              disabled={replacingDeadProxy}
+              onClick={handleReplaceDeadProxy}
+              className="h-7 px-3 text-xs font-bold rounded-md bg-red-600 hover:bg-red-700 text-white shadow-xs shrink-0 cursor-pointer flex items-center gap-1.5"
+            >
+              {replacingDeadProxy ? (
+                <>
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                  <span>Replacing...</span>
+                </>
+              ) : (
+                <>
+                  <RefreshCw className="h-3 w-3" />
+                  <span>Replace</span>
+                </>
+              )}
+            </Button>
+          </div>
+
+          {deadReplaceFeedback && (
             <div
-              className={`rounded-md border px-2 py-1 text-[11px] leading-tight ${
-                refundFeedback.type === "success"
+              className={`rounded-md border px-2.5 py-1.5 text-[11px] leading-tight flex items-center justify-between gap-2 ${
+                deadReplaceFeedback.type === "success"
                   ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
                   : "bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400"
               }`}
             >
-              {refundFeedback.text}
+              <span>{deadReplaceFeedback.text}</span>
+              <button
+                type="button"
+                onClick={() => setDeadReplaceFeedback(null)}
+                className="text-xs font-bold opacity-70 hover:opacity-100 shrink-0"
+              >
+                ×
+              </button>
             </div>
           )}
+        </div>
+      )}
 
+      {/* Claim Bad Proxy ticket option (Only for active proxies under review) */}
+      {!isRefunded && !isExpired && proxy.status !== "dead" && (withinFiveHours || proxy.hasRefundTicket) && (
+        <div className="pt-0.5 space-y-1">
           <div className="flex items-center gap-1.5 flex-wrap">
-            {!isExpired && (withinTwoHours || proxy.status === "dead") && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={refundLoading}
-                onClick={handleAutoRefund}
-                className={`h-7 px-2 text-[11px] font-bold rounded-md ${
-                  proxy.status === "dead"
-                    ? "border-red-500/50 text-red-600 dark:text-red-400 hover:bg-red-500/10 bg-transparent"
-                    : "border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 bg-transparent"
-                }`}
-              >
-                {refundLoading ? (
-                  <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                ) : (
-                  <RotateCcw className="h-3 w-3 mr-1" />
-                )}
-                Refund
-              </Button>
-            )}
-
             {withinFiveHours && !proxy.hasRefundTicket && onClaimProxy && (
               <Button
                 type="button"
@@ -626,18 +670,29 @@ export function ProxyCard({
 
             {proxy.hasRefundTicket && (
               <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                Refund Ticket Pending
+                Ticket Review Pending
               </span>
             )}
           </div>
         </div>
       )}
 
-      {/* Footer: Compact Record ID + Expiry Timestamp */}
-      <div className="pt-1.5 border-t border-slate-100 dark:border-[#1E222A] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-        <span className="font-mono font-bold text-[#3B82F6] bg-blue-500/10 px-1.5 py-0.5 rounded text-[10px]">
-          #{proxy.uniqueCode || proxy.id.slice(-4)}
-        </span>
+      {/* Footer: Compact Record ID + Purchased Timer + Expiry Timestamp */}
+      <div className="pt-1.5 border-t border-slate-100 dark:border-[#1E222A] flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 flex-wrap">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="font-mono font-bold text-[#3B82F6] bg-blue-500/10 px-1.5 py-0.5 rounded text-[10px]">
+            #{proxy.uniqueCode || proxy.id.slice(-4)}
+          </span>
+          {timeSincePurchased && (
+            <span
+              className="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-zinc-800/80 px-1.5 py-0.5 rounded text-[10px]"
+              title={`Original purchase: ${new Date(proxy.purchasedAt).toLocaleString()}`}
+            >
+              <Clock className="h-3 w-3 text-blue-500 shrink-0" />
+              Purchased {timeSincePurchased}
+            </span>
+          )}
+        </div>
         <span className="flex items-center gap-1 font-medium">
           <Clock className="h-3 w-3 text-slate-400" />
           Expires: {formatUtcTimestamp(proxy.expiresAt)}
