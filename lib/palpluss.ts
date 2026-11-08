@@ -76,7 +76,12 @@ export async function initiateStkPush({
   return {
     success: true,
     transactionId: innerData.transactionId || innerData.id || innerData.transaction_id,
-    checkoutRequestId: innerData.providerCheckoutId || innerData.checkoutRequestId || innerData.checkout_request_id || innerData.id,
+    checkoutRequestId:
+      innerData.providerCheckoutId ||
+      innerData.provider_checkout_id ||
+      innerData.checkoutRequestId ||
+      innerData.checkout_request_id ||
+      innerData.id,
     message: data.message || innerData.message || innerData.resultDescription || "STK Push initiated successfully",
     raw: data,
   }

@@ -69,7 +69,10 @@ export function MpesaCheckoutModal({
   const [error, setError] = useState("")
   const [status, setStatus] = useState<"idle" | "submitting" | "pending_pin" | "success" | "failed">("idle")
   const [statusMessage, setStatusMessage] = useState("")
+  const [checkingStatusManually, setCheckingStatusManually] = useState(false)
   const pollIntervalRef = useRef<NodeJS.Timeout | null>(null)
+  const activePollUrlRef = useRef<string | null>(null)
+  const pollAttemptsRef = useRef(0)
 
   // Clear interval on unmount or close
   useEffect(() => {
@@ -154,16 +157,37 @@ export function MpesaCheckoutModal({
         return
       }
 
-      // Step 3: Poll status every 2 seconds
-      pollIntervalRef.current = setInterval(async () => {
-        try {
-          const statusRes = await fetch(
-            `/api/palpluss/query-status?checkoutRequestId=${stkData.checkoutRequestId}`,
-            { cache: "no-store" }
-          )
-          const statusResult = await statusRes.json()
+      // Step 3: Build query-status URL with all possible identifiers
+      const pollParams = new URLSearchParams()
+      if (stkData.checkoutRequestId) pollParams.set("checkoutRequestId", stkData.checkoutRequestId)
+      if (stkData.transactionId) pollParams.set("transactionId", stkData.transactionId)
+      if (stkData.reference) pollParams.set("reference", stkData.reference)
+      const orderId = orderData.order?.id || orderData.order?._id
+      if (orderId) pollParams.set("orderId", String(orderId))
 
-          if (statusResult.status === "paid" || statusResult.status === "completed") {
+      const pollUrl = `/api/palpluss/query-status?${pollParams.toString()}`
+      activePollUrlRef.current = pollUrl
+      pollAttemptsRef.current = 0
+
+      const checkPaymentOnce = async (): Promise<boolean> => {
+        try {
+          const res = await fetch(pollUrl, { cache: "no-store" })
+          const result = await res.json()
+
+          const isPaid =
+            result.status === "paid" ||
+            result.status === "completed" ||
+            result.status === "SUCCESS" ||
+            result.status === "COMPLETED" ||
+            result.success === true
+
+          const isFailed =
+            result.status === "failed" ||
+            result.status === "FAILED" ||
+            result.status === "cancelled" ||
+            result.status === "CANCELLED"
+
+          if (isPaid) {
             if (pollIntervalRef.current) {
               clearInterval(pollIntervalRef.current)
               pollIntervalRef.current = null
@@ -172,22 +196,88 @@ export function MpesaCheckoutModal({
             setStatusMessage("Payment received and verified! Provisioning your proxy endpoint now...")
             setTimeout(() => {
               window.location.href = `/dashboard?section=${category}`
-            }, 1800)
-          } else if (statusResult.status === "failed") {
+            }, 1500)
+            return true
+          }
+
+          if (isFailed) {
             if (pollIntervalRef.current) {
               clearInterval(pollIntervalRef.current)
               pollIntervalRef.current = null
             }
             setStatus("failed")
-            setError(statusResult.error || "M-Pesa payment was cancelled or timed out.")
+            setError(result.error || result.message || "M-Pesa payment was cancelled or timed out.")
+            return true
           }
         } catch {
-          // Continue polling
+          // Network hiccup - ignore and keep checking
         }
+        return false
+      }
+
+      // Poll status every 2 seconds (up to 60 attempts = 120 seconds)
+      pollIntervalRef.current = setInterval(async () => {
+        pollAttemptsRef.current += 1
+        if (pollAttemptsRef.current >= 60) {
+          if (pollIntervalRef.current) {
+            clearInterval(pollIntervalRef.current)
+            pollIntervalRef.current = null
+          }
+          setStatus("failed")
+          setError("Payment authorization timed out. If you entered your M-Pesa PIN, please check your Dashboard.")
+          return
+        }
+
+        await checkPaymentOnce()
       }, 2000)
     } catch {
       setError("An unexpected network error occurred while connecting to M-Pesa.")
       setStatus("failed")
+    }
+  }
+
+  const checkStatusNow = async () => {
+    if (!activePollUrlRef.current || checkingStatusManually) return
+    setCheckingStatusManually(true)
+    try {
+      const res = await fetch(activePollUrlRef.current, { cache: "no-store" })
+      const result = await res.json()
+
+      const isPaid =
+        result.status === "paid" ||
+        result.status === "completed" ||
+        result.status === "SUCCESS" ||
+        result.status === "COMPLETED" ||
+        result.success === true
+
+      const isFailed =
+        result.status === "failed" ||
+        result.status === "FAILED" ||
+        result.status === "cancelled" ||
+        result.status === "CANCELLED"
+
+      if (isPaid) {
+        if (pollIntervalRef.current) {
+          clearInterval(pollIntervalRef.current)
+          pollIntervalRef.current = null
+        }
+        setStatus("success")
+        setStatusMessage("Payment received and verified! Provisioning your proxy endpoint now...")
+        setTimeout(() => {
+          window.location.href = `/dashboard?section=${category}`
+        }, 1500)
+      } else if (isFailed) {
+        if (pollIntervalRef.current) {
+          clearInterval(pollIntervalRef.current)
+          pollIntervalRef.current = null
+        }
+        setStatus("failed")
+        setError(result.error || result.message || "M-Pesa payment was cancelled or failed.")
+      }
+    } catch {
+      // Ignored
+    } finally {
+      setCheckingStatusManually(false)
     }
   }
 
@@ -316,6 +406,36 @@ export function MpesaCheckoutModal({
             <p className="text-[11px] text-slate-500 dark:text-[#8E95A2]">
               Do not close this window. Your proxy will automatically appear upon completion.
             </p>
+
+            <div className="pt-2 flex flex-col gap-2 items-center">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={checkingStatusManually}
+                onClick={checkStatusNow}
+                className="h-9 px-4 text-xs font-bold rounded-xl border-slate-200 dark:border-[#262934] hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer shadow-xs"
+              >
+                {checkingStatusManually ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <span>Checking payment...</span>
+                  </>
+                ) : (
+                  <>
+                    <RefreshCw className="h-3.5 w-3.5 text-blue-500" />
+                    <span>I have completed payment — Verify Now</span>
+                  </>
+                )}
+              </Button>
+              <button
+                type="button"
+                onClick={handleClose}
+                className="text-[11px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 underline cursor-pointer"
+              >
+                Cancel or pay with another method
+              </button>
+            </div>
           </div>
         )}
 

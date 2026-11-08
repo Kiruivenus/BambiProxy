@@ -36,25 +36,47 @@ export async function POST(request: NextRequest) {
     let linkedProxy: any = null
     if (purchase.proxyId) {
       try {
-        const pId = typeof purchase.proxyId === "string" ? new ObjectId(purchase.proxyId) : purchase.proxyId
+        const pId =
+          typeof purchase.proxyId === "string" && ObjectId.isValid(purchase.proxyId)
+            ? new ObjectId(purchase.proxyId)
+            : purchase.proxyId
         linkedProxy = await db.collection("proxies").findOne({ _id: pId })
       } catch {}
     }
+
     if (!linkedProxy && purchase.proxy?.ip && purchase.proxy?.port) {
-      linkedProxy = await db.collection("proxies").findOne({
-        ip: purchase.proxy.ip,
-        port: Number(purchase.proxy.port),
-      })
+      const portNum = Number(purchase.proxy.port)
+      const portStr = String(purchase.proxy.port)
+      linkedProxy = await db.collection("proxies").findOne(
+        {
+          ip: purchase.proxy.ip.trim(),
+          port: { $in: [portNum, portStr] },
+        },
+        { sort: { _id: -1 } }
+      )
     }
 
-    const isDead = linkedProxy?.status === "dead" || (purchase as any).status === "dead"
+    // A proxy is considered dead for refund if:
+    // 1. Admin marked status as "dead", "expired", or "disabled" in proxies collection
+    // 2. Admin toggled isActive to false in proxies collection
+    // 3. The proxy was deleted/removed by admin (not found in inventory)
+    // 4. The purchase record itself or purchase.proxy was marked dead
+    const isDead = Boolean(
+      !linkedProxy ||
+        linkedProxy.status === "dead" ||
+        linkedProxy.isActive === false ||
+        linkedProxy.status === "expired" ||
+        linkedProxy.status === "disabled" ||
+        (purchase as any).status === "dead" ||
+        (purchase.proxy as any)?.status === "dead"
+    )
 
-    // If proxy is still active (not marked as dead by admin), decline refund without changing status
+    // If proxy is still active (not marked as dead or disabled by admin), decline refund
     if (!isDead) {
       return NextResponse.json(
         {
           error:
-            "This proxy is currently Active. Refunds can only be processed if an admin has verified and marked the proxy as Dead. If your proxy is not working, please click 'Claim Bad Proxy' to submit a refund claim for admin review.",
+            "This proxy is currently Active in the database. Refunds can only be processed if an admin has verified and marked the proxy as Dead or Inactive. If your proxy is not working, please click 'Claim Bad Proxy' to submit a refund claim for admin review.",
         },
         { status: 400 }
       )
@@ -95,6 +117,7 @@ export async function POST(request: NextRequest) {
           refundedAt: now,
           refundAmount,
           expiresAt: now,
+          status: "dead",
         },
       }
     )

@@ -172,12 +172,19 @@ export function ProxyCard({
   const [savingNote, setSavingNote] = useState(false)
 
   // Automatic refund state
+  const [localRefunded, setLocalRefunded] = useState(Boolean(proxy.refunded))
+  const [localRefundAmount, setLocalRefundAmount] = useState<number | undefined>(proxy.refundAmount)
   const [refundLoading, setRefundLoading] = useState(false)
   const [refundFeedback, setRefundFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null)
 
   // Automatic replacement state
   const [replacingProxy, setReplacingProxy] = useState(false)
   const [replaceFeedback, setReplaceFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null)
+
+  useEffect(() => {
+    setLocalRefunded(Boolean(proxy.refunded))
+    setLocalRefundAmount(proxy.refundAmount)
+  }, [proxy.refunded, proxy.refundAmount])
 
   useEffect(() => {
     setNote(proxy.note || "")
@@ -201,7 +208,7 @@ export function ProxyCard({
 
   const isStatic = proxy.category === "static_isp"
   const isFb = proxy.category === "fb_marketplace"
-  const isRefunded = Boolean(proxy.refunded)
+  const isRefunded = Boolean(localRefunded || proxy.refunded)
   const withinTwoHours = !isRefunded && elapsedMs <= twoHoursMs
   const withinFiveHours = !isRefunded && elapsedMs <= fiveHoursMs
 
@@ -269,9 +276,13 @@ export function ProxyCard({
           text: data.error || "Unable to verify offline status for automatic refund.",
         })
       } else {
+        setLocalRefunded(true)
+        if (data.refundAmount) {
+          setLocalRefundAmount(data.refundAmount)
+        }
         setRefundFeedback({
           type: "success",
-          text: data.message || "Refund credited to your Bambi Proxy balance.",
+          text: data.message || `Refund credited to your Bambi Proxy balance.`,
         })
         setTimeout(() => {
           onRefresh?.()
@@ -322,8 +333,9 @@ export function ProxyCard({
     }
   }
 
+  const currentRefundAmount = localRefundAmount || proxy.refundAmount
   const statusLabel = isRefunded
-    ? `Refunded${proxy.refundAmount ? ` (KES ${proxy.refundAmount})` : ""}`
+    ? `Refunded${currentRefundAmount ? ` (KES ${currentRefundAmount.toLocaleString()})` : ""}`
     : proxy.status === "dead"
       ? "Dead"
       : isExpired

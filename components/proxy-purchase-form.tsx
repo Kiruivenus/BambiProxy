@@ -338,6 +338,9 @@ export function ProxyPurchaseForm({
       return
     }
     setChecking(true)
+    setAvailable(null)
+    setStockCount(0)
+    setAvailableProxy(null)
     try {
       const url = new URL("/api/proxies/available", window.location.origin)
       url.searchParams.set("country", country)
@@ -705,10 +708,7 @@ export function ProxyPurchaseForm({
                     className="text-xs sm:text-sm font-semibold py-2.5 focus:bg-slate-100 dark:focus:bg-zinc-900 focus:text-slate-900 dark:focus:text-white cursor-pointer"
                   >
                     <div className="flex items-center justify-between w-full gap-4">
-                      <div className="flex items-center gap-2">
-                        <Globe className="h-3.5 w-3.5 text-[#00E5FF] shrink-0" />
-                        <span className="font-bold">{loc.country}</span>
-                      </div>
+                      <span className="font-bold">{loc.country}</span>
                       {loc.inStock ? (
                         <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 shrink-0">
                           ✓ Available
@@ -724,7 +724,16 @@ export function ProxyPurchaseForm({
               </SelectContent>
             </Select>
 
-            {available === false && country && (
+            {checking && country && (
+              <div className="rounded-xl border border-blue-500/30 bg-blue-500/10 p-2.5 flex items-center gap-2 text-blue-600 dark:text-[#00E5FF] text-xs font-medium animate-pulse">
+                <RefreshCw className="h-3.5 w-3.5 shrink-0 animate-spin" />
+                <span>
+                  Checking live inventory for <strong>{country}</strong>...
+                </span>
+              </div>
+            )}
+
+            {!checking && available === false && country && (
               <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 flex items-center gap-2 text-rose-600 dark:text-rose-400 text-xs font-semibold">
                 <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
                 <span>
@@ -733,7 +742,7 @@ export function ProxyPurchaseForm({
               </div>
             )}
 
-            {available === true && country && (
+            {!checking && available === true && country && (
               <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-2.5 flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-medium">
                 <CheckCircle className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
                 <span>

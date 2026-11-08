@@ -9,81 +9,88 @@ import { sendDepositSuccessfulEmail, sendDepositFailedEmail } from "@/lib/mail"
 import { fulfillPaidProxyOrder } from "@/lib/fulfillment"
 import { sendTelegramAlert } from "@/lib/telegram"
 
-// Helper function to find available proxies (identical to callback)
-async function findAvailableProxyForCallback(db: Db, country: string, userId: ObjectId) {
-  const userPurchases = await db
-    .collection<ProxyPurchase>("purchases")
-    .find({
-      userId,
-      expiresAt: { $gt: new Date() },
-    })
-    .toArray()
-
-  const purchasedProxyIds = userPurchases.map((p: ProxyPurchase) => p.proxyId)
-
-  const now = new Date()
-  const sixHoursFromNow = new Date(now.getTime() + 6 * 60 * 60 * 1000)
-
-  const freshProxy = await db
-    .collection<Proxy>("proxies")
-    .find({
-      country,
-      isActive: true,
-      expiresAt: { $gt: sixHoursFromNow },
-      $expr: { $lt: ["$currentUsage", "$maxUsage"] },
-      _id: { $nin: purchasedProxyIds },
-    })
-    .sort({ expiresAt: -1 })
-    .limit(1)
-    .toArray()
-
-  if (freshProxy.length > 0) {
-    return freshProxy[0]
-  }
-
-  const anyProxy = await db
-    .collection<Proxy>("proxies")
-    .find({
-      country,
-      isActive: true,
-      expiresAt: { $gt: now },
-      $expr: { $lt: ["$currentUsage", "$maxUsage"] },
-      _id: { $nin: purchasedProxyIds },
-    })
-    .sort({ expiresAt: -1 })
-    .limit(1)
-    .toArray()
-
-  return anyProxy.length > 0 ? anyProxy[0] : null
-}
-
 export async function GET(request: NextRequest) {
   try {
     const user = await requireAuth()
     const { searchParams } = new URL(request.url)
     
-    // Accept either reference, checkoutRequestId, or transactionId for maximum flexibility
+    // Accept reference, checkoutRequestId, transactionId, or orderId
     let reference = searchParams.get("reference")
     let checkoutRequestId = searchParams.get("checkoutRequestId")
     let transactionId = searchParams.get("transactionId")
+    let orderId = searchParams.get("orderId")
     
     if (reference === "undefined" || !reference) reference = null
     if (checkoutRequestId === "undefined" || !checkoutRequestId) checkoutRequestId = null
     if (transactionId === "undefined" || !transactionId) transactionId = null
+    if (orderId === "undefined" || !orderId) orderId = null
     
-    if (!reference && !checkoutRequestId && !transactionId) {
-      return NextResponse.json({ error: "Query parameter (reference, checkoutRequestId, or transactionId) is required" }, { status: 400 })
+    if (!reference && !checkoutRequestId && !transactionId && !orderId) {
+      return NextResponse.json({ error: "Query parameter is required" }, { status: 400 })
     }
 
     const db = await getDb()
-    
-    // Find transaction record locally
-    let query: any = {}
-    if (reference) query.reference = reference
-    else if (checkoutRequestId) query.$or = [{ providerCheckoutId: checkoutRequestId }, { transactionId: checkoutRequestId }]
-    else if (transactionId) query.transactionId = transactionId
 
-    const transaction = await db.collection<Transaction>("transactions").findOne(query)
+    // 1. Direct check on orderId if provided
+    if (orderId && ObjectId.isValid(orderId)) {
+      const orderObjId = new ObjectId(orderId)
+      const orderDoc = await db.collection<Order>("orders").findOne({ _id: orderObjId, userId: user._id })
+      if (orderDoc) {
+        const ordStat = orderDoc.status as string
+        if (ordStat === "paid" || ordStat === "completed" || ordStat === "fulfilled" || ordStat === "active") {
+          return NextResponse.json({ 
+            status: "completed", 
+            receiptNumber: orderDoc.mpesaReceiptNumber || "COMPLETED" 
+          })
+        }
+        if (orderDoc.status === "failed" || orderDoc.status === "cancelled") {
+          return NextResponse.json({ 
+            status: "failed", 
+            error: orderDoc.failureReason || "Payment was cancelled or failed." 
+          })
+        }
+        // Also check if purchases have already been created
+        const purchaseCount = await db.collection("purchases").countDocuments({ orderId: orderObjId, userId: user._id })
+        if (purchaseCount > 0) {
+          return NextResponse.json({ 
+            status: "completed", 
+            receiptNumber: orderDoc.mpesaReceiptNumber || "PROVISIONED" 
+          })
+        }
+      }
+    }
+    
+    // 2. Build multi-field search for transaction
+    const orConditions: any[] = []
+    if (reference) orConditions.push({ reference })
+    if (checkoutRequestId) {
+      orConditions.push({ providerCheckoutId: checkoutRequestId })
+      orConditions.push({ transactionId: checkoutRequestId })
+    }
+    if (transactionId) {
+      orConditions.push({ transactionId })
+      orConditions.push({ providerCheckoutId: transactionId })
+    }
+    if (orderId && ObjectId.isValid(orderId)) {
+      orConditions.push({ targetId: new ObjectId(orderId) })
+    }
+
+    let transaction: any = null
+    if (orConditions.length > 0) {
+      transaction = await db.collection<Transaction>("transactions").findOne({
+        userId: user._id,
+        $or: orConditions,
+      })
+    }
+
+    // Fallback: check most recent transaction for this user in last 10 minutes
+    if (!transaction) {
+      const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000)
+      transaction = await db.collection<Transaction>("transactions").findOne({
+        userId: user._id,
+        createdAt: { $gte: tenMinutesAgo },
+      }, { sort: { createdAt: -1 } })
+    }
 
     if (!transaction) {
       return NextResponse.json({ error: "Transaction not found" }, { status: 404 })
@@ -104,15 +111,28 @@ export async function GET(request: NextRequest) {
     if (transaction.status === "FAILED" || transaction.status === "CANCELLED" || transaction.status === "EXPIRED") {
       return NextResponse.json({ 
         status: "failed", 
-        error: transaction.resultDescription || "Transaction failed" 
+        error: transaction.resultDescription || "Transaction failed or was cancelled." 
       })
     }
 
-    // If still pending/processing and has a provider transaction ID, query PalPluss directly
-    if (transaction.transactionId && (transaction.status === "PENDING" || transaction.status === "PROCESSING")) {
+    // Also check if target order has completed
+    if (transaction.targetId && transaction.type === "proxy") {
+      const targetOrder = await db.collection<Order>("orders").findOne({ _id: transaction.targetId })
+      const targetStat = (targetOrder?.status || "") as string
+      if (targetOrder && (targetStat === "paid" || targetStat === "completed" || targetStat === "fulfilled" || targetStat === "active")) {
+        return NextResponse.json({
+          status: "completed",
+          receiptNumber: targetOrder.mpesaReceiptNumber || transaction.receiptNumber || "COMPLETED",
+        })
+      }
+    }
+
+    // If still pending/processing and has a provider transaction ID or checkout ID, query PalPluss directly
+    const queryId = transaction.transactionId || transaction.providerCheckoutId
+    if (queryId && (transaction.status === "PENDING" || transaction.status === "PROCESSING")) {
       try {
-        console.log(`[Query Status API] Polling PalPluss API directly for transaction: ${transaction.transactionId}`)
-        const apiStatus = await queryTransaction(transaction.transactionId)
+        console.log(`[Query Status API] Polling PalPluss API directly for transaction: ${queryId}`)
+        const apiStatus = await queryTransaction(queryId)
         
         if (apiStatus.success && apiStatus.status !== "PENDING" && apiStatus.status !== "PROCESSING") {
           // Re-fetch in case a webhook completed it in the background while we queried
@@ -120,11 +140,16 @@ export async function GET(request: NextRequest) {
           if (latestTx && (latestTx.status === "SUCCESS" || latestTx.status === "FAILED")) {
             return NextResponse.json({ 
               status: latestTx.status === "SUCCESS" ? "completed" : "failed", 
-              receiptNumber: latestTx.receiptNumber 
+              receiptNumber: latestTx.receiptNumber,
+              error: latestTx.resultDescription
             })
           }
 
-          const isFinalSuccess = apiStatus.status === "SUCCESS"
+          const isFinalSuccess = 
+            apiStatus.status === "SUCCESS" || 
+            apiStatus.status === "COMPLETED" || 
+            apiStatus.status === "PAID" || 
+            apiStatus.resultCode === "0"
           const receiptNumber = apiStatus.receiptNumber || "QUERY_" + transaction.reference
           
           if (isFinalSuccess) {
@@ -146,7 +171,6 @@ export async function GET(request: NextRequest) {
               }
             )
 
-            // If modifiedCount is 0, it means it was already processed by another concurrent process
             if (updateResult.modifiedCount > 0) {
               // Update Target
               if (transaction.type === "deposit") {
@@ -197,7 +221,6 @@ export async function GET(request: NextRequest) {
                     createdAt: new Date(),
                   })
 
-                  // Email & Telegram
                   sendDepositSuccessfulEmail(userData.email, userData.name || userData.email, transaction.amount, transaction.reference, receiptNumber).catch((e) =>
                     console.error("Failed to send query success email:", e)
                   )
@@ -251,99 +274,60 @@ export async function GET(request: NextRequest) {
                       { _id: emailOrder._id },
                       {
                         $set: {
-                          status: "paid",
+                          status: "completed",
                           mpesaReceiptNumber: receiptNumber,
-                          paidAt: new Date(),
-                        },
-                      }
-                    )
-                  } else {
-                    await db.collection("emailOrders").updateOne(
-                      { _id: emailOrder._id },
-                      {
-                        $set: {
-                          status: "failed",
-                          failureReason: "Insufficient emails available for this domain",
+                          updatedAt: new Date(),
                         },
                       }
                     )
                   }
                 }
               }
-            } else {
-              console.log(`[Query Status API] Transaction ${transaction.reference} already finalized by another thread. Skipping fulfillment.`)
             }
 
-            return NextResponse.json({ status: "completed", receiptNumber })
+            return NextResponse.json({ 
+              status: "completed", 
+              receiptNumber 
+            })
           } else {
-            // Transaction failed on PalPluss side. Atomically update Transaction status from pending/processing to FAILED
-            const updateResult = await db.collection<Transaction>("transactions").updateOne(
-              { 
-                _id: transaction._id, 
-                status: { $in: ["PENDING", "PROCESSING"] } 
-              },
-              {
-                $set: {
-                  status: "FAILED",
-                  resultCode: apiStatus.resultCode,
-                  resultDescription: apiStatus.resultDescription,
-                  processedAt: new Date(),
-                  updatedAt: new Date(),
-                },
-              }
-            )
-
-            if (updateResult.modifiedCount > 0) {
-              const updateCollectionName = 
-                transaction.type === "email" ? "emailOrders" : (transaction.type === "proxy" ? "orders" : "topups")
-              
-              await db.collection(updateCollectionName).updateOne(
-                { _id: transaction.targetId },
+            // If failed, cancelled, or declined
+            if (apiStatus.status === "FAILED" || apiStatus.status === "CANCELLED" || apiStatus.resultCode === "1032") {
+              await db.collection<Transaction>("transactions").updateOne(
+                { _id: transaction._id },
                 {
                   $set: {
-                    status: "failed",
-                    failureReason: apiStatus.resultDescription,
+                    status: "FAILED",
+                    resultCode: apiStatus.resultCode,
+                    resultDescription: apiStatus.resultDescription || "Payment cancelled or declined",
+                    updatedAt: new Date(),
                   },
                 }
               )
-
-              if (transaction.type === "deposit") {
-                const userData = await db.collection("users").findOne({ _id: transaction.userId })
-                if (userData) {
-                  sendDepositFailedEmail(userData.email, userData.name || userData.email, transaction.amount, transaction.reference, apiStatus.resultDescription).catch((e) =>
-                    console.error("Failed to send query failed email:", e)
-                  )
-                }
-
-                await db.collection("notifications").insertOne({
-                  _id: new ObjectId(),
-                  userId: transaction.userId,
-                  title: "Deposit Failed",
-                  message: `Your deposit of KES ${transaction.amount.toLocaleString()} failed: ${apiStatus.resultDescription}.`,
-                  type: "error",
-                  read: false,
-                  createdAt: new Date(),
-                })
+              if (transaction.targetId && transaction.type === "proxy") {
+                await db.collection("orders").updateOne(
+                  { _id: transaction.targetId },
+                  { $set: { status: "failed", failureReason: apiStatus.resultDescription || "Payment cancelled by user." } }
+                )
               }
-            } else {
-              console.log(`[Query Status API] Transaction ${transaction.reference} already finalized by another thread. Skipping failure processing.`)
+              return NextResponse.json({ 
+                status: "failed", 
+                error: apiStatus.resultDescription || "Transaction failed or was cancelled." 
+              })
             }
-
-            return NextResponse.json({ status: "failed", error: apiStatus.resultDescription })
           }
         }
-      } catch (pollError) {
-        console.error("[Query Status API] Direct status poll error:", pollError)
+      } catch (pollErr: any) {
+        console.error(`[Query Status API] Failed to query PalPluss:`, pollErr.message)
       }
     }
 
-    // Default return pending if still not finalized
-    return NextResponse.json({ status: "pending" })
+    // Default response if still pending
+    return NextResponse.json({ 
+      status: "pending", 
+      message: "Waiting for payment authorization on your phone..." 
+    })
   } catch (error: any) {
-    if (error.message === "Unauthorized" || error.message === "Forbidden" || error.message.includes("vercel resources exceeded")) {
-      return NextResponse.json({ error: error.message }, { status: error.message === "Unauthorized" ? 401 : 403 })
-    }
-    console.error("PalPluss query-status route error:", error)
-    return NextResponse.json({ error: "Failed to query transaction status" }, { status: 500 })
+    console.error("Query status error:", error)
+    return NextResponse.json({ error: error.message || "Internal error" }, { status: 500 })
   }
 }
