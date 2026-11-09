@@ -90,7 +90,7 @@ export async function GET(request: NextRequest) {
           (p.proxy?.ip && p.proxy?.port ? ipPortMap.get(`${p.proxy.ip.trim()}:${p.proxy.port}`) : null)
 
         const isDead = Boolean(
-          (linkedProxy && (linkedProxy.status === "dead" || linkedProxy.isActive === false || linkedProxy.status === "disabled")) ||
+          (linkedProxy && linkedProxy.status === "dead") ||
             (p as any).status === "dead" ||
             (p.proxy as any)?.status === "dead"
         )

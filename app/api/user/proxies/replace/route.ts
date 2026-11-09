@@ -94,10 +94,7 @@ export async function POST(request: NextRequest) {
     }
 
     const isDeadProxy = Boolean(
-      !linkedProxy ||
-        linkedProxy.status === "dead" ||
-        linkedProxy.isActive === false ||
-        linkedProxy.status === "disabled" ||
+      (linkedProxy && linkedProxy.status === "dead") ||
         (purchase as any).status === "dead" ||
         (purchase.proxy as any)?.status === "dead"
     )

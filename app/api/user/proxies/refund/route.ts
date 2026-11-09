@@ -56,17 +56,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // A proxy is considered dead for refund if:
-    // 1. Admin marked status as "dead", "expired", or "disabled" in proxies collection
-    // 2. Admin toggled isActive to false in proxies collection
-    // 3. The proxy was deleted/removed by admin (not found in inventory)
-    // 4. The purchase record itself or purchase.proxy was marked dead
+    // A proxy is considered dead for refund strictly if marked dead by admin
     const isDead = Boolean(
-      !linkedProxy ||
-        linkedProxy.status === "dead" ||
-        linkedProxy.isActive === false ||
-        linkedProxy.status === "expired" ||
-        linkedProxy.status === "disabled" ||
+      (linkedProxy && linkedProxy.status === "dead") ||
         (purchase as any).status === "dead" ||
         (purchase.proxy as any)?.status === "dead"
     )

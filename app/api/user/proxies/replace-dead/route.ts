@@ -62,13 +62,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Verify proxy is confirmed dead or inactive by admin in DB
+    // Verify proxy is confirmed dead by admin in DB (a full or sold proxy is NOT dead)
     const isDead = Boolean(
-      !linkedProxy ||
-        linkedProxy.status === "dead" ||
-        linkedProxy.isActive === false ||
-        linkedProxy.status === "expired" ||
-        linkedProxy.status === "disabled" ||
+      (linkedProxy && linkedProxy.status === "dead") ||
         (purchase as any).status === "dead" ||
         (purchase.proxy as any)?.status === "dead"
     )
@@ -77,7 +73,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "This proxy is currently verified as Active in the database. Replacement is only available once verified as dead by admin. If your proxy is offline or faulty, click 'Claim Bad Proxy' below for admin review.",
+            "This proxy is currently Active. Only proxies that have been verified and marked as Dead by an admin can be replaced. If your proxy is offline or faulty, click 'Claim Bad Proxy' below for admin review.",
         },
         { status: 400 }
       )
