@@ -11,7 +11,8 @@ import {
 } from "@/lib/proxy-packages-data"
 import Link from "next/link"
 
-export const dynamic = "force-dynamic"
+// Revalidate pricing catalog every 10 minutes on Vercel Edge CDN
+export const revalidate = 600
 
 export const metadata = {
   title: "Proxy Pricing & Plans | Buy Residential & ISP Proxies with M-Pesa",

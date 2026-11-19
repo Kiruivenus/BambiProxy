@@ -8,7 +8,7 @@ import {
 } from "@/lib/proxy-packages-data"
 import { getPlatformSettings } from "@/app/admin/platform-actions"
 
-export const dynamic = "force-dynamic"
+export const revalidate = 300
 
 export async function GET(request: NextRequest) {
   try {
@@ -74,7 +74,7 @@ export async function GET(request: NextRequest) {
       },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
+          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
         },
       }
     )

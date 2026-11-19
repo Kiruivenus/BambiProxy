@@ -19,6 +19,10 @@ function getClientPromise(): Promise<MongoClient> {
     throw new Error("Please add your MongoDB URI to .env")
   }
 
+  if (global._mongoClientPromise) {
+    return global._mongoClientPromise
+  }
+
   if (clientPromise) {
     return clientPromise
   }
@@ -30,15 +34,13 @@ function getClientPromise(): Promise<MongoClient> {
     // If connection rejects, reset cache so subsequent attempts can reconnect
     clientPromise = null
     client = null
-    if (typeof global !== "undefined" && global._mongoClientPromise) {
+    if (typeof global !== "undefined") {
       global._mongoClientPromise = undefined
     }
     throw err
   })
 
-  if (process.env.NODE_ENV === "development") {
-    global._mongoClientPromise = p
-  }
+  global._mongoClientPromise = p
   clientPromise = p
 
   return p

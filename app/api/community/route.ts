@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { getPlatformSettings } from "@/app/admin/platform-actions"
 
-export const dynamic = "force-dynamic"
+export const revalidate = 600
 
 export async function GET() {
   try {
@@ -20,7 +20,7 @@ export async function GET() {
       },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=120, stale-while-revalidate=300",
+          "Cache-Control": "public, s-maxage=600, stale-while-revalidate=1200",
         },
       }
     )

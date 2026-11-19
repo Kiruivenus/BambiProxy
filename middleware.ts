@@ -5,6 +5,11 @@ export function middleware(request: NextRequest) {
     const sessionToken = request.cookies.get("session_token")?.value
     const { pathname } = request.nextUrl
 
+    // If logged-in user visits root homepage "/", redirect directly to /dashboard at the edge
+    if (pathname === "/" && sessionToken) {
+        return NextResponse.redirect(new URL("/dashboard", request.url))
+    }
+
     // Protected routes that require authentication
     const protectedRoutes = ["/dashboard", "/buy", "/admin", "/topup"]
     const authRoutes = ["/login", "/register", "/forgot-password"]
@@ -28,6 +33,7 @@ export function middleware(request: NextRequest) {
 
 export const config = {
     matcher: [
+        "/",
         "/dashboard/:path*",
         "/buy/:path*",
         "/admin/:path*",

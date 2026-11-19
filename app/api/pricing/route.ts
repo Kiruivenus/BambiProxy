@@ -3,7 +3,7 @@ import { getDb } from "@/lib/mongodb"
 import type { Pricing } from "@/lib/types"
 import { normalizeProxyCategory } from "@/lib/types"
 
-export const dynamic = "force-dynamic"
+export const revalidate = 300
 
 export async function GET() {
   try {
@@ -33,7 +33,7 @@ export async function GET() {
       },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
+          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
         },
       }
     )

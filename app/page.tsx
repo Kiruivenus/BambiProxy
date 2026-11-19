@@ -1,6 +1,4 @@
-import { getSession } from "@/lib/auth"
 import { getDb } from "@/lib/mongodb"
-import { redirect } from "next/navigation"
 import { PublicNavBar } from "@/components/public-navbar"
 import { BrandLogo } from "@/components/brand-logo"
 import { ReviewsMarqueeSection } from "@/components/reviews-marquee"
@@ -23,15 +21,10 @@ import {
 import Link from "next/link"
 import type { Pricing } from "@/lib/types"
 
-export const dynamic = "force-dynamic"
+// Revalidate homepage statistics & catalog every 10 minutes on Vercel Edge CDN
+export const revalidate = 600
 
 export default async function HomePage() {
-  const session = await getSession()
-
-  if (session?.user) {
-    redirect("/dashboard")
-  }
-
   let stats = {
     locationsCount: 0,
     inventoryCount: 0,

@@ -19,7 +19,8 @@ import {
 import Link from "next/link"
 import type { Pricing } from "@/lib/types"
 
-export const dynamic = "force-dynamic"
+// Revalidate residential proxies catalog every 10 minutes on Vercel Edge CDN
+export const revalidate = 600
 
 export const metadata = {
   title: "Premium Residential Proxies Kenya | Buy Residential IPs with M-Pesa",

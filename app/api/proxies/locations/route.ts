@@ -4,7 +4,7 @@ import { normalizeProxyCategory, type ProxyCategory, type Pricing, type Proxy } 
 import { buildCategoryFilter, findAvailableProxies } from "@/lib/fulfillment"
 import { ObjectId } from "mongodb"
 
-export const dynamic = "force-dynamic"
+export const revalidate = 60
 
 export interface ProxyLocationItem {
   country: string
@@ -225,12 +225,23 @@ export async function GET(request: NextRequest) {
       return a.country.localeCompare(b.country)
     })
 
-    return NextResponse.json({
-      success: true,
-      category: safeCategory,
-      totalActiveProxies: activeProxies.length,
-      locations,
-    })
+    const cacheControl = userObjId
+      ? "private, no-store"
+      : "public, s-maxage=60, stale-while-revalidate=120"
+
+    return NextResponse.json(
+      {
+        success: true,
+        category: safeCategory,
+        totalActiveProxies: activeProxies.length,
+        locations,
+      },
+      {
+        headers: {
+          "Cache-Control": cacheControl,
+        },
+      }
+    )
   } catch (error) {
     console.error("[Locations API] Failed to fetch proxy locations:", error)
     return NextResponse.json({ error: "Failed to fetch proxy locations" }, { status: 500 })

@@ -16,13 +16,17 @@ export function ConnectWithBambiSection({
   const [links, setLinks] = useState<CommunityLinks>(initialLinks)
   const [isEnabled, setIsEnabled] = useState<boolean>(enabled)
 
-  // Real-time silent background sync from /api/community
+  // Only fetch if initialLinks were not already loaded by the server
   useEffect(() => {
+    if (initialLinks && Object.keys(initialLinks).length > 0) {
+      return
+    }
+
     let isMounted = true
 
     const syncCommunity = async () => {
       try {
-        const res = await fetch("/api/community", { cache: "no-store" })
+        const res = await fetch("/api/community")
         if (res.ok) {
           const data = await res.json()
           if (isMounted && data.links) {
@@ -42,7 +46,7 @@ export function ConnectWithBambiSection({
     return () => {
       isMounted = false
     }
-  }, [])
+  }, [initialLinks])
 
   // If admin turned off community modal/section from Admin Settings, hide it cleanly
   if (!isEnabled) {

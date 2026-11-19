@@ -18,7 +18,8 @@ import {
 import Link from "next/link"
 import type { Pricing } from "@/lib/types"
 
-export const dynamic = "force-dynamic"
+// Revalidate static ISP proxies catalog every 10 minutes on Vercel Edge CDN
+export const revalidate = 600
 
 export const metadata = {
   title: "Static ISP Proxies | Dedicated Residential ISP IP Addresses | Bambi Proxy",
