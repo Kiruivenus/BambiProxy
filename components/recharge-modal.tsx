@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { 
   X, 
   Wallet, 
@@ -16,6 +16,7 @@ import {
   QrCode,
   ShieldCheck,
   TrendingUp,
+  RefreshCw,
 } from "lucide-react"
 
 interface RechargeModalProps {
@@ -58,6 +59,20 @@ export function RechargeModal({
     "idle" | "pending_stk" | "success" | "ltc_submitted" | "failed"
   >("idle")
   const [statusMessage, setStatusMessage] = useState("")
+  const [checkingStatusManually, setCheckingStatusManually] = useState(false)
+  const pollIntervalRef = useRef<NodeJS.Timeout | null>(null)
+  const activePollUrlRef = useRef<string | null>(null)
+  const pollAttemptsRef = useRef(0)
+
+  // Clear interval on unmount
+  useEffect(() => {
+    return () => {
+      if (pollIntervalRef.current) {
+        clearInterval(pollIntervalRef.current)
+        pollIntervalRef.current = null
+      }
+    }
+  }, [])
 
   // Fetch website LTC settings on mount
   useEffect(() => {
@@ -80,11 +95,18 @@ export function RechargeModal({
   // Reset state on open/close
   useEffect(() => {
     if (!isOpen) {
+      if (pollIntervalRef.current) {
+        clearInterval(pollIntervalRef.current)
+        pollIntervalRef.current = null
+      }
+      activePollUrlRef.current = null
+      pollAttemptsRef.current = 0
       setLoading(false)
       setError("")
       setPaymentStatus("idle")
       setStatusMessage("")
       setShowQr(false)
+      setCheckingStatusManually(false)
     }
   }, [isOpen])
 
@@ -187,47 +209,130 @@ export function RechargeModal({
 
       setStatusMessage("STK prompt sent! Please enter your M-Pesa PIN on your phone...")
 
-      // 3. Poll for status
-      let attempts = 0
-      const maxAttempts = 35
+      // 3. Build query-status URL with all possible identifiers
+      const pollParams = new URLSearchParams()
+      if (stkData.checkoutRequestId) pollParams.set("checkoutRequestId", stkData.checkoutRequestId)
+      if (stkData.transactionId) pollParams.set("transactionId", stkData.transactionId)
+      if (stkData.reference) pollParams.set("reference", stkData.reference)
+      const topUpId = topUpData.topUp?.id || topUpData.topUp?._id
+      if (topUpId) pollParams.set("topUpId", String(topUpId))
+      pollParams.set("type", "topup")
 
-      const pollInterval = setInterval(async () => {
-        attempts++
-        if (attempts >= maxAttempts) {
-          clearInterval(pollInterval)
-          setPaymentStatus("failed")
-          setError("Payment timeout. If funds were deducted, your balance will automatically update in a moment.")
-          setLoading(false)
-          return
-        }
+      const pollUrl = `/api/palpluss/query-status?${pollParams.toString()}`
+      activePollUrlRef.current = pollUrl
+      pollAttemptsRef.current = 0
 
+      const checkPaymentOnce = async (): Promise<boolean> => {
         try {
-          const statusRes = await fetch(
-            `/api/palpluss/query-status?checkoutRequestId=${stkData.checkoutRequestId}&type=topup`,
-            { cache: "no-store" }
-          )
+          const statusRes = await fetch(pollUrl, { cache: "no-store" })
           const statusData = await statusRes.json()
 
-          if (statusData.status === "completed") {
-            clearInterval(pollInterval)
+          const isPaid =
+            statusData.status === "completed" ||
+            statusData.status === "paid" ||
+            statusData.status === "SUCCESS" ||
+            statusData.status === "COMPLETED" ||
+            statusData.success === true
+
+          const isFailed =
+            statusData.status === "failed" ||
+            statusData.status === "FAILED" ||
+            statusData.status === "cancelled" ||
+            statusData.status === "CANCELLED"
+
+          if (isPaid) {
+            if (pollIntervalRef.current) {
+              clearInterval(pollIntervalRef.current)
+              pollIntervalRef.current = null
+            }
             setPaymentStatus("success")
             setStatusMessage(`Deposit of KES ${parsedKes.toLocaleString()} completed successfully!`)
             setLoading(false)
             onSuccess?.(balanceAfterDeposit)
-          } else if (statusData.status === "failed") {
-            clearInterval(pollInterval)
+            return true
+          }
+
+          if (isFailed) {
+            if (pollIntervalRef.current) {
+              clearInterval(pollIntervalRef.current)
+              pollIntervalRef.current = null
+            }
             setPaymentStatus("failed")
-            setError(statusData.error || "M-Pesa payment cancelled or failed. Please try again.")
+            setError(statusData.error || statusData.message || "M-Pesa payment cancelled or failed. Please try again.")
             setLoading(false)
+            return true
           }
         } catch {
-          // keep polling
+          // Network hiccup - ignore and keep checking
         }
+        return false
+      }
+
+      // Poll status every 2 seconds (up to 60 attempts = 120 seconds)
+      pollIntervalRef.current = setInterval(async () => {
+        pollAttemptsRef.current += 1
+        if (pollAttemptsRef.current >= 60) {
+          if (pollIntervalRef.current) {
+            clearInterval(pollIntervalRef.current)
+            pollIntervalRef.current = null
+          }
+          setPaymentStatus("failed")
+          setError("Payment authorization timed out. If money was deducted, click 'Verify Now' below or check your wallet in a moment.")
+          setLoading(false)
+          return
+        }
+
+        await checkPaymentOnce()
       }, 2000)
     } catch {
       setError("Network error while initiating M-Pesa deposit")
       setPaymentStatus("failed")
       setLoading(false)
+    }
+  }
+
+  const checkStatusNow = async () => {
+    if (!activePollUrlRef.current || checkingStatusManually) return
+    setCheckingStatusManually(true)
+    try {
+      const res = await fetch(activePollUrlRef.current, { cache: "no-store" })
+      const statusData = await res.json()
+
+      const isPaid =
+        statusData.status === "completed" ||
+        statusData.status === "paid" ||
+        statusData.status === "SUCCESS" ||
+        statusData.status === "COMPLETED" ||
+        statusData.success === true
+
+      const isFailed =
+        statusData.status === "failed" ||
+        statusData.status === "FAILED" ||
+        statusData.status === "cancelled" ||
+        statusData.status === "CANCELLED"
+
+      if (isPaid) {
+        if (pollIntervalRef.current) {
+          clearInterval(pollIntervalRef.current)
+          pollIntervalRef.current = null
+        }
+        setPaymentStatus("success")
+        setStatusMessage(`Deposit of KES ${parsedKes.toLocaleString()} completed successfully!`)
+        setLoading(false)
+        onSuccess?.(balanceAfterDeposit)
+      } else if (isFailed) {
+        if (pollIntervalRef.current) {
+          clearInterval(pollIntervalRef.current)
+          pollIntervalRef.current = null
+        }
+        setPaymentStatus("failed")
+        setError(statusData.error || statusData.message || "M-Pesa payment was cancelled or failed.")
+        setLoading(false)
+      }
+    } catch {
+      // Ignored
+    } finally {
+      setCheckingStatusManually(false)
     }
   }
 
@@ -512,9 +617,31 @@ export function RechargeModal({
                     )}
 
                     {paymentStatus === "pending_stk" && (
-                      <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs text-[#245BDB] dark:text-[#3B82F6] flex items-center gap-2.5 animate-pulse">
-                        <Loader2 className="h-4 w-4 animate-spin shrink-0" />
-                        <span>{statusMessage}</span>
+                      <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs text-[#245BDB] dark:text-[#3B82F6] flex flex-col gap-2.5">
+                        <div className="flex items-center gap-2.5">
+                          <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+                          <span className="font-semibold">{statusMessage}</span>
+                        </div>
+                        <div className="flex items-center justify-between pt-1">
+                          <button
+                            type="button"
+                            disabled={checkingStatusManually}
+                            onClick={checkStatusNow}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-bold transition-colors cursor-pointer shadow-xs"
+                          >
+                            {checkingStatusManually ? (
+                              <>
+                                <Loader2 className="h-3 w-3 animate-spin" />
+                                <span>Verifying...</span>
+                              </>
+                            ) : (
+                              <>
+                                <RefreshCw className="h-3 w-3" />
+                                <span>I have entered PIN — Verify Now</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
                       </div>
                     )}
                   </form>
@@ -711,24 +838,45 @@ export function RechargeModal({
                 {/* Main Action Button */}
                 <div className="pt-2">
                   {method === "mpesa" ? (
-                    <button
-                      type="button"
-                      disabled={loading || parsedKes < 1}
-                      onClick={handleMpesaSubmit}
-                      className="w-full h-11 px-4 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] disabled:opacity-50 text-white text-xs sm:text-sm font-bold tracking-wide shadow-md shadow-blue-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      {loading ? (
-                        <>
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                          <span>Processing...</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>Continue with M-Pesa</span>
-                          <ArrowRight className="h-4 w-4" />
-                        </>
-                      )}
-                    </button>
+                    paymentStatus === "pending_stk" ? (
+                      <button
+                        type="button"
+                        disabled={checkingStatusManually}
+                        onClick={checkStatusNow}
+                        className="w-full h-11 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs sm:text-sm font-bold tracking-wide shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        {checkingStatusManually ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <span>Verifying Payment...</span>
+                          </>
+                        ) : (
+                          <>
+                            <RefreshCw className="h-4 w-4" />
+                            <span>I Have Completed Payment — Verify Now</span>
+                          </>
+                        )}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={loading || parsedKes < 1}
+                        onClick={handleMpesaSubmit}
+                        className="w-full h-11 px-4 rounded-xl bg-[#245BDB] hover:bg-[#1677FF] disabled:opacity-50 text-white text-xs sm:text-sm font-bold tracking-wide shadow-md shadow-blue-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        {loading ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <span>Processing...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>Continue with M-Pesa</span>
+                            <ArrowRight className="h-4 w-4" />
+                          </>
+                        )}
+                      </button>
+                    )
                   ) : (
                     <button
                       type="button"

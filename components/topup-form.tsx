@@ -1,11 +1,11 @@
 "use client"
 
 import type React from "react"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Loader2, CheckCircle, Wallet, AlertCircle, Smartphone, Coins, Copy, Check } from "lucide-react"
+import { Loader2, CheckCircle, Wallet, AlertCircle, Smartphone, Coins, Copy, Check, RefreshCw } from "lucide-react"
 
 interface TopUpFormProps {
   currentBalance: number
@@ -34,6 +34,20 @@ export function TopUpForm({ currentBalance }: TopUpFormProps) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
   const [paymentStatus, setPaymentStatus] = useState<"idle" | "pending" | "success" | "ltc_submitted" | "failed">("idle")
+  const [checkingStatusManually, setCheckingStatusManually] = useState(false)
+  const pollIntervalRef = useRef<NodeJS.Timeout | null>(null)
+  const activePollUrlRef = useRef<string | null>(null)
+  const pollAttemptsRef = useRef(0)
+
+  // Clear interval on unmount
+  useEffect(() => {
+    return () => {
+      if (pollIntervalRef.current) {
+        clearInterval(pollIntervalRef.current)
+        pollIntervalRef.current = null
+      }
+    }
+  }, [])
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -123,47 +137,131 @@ export function TopUpForm({ currentBalance }: TopUpFormProps) {
         return
       }
 
-      let attempts = 0
-      const maxAttempts = 30
+      // Build query-status URL with all possible identifiers
+      const pollParams = new URLSearchParams()
+      if (stkData.checkoutRequestId) pollParams.set("checkoutRequestId", stkData.checkoutRequestId)
+      if (stkData.transactionId) pollParams.set("transactionId", stkData.transactionId)
+      if (stkData.reference) pollParams.set("reference", stkData.reference)
+      const topUpId = topUpData.topUp?.id || topUpData.topUp?._id
+      if (topUpId) pollParams.set("topUpId", String(topUpId))
+      pollParams.set("type", "topup")
 
-      const pollInterval = setInterval(async () => {
-        attempts++
+      const pollUrl = `/api/palpluss/query-status?${pollParams.toString()}`
+      activePollUrlRef.current = pollUrl
+      pollAttemptsRef.current = 0
 
-        if (attempts >= maxAttempts) {
-          clearInterval(pollInterval)
-          setPaymentStatus("failed")
-          setError("Payment timeout. If money was deducted, your balance will be updated automatically.")
-          setLoading(false)
-          return
-        }
-
+      const checkPaymentOnce = async (): Promise<boolean> => {
         try {
-          const statusRes = await fetch(
-            `/api/palpluss/query-status?checkoutRequestId=${stkData.checkoutRequestId}&type=topup`,
-            { cache: "no-store" }
-          )
+          const statusRes = await fetch(pollUrl, { cache: "no-store" })
           const statusData = await statusRes.json()
 
-          if (statusData.status === "completed") {
-            clearInterval(pollInterval)
+          const isPaid =
+            statusData.status === "completed" ||
+            statusData.status === "paid" ||
+            statusData.status === "SUCCESS" ||
+            statusData.status === "COMPLETED" ||
+            statusData.success === true
+
+          const isFailed =
+            statusData.status === "failed" ||
+            statusData.status === "FAILED" ||
+            statusData.status === "cancelled" ||
+            statusData.status === "CANCELLED"
+
+          if (isPaid) {
+            if (pollIntervalRef.current) {
+              clearInterval(pollIntervalRef.current)
+              pollIntervalRef.current = null
+            }
             setPaymentStatus("success")
+            setLoading(false)
             setTimeout(() => {
               window.location.reload()
-            }, 2000)
-          } else if (statusData.status === "failed") {
-            clearInterval(pollInterval)
+            }, 1800)
+            return true
+          }
+
+          if (isFailed) {
+            if (pollIntervalRef.current) {
+              clearInterval(pollIntervalRef.current)
+              pollIntervalRef.current = null
+            }
             setPaymentStatus("failed")
-            setError(statusData.error || "Payment failed. Please try again.")
+            setError(statusData.error || statusData.message || "Payment failed or was cancelled. Please try again.")
             setLoading(false)
+            return true
           }
         } catch {
           // Continue polling
         }
+        return false
+      }
+
+      pollIntervalRef.current = setInterval(async () => {
+        pollAttemptsRef.current += 1
+        if (pollAttemptsRef.current >= 60) {
+          if (pollIntervalRef.current) {
+            clearInterval(pollIntervalRef.current)
+            pollIntervalRef.current = null
+          }
+          setPaymentStatus("failed")
+          setError("Payment authorization timed out. If money was deducted, click 'Verify Now' below or refresh in a moment.")
+          setLoading(false)
+          return
+        }
+
+        await checkPaymentOnce()
       }, 2000)
     } catch {
       setError("Something went wrong")
       setPaymentStatus("failed")
       setLoading(false)
+    }
+  }
+
+  const checkStatusNow = async () => {
+    if (!activePollUrlRef.current || checkingStatusManually) return
+    setCheckingStatusManually(true)
+    try {
+      const res = await fetch(activePollUrlRef.current, { cache: "no-store" })
+      const statusData = await res.json()
+
+      const isPaid =
+        statusData.status === "completed" ||
+        statusData.status === "paid" ||
+        statusData.status === "SUCCESS" ||
+        statusData.status === "COMPLETED" ||
+        statusData.success === true
+
+      const isFailed =
+        statusData.status === "failed" ||
+        statusData.status === "FAILED" ||
+        statusData.status === "cancelled" ||
+        statusData.status === "CANCELLED"
+
+      if (isPaid) {
+        if (pollIntervalRef.current) {
+          clearInterval(pollIntervalRef.current)
+          pollIntervalRef.current = null
+        }
+        setPaymentStatus("success")
+        setLoading(false)
+        setTimeout(() => {
+          window.location.reload()
+        }, 1800)
+      } else if (isFailed) {
+        if (pollIntervalRef.current) {
+          clearInterval(pollIntervalRef.current)
+          pollIntervalRef.current = null
+        }
+        setPaymentStatus("failed")
+        setError(statusData.error || statusData.message || "Payment was cancelled or failed.")
+        setLoading(false)
+      }
+    } catch {
+      // Ignored
+    } finally {
+      setCheckingStatusManually(false)
     }
   }
 
@@ -276,10 +374,34 @@ export function TopUpForm({ currentBalance }: TopUpFormProps) {
           )}
 
           {paymentStatus === "pending" && (
-            <div className="rounded-xl bg-blue-500/10 p-5 text-center border border-blue-500/20 space-y-2">
+            <div className="rounded-xl bg-blue-500/10 p-5 text-center border border-blue-500/20 space-y-3">
               <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#2E90FA]" />
-              <p className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white">Check your phone for M-Pesa prompt</p>
-              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Enter your secure PIN to complete deposit</p>
+              <div>
+                <p className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white">Check your phone for M-Pesa prompt</p>
+                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">Enter your secure PIN to complete deposit</p>
+              </div>
+              <div className="pt-1 flex flex-col sm:flex-row items-center justify-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={checkingStatusManually}
+                  onClick={checkStatusNow}
+                  className="h-8 px-3 text-xs font-bold rounded-xl border-blue-500/30 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/30 flex items-center gap-1.5 cursor-pointer shadow-xs"
+                >
+                  {checkingStatusManually ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <span>Verifying...</span>
+                    </>
+                  ) : (
+                    <>
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      <span>I have entered PIN — Verify Now</span>
+                    </>
+                  )}
+                </Button>
+              </div>
             </div>
           )}
 
