@@ -37,9 +37,7 @@ export const metadata = {
 }
 
 interface BuyPageProps {
-  searchParams?:
-    | Promise<{ category?: string; country?: string; packageId?: string }>
-    | { category?: string; country?: string; packageId?: string }
+  searchParams?: Promise<{ category?: string; country?: string; packageId?: string }>
 }
 
 export default async function BuyPage(props: BuyPageProps) {
@@ -64,7 +62,7 @@ export default async function BuyPage(props: BuyPageProps) {
   }
 
   // Handle promise searchParams in Next.js 15+ safely
-  const resolvedParams = props.searchParams instanceof Promise ? await props.searchParams : props.searchParams || {}
+  const resolvedParams = (await props.searchParams) || {}
   const initialCategory: ProxyCategory = resolvedParams.category
     ? normalizeProxyCategory(resolvedParams.category)
     : "residential"

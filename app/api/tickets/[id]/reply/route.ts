@@ -7,11 +7,11 @@ import { sendTelegramAlert } from "@/lib/telegram"
 
 export async function POST(
   request: NextRequest,
-  context: { params: Promise<{ id: string }> | { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
     const user = await requireAuth()
-    const resolvedParams = context.params instanceof Promise ? await context.params : context.params
+    const resolvedParams = await context.params
     const ticketIdStr = resolvedParams.id
 
     if (!ObjectId.isValid(ticketIdStr)) {

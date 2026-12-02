@@ -4,7 +4,7 @@ import { ObjectId } from "mongodb"
 import crypto from "crypto"
 import { getDb } from "@/lib/mongodb"
 import { createSession, hashPassword, type User } from "@/lib/auth"
-import { getRedirectUri } from "../route"
+import { getRedirectUri } from "@/lib/google-oauth"
 
 interface GoogleTokenResponse {
   access_token?: string

@@ -1,24 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { cookies } from "next/headers"
 import crypto from "crypto"
-
-export function getRedirectUri(request: NextRequest): string {
-  const configured = process.env.GOOGLE_REDIRECT_URI?.trim()
-  if (configured) {
-    return configured
-  }
-
-  // Detect forwarded protocol & host for reverse proxies (Vercel, Cloudflare, Nginx)
-  const forwardedHost = request.headers.get("x-forwarded-host")
-  const forwardedProto = request.headers.get("x-forwarded-proto")
-
-  if (forwardedHost) {
-    const proto = forwardedProto || (forwardedHost.includes("localhost") ? "http" : "https")
-    return `${proto}://${forwardedHost}/api/auth/google/callback`
-  }
-
-  return `${request.nextUrl.origin}/api/auth/google/callback`
-}
+import { getRedirectUri } from "@/lib/google-oauth"
 
 export async function GET(request: NextRequest) {
   const mode = request.nextUrl.searchParams.get("mode") === "register" ? "register" : "login"
