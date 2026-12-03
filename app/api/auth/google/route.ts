@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { cookies } from "next/headers"
 import crypto from "crypto"
 import { getRedirectUri } from "@/lib/google-oauth"
+import { getPublicOrigin } from "@/lib/request-origin"
 
 export async function GET(request: NextRequest) {
   const mode = request.nextUrl.searchParams.get("mode") === "register" ? "register" : "login"
@@ -19,7 +20,7 @@ export async function GET(request: NextRequest) {
     !clientId.startsWith("TODO")
 
   if (!isConfigured) {
-    const errorUrl = new URL(fallbackPage, request.nextUrl.origin)
+    const errorUrl = new URL(fallbackPage, getPublicOrigin(request))
     errorUrl.searchParams.set(
       "error",
       "Google Sign-In is not configured yet. Add your GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the .env file."

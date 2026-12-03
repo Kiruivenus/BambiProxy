@@ -5,6 +5,7 @@ import crypto from "crypto"
 import { getDb } from "@/lib/mongodb"
 import { createSession, hashPassword, type User } from "@/lib/auth"
 import { getRedirectUri } from "@/lib/google-oauth"
+import { getPublicOrigin } from "@/lib/request-origin"
 
 interface GoogleTokenResponse {
   access_token?: string
@@ -34,8 +35,10 @@ export async function GET(request: NextRequest) {
   const mode = savedMode === "register" ? "register" : "login"
   const fallbackPage = mode === "register" ? "/register" : "/login"
 
+  const publicOrigin = getPublicOrigin(request)
+
   const redirectWithError = (message: string) => {
-    const url = new URL(fallbackPage, request.nextUrl.origin)
+    const url = new URL(fallbackPage, publicOrigin)
     url.searchParams.set("error", message)
     return NextResponse.redirect(url)
   }
@@ -212,7 +215,7 @@ export async function GET(request: NextRequest) {
     const destination =
       user.role === "admin" || user.role === "superadmin" ? "/admin" : "/dashboard"
 
-    return NextResponse.redirect(new URL(destination, request.nextUrl.origin))
+    return NextResponse.redirect(new URL(destination, publicOrigin))
   } catch (error) {
     console.error("Google OAuth callback exception:", error)
     return redirectWithError("Google authentication failed unexpectedly. Please try again.")

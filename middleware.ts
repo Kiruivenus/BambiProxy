@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
+import { getPublicOrigin } from "@/lib/request-origin"
 
 export function middleware(request: NextRequest) {
     const sessionToken = request.cookies.get("session_token")?.value
     const { pathname } = request.nextUrl
+    const origin = getPublicOrigin(request)
 
     // If logged-in user visits root homepage "/", redirect directly to /dashboard at the edge
     if (pathname === "/" && sessionToken) {
-        return NextResponse.redirect(new URL("/dashboard", request.url))
+        return NextResponse.redirect(new URL("/dashboard", origin))
     }
 
     // Protected routes that require authentication
@@ -19,13 +21,13 @@ export function middleware(request: NextRequest) {
     const isAuthRoute = authRoutes.some((route) => pathname.startsWith(route))
 
     if (isProtectedRoute && !sessionToken) {
-        const loginUrl = new URL("/login", request.url)
+        const loginUrl = new URL("/login", origin)
         loginUrl.searchParams.set("redirect", pathname)
         return NextResponse.redirect(loginUrl)
     }
 
     if (isAuthRoute && sessionToken) {
-        return NextResponse.redirect(new URL("/dashboard", request.url))
+        return NextResponse.redirect(new URL("/dashboard", origin))
     }
 
     return NextResponse.next()
